@@ -125,14 +125,14 @@ export default function Home() {
         </div>
       </main>
       <footer className="border-t bg-white dark:bg-card">
-        <div className="max-w-6xl mx-auto px-6 lg:px-8 py-8">
+        <div className="max-w-6xl mx-auto px-6 lg:px-8 py-3">
           <div className="flex items-center justify-between">
             <img 
               src={logoNumaris} 
               alt="Numaris" 
-              className="h-6 w-auto opacity-60"
+              className="h-4 w-auto opacity-50"
             />
-            <p className="text-sm text-muted-foreground" data-testid="text-footer">
+            <p className="text-xs text-muted-foreground" data-testid="text-footer">
               Business Intelligence Dashboard
             </p>
           </div>
