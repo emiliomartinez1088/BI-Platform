@@ -126,9 +126,7 @@ export default function Home() {
       </main>
       <footer className="border-t bg-white dark:bg-card">
         <div className="max-w-6xl mx-auto px-6 lg:px-8 py-3">
-          <p className="text-xs text-muted-foreground text-center" data-testid="text-footer">
-            Business Intelligence Dashboard
-          </p>
+          <p className="text-xs text-muted-foreground text-center" data-testid="text-footer">© 2026 Numaris. Todos los derechos reservados.</p>
         </div>
       </footer>
     </div>
