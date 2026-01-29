@@ -7,7 +7,8 @@ import {
   ShoppingCart, 
   Receipt, 
   Package,
-  BarChart3
+  BarChart3,
+  ArrowRight
 } from "lucide-react";
 
 interface ModuleCardProps {
@@ -15,19 +16,23 @@ interface ModuleCardProps {
   description: string;
   icon: ReactNode;
   href: string;
+  accentColor: string;
 }
 
-function ModuleCard({ title, description, icon, href }: ModuleCardProps) {
+function ModuleCard({ title, description, icon, href, accentColor }: ModuleCardProps) {
   return (
     <Link href={href} data-testid={`card-module-${title.toLowerCase()}`}>
-      <Card className="hover-elevate active-elevate-2 cursor-pointer h-full">
-        <CardHeader className="flex flex-row items-start gap-4">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
+      <Card className="group hover-elevate active-elevate-2 cursor-pointer h-full border-0 shadow-sm">
+        <CardHeader className="p-6 space-y-4">
+          <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-md ${accentColor}`}>
             {icon}
           </div>
-          <div className="flex flex-col gap-1">
-            <CardTitle className="text-lg">{title}</CardTitle>
-            <CardDescription className="text-sm">
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-base font-semibold tracking-tight">{title}</CardTitle>
+              <ArrowRight className="h-4 w-4 text-muted-foreground opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200" />
+            </div>
+            <CardDescription className="text-sm leading-relaxed">
               {description}
             </CardDescription>
           </div>
@@ -40,82 +45,95 @@ function ModuleCard({ title, description, icon, href }: ModuleCardProps) {
 const modules = [
   {
     title: "Ventas",
-    description: "Módulo de Ventas - Gestión de pedidos, clientes y facturación",
-    icon: <TrendingUp className="h-6 w-6" />,
-    href: "/ventas"
+    description: "Gestión de pedidos, clientes y facturación comercial",
+    icon: <TrendingUp className="h-5 w-5 text-white" />,
+    href: "/ventas",
+    accentColor: "bg-primary"
   },
   {
     title: "Operaciones",
-    description: "Módulo de Operaciones - Control de procesos y productividad",
-    icon: <Settings className="h-6 w-6" />,
-    href: "/operaciones"
+    description: "Control de procesos operativos y productividad",
+    icon: <Settings className="h-5 w-5 text-white" />,
+    href: "/operaciones",
+    accentColor: "bg-secondary"
   },
   {
     title: "Compras",
-    description: "Módulo de Compras - Gestión de proveedores y adquisiciones",
-    icon: <ShoppingCart className="h-6 w-6" />,
-    href: "/compras"
+    description: "Gestión de proveedores y órdenes de compra",
+    icon: <ShoppingCart className="h-5 w-5 text-white" />,
+    href: "/compras",
+    accentColor: "bg-primary"
   },
   {
     title: "Cobranza",
-    description: "Módulo de Cobranza - Seguimiento de pagos y cuentas por cobrar",
-    icon: <Receipt className="h-6 w-6" />,
-    href: "/cobranza"
+    description: "Seguimiento de pagos y cuentas por cobrar",
+    icon: <Receipt className="h-5 w-5 text-white" />,
+    href: "/cobranza",
+    accentColor: "bg-secondary"
   },
   {
     title: "Almacén",
-    description: "Módulo de Almacén - Inventario y control de existencias",
-    icon: <Package className="h-6 w-6" />,
-    href: "/almacen"
+    description: "Inventario y control de existencias",
+    icon: <Package className="h-5 w-5 text-white" />,
+    href: "/almacen",
+    accentColor: "bg-primary"
   }
 ];
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-50 border-b bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/60">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex h-16 items-center justify-between gap-4">
+    <div className="min-h-screen bg-background flex flex-col">
+      <header className="sticky top-0 z-50 border-b bg-background/80 backdrop-blur-lg">
+        <div className="max-w-6xl mx-auto px-6 lg:px-8">
+          <div className="flex h-16 items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-md bg-primary text-primary-foreground">
-                <BarChart3 className="h-5 w-5" />
+              <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary">
+                <BarChart3 className="h-4 w-4 text-primary-foreground" />
               </div>
-              <div className="flex flex-col">
-                <span className="text-lg font-semibold leading-tight" data-testid="text-app-title">BI Dashboard</span>
-                <span className="text-xs text-muted-foreground leading-tight">Business Intelligence</span>
-              </div>
+              <span className="text-base font-semibold tracking-tight" data-testid="text-app-title">
+                BI Dashboard
+              </span>
             </div>
           </div>
         </div>
       </header>
 
-      <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="mb-8">
-          <h1 className="text-2xl font-semibold text-foreground mb-2" data-testid="text-page-heading">
-            Panel Principal
-          </h1>
-          <p className="text-muted-foreground" data-testid="text-page-description">
-            Selecciona un módulo para acceder a los indicadores y reportes del área correspondiente.
-          </p>
-        </div>
+      <main className="flex-1">
+        <div className="max-w-6xl mx-auto px-6 lg:px-8 py-16 lg:py-24">
+          <div className="max-w-2xl mb-12 lg:mb-16">
+            <h1 
+              className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-foreground mb-4 lg:mb-6" 
+              data-testid="text-page-heading"
+            >
+              Panel de Inteligencia de Negocios
+            </h1>
+            <p 
+              className="text-lg lg:text-xl text-muted-foreground leading-relaxed" 
+              data-testid="text-page-description"
+            >
+              Accede a los indicadores clave y reportes de cada área de tu empresa.
+            </p>
+          </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6">
-          {modules.map((module) => (
-            <ModuleCard
-              key={module.title}
-              title={module.title}
-              description={module.description}
-              icon={module.icon}
-              href={module.href}
-            />
-          ))}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-5">
+            {modules.map((module) => (
+              <ModuleCard
+                key={module.title}
+                title={module.title}
+                description={module.description}
+                icon={module.icon}
+                href={module.href}
+                accentColor={module.accentColor}
+              />
+            ))}
+          </div>
         </div>
       </main>
 
-      <footer className="border-t mt-auto">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <p className="text-center text-sm text-muted-foreground" data-testid="text-footer">
-            Business Intelligence Dashboard - Sistema de Gestión Empresarial
+      <footer className="border-t bg-background">
+        <div className="max-w-6xl mx-auto px-6 lg:px-8 py-8">
+          <p className="text-sm text-muted-foreground" data-testid="text-footer">
+            Business Intelligence Dashboard
           </p>
         </div>
       </footer>
