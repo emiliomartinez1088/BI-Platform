@@ -13,9 +13,9 @@ import {
 import logoNumaris from "@assets/logo-numaris_1769724061569.png";
 
 const sampleUser = {
-  name: "Carlos García",
-  role: "Director General",
-  initials: "CG"
+  name: "Iván Téllez",
+  role: "Data Analyst",
+  initials: "IT"
 };
 
 interface ModuleCardProps {
