@@ -106,7 +106,7 @@ export default function Home() {
                 <p className="text-sm font-medium text-foreground" data-testid="text-user-name">
                   {sampleUser.name}
                 </p>
-                <p className="text-xs text-muted-foreground" data-testid="text-user-role">
+                <p className="text-xs text-[1d1d1d]" data-testid="text-user-role">
                   {sampleUser.role}
                 </p>
               </div>
