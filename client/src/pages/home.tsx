@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "wouter";
 import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { 
   TrendingUp, 
   Settings, 
@@ -10,6 +11,12 @@ import {
   ArrowRight
 } from "lucide-react";
 import logoNumaris from "@assets/logo-numaris_1769724061569.png";
+
+const sampleUser = {
+  name: "Carlos García",
+  role: "Director General",
+  initials: "CG"
+};
 
 interface ModuleCardProps {
   title: string;
