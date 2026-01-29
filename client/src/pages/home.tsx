@@ -105,7 +105,7 @@ export default function Home() {
               data-testid="text-page-heading"
             >Numaris Business Intelligence</h1>
             <p 
-              className="text-lg lg:text-xl text-muted-foreground leading-relaxed" 
+              className="lg:text-xl text-muted-foreground text-[18px]" 
               data-testid="text-page-description"
             >
               Accede a los indicadores clave y reportes de cada área de tu empresa.
