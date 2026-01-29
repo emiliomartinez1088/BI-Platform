@@ -101,6 +101,22 @@ export default function Home() {
                 data-testid="img-logo"
               />
             </div>
+            <div className="flex items-center gap-3" data-testid="user-info">
+              <div className="text-right hidden sm:block">
+                <p className="text-sm font-medium text-foreground" data-testid="text-user-name">
+                  {sampleUser.name}
+                </p>
+                <p className="text-xs text-muted-foreground" data-testid="text-user-role">
+                  {sampleUser.role}
+                </p>
+              </div>
+              <Avatar className="h-9 w-9" data-testid="avatar-user">
+                <AvatarImage src="" alt={sampleUser.name} />
+                <AvatarFallback className="bg-primary text-primary-foreground text-sm">
+                  {sampleUser.initials}
+                </AvatarFallback>
+              </Avatar>
+            </div>
           </div>
         </div>
       </header>
