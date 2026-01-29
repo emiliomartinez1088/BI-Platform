@@ -11,7 +11,10 @@ import {
   ArrowRight,
   DollarSign,
   BarChart3,
-  Megaphone
+  Megaphone,
+  Users,
+  Monitor,
+  PieChart
 } from "lucide-react";
 import logoNumaris from "@assets/logo-numaris_1769724061569.png";
 
@@ -108,6 +111,27 @@ const modules = [
     icon: <Megaphone className="h-5 w-5 text-white" />,
     href: "/marketing",
     accentColor: "bg-secondary"
+  },
+  {
+    title: "Capital Humano",
+    description: "Gestión de personal, nómina y desarrollo organizacional",
+    icon: <Users className="h-5 w-5 text-white" />,
+    href: "/capital-humano",
+    accentColor: "bg-primary"
+  },
+  {
+    title: "Sistemas",
+    description: "Infraestructura tecnológica y soporte técnico",
+    icon: <Monitor className="h-5 w-5 text-white" />,
+    href: "/sistemas",
+    accentColor: "bg-secondary"
+  },
+  {
+    title: "BI",
+    description: "Reportes avanzados y análisis de datos empresariales",
+    icon: <PieChart className="h-5 w-5 text-white" />,
+    href: "/bi",
+    accentColor: "bg-primary"
   }
 ];
 
