@@ -102,11 +102,11 @@ export default function Home() {
               />
             </div>
             <div className="flex items-center gap-3" data-testid="user-info">
-              <div className="text-right hidden sm:block">
-                <p className="text-sm font-medium text-foreground" data-testid="text-user-name">
+              <div className="text-right hidden sm:block font-sans">
+                <p className="text-sm font-medium text-[#1d1d1d]" data-testid="text-user-name">
                   {sampleUser.name}
                 </p>
-                <p className="text-xs text-[1d1d1d]" data-testid="text-user-role">
+                <p className="text-xs text-[#1d1d1d]" data-testid="text-user-role">
                   {sampleUser.role}
                 </p>
               </div>
