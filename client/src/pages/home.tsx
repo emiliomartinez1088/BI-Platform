@@ -98,8 +98,8 @@ export default function Home() {
         </div>
       </header>
       <main className="flex-1">
-        <div className="max-w-6xl mx-auto px-6 lg:px-8 py-16 lg:py-24">
-          <div className="max-w-2xl mb-12 lg:mb-16">
+        <div className="max-w-6xl mx-auto px-6 lg:px-8 py-8 lg:py-12">
+          <div className="max-w-2xl mb-8 lg:mb-10">
             <h1 
               className="sm:text-4xl lg:text-5xl font-semibold tracking-tight text-foreground mb-4 lg:mb-6 text-[40px]" 
               data-testid="text-page-heading"
