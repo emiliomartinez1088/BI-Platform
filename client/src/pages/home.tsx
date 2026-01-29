@@ -8,7 +8,10 @@ import {
   ShoppingCart, 
   Receipt, 
   Package,
-  ArrowRight
+  ArrowRight,
+  DollarSign,
+  BarChart3,
+  Megaphone
 } from "lucide-react";
 import logoNumaris from "@assets/logo-numaris_1769724061569.png";
 
@@ -84,6 +87,27 @@ const modules = [
     icon: <Package className="h-5 w-5 text-white" />,
     href: "/almacen",
     accentColor: "bg-primary"
+  },
+  {
+    title: "Finanzas",
+    description: "Análisis financiero y control presupuestal",
+    icon: <DollarSign className="h-5 w-5 text-white" />,
+    href: "/finanzas",
+    accentColor: "bg-secondary"
+  },
+  {
+    title: "CMI",
+    description: "Cuadro de Mando Integral y métricas estratégicas",
+    icon: <BarChart3 className="h-5 w-5 text-white" />,
+    href: "/cmi",
+    accentColor: "bg-primary"
+  },
+  {
+    title: "Marketing",
+    description: "Campañas, análisis de mercado y ROI publicitario",
+    icon: <Megaphone className="h-5 w-5 text-white" />,
+    href: "/marketing",
+    accentColor: "bg-secondary"
   }
 ];
 
