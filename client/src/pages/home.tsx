@@ -105,7 +105,7 @@ export default function Home() {
               data-testid="text-page-heading"
             >Business Intelligence</h1>
             <p 
-              className="lg:text-xl text-muted-foreground text-[18px]" 
+              className="lg:text-xl text-muted-foreground text-[16px]" 
               data-testid="text-page-description"
             >Selecciona un módulo para acceder a la información y análisis de cada área de la empresa.</p>
           </div>
