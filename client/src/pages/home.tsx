@@ -112,7 +112,7 @@ export default function Home() {
               </div>
               <Avatar className="h-9 w-9" data-testid="avatar-user">
                 <AvatarImage src="" alt={sampleUser.name} />
-                <AvatarFallback className="bg-[#3274ba] text-white text-sm">
+                <AvatarFallback className="bg-[#013668] text-white text-sm">
                   {sampleUser.initials}
                 </AvatarFallback>
               </Avatar>
