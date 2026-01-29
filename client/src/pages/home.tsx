@@ -107,9 +107,7 @@ export default function Home() {
             <p 
               className="lg:text-xl text-muted-foreground text-[18px]" 
               data-testid="text-page-description"
-            >
-              Accede a los indicadores clave y reportes de cada área de tu empresa.
-            </p>
+            >Selecciona un módulo para acceder a la información y análisis de cada área de la empresa.</p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-5">
