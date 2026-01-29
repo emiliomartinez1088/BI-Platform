@@ -2,7 +2,8 @@
 @tailwind components;
 @tailwind utilities;
 
-/* LIGHT MODE - Numaris Colors + Stripe Design */
+/* LIGHT MODE - Numaris Brand Colors */
+/* #F2F2F2 (background), #3274BA (primary blue), #013668 (dark blue) */
 :root {
   --button-outline: rgba(0,0,0, .10);
   --badge-outline: rgba(0,0,0, .05);
@@ -14,53 +15,53 @@
   --elevate-1: rgba(0,0,0, .03);
   --elevate-2: rgba(0,0,0, .08);
 
-  --background: 240 20% 98%;
+  --background: 0 0% 95%;
 
-  --foreground: 252 40% 12%;
+  --foreground: 207 98% 21%;
 
-  --border: 250 15% 90%;
+  --border: 210 15% 88%;
 
   --card: 0 0% 100%;
 
-  --card-foreground: 252 40% 12%;
+  --card-foreground: 207 98% 21%;
 
-  --card-border: 250 15% 88%;
+  --card-border: 210 15% 88%;
 
-  --sidebar: 252 30% 97%;
+  --sidebar: 0 0% 97%;
 
-  --sidebar-foreground: 252 40% 12%;
+  --sidebar-foreground: 207 98% 21%;
 
-  --sidebar-border: 250 15% 88%;
+  --sidebar-border: 210 15% 88%;
 
-  --sidebar-primary: 262 83% 58%;
+  --sidebar-primary: 207 56% 46%;
 
   --sidebar-primary-foreground: 0 0% 100%;
 
-  --sidebar-accent: 250 25% 92%;
+  --sidebar-accent: 207 30% 90%;
 
-  --sidebar-accent-foreground: 252 40% 12%;
+  --sidebar-accent-foreground: 207 98% 21%;
 
-  --sidebar-ring: 262 83% 58%;
+  --sidebar-ring: 207 56% 46%;
 
   --popover: 0 0% 100%;
 
-  --popover-foreground: 252 40% 12%;
+  --popover-foreground: 207 98% 21%;
 
-  --popover-border: 250 15% 88%;
+  --popover-border: 210 15% 88%;
 
-  --primary: 262 83% 58%;
+  --primary: 207 56% 46%;
 
   --primary-foreground: 0 0% 100%;
 
-  --secondary: 168 76% 42%;
+  --secondary: 207 98% 21%;
 
   --secondary-foreground: 0 0% 100%;
 
-  --muted: 240 18% 96%;
+  --muted: 210 15% 92%;
 
-  --muted-foreground: 252 15% 46%;
+  --muted-foreground: 207 30% 40%;
 
-  --accent: 168 76% 42%;
+  --accent: 207 56% 46%;
 
   --accent-foreground: 0 0% 100%;
 
@@ -68,11 +69,11 @@
 
   --destructive-foreground: 0 0% 100%;
 
-  --input: 250 15% 88%;
-  --ring: 262 83% 58%;
-  --chart-1: 262 83% 58%;
-  --chart-2: 168 76% 42%;
-  --chart-3: 252 40% 45%;
+  --input: 210 15% 88%;
+  --ring: 207 56% 46%;
+  --chart-1: 207 56% 46%;
+  --chart-2: 207 98% 21%;
+  --chart-3: 207 70% 35%;
   --chart-4: 43 96% 56%;
   --chart-5: 27 96% 61%;
 
@@ -132,53 +133,53 @@
   --elevate-1: rgba(255,255,255, .04);
   --elevate-2: rgba(255,255,255, .09);
 
-  --background: 252 40% 6%;
+  --background: 207 50% 8%;
 
-  --foreground: 240 20% 98%;
+  --foreground: 0 0% 95%;
 
-  --border: 252 25% 16%;
+  --border: 207 30% 18%;
 
-  --card: 252 35% 9%;
+  --card: 207 45% 11%;
 
-  --card-foreground: 240 20% 98%;
+  --card-foreground: 0 0% 95%;
 
-  --card-border: 252 25% 16%;
+  --card-border: 207 30% 18%;
 
-  --sidebar: 252 38% 7%;
+  --sidebar: 207 50% 9%;
 
-  --sidebar-foreground: 240 20% 98%;
+  --sidebar-foreground: 0 0% 95%;
 
-  --sidebar-border: 252 25% 16%;
+  --sidebar-border: 207 30% 18%;
 
-  --sidebar-primary: 262 83% 65%;
+  --sidebar-primary: 207 56% 52%;
 
   --sidebar-primary-foreground: 0 0% 100%;
 
-  --sidebar-accent: 252 25% 18%;
+  --sidebar-accent: 207 30% 20%;
 
-  --sidebar-accent-foreground: 240 20% 98%;
+  --sidebar-accent-foreground: 0 0% 95%;
 
-  --sidebar-ring: 262 83% 65%;
+  --sidebar-ring: 207 56% 52%;
 
-  --popover: 252 35% 9%;
+  --popover: 207 45% 11%;
 
-  --popover-foreground: 240 20% 98%;
+  --popover-foreground: 0 0% 95%;
 
-  --popover-border: 252 25% 16%;
+  --popover-border: 207 30% 18%;
 
-  --primary: 262 83% 65%;
+  --primary: 207 56% 52%;
 
   --primary-foreground: 0 0% 100%;
 
-  --secondary: 168 76% 45%;
+  --secondary: 207 56% 35%;
 
   --secondary-foreground: 0 0% 100%;
 
-  --muted: 252 25% 14%;
+  --muted: 207 30% 16%;
 
-  --muted-foreground: 252 15% 55%;
+  --muted-foreground: 207 20% 55%;
 
-  --accent: 168 76% 45%;
+  --accent: 207 56% 52%;
 
   --accent-foreground: 0 0% 100%;
 
@@ -187,11 +188,11 @@
   --destructive-foreground: 0 0% 100%;
 
   /* Used as the border around inputs. Dark mode: Should be a border that is light enough to have high contrast when rendered on a --card background. More contrast than standard --border */
-  --input: 252 25% 22%;
-  --ring: 262 83% 65%;
-  --chart-1: 262 83% 65%;
-  --chart-2: 168 76% 50%;
-  --chart-3: 252 40% 55%;
+  --input: 207 30% 24%;
+  --ring: 207 56% 52%;
+  --chart-1: 207 56% 55%;
+  --chart-2: 207 70% 40%;
+  --chart-3: 207 50% 45%;
   --chart-4: 43 96% 56%;
   --chart-5: 27 96% 61%;
 

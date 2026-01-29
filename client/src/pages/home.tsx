@@ -7,9 +7,9 @@ import {
   ShoppingCart, 
   Receipt, 
   Package,
-  BarChart3,
   ArrowRight
 } from "lucide-react";
+import logoNumaris from "@assets/logo-numaris_1769724061569.png";
 
 interface ModuleCardProps {
   title: string;
@@ -83,16 +83,16 @@ const modules = [
 export default function Home() {
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      <header className="sticky top-0 z-50 border-b bg-background/80 backdrop-blur-lg">
+      <header className="sticky top-0 z-50 border-b bg-white dark:bg-card">
         <div className="max-w-6xl mx-auto px-6 lg:px-8">
           <div className="flex h-16 items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary">
-                <BarChart3 className="h-4 w-4 text-primary-foreground" />
-              </div>
-              <span className="text-base font-semibold tracking-tight" data-testid="text-app-title">
-                BI Dashboard
-              </span>
+            <div className="flex items-center">
+              <img 
+                src={logoNumaris} 
+                alt="Numaris" 
+                className="h-8 w-auto"
+                data-testid="img-logo"
+              />
             </div>
           </div>
         </div>
@@ -130,11 +130,18 @@ export default function Home() {
         </div>
       </main>
 
-      <footer className="border-t bg-background">
+      <footer className="border-t bg-white dark:bg-card">
         <div className="max-w-6xl mx-auto px-6 lg:px-8 py-8">
-          <p className="text-sm text-muted-foreground" data-testid="text-footer">
-            Business Intelligence Dashboard
-          </p>
+          <div className="flex items-center justify-between">
+            <img 
+              src={logoNumaris} 
+              alt="Numaris" 
+              className="h-6 w-auto opacity-60"
+            />
+            <p className="text-sm text-muted-foreground" data-testid="text-footer">
+              Business Intelligence Dashboard
+            </p>
+          </div>
         </div>
       </footer>
     </div>
