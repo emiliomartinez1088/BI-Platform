@@ -97,16 +97,13 @@ export default function Home() {
           </div>
         </div>
       </header>
-
       <main className="flex-1">
         <div className="max-w-6xl mx-auto px-6 lg:px-8 py-16 lg:py-24">
           <div className="max-w-2xl mb-12 lg:mb-16">
             <h1 
               className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-foreground mb-4 lg:mb-6" 
               data-testid="text-page-heading"
-            >
-              Panel de Inteligencia de Negocios
-            </h1>
+            >Numaris Business Intelligence</h1>
             <p 
               className="text-lg lg:text-xl text-muted-foreground leading-relaxed" 
               data-testid="text-page-description"
@@ -129,7 +126,6 @@ export default function Home() {
           </div>
         </div>
       </main>
-
       <footer className="border-t bg-white dark:bg-card">
         <div className="max-w-6xl mx-auto px-6 lg:px-8 py-8">
           <div className="flex items-center justify-between">
