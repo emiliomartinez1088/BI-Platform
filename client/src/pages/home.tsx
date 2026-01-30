@@ -35,7 +35,7 @@ interface ModuleCardProps {
 function ModuleCard({ title, description, icon, href, accentColor }: ModuleCardProps) {
   return (
     <Link href={href} data-testid={`card-module-${title.toLowerCase()}`}>
-      <Card className="group cursor-pointer h-full shadow-sm hover:shadow-md transition-all duration-200">
+      <Card className="group cursor-pointer h-full shadow-sm hover:shadow-md border border-transparent hover:border-[#3274BA] transition-all duration-200">
         <CardHeader className="p-6 space-y-4">
           <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-md ${accentColor}`}>
             {icon}
