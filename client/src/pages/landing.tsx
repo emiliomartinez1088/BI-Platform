@@ -1,0 +1,179 @@
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { BarChart3, Shield, Zap, ArrowRight } from "lucide-react";
+import logoNumaris from "@assets/logo-numaris_1769724061569.png";
+
+export default function Landing() {
+  return (
+    <div className="min-h-screen bg-background flex flex-col">
+      <header className="sticky top-0 z-50 border-b bg-white/80 backdrop-blur-md dark:bg-card/80">
+        <div className="max-w-6xl mx-auto px-6 lg:px-8">
+          <div className="flex h-16 items-center justify-between">
+            <div className="flex items-center">
+              <img 
+                src={logoNumaris} 
+                alt="Numaris" 
+                className="h-8 w-auto"
+                data-testid="img-logo"
+              />
+            </div>
+            <a href="/api/login">
+              <Button variant="default" data-testid="button-login-header">
+                Iniciar Sesión
+              </Button>
+            </a>
+          </div>
+        </div>
+      </header>
+
+      <main className="flex-1">
+        <section className="py-16 lg:py-24">
+          <div className="max-w-6xl mx-auto px-6 lg:px-8">
+            <div className="grid lg:grid-cols-2 gap-12 items-center">
+              <div className="space-y-8">
+                <div className="space-y-4">
+                  <h1 
+                    className="text-4xl lg:text-5xl xl:text-6xl font-semibold tracking-tight text-foreground"
+                    data-testid="text-hero-title"
+                  >
+                    Inteligencia de Negocio para tu Empresa
+                  </h1>
+                  <p 
+                    className="text-lg lg:text-xl text-muted-foreground max-w-lg"
+                    data-testid="text-hero-description"
+                  >
+                    Accede a información en tiempo real de todas las áreas de tu organización. 
+                    Toma decisiones informadas con datos precisos.
+                  </p>
+                </div>
+                
+                <div className="flex flex-col sm:flex-row gap-4">
+                  <a href="/api/login">
+                    <Button size="lg" className="w-full sm:w-auto" data-testid="button-get-started">
+                      Comenzar ahora
+                      <ArrowRight className="ml-2 h-4 w-4" />
+                    </Button>
+                  </a>
+                </div>
+
+                <div className="flex items-center gap-6 text-sm text-muted-foreground">
+                  <div className="flex items-center gap-2">
+                    <Shield className="h-4 w-4 text-primary" />
+                    <span>Acceso seguro</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Zap className="h-4 w-4 text-primary" />
+                    <span>Datos en tiempo real</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="hidden lg:block">
+                <div className="relative">
+                  <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-secondary/20 rounded-2xl blur-3xl" />
+                  <Card className="relative border-2 shadow-xl">
+                    <CardContent className="p-8">
+                      <div className="space-y-6">
+                        <div className="flex items-center gap-4">
+                          <div className="h-12 w-12 rounded-lg bg-primary flex items-center justify-center">
+                            <BarChart3 className="h-6 w-6 text-white" />
+                          </div>
+                          <div>
+                            <p className="font-semibold">Dashboard Corporativo</p>
+                            <p className="text-sm text-muted-foreground">11 módulos integrados</p>
+                          </div>
+                        </div>
+                        <div className="grid grid-cols-3 gap-4">
+                          {["Ventas", "Finanzas", "Marketing", "Compras", "Almacén", "BI"].map((module) => (
+                            <div 
+                              key={module}
+                              className="p-3 rounded-md bg-muted/50 text-center text-sm font-medium"
+                            >
+                              {module}
+                            </div>
+                          ))}
+                        </div>
+                        <div className="pt-4 border-t">
+                          <div className="flex items-center justify-between text-sm">
+                            <span className="text-muted-foreground">Acceso personalizado</span>
+                            <span className="text-primary font-medium">Por usuario</span>
+                          </div>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="py-16 bg-muted/30">
+          <div className="max-w-6xl mx-auto px-6 lg:px-8">
+            <div className="text-center mb-12">
+              <h2 className="text-2xl lg:text-3xl font-semibold mb-4">
+                Todo lo que necesitas en un solo lugar
+              </h2>
+              <p className="text-muted-foreground max-w-2xl mx-auto">
+                Accede a información de ventas, operaciones, finanzas y más con permisos personalizados por usuario.
+              </p>
+            </div>
+            
+            <div className="grid md:grid-cols-3 gap-6">
+              <Card className="hover-elevate">
+                <CardContent className="p-6 space-y-4">
+                  <div className="h-10 w-10 rounded-lg bg-primary flex items-center justify-center">
+                    <BarChart3 className="h-5 w-5 text-white" />
+                  </div>
+                  <h3 className="font-semibold">Reportes en Tiempo Real</h3>
+                  <p className="text-sm text-muted-foreground">
+                    Visualiza KPIs y métricas actualizadas al instante para cada área de tu empresa.
+                  </p>
+                </CardContent>
+              </Card>
+
+              <Card className="hover-elevate">
+                <CardContent className="p-6 space-y-4">
+                  <div className="h-10 w-10 rounded-lg bg-secondary flex items-center justify-center">
+                    <Shield className="h-5 w-5 text-white" />
+                  </div>
+                  <h3 className="font-semibold">Control de Acceso</h3>
+                  <p className="text-sm text-muted-foreground">
+                    Cada usuario solo ve los módulos que le corresponden según su rol y responsabilidades.
+                  </p>
+                </CardContent>
+              </Card>
+
+              <Card className="hover-elevate">
+                <CardContent className="p-6 space-y-4">
+                  <div className="h-10 w-10 rounded-lg bg-primary flex items-center justify-center">
+                    <Zap className="h-5 w-5 text-white" />
+                  </div>
+                  <h3 className="font-semibold">Integración Completa</h3>
+                  <p className="text-sm text-muted-foreground">
+                    11 módulos que cubren todas las áreas críticas de tu organización.
+                  </p>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="border-t bg-white dark:bg-card">
+        <div className="max-w-6xl mx-auto px-6 lg:px-8 py-6">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+            <img 
+              src={logoNumaris} 
+              alt="Numaris" 
+              className="h-6 w-auto opacity-70"
+            />
+            <p className="text-sm text-muted-foreground">
+              © 2026 Numaris. Todos los derechos reservados.
+            </p>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}

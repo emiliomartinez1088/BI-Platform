@@ -2,11 +2,22 @@
 
 ## Overview
 
-This is a Business Intelligence (BI) dashboard application designed for corporate management. The system provides a modular interface for managing different business areas including Sales (Ventas), Operations (Operaciones), Purchasing (Compras), Collections (Cobranza), and Warehouse (Almacén). The application follows a full-stack TypeScript architecture with a React frontend and Express backend.
+This is a Business Intelligence (BI) dashboard application designed for corporate management. The system provides a modular interface for managing different business areas including Sales (Ventas), Operations (Operaciones), Purchasing (Compras), Collections (Cobranza), Warehouse (Almacén), Finance (Finanzas), CMI, Marketing, Human Capital (Capital Humano), IT (Sistemas), and BI. The application follows a full-stack TypeScript architecture with a React frontend and Express backend.
 
 ## User Preferences
 
-Preferred communication style: Simple, everyday language.
+- Preferred communication style: Simple, everyday language (Spanish)
+- Design: Corporate, clean, professional, Stripe-inspired typography with Inter font
+- Brand colors: #f3f6fc background, #3274BA primary, #013668 secondary
+
+## Recent Changes
+
+### Authentication & Permissions System (January 2026)
+- Implemented Replit Auth integration for user login (Google, GitHub, email/password)
+- Created PostgreSQL database tables for users, sessions, user_roles, and module_permissions
+- Built role-based access control: admins see all modules, users see only permitted modules
+- Added admin panel for managing user permissions
+- First user can self-promote to admin role
 
 ## System Architecture
 
@@ -20,42 +31,79 @@ Preferred communication style: Simple, everyday language.
 
 The frontend follows a component-based architecture with:
 - Pages located in `client/src/pages/`
+  - `landing.tsx` - Landing page for unauthenticated users
+  - `home.tsx` - Dashboard home with module cards (authenticated)
+  - `admin.tsx` - Admin panel for user management
 - Reusable UI components in `client/src/components/ui/`
 - Custom hooks in `client/src/hooks/`
+  - `use-auth.ts` - Authentication state hook
 - Utility functions and query client configuration in `client/src/lib/`
 
 ### Backend Architecture
 - **Framework**: Express 5 running on Node.js
 - **Language**: TypeScript with ESM modules
 - **API Pattern**: RESTful API with routes prefixed by `/api`
+- **Authentication**: Replit Auth (OIDC) via `server/replit_integrations/auth/`
 - **Development**: TSX for TypeScript execution without compilation step
 
 The backend structure includes:
 - `server/index.ts`: Application entry point and middleware configuration
-- `server/routes.ts`: API route definitions
-- `server/storage.ts`: Data access layer with storage interface pattern
+- `server/routes.ts`: API route definitions including auth and permissions
+- `server/db.ts`: PostgreSQL database connection via Drizzle ORM
+- `server/replit_integrations/auth/`: Replit Auth integration
 - `server/vite.ts`: Vite dev server integration for development
 - `server/static.ts`: Static file serving for production
 
 ### Data Storage
 - **ORM**: Drizzle ORM with PostgreSQL dialect
 - **Schema**: Defined in `shared/schema.ts` using Drizzle's schema builder
-- **Validation**: Zod schemas generated from Drizzle schemas via drizzle-zod
+- **Validation**: Zod schemas for API request validation
 - **Migrations**: Managed via `drizzle-kit push` command
-- **Current Implementation**: In-memory storage (`MemStorage`) as default, ready for PostgreSQL integration
 
-The storage layer uses an interface pattern (`IStorage`) allowing easy swapping between in-memory and database implementations.
+### Database Tables
+- `users` - User profiles from Replit Auth
+- `sessions` - Session storage for authentication
+- `user_roles` - User roles (admin/user)
+- `module_permissions` - Which modules each user can access
 
 ### Shared Code
 The `shared/` directory contains code used by both frontend and backend:
-- Database schema definitions
+- `schema.ts` - Database schema definitions for permissions
+- `models/auth.ts` - Auth-related schemas (users, sessions)
 - TypeScript types inferred from schemas
-- Zod validation schemas
 
 ### Build Process
 - Development: Vite dev server with Express backend integration
 - Production: Custom build script (`script/build.ts`) using esbuild for server bundling and Vite for client bundling
 - Output: Compiled to `dist/` directory with client assets in `dist/public/`
+
+## API Endpoints
+
+### Authentication
+- `GET /api/login` - Initiate login flow
+- `GET /api/logout` - Logout user
+- `GET /api/callback` - OIDC callback
+- `GET /api/auth/user` - Get current authenticated user
+
+### Permissions
+- `GET /api/user/permissions` - Get current user's role and accessible modules
+- `GET /api/admin/users` - List all users with permissions (admin only)
+- `POST /api/admin/users/:userId/permissions` - Update user permissions (admin only)
+- `POST /api/admin/setup-first-admin` - Setup first user as admin
+
+## Modules
+The application has 11 business modules:
+1. Ventas - Sales management
+2. Operaciones - Operations control
+3. Compras - Purchasing management
+4. Cobranza - Collections tracking
+5. Almacén - Warehouse/inventory
+6. Finanzas - Finance and budgeting
+7. CMI - Balanced Scorecard
+8. Marketing - Campaigns and ROI
+9. Capital Humano - HR and payroll
+10. Sistemas - IT infrastructure
+11. BI - Business Intelligence reports
 
 ## External Dependencies
 
@@ -64,14 +112,10 @@ The `shared/` directory contains code used by both frontend and backend:
 - **connect-pg-simple**: PostgreSQL session store for Express sessions
 
 ### UI Framework
-- **Radix UI**: Accessible, unstyled component primitives (accordion, dialog, dropdown, tabs, etc.)
+- **Radix UI**: Accessible, unstyled component primitives
 - **Tailwind CSS**: Utility-first CSS framework
 - **class-variance-authority**: Component variant management
 - **Lucide React**: Icon library
-- **Embla Carousel**: Carousel component
-- **cmdk**: Command menu component
-- **vaul**: Drawer component
-- **react-day-picker**: Date picker component
 - **Recharts**: Charting library
 
 ### Data & Validation
@@ -79,13 +123,12 @@ The `shared/` directory contains code used by both frontend and backend:
 - **Zod**: Schema validation
 - **React Hook Form**: Form handling with `@hookform/resolvers`
 
+### Authentication
+- **openid-client**: OIDC client for Replit Auth
+- **passport**: Authentication middleware
+- **express-session**: Session management
+
 ### Development Tools
 - **Vite**: Frontend build tool and dev server
 - **TSX**: TypeScript execution for Node.js
 - **esbuild**: Fast JavaScript/TypeScript bundler for production builds
-- **Replit plugins**: Development banner and runtime error overlay for Replit environment
-
-### Additional Libraries
-- **TanStack React Query**: Async state management
-- **date-fns**: Date utility library
-- **nanoid**: Unique ID generation

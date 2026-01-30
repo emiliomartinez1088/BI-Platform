@@ -1,16 +1,216 @@
 import type { Express } from "express";
-import { createServer, type Server } from "http";
-import { storage } from "./storage";
+import type { Server } from "http";
+import { setupAuth, registerAuthRoutes, isAuthenticated } from "./replit_integrations/auth";
+import { db, ensureDbConstraints } from "./db";
+import { modulePermissions, userRoles } from "@shared/schema";
+import { eq } from "drizzle-orm";
+import { z } from "zod";
+
+const VALID_MODULES = [
+  "ventas", "operaciones", "compras", "cobranza", "almacen",
+  "finanzas", "cmi", "marketing", "capital-humano", "sistemas", "bi"
+] as const;
+
+const VALID_ROLES = ["user", "admin"] as const;
+
+const updatePermissionsSchema = z.object({
+  modules: z.array(z.enum(VALID_MODULES)).default([]),
+  role: z.enum(VALID_ROLES).default("user"),
+});
 
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
-  // put application routes here
-  // prefix all routes with /api
+  await ensureDbConstraints();
+  await setupAuth(app);
+  registerAuthRoutes(app);
 
-  // use storage to perform CRUD operations on the storage interface
-  // e.g. storage.insertUser(user) or storage.getUserByUsername(username)
+  app.get("/api/user/permissions", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      
+      const permissions = await db
+        .select()
+        .from(modulePermissions)
+        .where(eq(modulePermissions.userId, userId));
+      
+      const userRole = await db
+        .select()
+        .from(userRoles)
+        .where(eq(userRoles.userId, userId));
+      
+      const role = userRole[0]?.role || "user";
+      const isAdmin = role === "admin";
+      
+      res.json({
+        role,
+        isAdmin,
+        modules: permissions.map(p => p.moduleId),
+      });
+    } catch (error) {
+      console.error("Error fetching permissions:", error);
+      res.status(500).json({ message: "Failed to fetch permissions" });
+    }
+  });
+
+  app.get("/api/admin/users", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const userRole = await db
+        .select()
+        .from(userRoles)
+        .where(eq(userRoles.userId, userId));
+      
+      if (userRole[0]?.role !== "admin") {
+        return res.status(403).json({ message: "Forbidden" });
+      }
+
+      const { users } = await import("@shared/schema");
+      const allUsers = await db.select().from(users);
+      const allRoles = await db.select().from(userRoles);
+      const allPermissions = await db.select().from(modulePermissions);
+
+      const usersWithDetails = allUsers.map(user => {
+        const role = allRoles.find(r => r.userId === user.id);
+        const perms = allPermissions.filter(p => p.userId === user.id);
+        return {
+          ...user,
+          role: role?.role || "user",
+          isActive: role?.isActive ?? true,
+          modules: perms.map(p => p.moduleId),
+        };
+      });
+
+      res.json(usersWithDetails);
+    } catch (error) {
+      console.error("Error fetching users:", error);
+      res.status(500).json({ message: "Failed to fetch users" });
+    }
+  });
+
+  app.post("/api/admin/users/:userId/permissions", isAuthenticated, async (req: any, res) => {
+    try {
+      const adminId = req.user.claims.sub;
+      const { userId } = req.params;
+
+      const parseResult = updatePermissionsSchema.safeParse(req.body);
+      if (!parseResult.success) {
+        return res.status(400).json({ 
+          message: "Invalid request body",
+          errors: parseResult.error.errors 
+        });
+      }
+
+      const { modules, role } = parseResult.data;
+
+      const adminRole = await db
+        .select()
+        .from(userRoles)
+        .where(eq(userRoles.userId, adminId));
+      
+      if (adminRole[0]?.role !== "admin") {
+        return res.status(403).json({ message: "Forbidden" });
+      }
+
+      if (adminId === userId && role !== "admin") {
+        const otherAdmins = await db
+          .select()
+          .from(userRoles)
+          .where(eq(userRoles.role, "admin"));
+        
+        if (otherAdmins.length <= 1) {
+          return res.status(400).json({ 
+            message: "Cannot demote the last admin. Assign another admin first." 
+          });
+        }
+      }
+
+      await db.delete(modulePermissions).where(eq(modulePermissions.userId, userId));
+
+      if (modules.length > 0) {
+        const uniqueModules = Array.from(new Set(modules));
+        await db.insert(modulePermissions).values(
+          uniqueModules.map((moduleId) => ({
+            userId,
+            moduleId,
+          }))
+        );
+      }
+
+      const existingRole = await db
+        .select()
+        .from(userRoles)
+        .where(eq(userRoles.userId, userId));
+
+      if (existingRole.length > 0) {
+        await db
+          .update(userRoles)
+          .set({ role, updatedAt: new Date() })
+          .where(eq(userRoles.userId, userId));
+      } else {
+        await db.insert(userRoles).values({ userId, role });
+      }
+
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error updating permissions:", error);
+      res.status(500).json({ message: "Failed to update permissions" });
+    }
+  });
+
+  app.post("/api/admin/setup-first-admin", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      
+      const existingAdmins = await db
+        .select()
+        .from(userRoles)
+        .where(eq(userRoles.role, "admin"));
+
+      if (existingAdmins.length > 0) {
+        return res.status(400).json({ message: "Admin already exists" });
+      }
+
+      const existingUserRole = await db
+        .select()
+        .from(userRoles)
+        .where(eq(userRoles.userId, userId));
+
+      try {
+        if (existingUserRole.length > 0) {
+          await db
+            .update(userRoles)
+            .set({ role: "admin", updatedAt: new Date() })
+            .where(eq(userRoles.userId, userId));
+        } else {
+          await db.insert(userRoles).values({
+            userId,
+            role: "admin",
+          });
+        }
+      } catch (dbError: any) {
+        if (dbError.code === '23505') {
+          return res.status(400).json({ message: "Admin already exists" });
+        }
+        throw dbError;
+      }
+
+      await db.delete(modulePermissions).where(eq(modulePermissions.userId, userId));
+
+      await db.insert(modulePermissions).values(
+        VALID_MODULES.map(moduleId => ({
+          userId,
+          moduleId,
+        }))
+      );
+
+      res.json({ success: true, message: "You are now an admin" });
+    } catch (error) {
+      console.error("Error setting up admin:", error);
+      res.status(500).json({ message: "Failed to setup admin" });
+    }
+  });
 
   return httpServer;
 }
