@@ -18,6 +18,8 @@ This is a Business Intelligence (BI) dashboard application designed for corporat
 - Built role-based access control: admins see all modules, users see only permitted modules
 - Added admin panel for managing user permissions
 - First user can self-promote to admin role
+- Database-level single-admin constraint using partial unique index (atomic race condition protection)
+- Fail-fast startup validation for database constraints
 
 ## System Architecture
 
