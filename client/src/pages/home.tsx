@@ -151,6 +151,7 @@ const allModules = [
 interface UserPermissions {
   role: string;
   isAdmin: boolean;
+  adminExists: boolean;
   modules: string[];
 }
 
@@ -205,7 +206,7 @@ export default function Home() {
     return user.email || "Usuario";
   };
 
-  const showSetupAdmin = permissions && !permissions.isAdmin && permissions.modules.length === 0;
+  const showSetupAdmin = permissions && !permissions.isAdmin && !permissions.adminExists && permissions.modules.length === 0;
 
   return (
     <div className="min-h-screen bg-background flex flex-col">

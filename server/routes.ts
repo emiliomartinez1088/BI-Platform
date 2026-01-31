@@ -46,12 +46,19 @@ export async function registerRoutes(
         .from(userRoles)
         .where(eq(userRoles.userId, userId));
       
+      const existingAdmins = await db
+        .select()
+        .from(userRoles)
+        .where(eq(userRoles.role, "admin"));
+      
       const role = userRole[0]?.role || "user";
       const isAdmin = role === "admin";
+      const adminExists = existingAdmins.length > 0;
       
       res.json({
         role,
         isAdmin,
+        adminExists,
         modules: permissions.map(p => p.moduleId),
       });
     } catch (error) {
