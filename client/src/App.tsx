@@ -9,14 +9,10 @@ import Home from "@/pages/home";
 import Landing from "@/pages/landing";
 import Admin from "@/pages/admin";
 
-// MODO DESARROLLO: Autenticación desactivada temporalmente
-// Para reactivar, cambiar DEV_MODE a false
-const DEV_MODE = true;
-
 function AuthenticatedRouter() {
   const { user, isLoading } = useAuth();
 
-  if (isLoading && !DEV_MODE) {
+  if (isLoading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="animate-pulse text-muted-foreground">Cargando...</div>
@@ -24,7 +20,7 @@ function AuthenticatedRouter() {
     );
   }
 
-  if (!user && !DEV_MODE) {
+  if (!user) {
     return <Landing />;
   }
 
@@ -33,7 +29,6 @@ function AuthenticatedRouter() {
       <Route path="/" component={Home} />
       <Route path="/home" component={Home} />
       <Route path="/admin" component={Admin} />
-      <Route path="/landing" component={Landing} />
       <Route component={NotFound} />
     </Switch>
   );
