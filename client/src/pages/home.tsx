@@ -61,7 +61,7 @@ const allModules = [
   {
     id: "ventas",
     title: "Ventas",
-    description: "Gestión de pedidos, clientes y facturación comercial",
+    description: "Clientes, facturación y estadística de ventas",
     icon: <TrendingUp className="h-5 w-5 text-white" />,
     href: "/ventas",
     accentColor: "bg-primary"
