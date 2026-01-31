@@ -18,6 +18,12 @@ const updatePermissionsSchema = z.object({
   role: z.enum(VALID_ROLES).default("user"),
 });
 
+const createUserSchema = z.object({
+  email: z.string().email(),
+  modules: z.array(z.enum(VALID_MODULES)).default([]),
+  role: z.enum(VALID_ROLES).default("user"),
+});
+
 export async function registerRoutes(
   httpServer: Server,
   app: Express
@@ -156,6 +162,75 @@ export async function registerRoutes(
     } catch (error) {
       console.error("Error updating permissions:", error);
       res.status(500).json({ message: "Failed to update permissions" });
+    }
+  });
+
+  app.post("/api/admin/users", isAuthenticated, async (req: any, res) => {
+    try {
+      const adminId = req.user.claims.sub;
+
+      const adminRole = await db
+        .select()
+        .from(userRoles)
+        .where(eq(userRoles.userId, adminId));
+      
+      if (adminRole[0]?.role !== "admin") {
+        return res.status(403).json({ message: "Forbidden" });
+      }
+
+      const parseResult = createUserSchema.safeParse(req.body);
+      if (!parseResult.success) {
+        return res.status(400).json({ 
+          message: "Invalid request body",
+          errors: parseResult.error.errors 
+        });
+      }
+
+      const { email: rawEmail, modules, role } = parseResult.data;
+      const email = rawEmail.toLowerCase().trim();
+
+      const { users } = await import("@shared/schema");
+      
+      const existingUser = await db
+        .select()
+        .from(users)
+        .where(eq(users.email, email));
+
+      if (existingUser.length > 0) {
+        return res.status(400).json({ message: "Ya existe un usuario con este correo electrónico" });
+      }
+
+      const newUserId = `pending-${Date.now()}`;
+      
+      await db.transaction(async (tx) => {
+        await tx.insert(users).values({
+          id: newUserId,
+          email,
+          firstName: null,
+          lastName: null,
+          profileImageUrl: null,
+        });
+
+        await tx.insert(userRoles).values({
+          userId: newUserId,
+          role,
+        });
+
+        if (modules.length > 0) {
+          const uniqueModules = [...new Set(modules)];
+          for (const moduleId of uniqueModules) {
+            await tx.insert(modulePermissions).values({
+              userId: newUserId,
+              moduleId,
+            });
+          }
+        }
+      });
+
+      res.json({ success: true, userId: newUserId });
+    } catch (error) {
+      console.error("Error creating user:", error);
+      res.status(500).json({ message: "Failed to create user" });
     }
   });
 

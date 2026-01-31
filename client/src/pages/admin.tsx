@@ -12,7 +12,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
-import { ArrowLeft, Save, Users, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Save, Users, ShieldCheck, UserPlus } from "lucide-react";
+import { Input } from "@/components/ui/input";
 import logoNumaris from "@assets/logo-numaris_1769724061569.png";
 
 const allModules = [
@@ -38,6 +39,164 @@ interface UserWithPermissions {
   role: string;
   isActive: boolean;
   modules: string[];
+}
+
+function CreateUserDialog({ onSuccess }: { onSuccess: () => void }) {
+  const [email, setEmail] = useState("");
+  const [selectedModules, setSelectedModules] = useState<string[]>([]);
+  const [selectedRole, setSelectedRole] = useState("user");
+  const [open, setOpen] = useState(false);
+  const { toast } = useToast();
+
+  const createMutation = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("POST", "/api/admin/users", {
+        email,
+        modules: selectedModules,
+        role: selectedRole,
+      });
+      if (!res.ok) {
+        const error = await res.json();
+        throw new Error(error.message || "Error al crear usuario");
+      }
+      return res.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Usuario creado",
+        description: `El usuario ${email} ha sido agregado exitosamente.`,
+      });
+      setOpen(false);
+      setEmail("");
+      setSelectedModules([]);
+      setSelectedRole("user");
+      onSuccess();
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const toggleModule = (moduleId: string) => {
+    setSelectedModules(prev => 
+      prev.includes(moduleId)
+        ? prev.filter(m => m !== moduleId)
+        : [...prev, moduleId]
+    );
+  };
+
+  const selectAll = () => {
+    setSelectedModules(allModules.map(m => m.id));
+  };
+
+  const deselectAll = () => {
+    setSelectedModules([]);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button data-testid="button-add-user">
+          <UserPlus className="h-4 w-4 mr-2" />
+          Agregar usuario
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle>Agregar nuevo usuario</DialogTitle>
+          <DialogDescription>
+            Crea un usuario con su correo electrónico y asigna sus permisos.
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-6 py-4">
+          <div className="space-y-2">
+            <label className="text-sm font-medium">Correo electrónico</label>
+            <Input
+              type="email"
+              placeholder="usuario@ejemplo.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              data-testid="input-user-email"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <label className="text-sm font-medium">Rol</label>
+            <Select value={selectedRole} onValueChange={setSelectedRole}>
+              <SelectTrigger data-testid="select-new-user-role">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="user">Usuario</SelectItem>
+                <SelectItem value="admin">Administrador</SelectItem>
+              </SelectContent>
+            </Select>
+            {selectedRole === "admin" && (
+              <p className="text-xs text-muted-foreground">
+                Los administradores tienen acceso a todos los módulos.
+              </p>
+            )}
+          </div>
+
+          {selectedRole !== "admin" && (
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <label className="text-sm font-medium">Módulos permitidos</label>
+                <div className="flex gap-2">
+                  <Button variant="ghost" size="sm" onClick={selectAll} className="text-xs h-7">
+                    Todos
+                  </Button>
+                  <Button variant="ghost" size="sm" onClick={deselectAll} className="text-xs h-7">
+                    Ninguno
+                  </Button>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-2 max-h-48 overflow-y-auto">
+                {allModules.map((module) => (
+                  <label
+                    key={module.id}
+                    className="flex items-center gap-2 p-2 rounded-md hover:bg-muted cursor-pointer"
+                  >
+                    <Checkbox
+                      checked={selectedModules.includes(module.id)}
+                      onCheckedChange={() => toggleModule(module.id)}
+                      data-testid={`checkbox-new-module-${module.id}`}
+                    />
+                    <span className="text-sm">{module.name}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        <DialogFooter>
+          <Button variant="outline" onClick={() => setOpen(false)}>
+            Cancelar
+          </Button>
+          <Button 
+            onClick={() => createMutation.mutate()} 
+            disabled={createMutation.isPending || !email}
+            data-testid="button-create-user"
+          >
+            {createMutation.isPending ? (
+              "Creando..."
+            ) : (
+              <>
+                <UserPlus className="h-4 w-4 mr-2" />
+                Crear usuario
+              </>
+            )}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
 }
 
 function UserEditDialog({ user, onSave }: { user: UserWithPermissions; onSave: () => void }) {
@@ -273,13 +432,16 @@ export default function Admin() {
 
       <main className="flex-1">
         <div className="max-w-6xl mx-auto px-6 lg:px-8 py-8 lg:py-12">
-          <div className="mb-8">
-            <h1 className="text-2xl lg:text-3xl font-semibold tracking-tight mb-2" data-testid="text-admin-title">
-              Administración de Usuarios
-            </h1>
-            <p className="text-muted-foreground">
-              Gestiona los permisos y roles de cada usuario del sistema.
-            </p>
+          <div className="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <h1 className="text-2xl lg:text-3xl font-semibold tracking-tight mb-2" data-testid="text-admin-title">
+                Administración de Usuarios
+              </h1>
+              <p className="text-muted-foreground">
+                Gestiona los permisos y roles de cada usuario del sistema.
+              </p>
+            </div>
+            <CreateUserDialog onSuccess={() => refetch()} />
           </div>
 
           {isLoading ? (

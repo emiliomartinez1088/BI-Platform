@@ -20,6 +20,12 @@ This is a Business Intelligence (BI) dashboard application designed for corporat
 - First user can self-promote to admin role
 - Database-level single-admin constraint using partial unique index (atomic race condition protection)
 - Fail-fast startup validation for database constraints
+- **Add user by email feature**: Admins can pre-create users with permissions before they log in
+  - Creates "pending" user with id prefix `pending-`
+  - When user logs in with matching email, permissions are automatically transferred
+  - Uses atomic transactions for data integrity
+  - Email uniqueness enforced via database index on LOWER(email)
+  - Handles edge cases: multiple pending users, module deduplication
 
 ## System Architecture
 

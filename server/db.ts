@@ -20,6 +20,13 @@ export async function ensureDbConstraints() {
       ON user_roles (role) 
       WHERE role = 'admin'
     `);
+    
+    await db.execute(sql`
+      CREATE UNIQUE INDEX IF NOT EXISTS users_email_unique_idx 
+      ON users (LOWER(email)) 
+      WHERE email IS NOT NULL
+    `);
+    
     console.log("Database constraints verified successfully");
   } catch (error) {
     console.error("CRITICAL: Failed to create database constraints:", error);
