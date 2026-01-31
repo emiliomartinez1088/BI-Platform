@@ -25,6 +25,27 @@ export const userRoles = pgTable("user_roles", {
   index("user_roles_role_idx").on(table.role),
 ]);
 
+export const dashboards = pgTable("dashboards", {
+  id: varchar("id").primaryKey(),
+  moduleId: varchar("module_id").notNull(),
+  name: varchar("name").notNull(),
+  description: varchar("description"),
+  icon: varchar("icon"),
+  order: varchar("display_order").default("0"),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => [
+  index("dashboards_module_idx").on(table.moduleId),
+]);
+
+export const dashboardPermissions = pgTable("dashboard_permissions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull(),
+  dashboardId: varchar("dashboard_id").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => [
+  uniqueIndex("dashboard_permissions_user_dashboard_idx").on(table.userId, table.dashboardId),
+]);
+
 export const insertModulePermissionSchema = createInsertSchema(modulePermissions).omit({
   id: true,
   createdAt: true,
@@ -36,7 +57,20 @@ export const insertUserRoleSchema = createInsertSchema(userRoles).omit({
   updatedAt: true,
 });
 
+export const insertDashboardSchema = createInsertSchema(dashboards).omit({
+  createdAt: true,
+});
+
+export const insertDashboardPermissionSchema = createInsertSchema(dashboardPermissions).omit({
+  id: true,
+  createdAt: true,
+});
+
 export type InsertModulePermission = z.infer<typeof insertModulePermissionSchema>;
 export type ModulePermission = typeof modulePermissions.$inferSelect;
 export type InsertUserRole = z.infer<typeof insertUserRoleSchema>;
 export type UserRole = typeof userRoles.$inferSelect;
+export type Dashboard = typeof dashboards.$inferSelect;
+export type InsertDashboard = z.infer<typeof insertDashboardSchema>;
+export type DashboardPermission = typeof dashboardPermissions.$inferSelect;
+export type InsertDashboardPermission = z.infer<typeof insertDashboardPermissionSchema>;
