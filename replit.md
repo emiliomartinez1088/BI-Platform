@@ -26,6 +26,12 @@ This is a Business Intelligence (BI) dashboard application designed for corporat
   - Uses atomic transactions for data integrity
   - Email uniqueness enforced via database index on LOWER(email)
   - Handles edge cases: multiple pending users, module deduplication
+- **Hierarchical dashboard permissions** (January 2026):
+  - Each module can have multiple dashboards (e.g., Ventas has "Estadística de Ventas" and "Revenue")
+  - Dashboard permissions are separate from module permissions
+  - Users need module access to see it in home, then dashboard access within module
+  - Admin panel shows collapsible modules with nested dashboard checkboxes
+  - Database tables: `dashboards` and `dashboard_permissions`
 
 ## System Architecture
 

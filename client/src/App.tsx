@@ -8,6 +8,7 @@ import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
 import Landing from "@/pages/landing";
 import Admin from "@/pages/admin";
+import ModulePage from "@/pages/module";
 
 function AuthenticatedRouter() {
   const { user, isLoading } = useAuth();
@@ -29,6 +30,7 @@ function AuthenticatedRouter() {
       <Route path="/" component={Home} />
       <Route path="/home" component={Home} />
       <Route path="/admin" component={Admin} />
+      <Route path="/:moduleId" component={ModulePage} />
       <Route component={NotFound} />
     </Switch>
   );

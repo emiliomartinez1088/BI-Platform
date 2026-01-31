@@ -2,8 +2,8 @@ import type { Express } from "express";
 import type { Server } from "http";
 import { setupAuth, registerAuthRoutes, isAuthenticated } from "./replit_integrations/auth";
 import { db, ensureDbConstraints } from "./db";
-import { modulePermissions, userRoles } from "@shared/schema";
-import { eq } from "drizzle-orm";
+import { modulePermissions, userRoles, dashboards, dashboardPermissions } from "@shared/schema";
+import { eq, and } from "drizzle-orm";
 import { z } from "zod";
 
 const VALID_MODULES = [
@@ -284,6 +284,160 @@ export async function registerRoutes(
     } catch (error) {
       console.error("Error setting up admin:", error);
       res.status(500).json({ message: "Failed to setup admin" });
+    }
+  });
+
+  app.get("/api/modules/:moduleId/dashboards", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { moduleId } = req.params;
+
+      const userRole = await db
+        .select()
+        .from(userRoles)
+        .where(eq(userRoles.userId, userId));
+      
+      const isAdmin = userRole[0]?.role === "admin";
+
+      const moduleDashboards = await db
+        .select()
+        .from(dashboards)
+        .where(eq(dashboards.moduleId, moduleId));
+
+      if (isAdmin) {
+        return res.json(moduleDashboards);
+      }
+
+      const userDashboardPerms = await db
+        .select()
+        .from(dashboardPermissions)
+        .where(eq(dashboardPermissions.userId, userId));
+
+      const permittedDashboardIds = new Set(userDashboardPerms.map(p => p.dashboardId));
+      const accessibleDashboards = moduleDashboards.filter(d => permittedDashboardIds.has(d.id));
+
+      res.json(accessibleDashboards);
+    } catch (error) {
+      console.error("Error fetching dashboards:", error);
+      res.status(500).json({ message: "Failed to fetch dashboards" });
+    }
+  });
+
+  app.get("/api/user/dashboard-permissions", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+
+      const userRole = await db
+        .select()
+        .from(userRoles)
+        .where(eq(userRoles.userId, userId));
+      
+      const isAdmin = userRole[0]?.role === "admin";
+
+      if (isAdmin) {
+        const allDashboards = await db.select().from(dashboards);
+        return res.json({
+          isAdmin: true,
+          dashboards: allDashboards.map(d => d.id),
+        });
+      }
+
+      const permissions = await db
+        .select()
+        .from(dashboardPermissions)
+        .where(eq(dashboardPermissions.userId, userId));
+
+      res.json({
+        isAdmin: false,
+        dashboards: permissions.map(p => p.dashboardId),
+      });
+    } catch (error) {
+      console.error("Error fetching dashboard permissions:", error);
+      res.status(500).json({ message: "Failed to fetch dashboard permissions" });
+    }
+  });
+
+  app.get("/api/admin/dashboards", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const userRole = await db
+        .select()
+        .from(userRoles)
+        .where(eq(userRoles.userId, userId));
+      
+      if (userRole[0]?.role !== "admin") {
+        return res.status(403).json({ message: "Forbidden" });
+      }
+
+      const allDashboards = await db.select().from(dashboards);
+      res.json(allDashboards);
+    } catch (error) {
+      console.error("Error fetching dashboards:", error);
+      res.status(500).json({ message: "Failed to fetch dashboards" });
+    }
+  });
+
+  app.get("/api/admin/users/:userId/dashboard-permissions", isAuthenticated, async (req: any, res) => {
+    try {
+      const adminId = req.user.claims.sub;
+      const { userId } = req.params;
+
+      const adminRole = await db
+        .select()
+        .from(userRoles)
+        .where(eq(userRoles.userId, adminId));
+      
+      if (adminRole[0]?.role !== "admin") {
+        return res.status(403).json({ message: "Forbidden" });
+      }
+
+      const permissions = await db
+        .select()
+        .from(dashboardPermissions)
+        .where(eq(dashboardPermissions.userId, userId));
+
+      res.json(permissions.map(p => p.dashboardId));
+    } catch (error) {
+      console.error("Error fetching user dashboard permissions:", error);
+      res.status(500).json({ message: "Failed to fetch dashboard permissions" });
+    }
+  });
+
+  app.post("/api/admin/users/:userId/dashboard-permissions", isAuthenticated, async (req: any, res) => {
+    try {
+      const adminId = req.user.claims.sub;
+      const { userId } = req.params;
+      const { dashboardIds } = req.body;
+
+      if (!Array.isArray(dashboardIds)) {
+        return res.status(400).json({ message: "dashboardIds must be an array" });
+      }
+
+      const adminRole = await db
+        .select()
+        .from(userRoles)
+        .where(eq(userRoles.userId, adminId));
+      
+      if (adminRole[0]?.role !== "admin") {
+        return res.status(403).json({ message: "Forbidden" });
+      }
+
+      await db.transaction(async (tx) => {
+        await tx.delete(dashboardPermissions).where(eq(dashboardPermissions.userId, userId));
+
+        const uniqueDashboards = [...new Set(dashboardIds as string[])];
+        for (const dashboardId of uniqueDashboards) {
+          await tx.insert(dashboardPermissions).values({
+            userId,
+            dashboardId,
+          });
+        }
+      });
+
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error updating dashboard permissions:", error);
+      res.status(500).json({ message: "Failed to update dashboard permissions" });
     }
   });
 

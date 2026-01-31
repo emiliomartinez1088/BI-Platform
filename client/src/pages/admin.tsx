@@ -12,9 +12,19 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
-import { ArrowLeft, Save, Users, ShieldCheck, UserPlus } from "lucide-react";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { ArrowLeft, Save, Users, ShieldCheck, UserPlus, ChevronDown, ChevronRight } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import logoNumaris from "@assets/logo-numaris_1769724061569.png";
+
+interface Dashboard {
+  id: string;
+  moduleId: string;
+  name: string;
+  description: string | null;
+  icon: string | null;
+  order: string | null;
+}
 
 const allModules = [
   { id: "ventas", name: "Ventas" },
@@ -199,24 +209,52 @@ function CreateUserDialog({ onSuccess }: { onSuccess: () => void }) {
   );
 }
 
-function UserEditDialog({ user, onSave }: { user: UserWithPermissions; onSave: () => void }) {
+function UserEditDialog({ user, allDashboards, onSave }: { user: UserWithPermissions; allDashboards: Dashboard[]; onSave: () => void }) {
   const [selectedModules, setSelectedModules] = useState<string[]>(user.modules);
+  const [selectedDashboards, setSelectedDashboards] = useState<string[]>([]);
   const [selectedRole, setSelectedRole] = useState(user.role);
+  const [expandedModules, setExpandedModules] = useState<Set<string>>(new Set());
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
+
+  const { data: userDashboardPerms, refetch: refetchDashboardPerms } = useQuery<string[]>({
+    queryKey: ["/api/admin/users", user.id, "dashboard-permissions"],
+    queryFn: async () => {
+      const res = await fetch(`/api/admin/users/${user.id}/dashboard-permissions`, {
+        credentials: "include",
+      });
+      if (!res.ok) return [];
+      return res.json();
+    },
+    enabled: open,
+  });
 
   useEffect(() => {
     setSelectedModules(user.modules);
     setSelectedRole(user.role);
   }, [user]);
 
+  useEffect(() => {
+    if (userDashboardPerms) {
+      setSelectedDashboards(userDashboardPerms);
+    }
+  }, [userDashboardPerms]);
+
+  const dashboardsByModule = allDashboards.reduce((acc, d) => {
+    if (!acc[d.moduleId]) acc[d.moduleId] = [];
+    acc[d.moduleId].push(d);
+    return acc;
+  }, {} as Record<string, Dashboard[]>);
+
   const updateMutation = useMutation({
     mutationFn: async () => {
-      const res = await apiRequest("POST", `/api/admin/users/${user.id}/permissions`, {
+      await apiRequest("POST", `/api/admin/users/${user.id}/permissions`, {
         modules: selectedModules,
         role: selectedRole,
       });
-      return res.json();
+      await apiRequest("POST", `/api/admin/users/${user.id}/dashboard-permissions`, {
+        dashboardIds: selectedDashboards,
+      });
     },
     onSuccess: () => {
       toast({
@@ -236,19 +274,48 @@ function UserEditDialog({ user, onSave }: { user: UserWithPermissions; onSave: (
   });
 
   const toggleModule = (moduleId: string) => {
-    setSelectedModules(prev => 
-      prev.includes(moduleId)
+    setSelectedModules(prev => {
+      const newModules = prev.includes(moduleId)
         ? prev.filter(m => m !== moduleId)
-        : [...prev, moduleId]
+        : [...prev, moduleId];
+      
+      if (!newModules.includes(moduleId)) {
+        const moduleDashboardIds = (dashboardsByModule[moduleId] || []).map(d => d.id);
+        setSelectedDashboards(sd => sd.filter(id => !moduleDashboardIds.includes(id)));
+      }
+      
+      return newModules;
+    });
+  };
+
+  const toggleDashboard = (dashboardId: string) => {
+    setSelectedDashboards(prev => 
+      prev.includes(dashboardId)
+        ? prev.filter(d => d !== dashboardId)
+        : [...prev, dashboardId]
     );
+  };
+
+  const toggleExpandModule = (moduleId: string) => {
+    setExpandedModules(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(moduleId)) {
+        newSet.delete(moduleId);
+      } else {
+        newSet.add(moduleId);
+      }
+      return newSet;
+    });
   };
 
   const selectAll = () => {
     setSelectedModules(allModules.map(m => m.id));
+    setSelectedDashboards(allDashboards.map(d => d.id));
   };
 
   const deselectAll = () => {
     setSelectedModules([]);
+    setSelectedDashboards([]);
   };
 
   const getUserName = () => {
@@ -265,17 +332,20 @@ function UserEditDialog({ user, onSave }: { user: UserWithPermissions; onSave: (
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={(isOpen) => {
+      setOpen(isOpen);
+      if (isOpen) refetchDashboardPerms();
+    }}>
       <DialogTrigger asChild>
         <Button variant="outline" size="sm" data-testid={`button-edit-user-${user.id}`}>
           Editar permisos
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-md">
+      <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Editar permisos</DialogTitle>
           <DialogDescription>
-            Configura el rol y los módulos accesibles para {getUserName()}
+            Configura el rol, módulos y dashboards para {getUserName()}
           </DialogDescription>
         </DialogHeader>
 
@@ -306,7 +376,7 @@ function UserEditDialog({ user, onSave }: { user: UserWithPermissions; onSave: (
             </Select>
             {selectedRole === "admin" && (
               <p className="text-xs text-muted-foreground">
-                Los administradores tienen acceso a todos los módulos y pueden gestionar usuarios.
+                Los administradores tienen acceso a todos los módulos y dashboards.
               </p>
             )}
           </div>
@@ -314,7 +384,7 @@ function UserEditDialog({ user, onSave }: { user: UserWithPermissions; onSave: (
           {selectedRole !== "admin" && (
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <label className="text-sm font-medium">Módulos permitidos</label>
+                <label className="text-sm font-medium">Módulos y Dashboards</label>
                 <div className="flex gap-2">
                   <Button variant="ghost" size="sm" onClick={selectAll} className="text-xs h-7">
                     Todos
@@ -324,20 +394,63 @@ function UserEditDialog({ user, onSave }: { user: UserWithPermissions; onSave: (
                   </Button>
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-2 max-h-48 overflow-y-auto">
-                {allModules.map((module) => (
-                  <label
-                    key={module.id}
-                    className="flex items-center gap-2 p-2 rounded-md hover:bg-muted cursor-pointer"
-                  >
-                    <Checkbox
-                      checked={selectedModules.includes(module.id)}
-                      onCheckedChange={() => toggleModule(module.id)}
-                      data-testid={`checkbox-module-${module.id}`}
-                    />
-                    <span className="text-sm">{module.name}</span>
-                  </label>
-                ))}
+              <div className="space-y-1 max-h-64 overflow-y-auto border rounded-md p-2">
+                {allModules.map((module) => {
+                  const moduleDashboards = dashboardsByModule[module.id] || [];
+                  const hasDashboards = moduleDashboards.length > 0;
+                  const isExpanded = expandedModules.has(module.id);
+                  const isModuleSelected = selectedModules.includes(module.id);
+
+                  return (
+                    <div key={module.id} className="space-y-1">
+                      <div className="flex items-center gap-2 p-2 rounded-md hover:bg-muted">
+                        {hasDashboards ? (
+                          <button
+                            type="button"
+                            onClick={() => toggleExpandModule(module.id)}
+                            className="p-0.5 hover:bg-muted-foreground/10 rounded"
+                          >
+                            {isExpanded ? (
+                              <ChevronDown className="h-4 w-4 text-muted-foreground" />
+                            ) : (
+                              <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                            )}
+                          </button>
+                        ) : (
+                          <div className="w-5" />
+                        )}
+                        <Checkbox
+                          checked={isModuleSelected}
+                          onCheckedChange={() => toggleModule(module.id)}
+                          data-testid={`checkbox-module-${module.id}`}
+                        />
+                        <span className="text-sm font-medium">{module.name}</span>
+                        {hasDashboards && (
+                          <Badge variant="outline" className="text-xs ml-auto">
+                            {moduleDashboards.length} dashboard{moduleDashboards.length > 1 ? 's' : ''}
+                          </Badge>
+                        )}
+                      </div>
+                      {hasDashboards && isExpanded && isModuleSelected && (
+                        <div className="ml-9 space-y-1 border-l-2 border-muted pl-3">
+                          {moduleDashboards.map((dashboard) => (
+                            <label
+                              key={dashboard.id}
+                              className="flex items-center gap-2 p-2 rounded-md hover:bg-muted cursor-pointer"
+                            >
+                              <Checkbox
+                                checked={selectedDashboards.includes(dashboard.id)}
+                                onCheckedChange={() => toggleDashboard(dashboard.id)}
+                                data-testid={`checkbox-dashboard-${dashboard.id}`}
+                              />
+                              <span className="text-sm">{dashboard.name}</span>
+                            </label>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             </div>
           )}
@@ -378,6 +491,11 @@ export default function Admin() {
 
   const { data: users, isLoading: usersLoading, refetch } = useQuery<UserWithPermissions[]>({
     queryKey: ["/api/admin/users"],
+    enabled: !!user && permissions?.isAdmin,
+  });
+
+  const { data: allDashboards = [] } = useQuery<Dashboard[]>({
+    queryKey: ["/api/admin/dashboards"],
     enabled: !!user && permissions?.isAdmin,
   });
 
@@ -509,7 +627,7 @@ export default function Admin() {
                           )}
                         </div>
 
-                        <UserEditDialog user={u} onSave={() => refetch()} />
+                        <UserEditDialog user={u} allDashboards={allDashboards} onSave={() => refetch()} />
                       </div>
                     </CardContent>
                   </Card>
