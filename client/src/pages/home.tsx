@@ -5,8 +5,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/hooks/use-auth";
-import { useQuery, useMutation } from "@tanstack/react-query";
-import { queryClient, apiRequest } from "@/lib/queryClient";
+import { useQuery } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { 
   TrendingUp, 
@@ -151,7 +150,6 @@ const allModules = [
 interface UserPermissions {
   role: string;
   isAdmin: boolean;
-  adminExists: boolean;
   modules: string[];
 }
 
@@ -162,27 +160,6 @@ export default function Home() {
   const { data: permissions, isLoading: permissionsLoading } = useQuery<UserPermissions>({
     queryKey: ["/api/user/permissions"],
     enabled: !!user,
-  });
-
-  const setupAdminMutation = useMutation({
-    mutationFn: async () => {
-      const res = await apiRequest("POST", "/api/admin/setup-first-admin");
-      return res.json();
-    },
-    onSuccess: () => {
-      toast({
-        title: "Configuración completada",
-        description: "Ahora eres administrador con acceso a todos los módulos.",
-      });
-      queryClient.invalidateQueries({ queryKey: ["/api/user/permissions"] });
-    },
-    onError: (error: Error) => {
-      toast({
-        title: "Error",
-        description: error.message,
-        variant: "destructive",
-      });
-    },
   });
 
   const isLoading = authLoading || permissionsLoading;
@@ -205,8 +182,6 @@ export default function Home() {
     }
     return user.email || "Usuario";
   };
-
-  const showSetupAdmin = permissions && !permissions.isAdmin && !permissions.adminExists && permissions.modules.length === 0;
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -288,25 +263,6 @@ export default function Home() {
                 </Card>
               ))}
             </div>
-          ) : showSetupAdmin ? (
-            <Card className="max-w-md mx-auto">
-              <CardHeader className="text-center space-y-4">
-                <div className="mx-auto h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center">
-                  <ShieldCheck className="h-6 w-6 text-primary" />
-                </div>
-                <CardTitle>Configuración Inicial</CardTitle>
-                <CardDescription>
-                  Eres el primer usuario. Haz clic para configurarte como administrador y obtener acceso a todos los módulos.
-                </CardDescription>
-                <Button 
-                  onClick={() => setupAdminMutation.mutate()}
-                  disabled={setupAdminMutation.isPending}
-                  data-testid="button-setup-admin"
-                >
-                  {setupAdminMutation.isPending ? "Configurando..." : "Configurar como Administrador"}
-                </Button>
-              </CardHeader>
-            </Card>
           ) : visibleModules.length === 0 ? (
             <Card className="max-w-md mx-auto">
               <CardHeader className="text-center space-y-4">

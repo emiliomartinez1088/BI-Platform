@@ -32,6 +32,10 @@ This is a Business Intelligence (BI) dashboard application designed for corporat
   - Users need module access to see it in home, then dashboard access within module
   - Admin panel shows collapsible modules with nested dashboard checkboxes
   - Database tables: `dashboards` and `dashboard_permissions`
+- **Removed self-service admin setup** (February 2026):
+  - The "Configurar como Administrador" feature was removed
+  - Only manual database assignment of admin role is supported
+  - Users without permissions see "Sin acceso a módulos" message
 
 ## System Architecture
 

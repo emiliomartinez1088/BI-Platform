@@ -46,19 +46,12 @@ export async function registerRoutes(
         .from(userRoles)
         .where(eq(userRoles.userId, userId));
       
-      const existingAdmins = await db
-        .select()
-        .from(userRoles)
-        .where(eq(userRoles.role, "admin"));
-      
       const role = userRole[0]?.role || "user";
       const isAdmin = role === "admin";
-      const adminExists = existingAdmins.length > 0;
       
       res.json({
         role,
         isAdmin,
-        adminExists,
         modules: permissions.map(p => p.moduleId),
       });
     } catch (error) {
@@ -238,59 +231,6 @@ export async function registerRoutes(
     } catch (error) {
       console.error("Error creating user:", error);
       res.status(500).json({ message: "Failed to create user" });
-    }
-  });
-
-  app.post("/api/admin/setup-first-admin", isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.claims.sub;
-      
-      const existingAdmins = await db
-        .select()
-        .from(userRoles)
-        .where(eq(userRoles.role, "admin"));
-
-      if (existingAdmins.length > 0) {
-        return res.status(400).json({ message: "Admin already exists" });
-      }
-
-      const existingUserRole = await db
-        .select()
-        .from(userRoles)
-        .where(eq(userRoles.userId, userId));
-
-      try {
-        if (existingUserRole.length > 0) {
-          await db
-            .update(userRoles)
-            .set({ role: "admin", updatedAt: new Date() })
-            .where(eq(userRoles.userId, userId));
-        } else {
-          await db.insert(userRoles).values({
-            userId,
-            role: "admin",
-          });
-        }
-      } catch (dbError: any) {
-        if (dbError.code === '23505') {
-          return res.status(400).json({ message: "Admin already exists" });
-        }
-        throw dbError;
-      }
-
-      await db.delete(modulePermissions).where(eq(modulePermissions.userId, userId));
-
-      await db.insert(modulePermissions).values(
-        VALID_MODULES.map(moduleId => ({
-          userId,
-          moduleId,
-        }))
-      );
-
-      res.json({ success: true, message: "You are now an admin" });
-    } catch (error) {
-      console.error("Error setting up admin:", error);
-      res.status(500).json({ message: "Failed to setup admin" });
     }
   });
 
