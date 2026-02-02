@@ -13,7 +13,18 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { ArrowLeft, Save, Users, ShieldCheck, UserPlus, ChevronDown, ChevronRight } from "lucide-react";
+import { ArrowLeft, Save, Users, ShieldCheck, UserPlus, ChevronDown, ChevronRight, Trash2 } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
 import logoNumaris from "@assets/logo-numaris_1769724061569.png";
 
@@ -480,6 +491,87 @@ function UserEditDialog({ user, allDashboards, onSave }: { user: UserWithPermiss
   );
 }
 
+function DeleteUserDialog({ user, currentUserId, onSuccess }: { 
+  user: UserWithPermissions; 
+  currentUserId: string;
+  onSuccess: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const { toast } = useToast();
+
+  const isSelf = user.id === currentUserId;
+
+  const deleteMutation = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("DELETE", `/api/admin/users/${user.id}`);
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.message || "Error al eliminar usuario");
+      }
+      return res.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Usuario eliminado",
+        description: `${user.email} ha sido eliminado del sistema.`,
+      });
+      setOpen(false);
+      onSuccess();
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const userName = user.firstName || user.lastName 
+    ? `${user.firstName || ""} ${user.lastName || ""}`.trim()
+    : user.email || "Usuario";
+
+  return (
+    <AlertDialog open={open} onOpenChange={setOpen}>
+      <AlertDialogTrigger asChild>
+        <Button 
+          variant="ghost" 
+          size="icon"
+          disabled={isSelf}
+          className="text-muted-foreground hover:text-destructive"
+          data-testid={`button-delete-user-${user.id}`}
+          title={isSelf ? "No puedes eliminarte a ti mismo" : "Eliminar usuario"}
+        >
+          <Trash2 className="h-4 w-4" />
+        </Button>
+      </AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>¿Eliminar usuario?</AlertDialogTitle>
+          <AlertDialogDescription>
+            Esta acción eliminará permanentemente a <strong>{userName}</strong> ({user.email}) 
+            del sistema, incluyendo todos sus permisos. Esta acción no se puede deshacer.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Cancelar</AlertDialogCancel>
+          <AlertDialogAction
+            onClick={(e) => {
+              e.preventDefault();
+              deleteMutation.mutate();
+            }}
+            disabled={deleteMutation.isPending}
+            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            data-testid="button-confirm-delete-user"
+          >
+            {deleteMutation.isPending ? "Eliminando..." : "Eliminar"}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}
+
 export default function Admin() {
   const { user, isLoading: authLoading } = useAuth();
   const { toast } = useToast();
@@ -627,7 +719,10 @@ export default function Admin() {
                           )}
                         </div>
 
-                        <UserEditDialog user={u} allDashboards={allDashboards} onSave={() => refetch()} />
+                        <div className="flex items-center gap-1">
+                          <UserEditDialog user={u} allDashboards={allDashboards} onSave={() => refetch()} />
+                          <DeleteUserDialog user={u} currentUserId={user?.id || ""} onSuccess={() => refetch()} />
+                        </div>
                       </div>
                     </CardContent>
                   </Card>

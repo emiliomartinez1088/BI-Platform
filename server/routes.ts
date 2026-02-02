@@ -234,6 +234,54 @@ export async function registerRoutes(
     }
   });
 
+  app.delete("/api/admin/users/:userId", isAuthenticated, async (req: any, res) => {
+    try {
+      const adminId = req.user.claims.sub;
+      const { userId } = req.params;
+
+      const adminRole = await db
+        .select()
+        .from(userRoles)
+        .where(eq(userRoles.userId, adminId));
+      
+      if (adminRole[0]?.role !== "admin") {
+        return res.status(403).json({ message: "Forbidden" });
+      }
+
+      if (adminId === userId) {
+        return res.status(400).json({ message: "No puedes eliminarte a ti mismo" });
+      }
+
+      const targetUserRole = await db
+        .select()
+        .from(userRoles)
+        .where(eq(userRoles.userId, userId));
+
+      if (targetUserRole[0]?.role === "admin") {
+        const allAdmins = await db
+          .select()
+          .from(userRoles)
+          .where(eq(userRoles.role, "admin"));
+        
+        if (allAdmins.length <= 1) {
+          return res.status(400).json({ message: "No puedes eliminar al único administrador" });
+        }
+      }
+
+      const { users } = await import("@shared/schema");
+
+      await db.delete(dashboardPermissions).where(eq(dashboardPermissions.userId, userId));
+      await db.delete(modulePermissions).where(eq(modulePermissions.userId, userId));
+      await db.delete(userRoles).where(eq(userRoles.userId, userId));
+      await db.delete(users).where(eq(users.id, userId));
+
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting user:", error);
+      res.status(500).json({ message: "Failed to delete user" });
+    }
+  });
+
   app.get("/api/modules/:moduleId/dashboards", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
