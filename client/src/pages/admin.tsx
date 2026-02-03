@@ -13,7 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { ArrowLeft, Save, Users, ShieldCheck, UserPlus, ChevronDown, ChevronRight, Trash2, Bell, UserCheck } from "lucide-react";
+import { ArrowLeft, Save, Users, ShieldCheck, UserPlus, ChevronDown, ChevronRight, Trash2, Bell } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -52,6 +52,10 @@ interface AdminNotification {
   message: string;
   isRead: boolean;
   createdAt: string;
+  userFirstName: string | null;
+  userLastName: string | null;
+  userEmail: string | null;
+  userProfileImageUrl: string | null;
 }
 
 const allModules = [
@@ -680,12 +684,23 @@ function NotificationsDropdown() {
                 }}
                 data-testid={`notification-${notification.id}`}
               >
-                <div className={`mt-0.5 h-2 w-2 rounded-full shrink-0 ${notification.isRead ? 'bg-transparent' : 'bg-primary'}`} />
+                <div className={`mt-1 h-2 w-2 rounded-full shrink-0 ${notification.isRead ? 'bg-transparent' : 'bg-primary'}`} />
+                <Avatar className="h-8 w-8 shrink-0">
+                  <AvatarImage src={notification.userProfileImageUrl || ""} />
+                  <AvatarFallback className="bg-[#013668] text-white text-xs">
+                    {((notification.userFirstName?.[0] || "") + (notification.userLastName?.[0] || "")).toUpperCase() || 
+                     notification.userEmail?.[0]?.toUpperCase() || "U"}
+                  </AvatarFallback>
+                </Avatar>
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2">
-                    <UserCheck className="h-4 w-4 text-muted-foreground shrink-0" />
-                    <p className="text-sm font-medium truncate">{notification.message}</p>
-                  </div>
+                  <p className="text-sm font-medium truncate">
+                    {notification.userFirstName || notification.userLastName
+                      ? `${notification.userFirstName || ""} ${notification.userLastName || ""}`.trim()
+                      : notification.userEmail || "Nuevo usuario"}
+                  </p>
+                  <p className="text-xs text-muted-foreground truncate">
+                    {notification.userEmail}
+                  </p>
                   <p className="text-xs text-muted-foreground mt-1">
                     {formatDate(notification.createdAt)}
                   </p>

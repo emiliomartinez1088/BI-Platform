@@ -3,6 +3,7 @@ import type { Server } from "http";
 import { setupAuth, registerAuthRoutes, isAuthenticated } from "./replit_integrations/auth";
 import { db, ensureDbConstraints } from "./db";
 import { modulePermissions, userRoles, dashboards, dashboardPermissions, adminNotifications } from "@shared/schema";
+import { users } from "@shared/models/auth";
 import { eq, and, desc, count } from "drizzle-orm";
 import { z } from "zod";
 
@@ -296,9 +297,21 @@ export async function registerRoutes(
         return res.status(403).json({ message: "Admin access required" });
       }
 
-      const notifications = await db
-        .select()
+      const notificationsWithUser = await db
+        .select({
+          id: adminNotifications.id,
+          type: adminNotifications.type,
+          relatedUserId: adminNotifications.relatedUserId,
+          message: adminNotifications.message,
+          isRead: adminNotifications.isRead,
+          createdAt: adminNotifications.createdAt,
+          userFirstName: users.firstName,
+          userLastName: users.lastName,
+          userEmail: users.email,
+          userProfileImageUrl: users.profileImageUrl,
+        })
         .from(adminNotifications)
+        .leftJoin(users, eq(adminNotifications.relatedUserId, users.id))
         .orderBy(desc(adminNotifications.createdAt))
         .limit(50);
 
@@ -309,7 +322,7 @@ export async function registerRoutes(
 
       const unreadCount = countResult?.count ?? 0;
 
-      res.json({ notifications, unreadCount });
+      res.json({ notifications: notificationsWithUser, unreadCount });
     } catch (error) {
       console.error("Error fetching notifications:", error);
       res.status(500).json({ message: "Failed to fetch notifications" });
