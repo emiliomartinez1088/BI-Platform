@@ -10,8 +10,6 @@ import {
   ArrowRight,
   BarChart3,
   DollarSign,
-  TrendingUp,
-  Settings,
   ShoppingCart,
   Receipt,
   Package,
@@ -19,7 +17,10 @@ import {
   Users,
   Monitor,
   PieChart,
-  LayoutDashboard
+  LayoutDashboard,
+  Wrench,
+  Keyboard,
+  TrendingUp
 } from "lucide-react";
 
 interface Dashboard {
@@ -34,12 +35,12 @@ interface Dashboard {
 const moduleInfo: Record<string, { title: string; icon: ReactNode; accentColor: string }> = {
   ventas: {
     title: "Ventas",
-    icon: <TrendingUp className="h-6 w-6 text-white" />,
+    icon: <BarChart3 className="h-6 w-6 text-white" />,
     accentColor: "bg-primary"
   },
   operaciones: {
     title: "Operaciones",
-    icon: <Settings className="h-6 w-6 text-white" />,
+    icon: <Wrench className="h-6 w-6 text-white" />,
     accentColor: "bg-secondary"
   },
   compras: {
@@ -64,7 +65,7 @@ const moduleInfo: Record<string, { title: string; icon: ReactNode; accentColor: 
   },
   cmi: {
     title: "CMI",
-    icon: <BarChart3 className="h-6 w-6 text-white" />,
+    icon: <Monitor className="h-6 w-6 text-white" />,
     accentColor: "bg-primary"
   },
   marketing: {
@@ -79,7 +80,7 @@ const moduleInfo: Record<string, { title: string; icon: ReactNode; accentColor: 
   },
   sistemas: {
     title: "Sistemas",
-    icon: <Monitor className="h-6 w-6 text-white" />,
+    icon: <Keyboard className="h-6 w-6 text-white" />,
     accentColor: "bg-secondary"
   },
   bi: {
