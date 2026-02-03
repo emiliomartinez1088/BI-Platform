@@ -110,13 +110,13 @@ export default function Landing() {
           </div>
         </section>
 
-        <section className="py-16 bg-[#93bae6]">
+        <section className="py-16 bg-[#e5edf9]">
           <div className="max-w-6xl mx-auto px-6 lg:px-8">
             <div className="text-center mb-12">
-              <h2 className="text-2xl lg:text-3xl font-semibold mb-4 text-white">
+              <h2 className="text-2xl lg:text-3xl font-semibold mb-4 text-secondary">
                 Todo lo que necesitas ahora en un solo lugar
               </h2>
-              <p className="text-white/80 max-w-2xl mx-auto">
+              <p className="text-primary max-w-2xl mx-auto">
                 Accede a información de ventas, operaciones, finanzas y más con permisos personalizados por usuario.
               </p>
             </div>
