@@ -13,7 +13,15 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { ArrowLeft, Save, Users, ShieldCheck, UserPlus, ChevronDown, ChevronRight, Trash2 } from "lucide-react";
+import { ArrowLeft, Save, Users, ShieldCheck, UserPlus, ChevronDown, ChevronRight, Trash2, Bell, UserCheck } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -35,6 +43,15 @@ interface Dashboard {
   description: string | null;
   icon: string | null;
   order: string | null;
+}
+
+interface AdminNotification {
+  id: string;
+  type: string;
+  relatedUserId: string | null;
+  message: string;
+  isRead: boolean;
+  createdAt: string;
 }
 
 const allModules = [
@@ -572,6 +589,116 @@ function DeleteUserDialog({ user, currentUserId, onSuccess }: {
   );
 }
 
+function NotificationsDropdown() {
+  const { data, refetch } = useQuery<{ notifications: AdminNotification[]; unreadCount: number }>({
+    queryKey: ["/api/admin/notifications"],
+  });
+
+  const markReadMutation = useMutation({
+    mutationFn: async (notificationId: string) => {
+      const res = await apiRequest("POST", `/api/admin/notifications/${notificationId}/read`);
+      if (!res.ok) throw new Error("Failed to mark as read");
+      return res.json();
+    },
+    onSuccess: () => {
+      refetch();
+    },
+  });
+
+  const markAllReadMutation = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("POST", "/api/admin/notifications/mark-all-read");
+      if (!res.ok) throw new Error("Failed to mark all as read");
+      return res.json();
+    },
+    onSuccess: () => {
+      refetch();
+    },
+  });
+
+  const notifications = data?.notifications || [];
+  const unreadCount = data?.unreadCount || 0;
+
+  const formatDate = (dateStr: string) => {
+    const date = new Date(dateStr);
+    const now = new Date();
+    const diffMs = now.getTime() - date.getTime();
+    const diffMins = Math.floor(diffMs / 60000);
+    const diffHours = Math.floor(diffMs / 3600000);
+    const diffDays = Math.floor(diffMs / 86400000);
+
+    if (diffMins < 1) return "Ahora";
+    if (diffMins < 60) return `Hace ${diffMins} min`;
+    if (diffHours < 24) return `Hace ${diffHours}h`;
+    if (diffDays < 7) return `Hace ${diffDays}d`;
+    return date.toLocaleDateString("es-MX", { day: "numeric", month: "short" });
+  };
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" size="icon" className="relative" data-testid="button-notifications">
+          <Bell className="h-5 w-5" />
+          {unreadCount > 0 && (
+            <span className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-primary text-[10px] font-medium text-primary-foreground flex items-center justify-center">
+              {unreadCount > 9 ? "9+" : unreadCount}
+            </span>
+          )}
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-80">
+        <DropdownMenuLabel className="flex items-center justify-between">
+          <span>Notificaciones</span>
+          {unreadCount > 0 && (
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className="h-auto py-1 px-2 text-xs"
+              onClick={() => markAllReadMutation.mutate()}
+              disabled={markAllReadMutation.isPending}
+              data-testid="button-mark-all-read"
+            >
+              Marcar todas leídas
+            </Button>
+          )}
+        </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        {notifications.length === 0 ? (
+          <div className="p-4 text-center text-sm text-muted-foreground">
+            No hay notificaciones
+          </div>
+        ) : (
+          <div className="max-h-80 overflow-y-auto">
+            {notifications.slice(0, 10).map((notification) => (
+              <DropdownMenuItem 
+                key={notification.id}
+                className={`flex items-start gap-3 p-3 cursor-pointer ${!notification.isRead ? 'bg-muted/50' : ''}`}
+                onClick={() => {
+                  if (!notification.isRead) {
+                    markReadMutation.mutate(notification.id);
+                  }
+                }}
+                data-testid={`notification-${notification.id}`}
+              >
+                <div className={`mt-0.5 h-2 w-2 rounded-full shrink-0 ${notification.isRead ? 'bg-transparent' : 'bg-primary'}`} />
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2">
+                    <UserCheck className="h-4 w-4 text-muted-foreground shrink-0" />
+                    <p className="text-sm font-medium truncate">{notification.message}</p>
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {formatDate(notification.createdAt)}
+                  </p>
+                </div>
+              </DropdownMenuItem>
+            ))}
+          </div>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 export default function Admin() {
   const { user, isLoading: authLoading } = useAuth();
   const { toast } = useToast();
@@ -630,12 +757,15 @@ export default function Admin() {
                 Admin
               </Badge>
             </div>
-            <Link href="/">
-              <Button variant="outline" size="sm" data-testid="button-back-home">
-                <ArrowLeft className="h-4 w-4 mr-2" />
-                Volver
-              </Button>
-            </Link>
+            <div className="flex items-center gap-2">
+              <NotificationsDropdown />
+              <Link href="/">
+                <Button variant="outline" size="sm" data-testid="button-back-home">
+                  <ArrowLeft className="h-4 w-4 mr-2" />
+                  Volver
+                </Button>
+              </Link>
+            </div>
           </div>
         </div>
       </header>

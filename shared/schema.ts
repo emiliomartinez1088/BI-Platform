@@ -46,6 +46,18 @@ export const dashboardPermissions = pgTable("dashboard_permissions", {
   uniqueIndex("dashboard_permissions_user_dashboard_idx").on(table.userId, table.dashboardId),
 ]);
 
+export const adminNotifications = pgTable("admin_notifications", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  type: varchar("type").notNull().default("new_user"),
+  relatedUserId: varchar("related_user_id"),
+  message: varchar("message").notNull(),
+  isRead: boolean("is_read").notNull().default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => [
+  index("admin_notifications_is_read_idx").on(table.isRead),
+  index("admin_notifications_created_at_idx").on(table.createdAt),
+]);
+
 export const insertModulePermissionSchema = createInsertSchema(modulePermissions).omit({
   id: true,
   createdAt: true,
@@ -66,6 +78,11 @@ export const insertDashboardPermissionSchema = createInsertSchema(dashboardPermi
   createdAt: true,
 });
 
+export const insertAdminNotificationSchema = createInsertSchema(adminNotifications).omit({
+  id: true,
+  createdAt: true,
+});
+
 export type InsertModulePermission = z.infer<typeof insertModulePermissionSchema>;
 export type ModulePermission = typeof modulePermissions.$inferSelect;
 export type InsertUserRole = z.infer<typeof insertUserRoleSchema>;
@@ -74,3 +91,5 @@ export type Dashboard = typeof dashboards.$inferSelect;
 export type InsertDashboard = z.infer<typeof insertDashboardSchema>;
 export type DashboardPermission = typeof dashboardPermissions.$inferSelect;
 export type InsertDashboardPermission = z.infer<typeof insertDashboardPermissionSchema>;
+export type AdminNotification = typeof adminNotifications.$inferSelect;
+export type InsertAdminNotification = z.infer<typeof insertAdminNotificationSchema>;

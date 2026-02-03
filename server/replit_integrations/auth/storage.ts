@@ -1,5 +1,5 @@
 import { users, type User, type UpsertUser } from "@shared/models/auth";
-import { userRoles, modulePermissions } from "@shared/schema";
+import { userRoles, modulePermissions, adminNotifications } from "@shared/schema";
 import { db } from "../../db";
 import { eq, and, like } from "drizzle-orm";
 
@@ -19,9 +19,17 @@ class AuthStorage implements IAuthStorage {
   async upsertUser(userData: UpsertUser): Promise<User> {
     const normalizedEmail = userData.email?.toLowerCase().trim();
     
-    return await db.transaction(async (tx) => {
+    // Check if user already exists (to determine if this is a new user)
+    let isNewUser = true;
+    if (userData.id) {
+      const existingUser = await db.select().from(users).where(eq(users.id, userData.id));
+      isNewUser = existingUser.length === 0;
+    }
+    
+    const user = await db.transaction(async (tx) => {
       let pendingRoles: typeof userRoles.$inferSelect[] = [];
       let pendingPermissions: typeof modulePermissions.$inferSelect[] = [];
+      let hadPendingUser = false;
       
       // First, check for pending users with this email and collect their permissions BEFORE deleting
       if (normalizedEmail) {
@@ -38,6 +46,7 @@ class AuthStorage implements IAuthStorage {
         }
         
         if (pendingUsers.length > 0) {
+          hadPendingUser = true;
           const pendingUser = pendingUsers[pendingUsers.length - 1];
           
           // Collect roles and permissions from pending user
@@ -101,8 +110,36 @@ class AuthStorage implements IAuthStorage {
         }
       }
       
-      return user;
+      return { user, hadPendingUser };
     });
+    
+    // Create notification for new users (not previously registered and not pre-added by admin)
+    if (isNewUser && !user.hadPendingUser) {
+      // Check if notification already exists for this user to avoid duplicates
+      const existingNotification = await db
+        .select()
+        .from(adminNotifications)
+        .where(and(
+          eq(adminNotifications.type, "new_user"),
+          eq(adminNotifications.relatedUserId, user.user.id)
+        ))
+        .limit(1);
+      
+      if (existingNotification.length === 0) {
+        const userName = userData.firstName || userData.lastName 
+          ? `${userData.firstName || ""} ${userData.lastName || ""}`.trim()
+          : normalizedEmail || "Usuario desconocido";
+        
+        await db.insert(adminNotifications).values({
+          type: "new_user",
+          relatedUserId: user.user.id,
+          message: `Nuevo usuario: ${userName} (${normalizedEmail})`,
+          isRead: false,
+        });
+      }
+    }
+    
+    return user.user;
   }
 }
 

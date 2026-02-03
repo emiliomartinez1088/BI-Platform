@@ -2,8 +2,8 @@ import type { Express } from "express";
 import type { Server } from "http";
 import { setupAuth, registerAuthRoutes, isAuthenticated } from "./replit_integrations/auth";
 import { db, ensureDbConstraints } from "./db";
-import { modulePermissions, userRoles, dashboards, dashboardPermissions } from "@shared/schema";
-import { eq, and } from "drizzle-orm";
+import { modulePermissions, userRoles, dashboards, dashboardPermissions, adminNotifications } from "@shared/schema";
+import { eq, and, desc, count } from "drizzle-orm";
 import { z } from "zod";
 
 const VALID_MODULES = [
@@ -279,6 +279,91 @@ export async function registerRoutes(
     } catch (error) {
       console.error("Error deleting user:", error);
       res.status(500).json({ message: "Failed to delete user" });
+    }
+  });
+
+  // Admin notifications endpoints
+  app.get("/api/admin/notifications", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+
+      const userRole = await db
+        .select()
+        .from(userRoles)
+        .where(eq(userRoles.userId, userId));
+
+      if (userRole[0]?.role !== "admin") {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const notifications = await db
+        .select()
+        .from(adminNotifications)
+        .orderBy(desc(adminNotifications.createdAt))
+        .limit(50);
+
+      const [countResult] = await db
+        .select({ count: count() })
+        .from(adminNotifications)
+        .where(eq(adminNotifications.isRead, false));
+
+      const unreadCount = countResult?.count ?? 0;
+
+      res.json({ notifications, unreadCount });
+    } catch (error) {
+      console.error("Error fetching notifications:", error);
+      res.status(500).json({ message: "Failed to fetch notifications" });
+    }
+  });
+
+  app.post("/api/admin/notifications/:notificationId/read", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { notificationId } = req.params;
+
+      const userRole = await db
+        .select()
+        .from(userRoles)
+        .where(eq(userRoles.userId, userId));
+
+      if (userRole[0]?.role !== "admin") {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      await db
+        .update(adminNotifications)
+        .set({ isRead: true })
+        .where(eq(adminNotifications.id, notificationId));
+
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error marking notification as read:", error);
+      res.status(500).json({ message: "Failed to mark notification as read" });
+    }
+  });
+
+  app.post("/api/admin/notifications/mark-all-read", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+
+      const userRole = await db
+        .select()
+        .from(userRoles)
+        .where(eq(userRoles.userId, userId));
+
+      if (userRole[0]?.role !== "admin") {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      await db
+        .update(adminNotifications)
+        .set({ isRead: true })
+        .where(eq(adminNotifications.isRead, false));
+
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error marking all notifications as read:", error);
+      res.status(500).json({ message: "Failed to mark all notifications as read" });
     }
   });
 
