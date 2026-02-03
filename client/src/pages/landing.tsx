@@ -61,7 +61,7 @@ export default function Landing() {
                   </div>
                   <div className="flex items-center gap-2">
                     <Zap className="h-4 w-4 text-primary" />
-                    <span>Datos en tiempo real</span>
+                    <span>Datos, indicadores y análisis</span>
                   </div>
                 </div>
               </div>
