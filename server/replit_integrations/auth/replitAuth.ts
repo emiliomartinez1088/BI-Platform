@@ -52,25 +52,33 @@ function updateUserSession(
 }
 
 async function upsertUser(claims: any) {
-  console.log("=== Replit Auth Claims ===");
-  console.log("All claims:", JSON.stringify(claims, null, 2));
-  console.log("sub:", claims["sub"]);
-  console.log("email:", claims["email"]);
-  console.log("first_name:", claims["first_name"]);
-  console.log("last_name:", claims["last_name"]);
-  console.log("profile_image_url:", claims["profile_image_url"]);
-  console.log("name:", claims["name"]);
-  console.log("picture:", claims["picture"]);
-  console.log("given_name:", claims["given_name"]);
-  console.log("family_name:", claims["family_name"]);
-  console.log("=========================");
+  // Determine firstName with fallbacks: first_name -> given_name -> name (first word) -> username
+  let firstName = claims["first_name"] || claims["given_name"];
+  if (!firstName && claims["name"]) {
+    firstName = claims["name"].split(" ")[0];
+  }
+  if (!firstName && claims["username"]) {
+    firstName = claims["username"];
+  }
+  
+  // Determine lastName with fallbacks: last_name -> family_name -> name (rest)
+  let lastName = claims["last_name"] || claims["family_name"];
+  if (!lastName && claims["name"]) {
+    const parts = claims["name"].split(" ");
+    if (parts.length > 1) {
+      lastName = parts.slice(1).join(" ");
+    }
+  }
+  
+  // Profile image with fallbacks
+  const profileImageUrl = claims["profile_image_url"] || claims["picture"];
   
   await authStorage.upsertUser({
     id: claims["sub"],
     email: claims["email"],
-    firstName: claims["first_name"] || claims["given_name"] || claims["name"]?.split(" ")[0],
-    lastName: claims["last_name"] || claims["family_name"] || claims["name"]?.split(" ").slice(1).join(" "),
-    profileImageUrl: claims["profile_image_url"] || claims["picture"],
+    firstName: firstName || null,
+    lastName: lastName || null,
+    profileImageUrl: profileImageUrl || null,
   });
 }
 
