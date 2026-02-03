@@ -111,7 +111,7 @@ export default function Landing() {
           <div className="max-w-6xl mx-auto px-6 lg:px-8">
             <div className="text-center mb-12">
               <h2 className="text-2xl lg:text-3xl font-semibold mb-4">
-                Todo lo que necesitas en un solo lugar
+                Todo lo que necesitas ahora en un solo lugar
               </h2>
               <p className="text-muted-foreground max-w-2xl mx-auto">
                 Accede a información de ventas, operaciones, finanzas y más con permisos personalizados por usuario.
