@@ -292,7 +292,7 @@ export default function Home() {
       </main>
       <footer className="border-t bg-white dark:bg-card">
         <div className="max-w-6xl mx-auto px-6 lg:px-8 py-3">
-          <p className="text-xs text-muted-foreground text-center" data-testid="text-footer">© 2026 Numaris. Todos los derechos reservados.</p>
+          <p className="text-xs text-muted-foreground text-center" data-testid="text-footer">© 2026 Numaris. Cambiamos todos los días, para que el cliente no tenga que hacerlo.</p>
         </div>
       </footer>
     </div>

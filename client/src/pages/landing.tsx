@@ -168,7 +168,7 @@ export default function Landing() {
               className="h-6 w-auto opacity-70"
             />
             <p className="text-sm text-muted-foreground">
-              © 2026 Numaris. Todos los derechos reservados.
+              © 2026 Numaris. Cambiamos todos los días, para que el cliente no tenga que hacerlo.
             </p>
           </div>
         </div>
