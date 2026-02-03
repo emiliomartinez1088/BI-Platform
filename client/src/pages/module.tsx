@@ -6,6 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useQuery } from "@tanstack/react-query";
 import { 
   ArrowLeft,
+  ArrowRight,
   BarChart3,
   DollarSign,
   TrendingUp,
@@ -109,7 +110,7 @@ function DashboardCard({ dashboard, accentColor, moduleId }: DashboardCardProps)
   return (
     <Link href={`/${moduleId}/${dashboard.id}`}>
       <Card 
-        className="h-full shadow-sm border border-transparent hover-elevate cursor-pointer"
+        className="group cursor-pointer h-full shadow-sm hover:shadow-md border border-transparent hover:border-[#3274BA] transition-all duration-200"
         data-testid={`card-dashboard-${dashboard.id}`}
       >
         <CardHeader className="p-6 space-y-4">
@@ -117,7 +118,10 @@ function DashboardCard({ dashboard, accentColor, moduleId }: DashboardCardProps)
             {icon}
           </div>
           <div className="space-y-2">
-            <CardTitle className="text-base font-semibold tracking-tight">{dashboard.name}</CardTitle>
+            <div className="flex items-center justify-between gap-2">
+              <CardTitle className="text-base font-semibold tracking-tight">{dashboard.name}</CardTitle>
+              <ArrowRight className="h-4 w-4 text-muted-foreground opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200" />
+            </div>
             {dashboard.description && (
               <CardDescription className="text-sm leading-relaxed">
                 {dashboard.description}
