@@ -6,7 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useQuery } from "@tanstack/react-query";
 import { AppHeader } from "@/components/app-header";
-import { ArrowLeft, LayoutDashboard, DollarSign, Package, Calendar, TrendingUp, Target } from "lucide-react";
+import { ArrowLeft, LayoutDashboard, DollarSign, Package, Calendar, TrendingUp, Target, Building2, Briefcase, HeadphonesIcon } from "lucide-react";
 
 interface Dashboard {
   id: string;
@@ -39,6 +39,13 @@ function formatNumber(value: number): string {
 }
 
 type PeriodType = "this_month" | "last_month" | "this_year";
+type DashboardPage = "numaris" | "nuevos-negocios" | "postventa";
+
+const dashboardPages = [
+  { id: "numaris" as DashboardPage, name: "Numaris", icon: Building2 },
+  { id: "nuevos-negocios" as DashboardPage, name: "Nuevos Negocios", icon: Briefcase },
+  { id: "postventa" as DashboardPage, name: "Postventa", icon: HeadphonesIcon },
+];
 
 function getDateRange(period: PeriodType): { startDate?: string; endDate?: string } {
   const now = new Date();
@@ -77,6 +84,7 @@ function getDateRange(period: PeriodType): { startDate?: string; endDate?: strin
 
 function RevenueSetupDashboard() {
   const [period, setPeriod] = useState<PeriodType>("this_month");
+  const [activePage, setActivePage] = useState<DashboardPage>("numaris");
   const dateRange = getDateRange(period);
 
   const queryParams = new URLSearchParams();
@@ -94,102 +102,174 @@ function RevenueSetupDashboard() {
     },
   });
 
-  return (
-    <div className="space-y-6">
-      <div className="flex items-center gap-3">
-        <Calendar className="h-5 w-5 text-muted-foreground" />
-        <Select value={period} onValueChange={(value) => setPeriod(value as PeriodType)}>
-          <SelectTrigger className="w-48" data-testid="select-period">
-            <SelectValue placeholder="Selecciona periodo" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="this_month" data-testid="option-this-month">Este mes</SelectItem>
-            <SelectItem value="last_month" data-testid="option-last-month">Mes pasado</SelectItem>
-            <SelectItem value="this_year" data-testid="option-this-year">Este año</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
+  const renderPageContent = () => {
+    switch (activePage) {
+      case "numaris":
+        return (
+          <div className="space-y-6">
+            <div className="flex items-center gap-3">
+              <Calendar className="h-5 w-5 text-muted-foreground" />
+              <Select value={period} onValueChange={(value) => setPeriod(value as PeriodType)}>
+                <SelectTrigger className="w-48" data-testid="select-period">
+                  <SelectValue placeholder="Selecciona periodo" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="this_month" data-testid="option-this-month">Este mes</SelectItem>
+                  <SelectItem value="last_month" data-testid="option-last-month">Mes pasado</SelectItem>
+                  <SelectItem value="this_year" data-testid="option-this-year">Este año</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
 
-      {isLoading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <Card>
-            <CardContent className="p-6">
-              <Skeleton className="h-4 w-24 mb-2" />
-              <Skeleton className="h-10 w-48" />
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-6">
-              <Skeleton className="h-4 w-24 mb-2" />
-              <Skeleton className="h-10 w-48" />
-            </CardContent>
-          </Card>
-        </div>
-      ) : (
-        <div className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <Card data-testid="card-monto-total">
-              <CardContent className="p-6">
-                <div className="flex items-center gap-4">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-primary">
-                    <DollarSign className="h-6 w-6 text-white" />
-                  </div>
-                  <div className="flex-1">
-                    <p className="text-sm text-muted-foreground font-medium" data-testid="label-monto-total">Monto Total</p>
-                    <p className="text-2xl lg:text-3xl font-semibold tracking-tight text-foreground" data-testid="text-monto-total">
-                      {formatCurrency(totals?.montoTotal || 0)}
-                    </p>
-                    <div className="flex items-center gap-2 mt-2">
-                      <div className="flex items-center gap-1 text-sm">
-                        <Target className="h-4 w-4 text-muted-foreground" />
-                        <span className="text-muted-foreground">Meta:</span>
-                        <span className="font-medium">{formatCurrency(totals?.cuotasMonto || 0)}</span>
+            {isLoading ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <Card>
+                  <CardContent className="p-6">
+                    <Skeleton className="h-4 w-24 mb-2" />
+                    <Skeleton className="h-10 w-48" />
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardContent className="p-6">
+                    <Skeleton className="h-4 w-24 mb-2" />
+                    <Skeleton className="h-10 w-48" />
+                  </CardContent>
+                </Card>
+              </div>
+            ) : (
+              <div className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <Card data-testid="card-monto-total">
+                    <CardContent className="p-6">
+                      <div className="flex items-center gap-4">
+                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-primary">
+                          <DollarSign className="h-6 w-6 text-white" />
+                        </div>
+                        <div className="flex-1">
+                          <p className="text-sm text-muted-foreground font-medium" data-testid="label-monto-total">Monto Total</p>
+                          <p className="text-2xl lg:text-3xl font-semibold tracking-tight text-foreground" data-testid="text-monto-total">
+                            {formatCurrency(totals?.montoTotal || 0)}
+                          </p>
+                          <div className="flex items-center gap-2 mt-2">
+                            <div className="flex items-center gap-1 text-sm">
+                              <Target className="h-4 w-4 text-muted-foreground" />
+                              <span className="text-muted-foreground">Meta:</span>
+                              <span className="font-medium">{formatCurrency(totals?.cuotasMonto || 0)}</span>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <div className={`flex items-center gap-1 text-lg font-semibold ${(totals?.montoPercent || 0) >= 100 ? 'text-green-600' : (totals?.montoPercent || 0) >= 75 ? 'text-yellow-600' : 'text-red-500'}`}>
+                            <TrendingUp className="h-5 w-5" />
+                            <span data-testid="text-monto-percent">{totals?.montoPercent || 0}%</span>
+                          </div>
+                          <p className="text-xs text-muted-foreground">Avance</p>
+                        </div>
                       </div>
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <div className={`flex items-center gap-1 text-lg font-semibold ${(totals?.montoPercent || 0) >= 100 ? 'text-green-600' : (totals?.montoPercent || 0) >= 75 ? 'text-yellow-600' : 'text-red-500'}`}>
-                      <TrendingUp className="h-5 w-5" />
-                      <span data-testid="text-monto-percent">{totals?.montoPercent || 0}%</span>
-                    </div>
-                    <p className="text-xs text-muted-foreground">Avance</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+                    </CardContent>
+                  </Card>
 
-            <Card data-testid="card-setup-total">
-              <CardContent className="p-6">
-                <div className="flex items-center gap-4">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-secondary">
-                    <Package className="h-6 w-6 text-white" />
-                  </div>
-                  <div className="flex-1">
-                    <p className="text-sm text-muted-foreground font-medium" data-testid="label-setup-total">Setup Total</p>
-                    <p className="text-2xl lg:text-3xl font-semibold tracking-tight text-foreground" data-testid="text-setup-total">
-                      {formatNumber(totals?.setupTotal || 0)}
-                    </p>
-                    <div className="flex items-center gap-2 mt-2">
-                      <div className="flex items-center gap-1 text-sm">
-                        <Target className="h-4 w-4 text-muted-foreground" />
-                        <span className="text-muted-foreground">Meta:</span>
-                        <span className="font-medium">{formatNumber(totals?.cuotasSetup || 0)}</span>
+                  <Card data-testid="card-setup-total">
+                    <CardContent className="p-6">
+                      <div className="flex items-center gap-4">
+                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-secondary">
+                          <Package className="h-6 w-6 text-white" />
+                        </div>
+                        <div className="flex-1">
+                          <p className="text-sm text-muted-foreground font-medium" data-testid="label-setup-total">Setup Total</p>
+                          <p className="text-2xl lg:text-3xl font-semibold tracking-tight text-foreground" data-testid="text-setup-total">
+                            {formatNumber(totals?.setupTotal || 0)}
+                          </p>
+                          <div className="flex items-center gap-2 mt-2">
+                            <div className="flex items-center gap-1 text-sm">
+                              <Target className="h-4 w-4 text-muted-foreground" />
+                              <span className="text-muted-foreground">Meta:</span>
+                              <span className="font-medium">{formatNumber(totals?.cuotasSetup || 0)}</span>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <div className={`flex items-center gap-1 text-lg font-semibold ${(totals?.setupPercent || 0) >= 100 ? 'text-green-600' : (totals?.setupPercent || 0) >= 75 ? 'text-yellow-600' : 'text-red-500'}`}>
+                            <TrendingUp className="h-5 w-5" />
+                            <span data-testid="text-setup-percent">{totals?.setupPercent || 0}%</span>
+                          </div>
+                          <p className="text-xs text-muted-foreground">Avance</p>
+                        </div>
                       </div>
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <div className={`flex items-center gap-1 text-lg font-semibold ${(totals?.setupPercent || 0) >= 100 ? 'text-green-600' : (totals?.setupPercent || 0) >= 75 ? 'text-yellow-600' : 'text-red-500'}`}>
-                      <TrendingUp className="h-5 w-5" />
-                      <span data-testid="text-setup-percent">{totals?.setupPercent || 0}%</span>
-                    </div>
-                    <p className="text-xs text-muted-foreground">Avance</p>
-                  </div>
+                    </CardContent>
+                  </Card>
                 </div>
-              </CardContent>
-            </Card>
+              </div>
+            )}
           </div>
+        );
+      case "nuevos-negocios":
+        return (
+          <div className="text-center py-12 text-muted-foreground">
+            <Briefcase className="h-16 w-16 mx-auto mb-4 opacity-50" />
+            <p className="text-lg font-medium mb-2">Nuevos Negocios</p>
+            <p className="text-sm">El contenido de esta página estará disponible pronto.</p>
+          </div>
+        );
+      case "postventa":
+        return (
+          <div className="text-center py-12 text-muted-foreground">
+            <HeadphonesIcon className="h-16 w-16 mx-auto mb-4 opacity-50" />
+            <p className="text-lg font-medium mb-2">Postventa</p>
+            <p className="text-sm">El contenido de esta página estará disponible pronto.</p>
+          </div>
+        );
+      default:
+        return null;
+    }
+  };
+
+  return (
+    <div className="flex flex-col md:flex-row flex-1 min-h-0">
+      <aside className="w-56 shrink-0 border-r bg-white dark:bg-card hidden md:block">
+        <nav className="p-4 space-y-1">
+          {dashboardPages.map((page) => {
+            const Icon = page.icon;
+            const isActive = activePage === page.id;
+            return (
+              <Button
+                key={page.id}
+                onClick={() => setActivePage(page.id)}
+                data-testid={`nav-${page.id}`}
+                variant={isActive ? "default" : "ghost"}
+                className="w-full justify-start gap-3"
+              >
+                <Icon className="h-4 w-4" />
+                {page.name}
+              </Button>
+            );
+          })}
+        </nav>
+      </aside>
+      <div className="md:hidden border-b bg-white dark:bg-card">
+        <div className="flex gap-1 p-2 overflow-x-auto">
+          {dashboardPages.map((page) => {
+            const Icon = page.icon;
+            const isActive = activePage === page.id;
+            return (
+              <Button
+                key={page.id}
+                onClick={() => setActivePage(page.id)}
+                data-testid={`nav-mobile-${page.id}`}
+                variant={isActive ? "default" : "ghost"}
+                size="sm"
+                className="gap-2 shrink-0"
+              >
+                <Icon className="h-4 w-4" />
+                {page.name}
+              </Button>
+            );
+          })}
         </div>
-      )}
+      </div>
+      <div className="flex-1 p-6 overflow-auto min-w-0">
+        {renderPageContent()}
+      </div>
     </div>
   );
 }
@@ -244,23 +324,38 @@ export default function DashboardPage() {
     );
   }
 
-  const renderDashboardContent = () => {
-    if (dashboardId === "ventas-setup") {
-      return <RevenueSetupDashboard />;
-    }
+  const isRevenueSetup = dashboardId === "ventas-setup";
 
+  if (isRevenueSetup) {
     return (
-      <Card>
-        <CardContent className="p-8">
-          <div className="text-center py-12 text-muted-foreground">
-            <LayoutDashboard className="h-16 w-16 mx-auto mb-4 opacity-50" />
-            <p className="text-lg font-medium mb-2">Dashboard en desarrollo</p>
-            <p className="text-sm">El contenido de este dashboard estará disponible pronto.</p>
+      <div className="min-h-screen flex flex-col bg-[#f5f5f7] dark:bg-background">
+        <AppHeader showBackButton backHref={`/${moduleId}`} />
+        
+        <div className="border-b bg-white dark:bg-card">
+          <div className="px-6 lg:px-8 py-4">
+            <h1 
+              className="text-2xl lg:text-3xl font-semibold tracking-tight text-foreground" 
+              data-testid="text-dashboard-title"
+            >
+              {dashboard.name}
+            </h1>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+
+        <main className="flex-1 flex min-h-0">
+          <RevenueSetupDashboard />
+        </main>
+
+        <footer className="border-t bg-white dark:bg-card">
+          <div className="px-6 lg:px-8 py-3">
+            <p className="text-xs text-muted-foreground text-center" data-testid="text-footer">
+              © 2026 Numaris. Todos los derechos reservados.
+            </p>
+          </div>
+        </footer>
+      </div>
     );
-  };
+  }
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -287,7 +382,15 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          {renderDashboardContent()}
+          <Card>
+            <CardContent className="p-8">
+              <div className="text-center py-12 text-muted-foreground">
+                <LayoutDashboard className="h-16 w-16 mx-auto mb-4 opacity-50" />
+                <p className="text-lg font-medium mb-2">Dashboard en desarrollo</p>
+                <p className="text-sm">El contenido de este dashboard estará disponible pronto.</p>
+              </div>
+            </CardContent>
+          </Card>
         </div>
       </main>
 
