@@ -82,7 +82,11 @@ function getDateRange(period: PeriodType): { startDate?: string; endDate?: strin
   }
 }
 
-function RevenueSetupDashboard() {
+interface RevenueSetupDashboardProps {
+  dashboardName: string;
+}
+
+function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   const [period, setPeriod] = useState<PeriodType>("this_month");
   const [activePage, setActivePage] = useState<DashboardPage>("numaris");
   const dateRange = getDateRange(period);
@@ -107,6 +111,12 @@ function RevenueSetupDashboard() {
       case "numaris":
         return (
           <div className="space-y-6">
+            <h1 
+              className="text-2xl lg:text-3xl font-semibold tracking-tight text-foreground" 
+              data-testid="text-dashboard-title"
+            >
+              {dashboardName}
+            </h1>
             <div className="flex items-center gap-3">
               <Calendar className="h-5 w-5 text-muted-foreground" />
               <Select value={period} onValueChange={(value) => setPeriod(value as PeriodType)}>
@@ -330,20 +340,9 @@ export default function DashboardPage() {
     return (
       <div className="min-h-screen flex flex-col bg-[#f5f5f7] dark:bg-background">
         <AppHeader showBackButton backHref={`/${moduleId}`} />
-        
-        <div className="border-b bg-white dark:bg-card">
-          <div className="px-6 lg:px-8 py-4">
-            <h1 
-              className="text-2xl lg:text-3xl font-semibold tracking-tight text-foreground" 
-              data-testid="text-dashboard-title"
-            >
-              {dashboard.name}
-            </h1>
-          </div>
-        </div>
 
         <main className="flex-1 flex min-h-0">
-          <RevenueSetupDashboard />
+          <RevenueSetupDashboard dashboardName={dashboard.name} />
         </main>
 
         <footer className="border-t bg-white dark:bg-card">
