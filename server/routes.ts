@@ -471,33 +471,56 @@ export async function registerRoutes(
 
       const { startDate, endDate } = req.query;
 
-      let query = supabase
-        .from('revenue_numaris')
-        .select('sub_total, total_quantity');
+      console.log("Date filter:", { startDate, endDate });
 
-      if (startDate) {
-        query = query.gte('fecha_emision', startDate);
+      // Paginate through all results (Supabase limits to 1000 per request)
+      const pageSize = 1000;
+      let allData: any[] = [];
+      let from = 0;
+      let hasMore = true;
+
+      while (hasMore) {
+        let query = supabase
+          .from('revenue_numaris')
+          .select('sub_total, total_quantity')
+          .range(from, from + pageSize - 1);
+
+        if (startDate) {
+          query = query.gte('fecha_emision', startDate);
+        }
+        if (endDate) {
+          query = query.lte('fecha_emision', endDate);
+        }
+
+        const { data, error } = await query;
+
+        if (error) {
+          console.error("Supabase error:", error);
+          return res.status(500).json({ message: "Failed to fetch revenue data", error: error.message });
+        }
+
+        if (data && data.length > 0) {
+          allData = allData.concat(data);
+          from += pageSize;
+          hasMore = data.length === pageSize;
+        } else {
+          hasMore = false;
+        }
       }
-      if (endDate) {
-        query = query.lte('fecha_emision', endDate);
-      }
 
-      const { data, error } = await query;
+      console.log("Total rows fetched:", allData.length);
 
-      if (error) {
-        console.error("Supabase error:", error);
-        return res.status(500).json({ message: "Failed to fetch revenue data", error: error.message });
-      }
-
-      const totalMonto = data?.reduce((sum, row) => {
+      const totalMonto = allData.reduce((sum, row) => {
         const value = Number(row.sub_total) || 0;
         return sum + value;
-      }, 0) || 0;
+      }, 0);
 
-      const totalSetup = data?.reduce((sum, row) => {
+      const totalSetup = allData.reduce((sum, row) => {
         const value = Number(row.total_quantity) || 0;
         return sum + value;
-      }, 0) || 0;
+      }, 0);
+
+      console.log("Calculated totals:", { totalMonto, totalSetup });
 
       res.json({
         montoTotal: totalMonto,

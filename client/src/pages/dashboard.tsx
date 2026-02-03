@@ -34,7 +34,7 @@ function formatNumber(value: number): string {
   return new Intl.NumberFormat('es-MX').format(value);
 }
 
-type PeriodType = "all" | "this_month" | "last_month" | "this_year" | "last_year";
+type PeriodType = "all" | "this_month" | "last_month" | "this_year" | "last_year" | "jan_2025" | "feb_2025";
 
 function getDateRange(period: PeriodType): { startDate?: string; endDate?: string } {
   const now = new Date();
@@ -74,6 +74,18 @@ function getDateRange(period: PeriodType): { startDate?: string; endDate?: strin
         endDate: end.toISOString().split('T')[0],
       };
     }
+    case "jan_2025": {
+      return {
+        startDate: "2025-01-01",
+        endDate: "2025-01-31",
+      };
+    }
+    case "feb_2025": {
+      return {
+        startDate: "2025-02-01",
+        endDate: "2025-02-28",
+      };
+    }
     default:
       return {};
   }
@@ -85,6 +97,8 @@ const periodLabels: Record<PeriodType, string> = {
   last_month: "Mes pasado",
   this_year: "Este año",
   last_year: "Año pasado",
+  jan_2025: "Enero 2025",
+  feb_2025: "Febrero 2025",
 };
 
 function RevenueSetupDashboard() {
@@ -116,6 +130,8 @@ function RevenueSetupDashboard() {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all" data-testid="option-all">Todo el tiempo</SelectItem>
+            <SelectItem value="jan_2025" data-testid="option-jan-2025">Enero 2025</SelectItem>
+            <SelectItem value="feb_2025" data-testid="option-feb-2025">Febrero 2025</SelectItem>
             <SelectItem value="this_month" data-testid="option-this-month">Este mes</SelectItem>
             <SelectItem value="last_month" data-testid="option-last-month">Mes pasado</SelectItem>
             <SelectItem value="this_year" data-testid="option-this-year">Este año</SelectItem>
