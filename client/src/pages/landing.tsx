@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { BarChart3, Shield, Zap, ArrowRight } from "lucide-react";
+import { ShieldCheck, LayoutDashboard, Share2, ArrowRight, Shield, Zap, BarChart3 } from "lucide-react";
 import logoNumaris from "@assets/logo-numaris_1769724061569.png";
 
 export default function Landing() {
@@ -125,11 +125,11 @@ export default function Landing() {
               <Card>
                 <CardContent className="p-6 space-y-4">
                   <div className="h-10 w-10 rounded-lg bg-primary flex items-center justify-center">
-                    <BarChart3 className="h-5 w-5 text-white" />
+                    <ShieldCheck className="h-5 w-5 text-white" />
                   </div>
-                  <h3 className="font-semibold">Reportes en Tiempo Real</h3>
+                  <h3 className="font-semibold">Acceso Personalizado y Seguro</h3>
                   <p className="text-sm text-muted-foreground">
-                    Visualiza KPIs y métricas actualizadas al instante para cada área de tu empresa.
+                    Cada usuario accede únicamente a la información que le corresponde, según permisos y roles definidos, garantizando mayor seguridad y control de los datos.
                   </p>
                 </CardContent>
               </Card>
@@ -137,11 +137,11 @@ export default function Landing() {
               <Card>
                 <CardContent className="p-6 space-y-4">
                   <div className="h-10 w-10 rounded-lg bg-secondary flex items-center justify-center">
-                    <Shield className="h-5 w-5 text-white" />
+                    <LayoutDashboard className="h-5 w-5 text-white" />
                   </div>
-                  <h3 className="font-semibold">Control de Acceso</h3>
+                  <h3 className="font-semibold">Dashboards de Nueva Generación</h3>
                   <p className="text-sm text-muted-foreground">
-                    Cada usuario solo ve los módulos que le corresponden según su rol y responsabilidades.
+                    Evolucionamos a una plataforma más completa, con indicadores clave de todas las áreas del negocio en un solo lugar.
                   </p>
                 </CardContent>
               </Card>
@@ -149,11 +149,11 @@ export default function Landing() {
               <Card>
                 <CardContent className="p-6 space-y-4">
                   <div className="h-10 w-10 rounded-lg bg-primary flex items-center justify-center">
-                    <Zap className="h-5 w-5 text-white" />
+                    <Share2 className="h-5 w-5 text-white" />
                   </div>
-                  <h3 className="font-semibold">Integración Completa</h3>
+                  <h3 className="font-semibold">Información Lista para Compartir</h3>
                   <p className="text-sm text-muted-foreground">
-                    11 módulos que cubren todas las áreas críticas de tu organización.
+                    Exporta y comparte información de forma sencilla, facilitando el análisis, la colaboración y la toma de decisiones en todos los niveles.
                   </p>
                 </CardContent>
               </Card>
