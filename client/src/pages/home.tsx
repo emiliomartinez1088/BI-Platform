@@ -22,7 +22,8 @@ import {
   PieChart,
   LogOut,
   ShieldCheck,
-  Wrench
+  Wrench,
+  Keyboard
 } from "lucide-react";
 import logoNumaris from "@assets/logo-numaris_1769724061569.png";
 
@@ -134,7 +135,7 @@ const allModules = [
     id: "sistemas",
     title: "Sistemas",
     description: "Infraestructura tecnológica y soporte técnico",
-    icon: <Monitor className="h-5 w-5 text-white" />,
+    icon: <Keyboard className="h-5 w-5 text-white" />,
     href: "/sistemas",
     accentColor: "bg-secondary"
   },
