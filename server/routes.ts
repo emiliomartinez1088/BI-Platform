@@ -469,16 +469,25 @@ export async function registerRoutes(
         return res.status(500).json({ message: "Supabase connection not configured" });
       }
 
-      const { data, error } = await supabase
+      const { startDate, endDate } = req.query;
+
+      let query = supabase
         .from('revenue_numaris')
         .select('sub_total, total_quantity');
+
+      if (startDate) {
+        query = query.gte('fecha_emision', startDate);
+      }
+      if (endDate) {
+        query = query.lte('fecha_emision', endDate);
+      }
+
+      const { data, error } = await query;
 
       if (error) {
         console.error("Supabase error:", error);
         return res.status(500).json({ message: "Failed to fetch revenue data", error: error.message });
       }
-
-      console.log("Supabase data rows:", data?.length, "Sample:", data?.[0]);
 
       const totalMonto = data?.reduce((sum, row) => {
         const value = Number(row.sub_total) || 0;
