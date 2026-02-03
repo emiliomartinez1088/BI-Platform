@@ -6,6 +6,7 @@ import { modulePermissions, userRoles, dashboards, dashboardPermissions, adminNo
 import { users } from "@shared/models/auth";
 import { eq, and, desc, count } from "drizzle-orm";
 import { z } from "zod";
+import { supabase } from "./supabase";
 
 const VALID_MODULES = [
   "ventas", "operaciones", "compras", "cobranza", "almacen",
@@ -459,6 +460,30 @@ export async function registerRoutes(
     } catch (error) {
       console.error("Error fetching dashboard:", error);
       res.status(500).json({ message: "Failed to fetch dashboard" });
+    }
+  });
+
+  app.get("/api/revenue/totals", isAuthenticated, async (req: any, res) => {
+    try {
+      const { data, error } = await supabase
+        .from('revenue_numaris')
+        .select('sub_total, total_quantity');
+
+      if (error) {
+        console.error("Supabase error:", error);
+        return res.status(500).json({ message: "Failed to fetch revenue data" });
+      }
+
+      const totalMonto = data?.reduce((sum, row) => sum + (parseFloat(row.sub_total) || 0), 0) || 0;
+      const totalSetup = data?.reduce((sum, row) => sum + (parseFloat(row.total_quantity) || 0), 0) || 0;
+
+      res.json({
+        montoTotal: totalMonto,
+        setupTotal: totalSetup,
+      });
+    } catch (error) {
+      console.error("Error fetching revenue totals:", error);
+      res.status(500).json({ message: "Failed to fetch revenue totals" });
     }
   });
 
