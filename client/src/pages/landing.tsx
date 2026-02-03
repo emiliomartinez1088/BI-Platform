@@ -119,7 +119,7 @@ export default function Landing() {
             </div>
             
             <div className="grid md:grid-cols-3 gap-6">
-              <Card className="hover-elevate">
+              <Card>
                 <CardContent className="p-6 space-y-4">
                   <div className="h-10 w-10 rounded-lg bg-primary flex items-center justify-center">
                     <BarChart3 className="h-5 w-5 text-white" />
@@ -131,7 +131,7 @@ export default function Landing() {
                 </CardContent>
               </Card>
 
-              <Card className="hover-elevate">
+              <Card>
                 <CardContent className="p-6 space-y-4">
                   <div className="h-10 w-10 rounded-lg bg-secondary flex items-center justify-center">
                     <Shield className="h-5 w-5 text-white" />
@@ -143,7 +143,7 @@ export default function Landing() {
                 </CardContent>
               </Card>
 
-              <Card className="hover-elevate">
+              <Card>
                 <CardContent className="p-6 space-y-4">
                   <div className="h-10 w-10 rounded-lg bg-primary flex items-center justify-center">
                     <Zap className="h-5 w-5 text-white" />
