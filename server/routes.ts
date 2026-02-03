@@ -517,7 +517,7 @@ export async function registerRoutes(
 
       while (hasMore) {
         let query = supabase
-          .from('revenue_cuotas')
+          .from('revenue_cuota')
           .select('sub_total, total_quantity')
           .range(from, from + pageSize - 1);
 
