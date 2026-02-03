@@ -3,7 +3,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/com
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, LayoutDashboard } from "lucide-react";
+import { ArrowLeft, LayoutDashboard, DollarSign, Package } from "lucide-react";
 import logoNumaris from "@assets/logo-numaris_1769724061569.png";
 
 interface Dashboard {
@@ -15,20 +15,91 @@ interface Dashboard {
   order: string | null;
 }
 
+interface RevenueTotals {
+  montoTotal: number;
+  setupTotal: number;
+}
+
+function formatCurrency(value: number): string {
+  return new Intl.NumberFormat('es-MX', {
+    style: 'currency',
+    currency: 'MXN',
+    minimumFractionDigits: 2,
+  }).format(value);
+}
+
+function formatNumber(value: number): string {
+  return new Intl.NumberFormat('es-MX').format(value);
+}
+
+function RevenueSetupDashboard() {
+  const { data: totals, isLoading } = useQuery<RevenueTotals>({
+    queryKey: ["/api/revenue/totals"],
+  });
+
+  if (isLoading) {
+    return (
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <Card>
+          <CardContent className="p-6">
+            <Skeleton className="h-4 w-24 mb-2" />
+            <Skeleton className="h-10 w-48" />
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-6">
+            <Skeleton className="h-4 w-24 mb-2" />
+            <Skeleton className="h-10 w-48" />
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <Card data-testid="card-monto-total">
+        <CardContent className="p-6">
+          <div className="flex items-center gap-4">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-primary">
+              <DollarSign className="h-6 w-6 text-white" />
+            </div>
+            <div>
+              <p className="text-sm text-muted-foreground font-medium" data-testid="label-monto-total">Monto Total</p>
+              <p className="text-2xl lg:text-3xl font-semibold tracking-tight text-foreground" data-testid="text-monto-total">
+                {formatCurrency(totals?.montoTotal || 0)}
+              </p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card data-testid="card-setup-total">
+        <CardContent className="p-6">
+          <div className="flex items-center gap-4">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-secondary">
+              <Package className="h-6 w-6 text-white" />
+            </div>
+            <div>
+              <p className="text-sm text-muted-foreground font-medium" data-testid="label-setup-total">Setup Total</p>
+              <p className="text-2xl lg:text-3xl font-semibold tracking-tight text-foreground" data-testid="text-setup-total">
+                {formatNumber(totals?.setupTotal || 0)}
+              </p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
 export default function DashboardPage() {
   const [, params] = useRoute("/:moduleId/:dashboardId");
   const moduleId = params?.moduleId || "";
   const dashboardId = params?.dashboardId || "";
 
   const { data: dashboard, isLoading } = useQuery<Dashboard>({
-    queryKey: ["/api/dashboards", dashboardId],
-    queryFn: async () => {
-      const res = await fetch(`/api/dashboards/${dashboardId}`, {
-        credentials: "include",
-      });
-      if (!res.ok) throw new Error("Failed to fetch dashboard");
-      return res.json();
-    },
+    queryKey: [`/api/dashboards/${dashboardId}`],
     enabled: !!dashboardId,
   });
 
@@ -71,6 +142,24 @@ export default function DashboardPage() {
       </div>
     );
   }
+
+  const renderDashboardContent = () => {
+    if (dashboardId === "ventas-setup") {
+      return <RevenueSetupDashboard />;
+    }
+
+    return (
+      <Card>
+        <CardContent className="p-8">
+          <div className="text-center py-12 text-muted-foreground">
+            <LayoutDashboard className="h-16 w-16 mx-auto mb-4 opacity-50" />
+            <p className="text-lg font-medium mb-2">Dashboard en desarrollo</p>
+            <p className="text-sm">El contenido de este dashboard estará disponible pronto.</p>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  };
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -115,15 +204,7 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <Card>
-            <CardContent className="p-8">
-              <div className="text-center py-12 text-muted-foreground">
-                <LayoutDashboard className="h-16 w-16 mx-auto mb-4 opacity-50" />
-                <p className="text-lg font-medium mb-2">Dashboard en desarrollo</p>
-                <p className="text-sm">El contenido de este dashboard estará disponible pronto.</p>
-              </div>
-            </CardContent>
-          </Card>
+          {renderDashboardContent()}
         </div>
       </main>
 

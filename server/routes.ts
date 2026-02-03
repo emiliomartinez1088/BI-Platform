@@ -465,6 +465,10 @@ export async function registerRoutes(
 
   app.get("/api/revenue/totals", isAuthenticated, async (req: any, res) => {
     try {
+      if (!supabase) {
+        return res.status(500).json({ message: "Supabase connection not configured" });
+      }
+
       const { data, error } = await supabase
         .from('revenue_numaris')
         .select('sub_total, total_quantity');
