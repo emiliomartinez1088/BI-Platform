@@ -129,7 +129,7 @@ export default function Landing() {
                   </div>
                   <h3 className="font-semibold">Acceso Personalizado y Seguro</h3>
                   <p className="text-sm text-muted-foreground">
-                    Cada usuario accede únicamente a la información que le corresponde, según permisos y roles definidos, garantizando mayor seguridad y control de los datos.
+                    Cada usuario accede solo a la información que le corresponde, según permisos y roles definidos, asegurando mayor seguridad y control de los datos.
                   </p>
                 </CardContent>
               </Card>
