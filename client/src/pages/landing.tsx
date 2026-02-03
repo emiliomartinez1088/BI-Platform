@@ -25,7 +25,6 @@ export default function Landing() {
           </div>
         </div>
       </header>
-
       <main className="flex-1">
         <section className="py-16 lg:py-24">
           <div className="max-w-6xl mx-auto px-6 lg:px-8">
@@ -106,9 +105,7 @@ export default function Landing() {
             </div>
             
             <div className="mt-16 mb-8 flex items-center justify-center">
-              <p className="text-lg font-medium text-primary font-sans">
-                "Cambiamos todos los días, para que el cliente no tenga que hacerlo."
-              </p>
+              <p className="font-medium text-primary font-sans text-[20px]">Cambiamos todos los días, para que el cliente no tenga que hacerlo</p>
             </div>
           </div>
         </section>
@@ -164,7 +161,6 @@ export default function Landing() {
           </div>
         </section>
       </main>
-
       <footer className="border-t bg-white dark:bg-card">
         <div className="max-w-6xl mx-auto px-6 lg:px-8 py-6">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
