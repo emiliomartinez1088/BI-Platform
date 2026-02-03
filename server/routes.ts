@@ -475,11 +475,20 @@ export async function registerRoutes(
 
       if (error) {
         console.error("Supabase error:", error);
-        return res.status(500).json({ message: "Failed to fetch revenue data" });
+        return res.status(500).json({ message: "Failed to fetch revenue data", error: error.message });
       }
 
-      const totalMonto = data?.reduce((sum, row) => sum + (parseFloat(row.sub_total) || 0), 0) || 0;
-      const totalSetup = data?.reduce((sum, row) => sum + (parseFloat(row.total_quantity) || 0), 0) || 0;
+      console.log("Supabase data rows:", data?.length, "Sample:", data?.[0]);
+
+      const totalMonto = data?.reduce((sum, row) => {
+        const value = Number(row.sub_total) || 0;
+        return sum + value;
+      }, 0) || 0;
+
+      const totalSetup = data?.reduce((sum, row) => {
+        const value = Number(row.total_quantity) || 0;
+        return sum + value;
+      }, 0) || 0;
 
       res.json({
         montoTotal: totalMonto,
