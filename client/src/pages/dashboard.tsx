@@ -112,10 +112,10 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
         return (
           <div className="space-y-6">
             <h1 
-              className="text-2xl lg:text-3xl font-semibold tracking-tight text-foreground" 
+              className="text-3xl lg:text-4xl font-semibold tracking-tight text-foreground" 
               data-testid="text-dashboard-title"
             >
-              {dashboardName}
+              Revenue Setup - Numaris
             </h1>
             <div className="flex items-center gap-3">
               <Calendar className="h-5 w-5 text-muted-foreground" />
