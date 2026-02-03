@@ -42,7 +42,7 @@ export default function Landing() {
                     className="text-lg lg:text-xl text-muted-foreground max-w-lg"
                     data-testid="text-hero-description"
                   >
-                    Accede a indicadores clave, análisis avanzados y visualizaciones diseñadas para impulsar resultados.
+                    Accede a indicadores clave, análisis avanzados y dashboards diseñados para impulsar los resultados de tu equipo.
                   </p>
                 </div>
                 
