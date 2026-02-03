@@ -110,7 +110,7 @@ export default function Landing() {
           </div>
         </section>
 
-        <section className="py-16 bg-secondary">
+        <section className="py-16 bg-primary">
           <div className="max-w-6xl mx-auto px-6 lg:px-8">
             <div className="text-center mb-12">
               <h2 className="text-2xl lg:text-3xl font-semibold mb-4 text-white">
