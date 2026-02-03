@@ -104,7 +104,7 @@ export default function Landing() {
               </div>
             </div>
             
-            <div className="mt-16 mb-4 flex items-center justify-center">
+            <div className="mt-16 mb-0 flex items-center justify-center">
               <p className="font-medium text-primary font-sans text-[20px]">Cambiamos todos los días, para que el cliente no tenga que hacerlo</p>
             </div>
           </div>
