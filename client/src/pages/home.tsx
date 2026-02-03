@@ -21,7 +21,8 @@ import {
   Monitor,
   PieChart,
   LogOut,
-  ShieldCheck
+  ShieldCheck,
+  Wrench
 } from "lucide-react";
 import logoNumaris from "@assets/logo-numaris_1769724061569.png";
 
@@ -61,7 +62,7 @@ const allModules = [
     id: "ventas",
     title: "Ventas",
     description: "Clientes, facturación y estadística de ventas",
-    icon: <TrendingUp className="h-5 w-5 text-white" />,
+    icon: <BarChart3 className="h-5 w-5 text-white" />,
     href: "/ventas",
     accentColor: "bg-primary"
   },
@@ -69,7 +70,7 @@ const allModules = [
     id: "operaciones",
     title: "Operaciones",
     description: "Control de procesos operativos y productividad",
-    icon: <Settings className="h-5 w-5 text-white" />,
+    icon: <Wrench className="h-5 w-5 text-white" />,
     href: "/operaciones",
     accentColor: "bg-secondary"
   },
@@ -109,7 +110,7 @@ const allModules = [
     id: "cmi",
     title: "CMI",
     description: "Cuadro de Mando Integral y métricas estratégicas",
-    icon: <BarChart3 className="h-5 w-5 text-white" />,
+    icon: <Monitor className="h-5 w-5 text-white" />,
     href: "/cmi",
     accentColor: "bg-primary"
   },
