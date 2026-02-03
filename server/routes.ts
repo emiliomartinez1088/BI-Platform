@@ -416,6 +416,52 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/dashboards/:dashboardId", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { dashboardId } = req.params;
+
+      const dashboard = await db
+        .select()
+        .from(dashboards)
+        .where(eq(dashboards.id, dashboardId));
+
+      if (!dashboard.length) {
+        return res.status(404).json({ message: "Dashboard not found" });
+      }
+
+      const userRole = await db
+        .select()
+        .from(userRoles)
+        .where(eq(userRoles.userId, userId));
+      
+      const isAdmin = userRole[0]?.role === "admin";
+
+      if (isAdmin) {
+        return res.json(dashboard[0]);
+      }
+
+      const userDashboardPerm = await db
+        .select()
+        .from(dashboardPermissions)
+        .where(
+          and(
+            eq(dashboardPermissions.userId, userId),
+            eq(dashboardPermissions.dashboardId, dashboardId)
+          )
+        );
+
+      if (!userDashboardPerm.length) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+
+      res.json(dashboard[0]);
+    } catch (error) {
+      console.error("Error fetching dashboard:", error);
+      res.status(500).json({ message: "Failed to fetch dashboard" });
+    }
+  });
+
   app.get("/api/user/dashboard-permissions", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;

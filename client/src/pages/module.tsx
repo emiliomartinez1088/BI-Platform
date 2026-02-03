@@ -98,35 +98,35 @@ const dashboardIcons: Record<string, ReactNode> = {
 interface DashboardCardProps {
   dashboard: Dashboard;
   accentColor: string;
+  moduleId: string;
 }
 
-function DashboardCard({ dashboard, accentColor }: DashboardCardProps) {
+function DashboardCard({ dashboard, accentColor, moduleId }: DashboardCardProps) {
   const icon = dashboard.icon && dashboardIcons[dashboard.icon] 
     ? dashboardIcons[dashboard.icon] 
     : <LayoutDashboard className="h-5 w-5 text-white" />;
 
   return (
-    <Card 
-      className="h-full shadow-sm border border-transparent"
-      data-testid={`card-dashboard-${dashboard.id}`}
-    >
-      <CardHeader className="p-6 space-y-4">
-        <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-md ${accentColor}`}>
-          {icon}
-        </div>
-        <div className="space-y-2">
-          <div className="flex items-center justify-between">
-            <CardTitle className="text-base font-semibold tracking-tight">{dashboard.name}</CardTitle>
-            <span className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded">Próximamente</span>
+    <Link href={`/${moduleId}/${dashboard.id}`}>
+      <Card 
+        className="h-full shadow-sm border border-transparent hover-elevate cursor-pointer"
+        data-testid={`card-dashboard-${dashboard.id}`}
+      >
+        <CardHeader className="p-6 space-y-4">
+          <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-md ${accentColor}`}>
+            {icon}
           </div>
-          {dashboard.description && (
-            <CardDescription className="text-sm leading-relaxed">
-              {dashboard.description}
-            </CardDescription>
-          )}
-        </div>
-      </CardHeader>
-    </Card>
+          <div className="space-y-2">
+            <CardTitle className="text-base font-semibold tracking-tight">{dashboard.name}</CardTitle>
+            {dashboard.description && (
+              <CardDescription className="text-sm leading-relaxed">
+                {dashboard.description}
+              </CardDescription>
+            )}
+          </div>
+        </CardHeader>
+      </Card>
+    </Link>
   );
 }
 
@@ -231,6 +231,7 @@ export default function ModulePage() {
                   key={dashboard.id}
                   dashboard={dashboard}
                   accentColor={module.accentColor}
+                  moduleId={moduleId}
                 />
               ))}
             </div>
