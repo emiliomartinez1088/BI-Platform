@@ -36,7 +36,7 @@ export default function Landing() {
                     className="text-4xl lg:text-5xl xl:text-6xl font-semibold tracking-tight text-foreground"
                     data-testid="text-hero-title"
                   >
-                    Inteligencia de Negocio para tu Empresa
+                    Numaris BI Platform
                   </h1>
                   <p 
                     className="text-lg lg:text-xl text-muted-foreground max-w-lg"
