@@ -6,7 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useQuery } from "@tanstack/react-query";
 import { AppHeader } from "@/components/app-header";
-import { ArrowLeft, LayoutDashboard, DollarSign, Package, Calendar } from "lucide-react";
+import { ArrowLeft, LayoutDashboard, DollarSign, Package, Calendar, TrendingUp, Target } from "lucide-react";
 
 interface Dashboard {
   id: string;
@@ -20,6 +20,10 @@ interface Dashboard {
 interface RevenueTotals {
   montoTotal: number;
   setupTotal: number;
+  cuotasMonto: number;
+  cuotasSetup: number;
+  montoPercent: number;
+  setupPercent: number;
 }
 
 function formatCurrency(value: number): string {
@@ -122,38 +126,68 @@ function RevenueSetupDashboard() {
           </Card>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <Card data-testid="card-monto-total">
-            <CardContent className="p-6">
-              <div className="flex items-center gap-4">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-primary">
-                  <DollarSign className="h-6 w-6 text-white" />
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <Card data-testid="card-monto-total">
+              <CardContent className="p-6">
+                <div className="flex items-center gap-4">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-primary">
+                    <DollarSign className="h-6 w-6 text-white" />
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-sm text-muted-foreground font-medium" data-testid="label-monto-total">Monto Total</p>
+                    <p className="text-2xl lg:text-3xl font-semibold tracking-tight text-foreground" data-testid="text-monto-total">
+                      {formatCurrency(totals?.montoTotal || 0)}
+                    </p>
+                    <div className="flex items-center gap-2 mt-2">
+                      <div className="flex items-center gap-1 text-sm">
+                        <Target className="h-4 w-4 text-muted-foreground" />
+                        <span className="text-muted-foreground">Meta:</span>
+                        <span className="font-medium">{formatCurrency(totals?.cuotasMonto || 0)}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <div className={`flex items-center gap-1 text-lg font-semibold ${(totals?.montoPercent || 0) >= 100 ? 'text-green-600' : (totals?.montoPercent || 0) >= 75 ? 'text-yellow-600' : 'text-red-500'}`}>
+                      <TrendingUp className="h-5 w-5" />
+                      <span data-testid="text-monto-percent">{totals?.montoPercent || 0}%</span>
+                    </div>
+                    <p className="text-xs text-muted-foreground">Avance</p>
+                  </div>
                 </div>
-                <div>
-                  <p className="text-sm text-muted-foreground font-medium" data-testid="label-monto-total">Monto Total</p>
-                  <p className="text-2xl lg:text-3xl font-semibold tracking-tight text-foreground" data-testid="text-monto-total">
-                    {formatCurrency(totals?.montoTotal || 0)}
-                  </p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
 
-          <Card data-testid="card-setup-total">
-            <CardContent className="p-6">
-              <div className="flex items-center gap-4">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-secondary">
-                  <Package className="h-6 w-6 text-white" />
+            <Card data-testid="card-setup-total">
+              <CardContent className="p-6">
+                <div className="flex items-center gap-4">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-secondary">
+                    <Package className="h-6 w-6 text-white" />
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-sm text-muted-foreground font-medium" data-testid="label-setup-total">Setup Total</p>
+                    <p className="text-2xl lg:text-3xl font-semibold tracking-tight text-foreground" data-testid="text-setup-total">
+                      {formatNumber(totals?.setupTotal || 0)}
+                    </p>
+                    <div className="flex items-center gap-2 mt-2">
+                      <div className="flex items-center gap-1 text-sm">
+                        <Target className="h-4 w-4 text-muted-foreground" />
+                        <span className="text-muted-foreground">Meta:</span>
+                        <span className="font-medium">{formatNumber(totals?.cuotasSetup || 0)}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <div className={`flex items-center gap-1 text-lg font-semibold ${(totals?.setupPercent || 0) >= 100 ? 'text-green-600' : (totals?.setupPercent || 0) >= 75 ? 'text-yellow-600' : 'text-red-500'}`}>
+                      <TrendingUp className="h-5 w-5" />
+                      <span data-testid="text-setup-percent">{totals?.setupPercent || 0}%</span>
+                    </div>
+                    <p className="text-xs text-muted-foreground">Avance</p>
+                  </div>
                 </div>
-                <div>
-                  <p className="text-sm text-muted-foreground font-medium" data-testid="label-setup-total">Setup Total</p>
-                  <p className="text-2xl lg:text-3xl font-semibold tracking-tight text-foreground" data-testid="text-setup-total">
-                    {formatNumber(totals?.setupTotal || 0)}
-                  </p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+          </div>
         </div>
       )}
     </div>

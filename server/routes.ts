@@ -475,7 +475,9 @@ export async function registerRoutes(
 
       // Paginate through all results (Supabase limits to 1000 per request)
       const pageSize = 1000;
-      let allData: any[] = [];
+      
+      // Fetch revenue_numaris data
+      let numarisData: any[] = [];
       let from = 0;
       let hasMore = true;
 
@@ -495,12 +497,12 @@ export async function registerRoutes(
         const { data, error } = await query;
 
         if (error) {
-          console.error("Supabase error:", error);
+          console.error("Supabase error (numaris):", error);
           return res.status(500).json({ message: "Failed to fetch revenue data", error: error.message });
         }
 
         if (data && data.length > 0) {
-          allData = allData.concat(data);
+          numarisData = numarisData.concat(data);
           from += pageSize;
           hasMore = data.length === pageSize;
         } else {
@@ -508,23 +510,77 @@ export async function registerRoutes(
         }
       }
 
-      console.log("Total rows fetched:", allData.length);
+      // Fetch revenue_cuotas data
+      let cuotasData: any[] = [];
+      from = 0;
+      hasMore = true;
 
-      const totalMonto = allData.reduce((sum, row) => {
+      while (hasMore) {
+        let query = supabase
+          .from('revenue_cuotas')
+          .select('sub_total, total_quantity')
+          .range(from, from + pageSize - 1);
+
+        if (startDate) {
+          query = query.gte('fecha', startDate);
+        }
+        if (endDate) {
+          query = query.lte('fecha', endDate);
+        }
+
+        const { data, error } = await query;
+
+        if (error) {
+          console.error("Supabase error (cuotas):", error);
+          return res.status(500).json({ message: "Failed to fetch cuotas data", error: error.message });
+        }
+
+        if (data && data.length > 0) {
+          cuotasData = cuotasData.concat(data);
+          from += pageSize;
+          hasMore = data.length === pageSize;
+        } else {
+          hasMore = false;
+        }
+      }
+
+      console.log("Total rows fetched - numaris:", numarisData.length, "cuotas:", cuotasData.length);
+
+      // Calculate numaris totals
+      const totalMonto = numarisData.reduce((sum, row) => {
         const value = Number(row.sub_total) || 0;
         return sum + value;
       }, 0);
 
-      const totalSetup = allData.reduce((sum, row) => {
+      const totalSetup = numarisData.reduce((sum, row) => {
         const value = Number(row.total_quantity) || 0;
         return sum + value;
       }, 0);
 
-      console.log("Calculated totals:", { totalMonto, totalSetup });
+      // Calculate cuotas totals
+      const cuotasMonto = cuotasData.reduce((sum, row) => {
+        const value = Number(row.sub_total) || 0;
+        return sum + value;
+      }, 0);
+
+      const cuotasSetup = cuotasData.reduce((sum, row) => {
+        const value = Number(row.total_quantity) || 0;
+        return sum + value;
+      }, 0);
+
+      // Calculate percentages
+      const montoPercent = cuotasMonto > 0 ? (totalMonto / cuotasMonto) * 100 : 0;
+      const setupPercent = cuotasSetup > 0 ? (totalSetup / cuotasSetup) * 100 : 0;
+
+      console.log("Calculated totals:", { totalMonto, totalSetup, cuotasMonto, cuotasSetup, montoPercent, setupPercent });
 
       res.json({
         montoTotal: totalMonto,
         setupTotal: totalSetup,
+        cuotasMonto: cuotasMonto,
+        cuotasSetup: cuotasSetup,
+        montoPercent: Math.round(montoPercent * 10) / 10,
+        setupPercent: Math.round(setupPercent * 10) / 10,
       });
     } catch (error) {
       console.error("Error fetching revenue totals:", error);
