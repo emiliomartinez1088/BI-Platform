@@ -242,7 +242,7 @@ export default function Home() {
             <h1 
               className="sm:text-4xl lg:text-5xl font-semibold tracking-tight text-foreground mb-4 lg:mb-6 text-[40px]" 
               data-testid="text-page-heading"
-            >Business Intelligence</h1>
+            >Numaris BI Platform</h1>
             <p 
               className="lg:text-xl text-muted-foreground text-[16px]" 
               data-testid="text-page-description"
