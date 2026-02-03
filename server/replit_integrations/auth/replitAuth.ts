@@ -52,12 +52,25 @@ function updateUserSession(
 }
 
 async function upsertUser(claims: any) {
+  console.log("=== Replit Auth Claims ===");
+  console.log("All claims:", JSON.stringify(claims, null, 2));
+  console.log("sub:", claims["sub"]);
+  console.log("email:", claims["email"]);
+  console.log("first_name:", claims["first_name"]);
+  console.log("last_name:", claims["last_name"]);
+  console.log("profile_image_url:", claims["profile_image_url"]);
+  console.log("name:", claims["name"]);
+  console.log("picture:", claims["picture"]);
+  console.log("given_name:", claims["given_name"]);
+  console.log("family_name:", claims["family_name"]);
+  console.log("=========================");
+  
   await authStorage.upsertUser({
     id: claims["sub"],
     email: claims["email"],
-    firstName: claims["first_name"],
-    lastName: claims["last_name"],
-    profileImageUrl: claims["profile_image_url"],
+    firstName: claims["first_name"] || claims["given_name"] || claims["name"]?.split(" ")[0],
+    lastName: claims["last_name"] || claims["family_name"] || claims["name"]?.split(" ").slice(1).join(" "),
+    profileImageUrl: claims["profile_image_url"] || claims["picture"],
   });
 }
 
