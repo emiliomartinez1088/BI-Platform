@@ -249,9 +249,6 @@ export default function Home() {
               className="lg:text-xl text-muted-foreground text-[16px]" 
               data-testid="text-page-description"
             >Selecciona un módulo para acceder a la información y análisis de cada área de la empresa.</p>
-            <p className="text-sm text-muted-foreground/70 italic mt-2">
-              Cambiamos todos los días, para que el cliente no tenga que hacerlo.
-            </p>
           </div>
 
           {isLoading ? (

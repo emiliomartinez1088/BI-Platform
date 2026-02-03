@@ -170,6 +170,9 @@ export default function Landing() {
             <p className="text-sm text-muted-foreground">
               © 2026 Numaris. Todos los derechos reservados.
             </p>
+            <p className="text-sm text-muted-foreground/70 italic">
+              Cambiamos todos los días, para que el cliente no tenga que hacerlo.
+            </p>
           </div>
         </div>
       </footer>
