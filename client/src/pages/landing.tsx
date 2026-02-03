@@ -42,8 +42,7 @@ export default function Landing() {
                     className="text-lg lg:text-xl text-muted-foreground max-w-lg"
                     data-testid="text-hero-description"
                   >
-                    Accede a información en tiempo real de todas las áreas de tu organización. 
-                    Toma decisiones informadas con datos precisos.
+                    Accede a indicadores clave, análisis avanzados y visualizaciones diseñadas para impulsar resultados.
                   </p>
                 </div>
                 
