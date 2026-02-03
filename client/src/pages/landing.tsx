@@ -38,7 +38,7 @@ export default function Landing() {
                     Numaris BI Platform
                   </h1>
                   <p 
-                    className="text-lg lg:text-xl text-muted-foreground max-w-lg"
+                    className="text-lg lg:text-xl text-muted-foreground"
                     data-testid="text-hero-description"
                   >
                     Accede a indicadores clave, análisis avanzados y dashboards diseñados para impulsar los resultados de tu equipo.
