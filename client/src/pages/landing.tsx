@@ -44,6 +44,9 @@ export default function Landing() {
                   >
                     Accede a indicadores clave, análisis avanzados y dashboards diseñados para impulsar los resultados de tu equipo.
                   </p>
+                  <p className="text-sm text-muted-foreground/70 italic">
+                    Cambiamos todos los días, para que el cliente no tenga que hacerlo.
+                  </p>
                 </div>
                 
                 <div className="flex flex-col sm:flex-row gap-4">
@@ -169,9 +172,6 @@ export default function Landing() {
             />
             <p className="text-sm text-muted-foreground">
               © 2026 Numaris. Todos los derechos reservados.
-            </p>
-            <p className="text-sm text-muted-foreground/70 italic">
-              Cambiamos todos los días, para que el cliente no tenga que hacerlo.
             </p>
           </div>
         </div>
