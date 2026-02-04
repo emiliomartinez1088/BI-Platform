@@ -6,7 +6,27 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useQuery } from "@tanstack/react-query";
 import { AppHeader } from "@/components/app-header";
-import { ArrowLeft, LayoutDashboard, DollarSign, Package, Calendar, TrendingUp, Target, Building2, Briefcase, HeadphonesIcon } from "lucide-react";
+import { ArrowLeft, LayoutDashboard, DollarSign, Package, Calendar, TrendingUp, Target, Building2, Briefcase, HeadphonesIcon, Filter } from "lucide-react";
+
+interface FilterOptions {
+  company_name: string[];
+  unidad_negocio: string[];
+  responsable: string[];
+  empresa_numaris: string[];
+  sector: string[];
+  sub_sector: string[];
+  subcategoria: string[];
+}
+
+interface Filters {
+  company_name: string;
+  unidad_negocio: string;
+  responsable: string;
+  empresa_numaris: string;
+  sector: string;
+  sub_sector: string;
+  subcategoria: string;
+}
 
 interface Dashboard {
   id: string;
@@ -86,18 +106,45 @@ interface RevenueSetupDashboardProps {
   dashboardName: string;
 }
 
+const defaultFilters: Filters = {
+  company_name: "",
+  unidad_negocio: "",
+  responsable: "",
+  empresa_numaris: "",
+  sector: "",
+  sub_sector: "",
+  subcategoria: "",
+};
+
 function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   const [period, setPeriod] = useState<PeriodType>("this_month");
   const [activePage, setActivePage] = useState<DashboardPage>("numaris");
+  const [filters, setFilters] = useState<Filters>(defaultFilters);
   const dateRange = getDateRange(period);
+
+  const { data: filterOptions } = useQuery<FilterOptions>({
+    queryKey: ["/api/revenue/filter-options"],
+    queryFn: async () => {
+      const res = await fetch("/api/revenue/filter-options", { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch filter options");
+      return res.json();
+    },
+  });
 
   const queryParams = new URLSearchParams();
   if (dateRange.startDate) queryParams.set("startDate", dateRange.startDate);
   if (dateRange.endDate) queryParams.set("endDate", dateRange.endDate);
+  if (filters.company_name) queryParams.set("company_name", filters.company_name);
+  if (filters.unidad_negocio) queryParams.set("unidad_negocio", filters.unidad_negocio);
+  if (filters.responsable) queryParams.set("responsable", filters.responsable);
+  if (filters.empresa_numaris) queryParams.set("empresa_numaris", filters.empresa_numaris);
+  if (filters.sector) queryParams.set("sector", filters.sector);
+  if (filters.sub_sector) queryParams.set("sub_sector", filters.sub_sector);
+  if (filters.subcategoria) queryParams.set("subcategoria", filters.subcategoria);
   const queryString = queryParams.toString();
 
   const { data: totals, isLoading } = useQuery<RevenueTotals>({
-    queryKey: ["/api/revenue/totals", period],
+    queryKey: ["/api/revenue/totals", period, filters],
     queryFn: async () => {
       const url = queryString ? `/api/revenue/totals?${queryString}` : "/api/revenue/totals";
       const res = await fetch(url, { credentials: "include" });
@@ -106,30 +153,130 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
     },
   });
 
+  const handleFilterChange = (key: keyof Filters, value: string) => {
+    setFilters(prev => ({ ...prev, [key]: value === "all" ? "" : value }));
+  };
+
   const renderPageContent = () => {
     switch (activePage) {
       case "numaris":
         return (
           <div className="space-y-6">
-            <h1 
-              className="text-3xl lg:text-4xl font-semibold tracking-tight text-[#3274BA]" 
-              data-testid="text-dashboard-title"
-            >
-              Revenue Setup - Numaris
-            </h1>
-            <div className="flex items-center gap-3">
-              <Calendar className="h-5 w-5 text-muted-foreground" />
-              <Select value={period} onValueChange={(value) => setPeriod(value as PeriodType)}>
-                <SelectTrigger className="w-48" data-testid="select-period">
-                  <SelectValue placeholder="Selecciona periodo" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="this_month" data-testid="option-this-month">Este mes</SelectItem>
-                  <SelectItem value="last_month" data-testid="option-last-month">Mes pasado</SelectItem>
-                  <SelectItem value="this_year" data-testid="option-this-year">Este año</SelectItem>
-                </SelectContent>
-              </Select>
+            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+              <h1 
+                className="text-3xl lg:text-4xl font-semibold tracking-tight text-[#3274BA]" 
+                data-testid="text-dashboard-title"
+              >
+                Revenue Setup - Numaris
+              </h1>
+              <div className="flex items-center gap-2">
+                <Calendar className="h-5 w-5 text-muted-foreground" />
+                <Select value={period} onValueChange={(value) => setPeriod(value as PeriodType)}>
+                  <SelectTrigger className="w-40" data-testid="select-period">
+                    <SelectValue placeholder="Periodo" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="this_month" data-testid="option-this-month">Este mes</SelectItem>
+                    <SelectItem value="last_month" data-testid="option-last-month">Mes pasado</SelectItem>
+                    <SelectItem value="this_year" data-testid="option-this-year">Este año</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
+
+            <Card>
+              <CardContent className="p-4">
+                <div className="flex items-center gap-2 mb-4">
+                  <Filter className="h-4 w-4 text-muted-foreground" />
+                  <span className="text-sm font-medium text-muted-foreground">Filtros</span>
+                </div>
+                <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3">
+                  <Select value={filters.company_name || "all"} onValueChange={(v) => handleFilterChange("company_name", v)}>
+                    <SelectTrigger data-testid="filter-company-name">
+                      <SelectValue placeholder="Empresa" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Todas las empresas</SelectItem>
+                      {filterOptions?.company_name?.map((opt) => (
+                        <SelectItem key={opt} value={opt}>{opt}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+
+                  <Select value={filters.unidad_negocio || "all"} onValueChange={(v) => handleFilterChange("unidad_negocio", v)}>
+                    <SelectTrigger data-testid="filter-unidad-negocio">
+                      <SelectValue placeholder="Unidad Negocio" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Todas las unidades</SelectItem>
+                      {filterOptions?.unidad_negocio?.map((opt) => (
+                        <SelectItem key={opt} value={opt}>{opt}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+
+                  <Select value={filters.responsable || "all"} onValueChange={(v) => handleFilterChange("responsable", v)}>
+                    <SelectTrigger data-testid="filter-responsable">
+                      <SelectValue placeholder="Responsable" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Todos los responsables</SelectItem>
+                      {filterOptions?.responsable?.map((opt) => (
+                        <SelectItem key={opt} value={opt}>{opt}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+
+                  <Select value={filters.empresa_numaris || "all"} onValueChange={(v) => handleFilterChange("empresa_numaris", v)}>
+                    <SelectTrigger data-testid="filter-empresa-numaris">
+                      <SelectValue placeholder="Empresa Numaris" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Todas</SelectItem>
+                      {filterOptions?.empresa_numaris?.map((opt) => (
+                        <SelectItem key={opt} value={opt}>{opt}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+
+                  <Select value={filters.sector || "all"} onValueChange={(v) => handleFilterChange("sector", v)}>
+                    <SelectTrigger data-testid="filter-sector">
+                      <SelectValue placeholder="Sector" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Todos los sectores</SelectItem>
+                      {filterOptions?.sector?.map((opt) => (
+                        <SelectItem key={opt} value={opt}>{opt}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+
+                  <Select value={filters.sub_sector || "all"} onValueChange={(v) => handleFilterChange("sub_sector", v)}>
+                    <SelectTrigger data-testid="filter-sub-sector">
+                      <SelectValue placeholder="Sub-sector" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Todos</SelectItem>
+                      {filterOptions?.sub_sector?.map((opt) => (
+                        <SelectItem key={opt} value={opt}>{opt}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+
+                  <Select value={filters.subcategoria || "all"} onValueChange={(v) => handleFilterChange("subcategoria", v)}>
+                    <SelectTrigger data-testid="filter-subcategoria">
+                      <SelectValue placeholder="Subcategoría" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Todas</SelectItem>
+                      {filterOptions?.subcategoria?.map((opt) => (
+                        <SelectItem key={opt} value={opt}>{opt}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </CardContent>
+            </Card>
 
             {isLoading ? (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

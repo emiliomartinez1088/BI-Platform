@@ -469,9 +469,9 @@ export async function registerRoutes(
         return res.status(500).json({ message: "Supabase connection not configured" });
       }
 
-      const { startDate, endDate } = req.query;
+      const { startDate, endDate, company_name, unidad_negocio, responsable, empresa_numaris, sector, sub_sector, subcategoria } = req.query;
 
-      console.log("Date filter:", { startDate, endDate });
+      console.log("Filters:", { startDate, endDate, company_name, unidad_negocio, responsable, empresa_numaris, sector, sub_sector, subcategoria });
 
       // Paginate through all results (Supabase limits to 1000 per request)
       const pageSize = 1000;
@@ -492,6 +492,27 @@ export async function registerRoutes(
         }
         if (endDate) {
           query = query.lte('fecha_emision', endDate);
+        }
+        if (company_name) {
+          query = query.eq('company_name', company_name);
+        }
+        if (unidad_negocio) {
+          query = query.eq('unidad_negocio', unidad_negocio);
+        }
+        if (responsable) {
+          query = query.eq('responsable', responsable);
+        }
+        if (empresa_numaris) {
+          query = query.eq('empresa_numaris', empresa_numaris);
+        }
+        if (sector) {
+          query = query.eq('sector', sector);
+        }
+        if (sub_sector) {
+          query = query.eq('sub_sector', sub_sector);
+        }
+        if (subcategoria) {
+          query = query.eq('subcategoria', subcategoria);
         }
 
         const { data, error } = await query;
@@ -585,6 +606,48 @@ export async function registerRoutes(
     } catch (error) {
       console.error("Error fetching revenue totals:", error);
       res.status(500).json({ message: "Failed to fetch revenue totals" });
+    }
+  });
+
+  app.get("/api/revenue/filter-options", isAuthenticated, async (req: any, res) => {
+    try {
+      if (!supabase) {
+        return res.status(500).json({ message: "Supabase connection not configured" });
+      }
+
+      const filterFields = [
+        'company_name',
+        'unidad_negocio', 
+        'responsable',
+        'empresa_numaris',
+        'sector',
+        'sub_sector',
+        'subcategoria'
+      ];
+
+      const options: Record<string, string[]> = {};
+
+      for (const field of filterFields) {
+        const { data, error } = await supabase
+          .from('revenue_numaris')
+          .select(field)
+          .not(field, 'is', null)
+          .limit(1000);
+
+        if (error) {
+          console.error(`Error fetching ${field} options:`, error);
+          options[field] = [];
+          continue;
+        }
+
+        const uniqueValues = [...new Set(data?.map((row: any) => row[field]).filter(Boolean))] as string[];
+        options[field] = uniqueValues.sort();
+      }
+
+      res.json(options);
+    } catch (error) {
+      console.error("Error fetching filter options:", error);
+      res.status(500).json({ message: "Failed to fetch filter options" });
     }
   });
 
