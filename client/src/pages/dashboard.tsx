@@ -112,7 +112,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
         return (
           <div className="space-y-6">
             <h1 
-              className="text-3xl lg:text-4xl font-semibold tracking-tight text-foreground" 
+              className="text-3xl lg:text-4xl font-semibold tracking-tight text-[#3274BA]" 
               data-testid="text-dashboard-title"
             >
               Revenue Setup - Numaris
