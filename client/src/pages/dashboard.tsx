@@ -164,7 +164,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
           <div className="space-y-6">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
               <h1 
-                className="text-3xl lg:text-4xl font-semibold tracking-tight text-[#3274BA]" 
+                className="text-3xl lg:text-4xl font-semibold tracking-tight text-[#013668]" 
                 data-testid="text-dashboard-title"
               >
                 Revenue Setup - Numaris
