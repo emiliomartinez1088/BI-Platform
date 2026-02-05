@@ -4,9 +4,9 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/com
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useQuery } from "@tanstack/react-query";
 import { AppHeader } from "@/components/app-header";
-import { Input } from "@/components/ui/input";
 import { ArrowLeft, LayoutDashboard, DollarSign, Package, Calendar, TrendingUp, Target, Building2, Briefcase, HeadphonesIcon, Filter } from "lucide-react";
 
 interface FilterOptions {
@@ -59,17 +59,31 @@ function formatNumber(value: number): string {
   return new Intl.NumberFormat('es-MX').format(value);
 }
 
-type PeriodType = "this_month" | "last_month" | "this_quarter" | "last_quarter" | "this_year" | "custom";
+type PeriodType = "this_month" | "last_month" | "custom";
 type DashboardPage = "numaris" | "nuevos-negocios" | "postventa";
 
 const periodOptions = [
   { id: "this_month" as PeriodType, label: "Este mes" },
   { id: "last_month" as PeriodType, label: "Mes pasado" },
-  { id: "this_quarter" as PeriodType, label: "Este trimestre" },
-  { id: "last_quarter" as PeriodType, label: "Trimestre pasado" },
-  { id: "this_year" as PeriodType, label: "Este año" },
-  { id: "custom" as PeriodType, label: "Personalizado" },
 ];
+
+const months = [
+  { value: 0, label: "Enero" },
+  { value: 1, label: "Febrero" },
+  { value: 2, label: "Marzo" },
+  { value: 3, label: "Abril" },
+  { value: 4, label: "Mayo" },
+  { value: 5, label: "Junio" },
+  { value: 6, label: "Julio" },
+  { value: 7, label: "Agosto" },
+  { value: 8, label: "Septiembre" },
+  { value: 9, label: "Octubre" },
+  { value: 10, label: "Noviembre" },
+  { value: 11, label: "Diciembre" },
+];
+
+const currentYear = new Date().getFullYear();
+const years = Array.from({ length: 5 }, (_, i) => currentYear - 2 + i);
 
 const dashboardPages = [
   { id: "numaris" as DashboardPage, name: "Numaris", icon: Building2 },
@@ -77,15 +91,10 @@ const dashboardPages = [
   { id: "postventa" as DashboardPage, name: "Postventa", icon: HeadphonesIcon },
 ];
 
-function getQuarter(date: Date): number {
-  return Math.floor(date.getMonth() / 3);
-}
-
 function getDateRange(period: PeriodType): { startDate?: string; endDate?: string } {
   const now = new Date();
   const year = now.getFullYear();
   const month = now.getMonth();
-  const currentQuarter = getQuarter(now);
 
   switch (period) {
     case "this_month": {
@@ -104,39 +113,32 @@ function getDateRange(period: PeriodType): { startDate?: string; endDate?: strin
         endDate: end.toISOString().split('T')[0],
       };
     }
-    case "this_quarter": {
-      const quarterStartMonth = currentQuarter * 3;
-      const start = new Date(year, quarterStartMonth, 1);
-      const end = new Date(year, quarterStartMonth + 3, 0);
-      return {
-        startDate: start.toISOString().split('T')[0],
-        endDate: end.toISOString().split('T')[0],
-      };
-    }
-    case "last_quarter": {
-      const lastQuarter = currentQuarter === 0 ? 3 : currentQuarter - 1;
-      const lastQuarterYear = currentQuarter === 0 ? year - 1 : year;
-      const quarterStartMonth = lastQuarter * 3;
-      const start = new Date(lastQuarterYear, quarterStartMonth, 1);
-      const end = new Date(lastQuarterYear, quarterStartMonth + 3, 0);
-      return {
-        startDate: start.toISOString().split('T')[0],
-        endDate: end.toISOString().split('T')[0],
-      };
-    }
-    case "this_year": {
-      const start = new Date(year, 0, 1);
-      const end = new Date(year, 11, 31);
-      return {
-        startDate: start.toISOString().split('T')[0],
-        endDate: end.toISOString().split('T')[0],
-      };
-    }
     case "custom":
       return {};
     default:
       return {};
   }
+}
+
+function getMonthDateRange(startMonth: number, startYear: number, endMonth: number, endYear: number): { startDate: string; endDate: string } {
+  const start = new Date(startYear, startMonth, 1);
+  const end = new Date(endYear, endMonth + 1, 0);
+  return {
+    startDate: start.toISOString().split('T')[0],
+    endDate: end.toISOString().split('T')[0],
+  };
+}
+
+function formatMonthRange(startMonth: number, startYear: number, endMonth: number, endYear: number): string {
+  const startLabel = months[startMonth]?.label || "";
+  const endLabel = months[endMonth]?.label || "";
+  if (startYear === endYear && startMonth === endMonth) {
+    return `${startLabel} ${startYear}`;
+  }
+  if (startYear === endYear) {
+    return `${startLabel} - ${endLabel} ${startYear}`;
+  }
+  return `${startLabel} ${startYear} - ${endLabel} ${endYear}`;
 }
 
 interface RevenueSetupDashboardProps {
@@ -154,14 +156,19 @@ const defaultFilters: Filters = {
 };
 
 function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
+  const now = new Date();
   const [period, setPeriod] = useState<PeriodType>("this_month");
   const [activePage, setActivePage] = useState<DashboardPage>("numaris");
   const [filters, setFilters] = useState<Filters>(defaultFilters);
-  const [customStartDate, setCustomStartDate] = useState<string>("");
-  const [customEndDate, setCustomEndDate] = useState<string>("");
+  const [customStartMonth, setCustomStartMonth] = useState<number>(now.getMonth());
+  const [customStartYear, setCustomStartYear] = useState<number>(now.getFullYear());
+  const [customEndMonth, setCustomEndMonth] = useState<number>(now.getMonth());
+  const [customEndYear, setCustomEndYear] = useState<number>(now.getFullYear());
+  const [popoverOpen, setPopoverOpen] = useState(false);
   
+  const customRange = getMonthDateRange(customStartMonth, customStartYear, customEndMonth, customEndYear);
   const dateRange = period === "custom" 
-    ? { startDate: customStartDate || undefined, endDate: customEndDate || undefined }
+    ? customRange
     : getDateRange(period);
 
   const { data: filterOptions } = useQuery<FilterOptions>({
@@ -186,7 +193,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   const queryString = queryParams.toString();
 
   const { data: totals, isLoading } = useQuery<RevenueTotals>({
-    queryKey: ["/api/revenue/totals", period, filters, customStartDate, customEndDate],
+    queryKey: ["/api/revenue/totals", period, filters, customStartMonth, customStartYear, customEndMonth, customEndYear],
     queryFn: async () => {
       const url = queryString ? `/api/revenue/totals?${queryString}` : "/api/revenue/totals";
       const res = await fetch(url, { credentials: "include" });
@@ -204,7 +211,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
       case "numaris":
         return (
           <div className="space-y-6">
-            <div className="flex flex-col gap-4">
+            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
               <h1 
                 className="text-3xl lg:text-4xl font-semibold tracking-tight text-[#013668]" 
                 data-testid="text-dashboard-title"
@@ -212,7 +219,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                 Revenue Setup - Numaris
               </h1>
               
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex items-center gap-2">
                 {periodOptions.map((opt) => (
                   <Button
                     key={opt.id}
@@ -220,38 +227,93 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                     size="sm"
                     onClick={() => setPeriod(opt.id)}
                     data-testid={`period-${opt.id}`}
-                    className="gap-1.5"
                   >
-                    {opt.id === "custom" && <Calendar className="h-3.5 w-3.5" />}
                     {opt.label}
                   </Button>
                 ))}
+                
+                <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant={period === "custom" ? "default" : "outline"}
+                      size="sm"
+                      className="gap-1.5"
+                      data-testid="period-custom"
+                    >
+                      <Calendar className="h-3.5 w-3.5" />
+                      {period === "custom" 
+                        ? formatMonthRange(customStartMonth, customStartYear, customEndMonth, customEndYear)
+                        : "Personalizado"
+                      }
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-4" align="end">
+                    <div className="space-y-4">
+                      <div className="space-y-2">
+                        <span className="text-sm font-medium">Desde</span>
+                        <div className="flex gap-2">
+                          <Select value={customStartMonth.toString()} onValueChange={(v) => setCustomStartMonth(parseInt(v))}>
+                            <SelectTrigger className="w-32" data-testid="select-start-month">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {months.map((m) => (
+                                <SelectItem key={m.value} value={m.value.toString()}>{m.label}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <Select value={customStartYear.toString()} onValueChange={(v) => setCustomStartYear(parseInt(v))}>
+                            <SelectTrigger className="w-24" data-testid="select-start-year">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {years.map((y) => (
+                                <SelectItem key={y} value={y.toString()}>{y}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+                      <div className="space-y-2">
+                        <span className="text-sm font-medium">Hasta</span>
+                        <div className="flex gap-2">
+                          <Select value={customEndMonth.toString()} onValueChange={(v) => setCustomEndMonth(parseInt(v))}>
+                            <SelectTrigger className="w-32" data-testid="select-end-month">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {months.map((m) => (
+                                <SelectItem key={m.value} value={m.value.toString()}>{m.label}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <Select value={customEndYear.toString()} onValueChange={(v) => setCustomEndYear(parseInt(v))}>
+                            <SelectTrigger className="w-24" data-testid="select-end-year">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {years.map((y) => (
+                                <SelectItem key={y} value={y.toString()}>{y}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+                      <Button 
+                        className="w-full" 
+                        size="sm"
+                        onClick={() => {
+                          setPeriod("custom");
+                          setPopoverOpen(false);
+                        }}
+                        data-testid="button-apply-custom"
+                      >
+                        Aplicar
+                      </Button>
+                    </div>
+                  </PopoverContent>
+                </Popover>
               </div>
-
-              {period === "custom" && (
-                <div className="flex flex-wrap items-center gap-3">
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm text-muted-foreground">Desde:</span>
-                    <Input
-                      type="date"
-                      value={customStartDate}
-                      onChange={(e) => setCustomStartDate(e.target.value)}
-                      className="w-40"
-                      data-testid="input-start-date"
-                    />
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm text-muted-foreground">Hasta:</span>
-                    <Input
-                      type="date"
-                      value={customEndDate}
-                      onChange={(e) => setCustomEndDate(e.target.value)}
-                      className="w-40"
-                      data-testid="input-end-date"
-                    />
-                  </div>
-                </div>
-              )}
             </div>
 
             <Card>
