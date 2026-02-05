@@ -62,11 +62,6 @@ function formatNumber(value: number): string {
 type PeriodType = "this_month" | "last_month" | "custom";
 type DashboardPage = "numaris" | "nuevos-negocios" | "postventa";
 
-const periodOptions = [
-  { id: "this_month" as PeriodType, label: "Este mes" },
-  { id: "last_month" as PeriodType, label: "Mes pasado" },
-];
-
 const months = [
   { value: 0, label: "Enero" },
   { value: 1, label: "Febrero" },
@@ -84,6 +79,20 @@ const months = [
 
 const currentYear = new Date().getFullYear();
 const years = Array.from({ length: 5 }, (_, i) => currentYear - 2 + i);
+
+function getPeriodOptions(): { id: PeriodType; label: string }[] {
+  const now = new Date();
+  const thisMonth = months[now.getMonth()].label;
+  const lastMonthIndex = now.getMonth() === 0 ? 11 : now.getMonth() - 1;
+  const lastMonth = months[lastMonthIndex].label;
+  const thisYear = now.getFullYear();
+  const lastMonthYear = now.getMonth() === 0 ? thisYear - 1 : thisYear;
+  
+  return [
+    { id: "this_month" as PeriodType, label: `${thisMonth} ${thisYear}` },
+    { id: "last_month" as PeriodType, label: `${lastMonth} ${lastMonthYear}` },
+  ];
+}
 
 const dashboardPages = [
   { id: "numaris" as DashboardPage, name: "Numaris", icon: Building2 },
@@ -220,7 +229,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
               </h1>
               
               <div className="flex items-center gap-2">
-                {periodOptions.map((opt) => (
+                {getPeriodOptions().map((opt) => (
                   <Button
                     key={opt.id}
                     variant={period === opt.id ? "default" : "outline"}
