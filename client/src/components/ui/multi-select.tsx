@@ -100,7 +100,10 @@ export function MultiSelect({
         </Button>
       </PopoverTrigger>
       <PopoverContent className={cn("w-full min-w-[200px] p-0", popoverClassName)} align="start">
-        <Command>
+        <Command filter={(value, search) => {
+          if (value.toLowerCase().includes(search.toLowerCase())) return 1;
+          return 0;
+        }}>
           <CommandInput placeholder={searchPlaceholder} />
           <CommandList>
             <CommandEmpty>{emptyText}</CommandEmpty>
