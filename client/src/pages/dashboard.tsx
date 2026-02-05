@@ -240,9 +240,10 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                 {getPeriodOptions().map((opt) => (
                   <Button
                     key={opt.id}
-                    variant={period === opt.id ? "default" : "outline"}
+                    variant="outline"
                     size="sm"
                     onClick={() => setPeriod(opt.id)}
+                    className={period === opt.id ? "bg-[#013668] text-white border-[#013668] hover:bg-[#013668]/90 hover:text-white" : ""}
                     data-testid={`period-${opt.id}`}
                   >
                     {opt.label}
@@ -252,9 +253,9 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                 <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
                   <PopoverTrigger asChild>
                     <Button
-                      variant={period === "custom" ? "default" : "outline"}
+                      variant="outline"
                       size="sm"
-                      className="gap-1.5"
+                      className={`gap-1.5 ${period === "custom" ? "bg-[#013668] text-white border-[#013668] hover:bg-[#013668]/90 hover:text-white" : ""}`}
                       data-testid="period-custom"
                     >
                       <Calendar className="h-3.5 w-3.5" />
