@@ -611,24 +611,43 @@ export async function registerRoutes(
         return res.status(500).json({ message: "Supabase connection not configured" });
       }
 
+      const { empresa_numaris, unidad_negocio, company_name, responsable } = req.query;
+
+      const empresasNumaris = empresa_numaris ? (empresa_numaris as string).split(",") : [];
+      const unidadNegocios = unidad_negocio ? (unidad_negocio as string).split(",") : [];
+      const companyNames = company_name ? (company_name as string).split(",") : [];
+      const responsables = responsable ? (responsable as string).split(",") : [];
+
       const filterFields = [
         'company_name',
         'unidad_negocio', 
         'responsable',
-        'empresa_numaris',
-        'sector',
-        'sub_sector',
-        'subcategoria'
+        'empresa_numaris'
       ];
 
       const options: Record<string, string[]> = {};
 
       for (const field of filterFields) {
-        const { data, error } = await supabase
+        let query = supabase
           .from('revenue_numaris')
           .select(field)
           .not(field, 'is', null)
           .limit(1000);
+
+        if (field !== 'empresa_numaris' && empresasNumaris.length > 0) {
+          query = query.in('empresa_numaris', empresasNumaris);
+        }
+        if (field !== 'unidad_negocio' && unidadNegocios.length > 0) {
+          query = query.in('unidad_negocio', unidadNegocios);
+        }
+        if (field !== 'company_name' && companyNames.length > 0) {
+          query = query.in('company_name', companyNames);
+        }
+        if (field !== 'responsable' && responsables.length > 0) {
+          query = query.in('responsable', responsables);
+        }
+
+        const { data, error } = await query;
 
         if (error) {
           console.error(`Error fetching ${field} options:`, error);

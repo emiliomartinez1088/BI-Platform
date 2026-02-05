@@ -113,12 +113,13 @@ export function MultiSelect({
                   key={option}
                   value={option}
                   onSelect={() => handleSelect(option)}
+                  className="data-[selected=true]:bg-muted data-[selected=true]:text-foreground"
                 >
                   <div
                     className={cn(
-                      "mr-2 flex h-4 w-4 items-center justify-center rounded-sm border border-primary",
+                      "mr-2 flex h-4 w-4 items-center justify-center rounded-sm border border-muted-foreground/50",
                       selected.includes(option)
-                        ? "bg-primary text-primary-foreground"
+                        ? "bg-foreground text-background"
                         : "opacity-50 [&_svg]:invisible"
                     )}
                   >

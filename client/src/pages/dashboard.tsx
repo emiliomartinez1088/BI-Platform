@@ -175,10 +175,18 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
     ? customRange
     : getDateRange(period);
 
+  const filterQueryParams = new URLSearchParams();
+  if (filters.empresa_numaris.length > 0) filterQueryParams.set("empresa_numaris", filters.empresa_numaris.join(","));
+  if (filters.unidad_negocio.length > 0) filterQueryParams.set("unidad_negocio", filters.unidad_negocio.join(","));
+  if (filters.company_name.length > 0) filterQueryParams.set("company_name", filters.company_name.join(","));
+  if (filters.responsable.length > 0) filterQueryParams.set("responsable", filters.responsable.join(","));
+  const filterQueryString = filterQueryParams.toString();
+
   const { data: filterOptions } = useQuery<FilterOptions>({
-    queryKey: ["/api/revenue/filter-options"],
+    queryKey: ["/api/revenue/filter-options", filters],
     queryFn: async () => {
-      const res = await fetch("/api/revenue/filter-options", { credentials: "include" });
+      const url = filterQueryString ? `/api/revenue/filter-options?${filterQueryString}` : "/api/revenue/filter-options";
+      const res = await fetch(url, { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch filter options");
       return res.json();
     },
