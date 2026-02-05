@@ -469,9 +469,14 @@ export async function registerRoutes(
         return res.status(500).json({ message: "Supabase connection not configured" });
       }
 
-      const { startDate, endDate, company_name, unidad_negocio, responsable, empresa_numaris, sector, sub_sector, subcategoria } = req.query;
+      const { startDate, endDate, company_name, unidad_negocio, responsable, empresa_numaris } = req.query;
 
-      console.log("Filters:", { startDate, endDate, company_name, unidad_negocio, responsable, empresa_numaris, sector, sub_sector, subcategoria });
+      const companyNames = company_name ? (company_name as string).split(",") : [];
+      const unidadNegocios = unidad_negocio ? (unidad_negocio as string).split(",") : [];
+      const responsables = responsable ? (responsable as string).split(",") : [];
+      const empresasNumaris = empresa_numaris ? (empresa_numaris as string).split(",") : [];
+
+      console.log("Filters:", { startDate, endDate, companyNames, unidadNegocios, responsables, empresasNumaris });
 
       // Paginate through all results (Supabase limits to 1000 per request)
       const pageSize = 1000;
@@ -493,26 +498,17 @@ export async function registerRoutes(
         if (endDate) {
           query = query.lte('fecha_emision', endDate);
         }
-        if (company_name) {
-          query = query.eq('company_name', company_name);
+        if (companyNames.length > 0) {
+          query = query.in('company_name', companyNames);
         }
-        if (unidad_negocio) {
-          query = query.eq('unidad_negocio', unidad_negocio);
+        if (unidadNegocios.length > 0) {
+          query = query.in('unidad_negocio', unidadNegocios);
         }
-        if (responsable) {
-          query = query.eq('responsable', responsable);
+        if (responsables.length > 0) {
+          query = query.in('responsable', responsables);
         }
-        if (empresa_numaris) {
-          query = query.eq('empresa_numaris', empresa_numaris);
-        }
-        if (sector) {
-          query = query.eq('sector', sector);
-        }
-        if (sub_sector) {
-          query = query.eq('sub_sector', sub_sector);
-        }
-        if (subcategoria) {
-          query = query.eq('subcategoria', subcategoria);
+        if (empresasNumaris.length > 0) {
+          query = query.in('empresa_numaris', empresasNumaris);
         }
 
         const { data, error } = await query;

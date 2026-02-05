@@ -5,9 +5,10 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { MultiSelect } from "@/components/ui/multi-select";
 import { useQuery } from "@tanstack/react-query";
 import { AppHeader } from "@/components/app-header";
-import { ArrowLeft, LayoutDashboard, DollarSign, Package, Calendar, TrendingUp, Target, Building2, Briefcase, HeadphonesIcon, Filter } from "lucide-react";
+import { ArrowLeft, LayoutDashboard, DollarSign, Package, Calendar, TrendingUp, Target, Building2, Briefcase, HeadphonesIcon } from "lucide-react";
 
 interface FilterOptions {
   company_name: string[];
@@ -20,13 +21,10 @@ interface FilterOptions {
 }
 
 interface Filters {
-  company_name: string;
-  unidad_negocio: string;
-  responsable: string;
-  empresa_numaris: string;
-  sector: string;
-  sub_sector: string;
-  subcategoria: string;
+  company_name: string[];
+  unidad_negocio: string[];
+  responsable: string[];
+  empresa_numaris: string[];
 }
 
 interface Dashboard {
@@ -155,13 +153,10 @@ interface RevenueSetupDashboardProps {
 }
 
 const defaultFilters: Filters = {
-  company_name: "",
-  unidad_negocio: "",
-  responsable: "",
-  empresa_numaris: "",
-  sector: "",
-  sub_sector: "",
-  subcategoria: "",
+  company_name: [],
+  unidad_negocio: [],
+  responsable: [],
+  empresa_numaris: [],
 };
 
 function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
@@ -192,13 +187,10 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   const queryParams = new URLSearchParams();
   if (dateRange.startDate) queryParams.set("startDate", dateRange.startDate);
   if (dateRange.endDate) queryParams.set("endDate", dateRange.endDate);
-  if (filters.company_name) queryParams.set("company_name", filters.company_name);
-  if (filters.unidad_negocio) queryParams.set("unidad_negocio", filters.unidad_negocio);
-  if (filters.responsable) queryParams.set("responsable", filters.responsable);
-  if (filters.empresa_numaris) queryParams.set("empresa_numaris", filters.empresa_numaris);
-  if (filters.sector) queryParams.set("sector", filters.sector);
-  if (filters.sub_sector) queryParams.set("sub_sector", filters.sub_sector);
-  if (filters.subcategoria) queryParams.set("subcategoria", filters.subcategoria);
+  if (filters.company_name.length > 0) queryParams.set("company_name", filters.company_name.join(","));
+  if (filters.unidad_negocio.length > 0) queryParams.set("unidad_negocio", filters.unidad_negocio.join(","));
+  if (filters.responsable.length > 0) queryParams.set("responsable", filters.responsable.join(","));
+  if (filters.empresa_numaris.length > 0) queryParams.set("empresa_numaris", filters.empresa_numaris.join(","));
   const queryString = queryParams.toString();
 
   const { data: totals, isLoading } = useQuery<RevenueTotals>({
@@ -211,8 +203,8 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
     },
   });
 
-  const handleFilterChange = (key: keyof Filters, value: string) => {
-    setFilters(prev => ({ ...prev, [key]: value === "all" ? "" : value }));
+  const handleFilterChange = (key: keyof Filters, values: string[]) => {
+    setFilters(prev => ({ ...prev, [key]: values }));
   };
 
   const renderPageContent = () => {
@@ -326,53 +318,41 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
             </div>
 
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              <Select value={filters.empresa_numaris || "all"} onValueChange={(v) => handleFilterChange("empresa_numaris", v)}>
-                <SelectTrigger data-testid="filter-empresa-numaris">
-                  <SelectValue placeholder="Empresa Numaris" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Todas</SelectItem>
-                  {filterOptions?.empresa_numaris?.map((opt) => (
-                    <SelectItem key={opt} value={opt}>{opt}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <MultiSelect
+                options={filterOptions?.empresa_numaris || []}
+                selected={filters.empresa_numaris}
+                onChange={(values) => handleFilterChange("empresa_numaris", values)}
+                placeholder="Empresa Numaris"
+                searchPlaceholder="Buscar empresa..."
+                data-testid="filter-empresa-numaris"
+              />
 
-              <Select value={filters.unidad_negocio || "all"} onValueChange={(v) => handleFilterChange("unidad_negocio", v)}>
-                <SelectTrigger data-testid="filter-unidad-negocio">
-                  <SelectValue placeholder="Unidad Negocio" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Todas las unidades</SelectItem>
-                  {filterOptions?.unidad_negocio?.map((opt) => (
-                    <SelectItem key={opt} value={opt}>{opt}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <MultiSelect
+                options={filterOptions?.unidad_negocio || []}
+                selected={filters.unidad_negocio}
+                onChange={(values) => handleFilterChange("unidad_negocio", values)}
+                placeholder="Unidad de Negocio"
+                searchPlaceholder="Buscar unidad..."
+                data-testid="filter-unidad-negocio"
+              />
 
-              <Select value={filters.company_name || "all"} onValueChange={(v) => handleFilterChange("company_name", v)}>
-                <SelectTrigger data-testid="filter-company-name">
-                  <SelectValue placeholder="Empresa" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Todas las empresas</SelectItem>
-                  {filterOptions?.company_name?.map((opt) => (
-                    <SelectItem key={opt} value={opt}>{opt}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <MultiSelect
+                options={filterOptions?.company_name || []}
+                selected={filters.company_name}
+                onChange={(values) => handleFilterChange("company_name", values)}
+                placeholder="Cliente"
+                searchPlaceholder="Buscar cliente..."
+                data-testid="filter-company-name"
+              />
 
-              <Select value={filters.responsable || "all"} onValueChange={(v) => handleFilterChange("responsable", v)}>
-                <SelectTrigger data-testid="filter-responsable">
-                  <SelectValue placeholder="Responsable" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Todos los responsables</SelectItem>
-                  {filterOptions?.responsable?.map((opt) => (
-                    <SelectItem key={opt} value={opt}>{opt}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <MultiSelect
+                options={filterOptions?.responsable || []}
+                selected={filters.responsable}
+                onChange={(values) => handleFilterChange("responsable", values)}
+                placeholder="Responsable"
+                searchPlaceholder="Buscar responsable..."
+                data-testid="filter-responsable"
+              />
             </div>
 
             {isLoading ? (
