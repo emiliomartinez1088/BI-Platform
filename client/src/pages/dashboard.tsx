@@ -276,7 +276,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                             </SelectTrigger>
                             <SelectContent>
                               {months.map((m) => (
-                                <SelectItem key={m.value} value={m.value.toString()}>{m.label}</SelectItem>
+                                <SelectItem key={m.value} value={m.value.toString()} className="focus:bg-[#013668] focus:text-white">{m.label}</SelectItem>
                               ))}
                             </SelectContent>
                           </Select>
@@ -286,7 +286,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                             </SelectTrigger>
                             <SelectContent>
                               {years.map((y) => (
-                                <SelectItem key={y} value={y.toString()}>{y}</SelectItem>
+                                <SelectItem key={y} value={y.toString()} className="focus:bg-[#013668] focus:text-white">{y}</SelectItem>
                               ))}
                             </SelectContent>
                           </Select>
@@ -301,7 +301,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                             </SelectTrigger>
                             <SelectContent>
                               {months.map((m) => (
-                                <SelectItem key={m.value} value={m.value.toString()}>{m.label}</SelectItem>
+                                <SelectItem key={m.value} value={m.value.toString()} className="focus:bg-[#013668] focus:text-white">{m.label}</SelectItem>
                               ))}
                             </SelectContent>
                           </Select>
@@ -311,7 +311,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                             </SelectTrigger>
                             <SelectContent>
                               {years.map((y) => (
-                                <SelectItem key={y} value={y.toString()}>{y}</SelectItem>
+                                <SelectItem key={y} value={y.toString()} className="focus:bg-[#013668] focus:text-white">{y}</SelectItem>
                               ))}
                             </SelectContent>
                           </Select>
