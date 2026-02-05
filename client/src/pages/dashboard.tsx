@@ -6,6 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useQuery } from "@tanstack/react-query";
 import { AppHeader } from "@/components/app-header";
+import { Input } from "@/components/ui/input";
 import { ArrowLeft, LayoutDashboard, DollarSign, Package, Calendar, TrendingUp, Target, Building2, Briefcase, HeadphonesIcon, Filter } from "lucide-react";
 
 interface FilterOptions {
@@ -58,8 +59,17 @@ function formatNumber(value: number): string {
   return new Intl.NumberFormat('es-MX').format(value);
 }
 
-type PeriodType = "this_month" | "last_month" | "this_year";
+type PeriodType = "this_month" | "last_month" | "this_quarter" | "last_quarter" | "this_year" | "custom";
 type DashboardPage = "numaris" | "nuevos-negocios" | "postventa";
+
+const periodOptions = [
+  { id: "this_month" as PeriodType, label: "Este mes" },
+  { id: "last_month" as PeriodType, label: "Mes pasado" },
+  { id: "this_quarter" as PeriodType, label: "Este trimestre" },
+  { id: "last_quarter" as PeriodType, label: "Trimestre pasado" },
+  { id: "this_year" as PeriodType, label: "Este año" },
+  { id: "custom" as PeriodType, label: "Personalizado" },
+];
 
 const dashboardPages = [
   { id: "numaris" as DashboardPage, name: "Numaris", icon: Building2 },
@@ -67,10 +77,15 @@ const dashboardPages = [
   { id: "postventa" as DashboardPage, name: "Postventa", icon: HeadphonesIcon },
 ];
 
+function getQuarter(date: Date): number {
+  return Math.floor(date.getMonth() / 3);
+}
+
 function getDateRange(period: PeriodType): { startDate?: string; endDate?: string } {
   const now = new Date();
   const year = now.getFullYear();
   const month = now.getMonth();
+  const currentQuarter = getQuarter(now);
 
   switch (period) {
     case "this_month": {
@@ -89,6 +104,26 @@ function getDateRange(period: PeriodType): { startDate?: string; endDate?: strin
         endDate: end.toISOString().split('T')[0],
       };
     }
+    case "this_quarter": {
+      const quarterStartMonth = currentQuarter * 3;
+      const start = new Date(year, quarterStartMonth, 1);
+      const end = new Date(year, quarterStartMonth + 3, 0);
+      return {
+        startDate: start.toISOString().split('T')[0],
+        endDate: end.toISOString().split('T')[0],
+      };
+    }
+    case "last_quarter": {
+      const lastQuarter = currentQuarter === 0 ? 3 : currentQuarter - 1;
+      const lastQuarterYear = currentQuarter === 0 ? year - 1 : year;
+      const quarterStartMonth = lastQuarter * 3;
+      const start = new Date(lastQuarterYear, quarterStartMonth, 1);
+      const end = new Date(lastQuarterYear, quarterStartMonth + 3, 0);
+      return {
+        startDate: start.toISOString().split('T')[0],
+        endDate: end.toISOString().split('T')[0],
+      };
+    }
     case "this_year": {
       const start = new Date(year, 0, 1);
       const end = new Date(year, 11, 31);
@@ -97,6 +132,8 @@ function getDateRange(period: PeriodType): { startDate?: string; endDate?: strin
         endDate: end.toISOString().split('T')[0],
       };
     }
+    case "custom":
+      return {};
     default:
       return {};
   }
@@ -120,7 +157,12 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   const [period, setPeriod] = useState<PeriodType>("this_month");
   const [activePage, setActivePage] = useState<DashboardPage>("numaris");
   const [filters, setFilters] = useState<Filters>(defaultFilters);
-  const dateRange = getDateRange(period);
+  const [customStartDate, setCustomStartDate] = useState<string>("");
+  const [customEndDate, setCustomEndDate] = useState<string>("");
+  
+  const dateRange = period === "custom" 
+    ? { startDate: customStartDate || undefined, endDate: customEndDate || undefined }
+    : getDateRange(period);
 
   const { data: filterOptions } = useQuery<FilterOptions>({
     queryKey: ["/api/revenue/filter-options"],
@@ -144,7 +186,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   const queryString = queryParams.toString();
 
   const { data: totals, isLoading } = useQuery<RevenueTotals>({
-    queryKey: ["/api/revenue/totals", period, filters],
+    queryKey: ["/api/revenue/totals", period, filters, customStartDate, customEndDate],
     queryFn: async () => {
       const url = queryString ? `/api/revenue/totals?${queryString}` : "/api/revenue/totals";
       const res = await fetch(url, { credentials: "include" });
@@ -162,26 +204,54 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
       case "numaris":
         return (
           <div className="space-y-6">
-            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div className="flex flex-col gap-4">
               <h1 
                 className="text-3xl lg:text-4xl font-semibold tracking-tight text-[#013668]" 
                 data-testid="text-dashboard-title"
               >
                 Revenue Setup - Numaris
               </h1>
-              <div className="flex items-center gap-2">
-                <Calendar className="h-5 w-5 text-muted-foreground" />
-                <Select value={period} onValueChange={(value) => setPeriod(value as PeriodType)}>
-                  <SelectTrigger className="w-40" data-testid="select-period">
-                    <SelectValue placeholder="Periodo" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="this_month" data-testid="option-this-month">Este mes</SelectItem>
-                    <SelectItem value="last_month" data-testid="option-last-month">Mes pasado</SelectItem>
-                    <SelectItem value="this_year" data-testid="option-this-year">Este año</SelectItem>
-                  </SelectContent>
-                </Select>
+              
+              <div className="flex flex-wrap items-center gap-2">
+                {periodOptions.map((opt) => (
+                  <Button
+                    key={opt.id}
+                    variant={period === opt.id ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setPeriod(opt.id)}
+                    data-testid={`period-${opt.id}`}
+                    className="gap-1.5"
+                  >
+                    {opt.id === "custom" && <Calendar className="h-3.5 w-3.5" />}
+                    {opt.label}
+                  </Button>
+                ))}
               </div>
+
+              {period === "custom" && (
+                <div className="flex flex-wrap items-center gap-3">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm text-muted-foreground">Desde:</span>
+                    <Input
+                      type="date"
+                      value={customStartDate}
+                      onChange={(e) => setCustomStartDate(e.target.value)}
+                      className="w-40"
+                      data-testid="input-start-date"
+                    />
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm text-muted-foreground">Hasta:</span>
+                    <Input
+                      type="date"
+                      value={customEndDate}
+                      onChange={(e) => setCustomEndDate(e.target.value)}
+                      className="w-40"
+                      data-testid="input-end-date"
+                    />
+                  </div>
+                </div>
+              )}
             </div>
 
             <Card>
