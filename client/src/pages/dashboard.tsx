@@ -8,7 +8,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { MultiSelect } from "@/components/ui/multi-select";
 import { useQuery } from "@tanstack/react-query";
 import { AppHeader } from "@/components/app-header";
-import { ArrowLeft, LayoutDashboard, DollarSign, Package, Calendar, TrendingUp, Target, Building2, Briefcase, HeadphonesIcon } from "lucide-react";
+import { ArrowLeft, LayoutDashboard, DollarSign, Package, Calendar, TrendingUp, Target, Building2, Briefcase, HeadphonesIcon, RotateCcw } from "lucide-react";
 
 interface FilterOptions {
   company_name: string[];
@@ -207,6 +207,12 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
     setFilters(prev => ({ ...prev, [key]: values }));
   };
 
+  const hasActiveFilters = Object.values(filters).some(arr => arr.length > 0);
+
+  const clearAllFilters = () => {
+    setFilters(defaultFilters);
+  };
+
   const renderPageContent = () => {
     switch (activePage) {
       case "numaris":
@@ -317,42 +323,57 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              <MultiSelect
-                options={filterOptions?.empresa_numaris || []}
-                selected={filters.empresa_numaris}
-                onChange={(values) => handleFilterChange("empresa_numaris", values)}
-                placeholder="Empresa Numaris"
-                searchPlaceholder="Buscar empresa..."
-                data-testid="filter-empresa-numaris"
-              />
+            <div className="flex flex-col md:flex-row gap-3">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 flex-1">
+                <MultiSelect
+                  options={filterOptions?.empresa_numaris || []}
+                  selected={filters.empresa_numaris}
+                  onChange={(values) => handleFilterChange("empresa_numaris", values)}
+                  placeholder="Empresa Numaris"
+                  searchPlaceholder="Buscar empresa..."
+                  data-testid="filter-empresa-numaris"
+                />
 
-              <MultiSelect
-                options={filterOptions?.unidad_negocio || []}
-                selected={filters.unidad_negocio}
-                onChange={(values) => handleFilterChange("unidad_negocio", values)}
-                placeholder="Unidad de Negocio"
-                searchPlaceholder="Buscar unidad..."
-                data-testid="filter-unidad-negocio"
-              />
+                <MultiSelect
+                  options={filterOptions?.unidad_negocio || []}
+                  selected={filters.unidad_negocio}
+                  onChange={(values) => handleFilterChange("unidad_negocio", values)}
+                  placeholder="Unidad de Negocio"
+                  searchPlaceholder="Buscar unidad..."
+                  data-testid="filter-unidad-negocio"
+                />
 
-              <MultiSelect
-                options={filterOptions?.company_name || []}
-                selected={filters.company_name}
-                onChange={(values) => handleFilterChange("company_name", values)}
-                placeholder="Cliente"
-                searchPlaceholder="Buscar cliente..."
-                data-testid="filter-company-name"
-              />
+                <MultiSelect
+                  options={filterOptions?.company_name || []}
+                  selected={filters.company_name}
+                  onChange={(values) => handleFilterChange("company_name", values)}
+                  placeholder="Cliente"
+                  searchPlaceholder="Buscar cliente..."
+                  data-testid="filter-company-name"
+                />
 
-              <MultiSelect
-                options={filterOptions?.responsable || []}
-                selected={filters.responsable}
-                onChange={(values) => handleFilterChange("responsable", values)}
-                placeholder="Responsable"
-                searchPlaceholder="Buscar responsable..."
-                data-testid="filter-responsable"
-              />
+                <MultiSelect
+                  options={filterOptions?.responsable || []}
+                  selected={filters.responsable}
+                  onChange={(values) => handleFilterChange("responsable", values)}
+                  placeholder="Responsable"
+                  searchPlaceholder="Buscar responsable..."
+                  data-testid="filter-responsable"
+                />
+              </div>
+              
+              {hasActiveFilters && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={clearAllFilters}
+                  className="gap-1.5 text-muted-foreground hover:text-foreground shrink-0"
+                  data-testid="button-clear-filters"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  Limpiar
+                </Button>
+              )}
             </div>
 
             {isLoading ? (
