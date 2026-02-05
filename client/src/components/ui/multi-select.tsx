@@ -25,6 +25,7 @@ interface MultiSelectProps {
   searchPlaceholder?: string;
   emptyText?: string;
   className?: string;
+  popoverClassName?: string;
   "data-testid"?: string;
 }
 
@@ -36,6 +37,7 @@ export function MultiSelect({
   searchPlaceholder = "Buscar...",
   emptyText = "No se encontraron resultados.",
   className,
+  popoverClassName,
   "data-testid": testId,
 }: MultiSelectProps) {
   const [open, setOpen] = React.useState(false);
@@ -97,7 +99,7 @@ export function MultiSelect({
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-full min-w-[200px] p-0" align="start">
+      <PopoverContent className={cn("w-full min-w-[200px] p-0", popoverClassName)} align="start">
         <Command>
           <CommandInput placeholder={searchPlaceholder} />
           <CommandList>
