@@ -176,6 +176,8 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
     : getDateRange(period);
 
   const filterQueryParams = new URLSearchParams();
+  if (dateRange.startDate) filterQueryParams.set("startDate", dateRange.startDate);
+  if (dateRange.endDate) filterQueryParams.set("endDate", dateRange.endDate);
   if (filters.empresa_numaris.length > 0) filterQueryParams.set("empresa_numaris", filters.empresa_numaris.join(","));
   if (filters.unidad_negocio.length > 0) filterQueryParams.set("unidad_negocio", filters.unidad_negocio.join(","));
   if (filters.company_name.length > 0) filterQueryParams.set("company_name", filters.company_name.join(","));
@@ -183,7 +185,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   const filterQueryString = filterQueryParams.toString();
 
   const { data: filterOptions } = useQuery<FilterOptions>({
-    queryKey: ["/api/revenue/filter-options", filters],
+    queryKey: ["/api/revenue/filter-options", filters, dateRange],
     queryFn: async () => {
       const url = filterQueryString ? `/api/revenue/filter-options?${filterQueryString}` : "/api/revenue/filter-options";
       const res = await fetch(url, { credentials: "include" });

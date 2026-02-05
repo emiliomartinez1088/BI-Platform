@@ -611,7 +611,7 @@ export async function registerRoutes(
         return res.status(500).json({ message: "Supabase connection not configured" });
       }
 
-      const { empresa_numaris, unidad_negocio, company_name, responsable } = req.query;
+      const { empresa_numaris, unidad_negocio, company_name, responsable, startDate, endDate } = req.query;
 
       const empresasNumaris = empresa_numaris ? (empresa_numaris as string).split(",") : [];
       const unidadNegocios = unidad_negocio ? (unidad_negocio as string).split(",") : [];
@@ -634,6 +634,12 @@ export async function registerRoutes(
           .not(field, 'is', null)
           .limit(1000);
 
+        if (startDate) {
+          query = query.gte('fecha', startDate as string);
+        }
+        if (endDate) {
+          query = query.lte('fecha', endDate as string);
+        }
         if (field !== 'empresa_numaris' && empresasNumaris.length > 0) {
           query = query.in('empresa_numaris', empresasNumaris);
         }
