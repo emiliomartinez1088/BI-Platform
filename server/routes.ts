@@ -635,10 +635,10 @@ export async function registerRoutes(
           .limit(1000);
 
         if (startDate) {
-          query = query.gte('fecha', startDate as string);
+          query = query.gte('fecha_emision', startDate as string);
         }
         if (endDate) {
-          query = query.lte('fecha', endDate as string);
+          query = query.lte('fecha_emision', endDate as string);
         }
         if (field !== 'empresa_numaris' && empresasNumaris.length > 0) {
           query = query.in('empresa_numaris', empresasNumaris);
