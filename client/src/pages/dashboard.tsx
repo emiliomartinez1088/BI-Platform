@@ -362,18 +362,17 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                 />
               </div>
               
-              {hasActiveFilters && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={clearAllFilters}
-                  className="gap-1.5 text-muted-foreground hover:text-foreground shrink-0"
-                  data-testid="button-clear-filters"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" />
-                  Limpiar
-                </Button>
-              )}
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={clearAllFilters}
+                disabled={!hasActiveFilters}
+                className="gap-1.5 text-muted-foreground hover:text-foreground shrink-0"
+                data-testid="button-clear-filters"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                Limpiar
+              </Button>
             </div>
 
             {isLoading ? (
