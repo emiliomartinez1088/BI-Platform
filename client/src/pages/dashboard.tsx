@@ -331,14 +331,14 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                   <Filter className="h-4 w-4 text-muted-foreground" />
                   <span className="text-sm font-medium text-muted-foreground">Filtros</span>
                 </div>
-                <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3">
-                  <Select value={filters.company_name || "all"} onValueChange={(v) => handleFilterChange("company_name", v)}>
-                    <SelectTrigger data-testid="filter-company-name">
-                      <SelectValue placeholder="Empresa" />
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                  <Select value={filters.empresa_numaris || "all"} onValueChange={(v) => handleFilterChange("empresa_numaris", v)}>
+                    <SelectTrigger data-testid="filter-empresa-numaris">
+                      <SelectValue placeholder="Empresa Numaris" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">Todas las empresas</SelectItem>
-                      {filterOptions?.company_name?.map((opt) => (
+                      <SelectItem value="all">Todas</SelectItem>
+                      {filterOptions?.empresa_numaris?.map((opt) => (
                         <SelectItem key={opt} value={opt}>{opt}</SelectItem>
                       ))}
                     </SelectContent>
@@ -356,6 +356,18 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                     </SelectContent>
                   </Select>
 
+                  <Select value={filters.company_name || "all"} onValueChange={(v) => handleFilterChange("company_name", v)}>
+                    <SelectTrigger data-testid="filter-company-name">
+                      <SelectValue placeholder="Empresa" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Todas las empresas</SelectItem>
+                      {filterOptions?.company_name?.map((opt) => (
+                        <SelectItem key={opt} value={opt}>{opt}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+
                   <Select value={filters.responsable || "all"} onValueChange={(v) => handleFilterChange("responsable", v)}>
                     <SelectTrigger data-testid="filter-responsable">
                       <SelectValue placeholder="Responsable" />
@@ -363,54 +375,6 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                     <SelectContent>
                       <SelectItem value="all">Todos los responsables</SelectItem>
                       {filterOptions?.responsable?.map((opt) => (
-                        <SelectItem key={opt} value={opt}>{opt}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-
-                  <Select value={filters.empresa_numaris || "all"} onValueChange={(v) => handleFilterChange("empresa_numaris", v)}>
-                    <SelectTrigger data-testid="filter-empresa-numaris">
-                      <SelectValue placeholder="Empresa Numaris" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">Todas</SelectItem>
-                      {filterOptions?.empresa_numaris?.map((opt) => (
-                        <SelectItem key={opt} value={opt}>{opt}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-
-                  <Select value={filters.sector || "all"} onValueChange={(v) => handleFilterChange("sector", v)}>
-                    <SelectTrigger data-testid="filter-sector">
-                      <SelectValue placeholder="Sector" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">Todos los sectores</SelectItem>
-                      {filterOptions?.sector?.map((opt) => (
-                        <SelectItem key={opt} value={opt}>{opt}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-
-                  <Select value={filters.sub_sector || "all"} onValueChange={(v) => handleFilterChange("sub_sector", v)}>
-                    <SelectTrigger data-testid="filter-sub-sector">
-                      <SelectValue placeholder="Sub-sector" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">Todos</SelectItem>
-                      {filterOptions?.sub_sector?.map((opt) => (
-                        <SelectItem key={opt} value={opt}>{opt}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-
-                  <Select value={filters.subcategoria || "all"} onValueChange={(v) => handleFilterChange("subcategoria", v)}>
-                    <SelectTrigger data-testid="filter-subcategoria">
-                      <SelectValue placeholder="Subcategoría" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">Todas</SelectItem>
-                      {filterOptions?.subcategoria?.map((opt) => (
                         <SelectItem key={opt} value={opt}>{opt}</SelectItem>
                       ))}
                     </SelectContent>
