@@ -318,7 +318,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                         </div>
                       </div>
                       <Button 
-                        className="w-full" 
+                        className="w-full bg-[#013668] hover:bg-[#013668]/90" 
                         size="sm"
                         onClick={() => {
                           setPeriod("custom");
