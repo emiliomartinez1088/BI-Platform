@@ -79,23 +79,18 @@ export function MultiSelect({
               selected.map((item) => (
                 <Badge
                   key={item}
-                  variant="secondary"
-                  className="text-xs px-1.5 py-0"
+                  variant="outline"
+                  className="text-xs px-1.5 py-0 bg-muted/50 border-muted-foreground/20 text-muted-foreground font-normal"
                 >
                   {item}
-                  <X
-                    className="ml-1 h-3 w-3 cursor-pointer hover:text-destructive"
-                    onClick={(e) => handleRemove(item, e)}
-                  />
                 </Badge>
               ))
             ) : (
-              <Badge variant="secondary" className="text-xs px-1.5 py-0">
+              <Badge 
+                variant="outline" 
+                className="text-xs px-1.5 py-0 bg-muted/50 border-muted-foreground/20 text-muted-foreground font-normal"
+              >
                 {selected.length} seleccionados
-                <X
-                  className="ml-1 h-3 w-3 cursor-pointer hover:text-destructive"
-                  onClick={handleClearAll}
-                />
               </Badge>
             )}
           </div>
