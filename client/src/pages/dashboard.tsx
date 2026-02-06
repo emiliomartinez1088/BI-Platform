@@ -59,12 +59,16 @@ function formatCurrency(value: number): string {
   return new Intl.NumberFormat('es-MX', {
     style: 'currency',
     currency: 'MXN',
-    minimumFractionDigits: 2,
-  }).format(value);
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  }).format(Math.round(value));
 }
 
 function formatNumber(value: number): string {
-  return new Intl.NumberFormat('es-MX').format(value);
+  return new Intl.NumberFormat('es-MX', {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  }).format(Math.round(value));
 }
 
 type PeriodType = "this_month" | "last_month" | "custom";
