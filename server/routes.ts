@@ -595,8 +595,8 @@ export async function registerRoutes(
       }, 0);
 
       // Calculate percentages
-      const montoPercent = cuotasMonto > 0 ? (totalMonto / cuotasMonto) * 100 : 0;
-      const setupPercent = cuotasSetup > 0 ? (totalSetup / cuotasSetup) * 100 : 0;
+      const montoPercent = cuotasMonto > 0 ? (totalMonto / cuotasMonto) * 100 : null;
+      const setupPercent = cuotasSetup > 0 ? (totalSetup / cuotasSetup) * 100 : null;
 
       console.log("Calculated totals:", { totalMonto, totalSetup, cuotasMonto, cuotasSetup, montoPercent, setupPercent });
 
@@ -605,8 +605,8 @@ export async function registerRoutes(
         setupTotal: totalSetup,
         cuotasMonto: cuotasMonto,
         cuotasSetup: cuotasSetup,
-        montoPercent: Math.round(montoPercent * 10) / 10,
-        setupPercent: Math.round(setupPercent * 10) / 10,
+        montoPercent: montoPercent !== null ? Math.round(montoPercent * 10) / 10 : null,
+        setupPercent: setupPercent !== null ? Math.round(setupPercent * 10) / 10 : null,
       });
     } catch (error) {
       console.error("Error fetching revenue totals:", error);
@@ -714,10 +714,10 @@ export async function registerRoutes(
         responsable: name,
         setupFacturado: data.setupFacturado,
         setupCuota: data.setupCuota,
-        setupAvance: data.setupCuota > 0 ? Math.round((data.setupFacturado / data.setupCuota) * 1000) / 10 : 0,
+        setupAvance: data.setupCuota > 0 ? Math.round((data.setupFacturado / data.setupCuota) * 1000) / 10 : null,
         montoFacturado: data.montoFacturado,
         montoCuota: data.montoCuota,
-        montoAvance: data.montoCuota > 0 ? Math.round((data.montoFacturado / data.montoCuota) * 1000) / 10 : 0,
+        montoAvance: data.montoCuota > 0 ? Math.round((data.montoFacturado / data.montoCuota) * 1000) / 10 : null,
       }));
 
       result.sort((a, b) => b.montoFacturado - a.montoFacturado);

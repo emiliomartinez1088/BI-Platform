@@ -41,18 +41,18 @@ interface RevenueTotals {
   setupTotal: number;
   cuotasMonto: number;
   cuotasSetup: number;
-  montoPercent: number;
-  setupPercent: number;
+  montoPercent: number | null;
+  setupPercent: number | null;
 }
 
 interface ResponsableData {
   responsable: string;
   setupFacturado: number;
   setupCuota: number;
-  setupAvance: number;
+  setupAvance: number | null;
   montoFacturado: number;
   montoCuota: number;
-  montoAvance: number;
+  montoAvance: number | null;
 }
 
 function formatCurrency(value: number): string {
@@ -455,14 +455,14 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                     <div className="space-y-2">
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-medium text-muted-foreground">Avance</span>
-                        <span className={`text-sm font-bold ${(totals?.setupPercent || 0) >= 100 ? 'text-green-600' : (totals?.setupPercent || 0) >= 75 ? 'text-amber-600' : 'text-red-500'}`} data-testid="text-setup-percent">
-                          {totals?.setupPercent || 0}%
+                        <span className={`text-sm font-bold ${totals?.setupPercent == null ? 'text-muted-foreground' : totals.setupPercent >= 100 ? 'text-green-600' : totals.setupPercent >= 75 ? 'text-amber-600' : 'text-red-500'}`} data-testid="text-setup-percent">
+                          {totals?.setupPercent == null ? '--' : `${totals.setupPercent}%`}
                         </span>
                       </div>
                       <div className="h-3 w-full rounded-full bg-muted overflow-hidden">
                         <div
-                          className={`h-full rounded-full transition-all duration-500 ${(totals?.setupPercent || 0) >= 100 ? 'bg-green-500' : (totals?.setupPercent || 0) >= 75 ? 'bg-amber-500' : 'bg-red-400'}`}
-                          style={{ width: `${Math.min(totals?.setupPercent || 0, 100)}%` }}
+                          className={`h-full rounded-full transition-all duration-500 ${totals?.setupPercent == null ? 'bg-muted' : totals.setupPercent >= 100 ? 'bg-green-500' : totals.setupPercent >= 75 ? 'bg-amber-500' : 'bg-red-400'}`}
+                          style={{ width: `${totals?.setupPercent == null ? 0 : Math.min(totals.setupPercent, 100)}%` }}
                           data-testid="bar-setup-progress"
                         />
                       </div>
@@ -492,14 +492,14 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                     <div className="space-y-2">
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-medium text-muted-foreground">Avance</span>
-                        <span className={`text-sm font-bold ${(totals?.montoPercent || 0) >= 100 ? 'text-green-600' : (totals?.montoPercent || 0) >= 75 ? 'text-amber-600' : 'text-red-500'}`} data-testid="text-monto-percent">
-                          {totals?.montoPercent || 0}%
+                        <span className={`text-sm font-bold ${totals?.montoPercent == null ? 'text-muted-foreground' : totals.montoPercent >= 100 ? 'text-green-600' : totals.montoPercent >= 75 ? 'text-amber-600' : 'text-red-500'}`} data-testid="text-monto-percent">
+                          {totals?.montoPercent == null ? '--' : `${totals.montoPercent}%`}
                         </span>
                       </div>
                       <div className="h-3 w-full rounded-full bg-muted overflow-hidden">
                         <div
-                          className={`h-full rounded-full transition-all duration-500 ${(totals?.montoPercent || 0) >= 100 ? 'bg-green-500' : (totals?.montoPercent || 0) >= 75 ? 'bg-amber-500' : 'bg-red-400'}`}
-                          style={{ width: `${Math.min(totals?.montoPercent || 0, 100)}%` }}
+                          className={`h-full rounded-full transition-all duration-500 ${totals?.montoPercent == null ? 'bg-muted' : totals.montoPercent >= 100 ? 'bg-green-500' : totals.montoPercent >= 75 ? 'bg-amber-500' : 'bg-red-400'}`}
+                          style={{ width: `${totals?.montoPercent == null ? 0 : Math.min(totals.montoPercent, 100)}%` }}
                           data-testid="bar-monto-progress"
                         />
                       </div>
@@ -540,8 +540,8 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                               <td className="py-1.5 px-1.5 text-right tabular-nums">{formatNumber(row.setupFacturado)}</td>
                               <td className="py-1.5 px-1.5 text-right tabular-nums text-muted-foreground">{formatNumber(row.setupCuota)}</td>
                               <td className="py-1.5 pl-1.5 text-right">
-                                <span className={`font-bold tabular-nums ${row.setupAvance >= 100 ? 'text-green-600' : row.setupAvance >= 75 ? 'text-amber-600' : 'text-red-500'}`}>
-                                  {row.setupAvance}%
+                                <span className={`font-bold tabular-nums ${row.setupAvance == null ? 'text-muted-foreground' : row.setupAvance >= 100 ? 'text-green-600' : row.setupAvance >= 75 ? 'text-amber-600' : 'text-red-500'}`}>
+                                  {row.setupAvance == null ? '--' : `${row.setupAvance}%`}
                                 </span>
                               </td>
                             </tr>
@@ -588,8 +588,8 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                               <td className="py-1.5 px-1.5 text-right tabular-nums">{formatCurrency(row.montoFacturado)}</td>
                               <td className="py-1.5 px-1.5 text-right tabular-nums text-muted-foreground">{formatCurrency(row.montoCuota)}</td>
                               <td className="py-1.5 pl-1.5 text-right">
-                                <span className={`font-bold tabular-nums ${row.montoAvance >= 100 ? 'text-green-600' : row.montoAvance >= 75 ? 'text-amber-600' : 'text-red-500'}`}>
-                                  {row.montoAvance}%
+                                <span className={`font-bold tabular-nums ${row.montoAvance == null ? 'text-muted-foreground' : row.montoAvance >= 100 ? 'text-green-600' : row.montoAvance >= 75 ? 'text-amber-600' : 'text-red-500'}`}>
+                                  {row.montoAvance == null ? '--' : `${row.montoAvance}%`}
                                 </span>
                               </td>
                             </tr>
