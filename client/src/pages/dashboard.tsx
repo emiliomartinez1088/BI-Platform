@@ -410,7 +410,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <Card data-testid="card-setup-total">
                   <CardContent className="p-6">
-                    <p className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-4" data-testid="label-setup-total">Setup</p>
+                    <p className="text-lg font-bold text-[#013668] mb-4" data-testid="label-setup-total">Setup</p>
 
                     <div className="flex items-end justify-between gap-4 mb-5">
                       <div>
@@ -447,7 +447,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
 
                 <Card data-testid="card-monto-total">
                   <CardContent className="p-6">
-                    <p className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-4" data-testid="label-monto-total">Monto Total</p>
+                    <p className="text-lg font-bold text-[#013668] mb-4" data-testid="label-monto-total">Monto Total</p>
 
                     <div className="flex items-end justify-between gap-4 mb-5">
                       <div>
