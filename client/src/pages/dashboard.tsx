@@ -8,7 +8,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { MultiSelect } from "@/components/ui/multi-select";
 import { useQuery } from "@tanstack/react-query";
 import { AppHeader } from "@/components/app-header";
-import { ArrowLeft, LayoutDashboard, DollarSign, Package, Calendar, TrendingUp, Target, Building2, Briefcase, HeadphonesIcon, RotateCcw } from "lucide-react";
+import { ArrowLeft, LayoutDashboard, DollarSign, Package, Calendar, TrendingUp, Target, Building2, Briefcase, HeadphonesIcon, RotateCcw, ArrowUp, ArrowDown } from "lucide-react";
 
 interface FilterOptions {
   company_name: string[];
@@ -53,6 +53,28 @@ interface ResponsableData {
   montoFacturado: number;
   montoCuota: number;
   montoAvance: number | null;
+}
+
+type SetupSortKey = 'responsable' | 'setupFacturado' | 'setupCuota' | 'setupAvance';
+type MontoSortKey = 'responsable' | 'montoFacturado' | 'montoCuota' | 'montoAvance';
+type SortDir = 'asc' | 'desc';
+
+function sortResponsable<T extends SetupSortKey | MontoSortKey>(
+  data: ResponsableData[],
+  key: T,
+  dir: SortDir
+): ResponsableData[] {
+  return data.slice().sort((a, b) => {
+    const aVal = a[key as keyof ResponsableData];
+    const bVal = b[key as keyof ResponsableData];
+    if (aVal == null && bVal == null) return 0;
+    if (aVal == null) return 1;
+    if (bVal == null) return -1;
+    if (typeof aVal === 'string' && typeof bVal === 'string') {
+      return dir === 'asc' ? aVal.localeCompare(bVal) : bVal.localeCompare(aVal);
+    }
+    return dir === 'asc' ? (aVal as number) - (bVal as number) : (bVal as number) - (aVal as number);
+  });
 }
 
 function formatCurrency(value: number): string {
@@ -183,6 +205,8 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   const [customEndMonth, setCustomEndMonth] = useState<number>(now.getMonth());
   const [customEndYear, setCustomEndYear] = useState<number>(now.getFullYear());
   const [popoverOpen, setPopoverOpen] = useState(false);
+  const [setupSort, setSetupSort] = useState<{ key: SetupSortKey; dir: SortDir }>({ key: 'setupFacturado', dir: 'desc' });
+  const [montoSort, setMontoSort] = useState<{ key: MontoSortKey; dir: SortDir }>({ key: 'montoFacturado', dir: 'desc' });
   
   const customRange = getMonthDateRange(customStartMonth, customStartYear, customEndMonth, customEndYear);
   const dateRange = period === "custom" 
@@ -524,16 +548,28 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                       <table className="w-full text-xs">
                         <thead className="sticky top-0 bg-card z-10">
                           <tr className="border-b">
-                            <th className="text-left py-1.5 pr-3 font-semibold text-muted-foreground">Responsable</th>
-                            <th className="text-right py-1.5 px-1.5 font-semibold text-muted-foreground">Facturado</th>
-                            <th className="text-right py-1.5 px-1.5 font-semibold text-muted-foreground">Cuota</th>
-                            <th className="text-right py-1.5 pl-1.5 font-semibold text-muted-foreground">Avance</th>
+                            {([
+                              { key: 'responsable' as SetupSortKey, label: 'Responsable', align: 'text-left pr-3' },
+                              { key: 'setupFacturado' as SetupSortKey, label: 'Facturado', align: 'text-right px-1.5' },
+                              { key: 'setupCuota' as SetupSortKey, label: 'Cuota', align: 'text-right px-1.5' },
+                              { key: 'setupAvance' as SetupSortKey, label: 'Avance', align: 'text-right pl-1.5' },
+                            ]).map(col => (
+                              <th
+                                key={col.key}
+                                className={`${col.align} py-1.5 font-semibold text-muted-foreground cursor-pointer select-none hover:text-foreground transition-colors`}
+                                onClick={() => setSetupSort(prev => ({ key: col.key, dir: prev.key === col.key && prev.dir === 'desc' ? 'asc' : 'desc' }))}
+                                data-testid={`th-setup-${col.key}`}
+                              >
+                                <span className="inline-flex items-center gap-1">
+                                  {col.label}
+                                  {setupSort.key === col.key && (setupSort.dir === 'desc' ? <ArrowDown className="h-3 w-3" /> : <ArrowUp className="h-3 w-3" />)}
+                                </span>
+                              </th>
+                            ))}
                           </tr>
                         </thead>
                         <tbody>
-                          {(byResponsable || [])
-                            .slice()
-                            .sort((a, b) => b.setupFacturado - a.setupFacturado)
+                          {sortResponsable(byResponsable || [], setupSort.key, setupSort.dir)
                             .map((row, idx) => (
                             <tr key={idx} className="border-b last:border-0" data-testid={`row-setup-responsable-${idx}`}>
                               <td className="py-1.5 pr-3 font-medium truncate max-w-[140px]">{row.responsable}</td>
@@ -591,16 +627,28 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                       <table className="w-full text-xs">
                         <thead className="sticky top-0 bg-card z-10">
                           <tr className="border-b">
-                            <th className="text-left py-1.5 pr-3 font-semibold text-muted-foreground">Responsable</th>
-                            <th className="text-right py-1.5 px-1.5 font-semibold text-muted-foreground">Facturado</th>
-                            <th className="text-right py-1.5 px-1.5 font-semibold text-muted-foreground">Cuota</th>
-                            <th className="text-right py-1.5 pl-1.5 font-semibold text-muted-foreground">Avance</th>
+                            {([
+                              { key: 'responsable' as MontoSortKey, label: 'Responsable', align: 'text-left pr-3' },
+                              { key: 'montoFacturado' as MontoSortKey, label: 'Facturado', align: 'text-right px-1.5' },
+                              { key: 'montoCuota' as MontoSortKey, label: 'Cuota', align: 'text-right px-1.5' },
+                              { key: 'montoAvance' as MontoSortKey, label: 'Avance', align: 'text-right pl-1.5' },
+                            ]).map(col => (
+                              <th
+                                key={col.key}
+                                className={`${col.align} py-1.5 font-semibold text-muted-foreground cursor-pointer select-none hover:text-foreground transition-colors`}
+                                onClick={() => setMontoSort(prev => ({ key: col.key, dir: prev.key === col.key && prev.dir === 'desc' ? 'asc' : 'desc' }))}
+                                data-testid={`th-monto-${col.key}`}
+                              >
+                                <span className="inline-flex items-center gap-1">
+                                  {col.label}
+                                  {montoSort.key === col.key && (montoSort.dir === 'desc' ? <ArrowDown className="h-3 w-3" /> : <ArrowUp className="h-3 w-3" />)}
+                                </span>
+                              </th>
+                            ))}
                           </tr>
                         </thead>
                         <tbody>
-                          {(byResponsable || [])
-                            .slice()
-                            .sort((a, b) => b.montoFacturado - a.montoFacturado)
+                          {sortResponsable(byResponsable || [], montoSort.key, montoSort.dir)
                             .map((row, idx) => (
                             <tr key={idx} className="border-b last:border-0" data-testid={`row-monto-responsable-${idx}`}>
                               <td className="py-1.5 pr-3 font-medium truncate max-w-[140px]">{row.responsable}</td>
