@@ -544,6 +544,15 @@ export async function registerRoutes(
         if (endDate) {
           query = query.lte('fecha', endDate);
         }
+        if (unidadNegocios.length > 0) {
+          query = query.in('unidad_negocio', unidadNegocios);
+        }
+        if (responsables.length > 0) {
+          query = query.in('responsable', responsables);
+        }
+        if (empresasNumaris.length > 0) {
+          query = query.in('empresa_numaris', empresasNumaris);
+        }
 
         const { data, error } = await query;
 
@@ -618,27 +627,19 @@ export async function registerRoutes(
       const companyNames = company_name ? (company_name as string).split(",") : [];
       const responsables = responsable ? (responsable as string).split(",") : [];
 
-      const filterFields = [
-        'company_name',
-        'unidad_negocio', 
-        'responsable',
-        'empresa_numaris'
-      ];
+      const sharedFields = ['unidad_negocio', 'responsable', 'empresa_numaris'];
+      const numarisOnlyFields = ['company_name'];
+      const allFields = [...numarisOnlyFields, ...sharedFields];
 
       const options: Record<string, string[]> = {};
+      const pageSize = 1000;
 
-      for (const field of filterFields) {
-        let query = supabase
-          .from('revenue_numaris')
-          .select(field)
-          .not(field, 'is', null)
-          .limit(1000);
-
+      const applyFilters = (query: any, field: string, table: 'numaris' | 'cuota') => {
         if (startDate) {
-          query = query.gte('fecha_emision', startDate as string);
+          query = query.gte(table === 'numaris' ? 'fecha_emision' : 'fecha', startDate as string);
         }
         if (endDate) {
-          query = query.lte('fecha_emision', endDate as string);
+          query = query.lte(table === 'numaris' ? 'fecha_emision' : 'fecha', endDate as string);
         }
         if (field !== 'empresa_numaris' && empresasNumaris.length > 0) {
           query = query.in('empresa_numaris', empresasNumaris);
@@ -646,22 +647,58 @@ export async function registerRoutes(
         if (field !== 'unidad_negocio' && unidadNegocios.length > 0) {
           query = query.in('unidad_negocio', unidadNegocios);
         }
-        if (field !== 'company_name' && companyNames.length > 0) {
+        if (table === 'numaris' && field !== 'company_name' && companyNames.length > 0) {
           query = query.in('company_name', companyNames);
         }
         if (field !== 'responsable' && responsables.length > 0) {
           query = query.in('responsable', responsables);
         }
+        return query;
+      };
 
-        const { data, error } = await query;
+      const fetchAllValues = async (tableName: string, field: string, table: 'numaris' | 'cuota'): Promise<string[]> => {
+        let allValues: string[] = [];
+        let from = 0;
+        let hasMore = true;
 
-        if (error) {
-          console.error(`Error fetching ${field} options:`, error);
-          options[field] = [];
-          continue;
+        while (hasMore) {
+          let query = supabase
+            .from(tableName)
+            .select(field)
+            .not(field, 'is', null)
+            .range(from, from + pageSize - 1);
+
+          query = applyFilters(query, field, table);
+
+          const { data, error } = await query;
+
+          if (error) {
+            console.error(`Error fetching ${field} options from ${tableName}:`, error);
+            hasMore = false;
+            break;
+          }
+
+          if (data && data.length > 0) {
+            allValues = allValues.concat(data.map((row: any) => row[field]).filter(Boolean));
+            from += pageSize;
+            hasMore = data.length === pageSize;
+          } else {
+            hasMore = false;
+          }
         }
 
-        const uniqueValues = [...new Set(data?.map((row: any) => row[field]).filter(Boolean))] as string[];
+        return allValues;
+      };
+
+      for (const field of allFields) {
+        const numarisValues = await fetchAllValues('revenue_numaris', field, 'numaris');
+
+        let cuotaValues: string[] = [];
+        if (sharedFields.includes(field)) {
+          cuotaValues = await fetchAllValues('revenue_cuota', field, 'cuota');
+        }
+
+        const uniqueValues = [...new Set([...numarisValues, ...cuotaValues])] as string[];
         options[field] = uniqueValues.sort();
       }
 
