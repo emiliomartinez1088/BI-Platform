@@ -544,6 +544,9 @@ export async function registerRoutes(
         if (endDate) {
           query = query.lte('fecha', endDate);
         }
+        if (sectors.length > 0) {
+          query = query.in('sector', sectors);
+        }
         if (unidadNegocios.length > 0) {
           query = query.in('unidad_negocio', unidadNegocios);
         }
@@ -672,6 +675,7 @@ export async function registerRoutes(
 
         if (startDate) query = query.gte('fecha', startDate);
         if (endDate) query = query.lte('fecha', endDate);
+        if (sectors.length > 0) query = query.in('sector', sectors);
         if (unidadNegocios.length > 0) query = query.in('unidad_negocio', unidadNegocios);
         if (responsables.length > 0) query = query.in('responsable', responsables);
         if (empresasNumaris.length > 0) query = query.in('empresa_numaris', empresasNumaris);
@@ -787,6 +791,7 @@ export async function registerRoutes(
 
         if (startDate) query = query.gte('fecha', startDate);
         if (endDate) query = query.lte('fecha', endDate);
+        if (sectors.length > 0) query = query.in('sector', sectors);
         if (unidadNegocios.length > 0) query = query.in('unidad_negocio', unidadNegocios);
         if (responsables.length > 0) query = query.in('responsable', responsables);
         if (empresasNumaris.length > 0) query = query.in('empresa_numaris', empresasNumaris);
@@ -902,6 +907,7 @@ export async function registerRoutes(
 
         if (startDate) query = query.gte('fecha', startDate);
         if (endDate) query = query.lte('fecha', endDate);
+        if (sectors.length > 0) query = query.in('sector', sectors);
         if (unidadNegocios.length > 0) query = query.in('unidad_negocio', unidadNegocios);
         if (responsables.length > 0) query = query.in('responsable', responsables);
         if (empresasNumaris.length > 0) query = query.in('empresa_numaris', empresasNumaris);
@@ -1118,6 +1124,7 @@ export async function registerRoutes(
           .lte('fecha', endStr)
           .range(from, from + pageSize - 1);
 
+        if (sectors.length > 0) query = query.in('sector', sectors);
         if (unidadNegocios.length > 0) query = query.in('unidad_negocio', unidadNegocios);
         if (responsables.length > 0) query = query.in('responsable', responsables);
         if (empresasNumaris.length > 0) query = query.in('empresa_numaris', empresasNumaris);
