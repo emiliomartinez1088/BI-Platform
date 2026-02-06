@@ -824,6 +824,137 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/revenue/monthly", isAuthenticated, async (req: any, res) => {
+    try {
+      if (!supabase) {
+        return res.status(500).json({ message: "Supabase connection not configured" });
+      }
+
+      const { company_name, unidad_negocio, responsable, empresa_numaris } = req.query;
+
+      const companyNames = company_name ? (company_name as string).split(",") : [];
+      const unidadNegocios = unidad_negocio ? (unidad_negocio as string).split(",") : [];
+      const responsables = responsable ? (responsable as string).split(",") : [];
+      const empresasNumaris = empresa_numaris ? (empresa_numaris as string).split(",") : [];
+
+      const now = new Date();
+      const startDate = new Date(now.getFullYear(), now.getMonth() - 11, 1);
+      const startStr = `${startDate.getFullYear()}-${String(startDate.getMonth() + 1).padStart(2, '0')}-01`;
+      const endDate = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+      const endStr = `${endDate.getFullYear()}-${String(endDate.getMonth() + 1).padStart(2, '0')}-${String(endDate.getDate()).padStart(2, '0')}`;
+
+      const pageSize = 1000;
+
+      let numarisData: any[] = [];
+      let from = 0;
+      let hasMore = true;
+
+      while (hasMore) {
+        let query = supabase
+          .from('revenue_numaris')
+          .select('fecha_emision, sub_total, total_quantity')
+          .gte('fecha_emision', startStr)
+          .lte('fecha_emision', endStr)
+          .range(from, from + pageSize - 1);
+
+        if (companyNames.length > 0) query = query.in('company_name', companyNames);
+        if (unidadNegocios.length > 0) query = query.in('unidad_negocio', unidadNegocios);
+        if (responsables.length > 0) query = query.in('responsable', responsables);
+        if (empresasNumaris.length > 0) query = query.in('empresa_numaris', empresasNumaris);
+
+        const { data, error } = await query;
+        if (error) {
+          console.error("Supabase error (monthly numaris):", error);
+          return res.status(500).json({ message: "Failed to fetch monthly numaris data", error: error.message });
+        }
+        if (data && data.length > 0) {
+          numarisData = numarisData.concat(data);
+          from += pageSize;
+          hasMore = data.length === pageSize;
+        } else {
+          hasMore = false;
+        }
+      }
+
+      let cuotasData: any[] = [];
+      from = 0;
+      hasMore = true;
+
+      while (hasMore) {
+        let query = supabase
+          .from('revenue_cuota')
+          .select('fecha, sub_total, total_quantity')
+          .gte('fecha', startStr)
+          .lte('fecha', endStr)
+          .range(from, from + pageSize - 1);
+
+        if (unidadNegocios.length > 0) query = query.in('unidad_negocio', unidadNegocios);
+        if (responsables.length > 0) query = query.in('responsable', responsables);
+        if (empresasNumaris.length > 0) query = query.in('empresa_numaris', empresasNumaris);
+
+        const { data, error } = await query;
+        if (error) {
+          console.error("Supabase error (monthly cuotas):", error);
+          return res.status(500).json({ message: "Failed to fetch monthly cuotas data", error: error.message });
+        }
+        if (data && data.length > 0) {
+          cuotasData = cuotasData.concat(data);
+          from += pageSize;
+          hasMore = data.length === pageSize;
+        } else {
+          hasMore = false;
+        }
+      }
+
+      const monthNames = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+      const monthlyMap: Record<string, { month: string; setupFacturado: number; setupCuota: number; montoFacturado: number; montoCuota: number }> = {};
+
+      for (let i = 0; i < 12; i++) {
+        const d = new Date(startDate.getFullYear(), startDate.getMonth() + i, 1);
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        monthlyMap[key] = {
+          month: `${monthNames[d.getMonth()]} ${d.getFullYear()}`,
+          setupFacturado: 0,
+          setupCuota: 0,
+          montoFacturado: 0,
+          montoCuota: 0,
+        };
+      }
+
+      for (const row of numarisData) {
+        if (!row.fecha_emision) continue;
+        const date = new Date(row.fecha_emision);
+        const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+        if (monthlyMap[key]) {
+          monthlyMap[key].setupFacturado += Number(row.total_quantity) || 0;
+          monthlyMap[key].montoFacturado += Number(row.sub_total) || 0;
+        }
+      }
+
+      for (const row of cuotasData) {
+        if (!row.fecha) continue;
+        const date = new Date(row.fecha);
+        const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+        if (monthlyMap[key]) {
+          monthlyMap[key].setupCuota += Number(row.total_quantity) || 0;
+          monthlyMap[key].montoCuota += Number(row.sub_total) || 0;
+        }
+      }
+
+      const sortedKeys = Object.keys(monthlyMap).sort();
+      const result = sortedKeys.map(k => ({
+        ...monthlyMap[k],
+        montoFacturado: Math.round(monthlyMap[k].montoFacturado * 100) / 100,
+        montoCuota: Math.round(monthlyMap[k].montoCuota * 100) / 100,
+      }));
+
+      res.json(result);
+    } catch (error) {
+      console.error("Error fetching monthly revenue:", error);
+      res.status(500).json({ message: "Failed to fetch monthly revenue data" });
+    }
+  });
+
   app.get("/api/user/dashboard-permissions", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;

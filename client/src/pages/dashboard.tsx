@@ -9,6 +9,7 @@ import { MultiSelect } from "@/components/ui/multi-select";
 import { useQuery } from "@tanstack/react-query";
 import { AppHeader } from "@/components/app-header";
 import { ArrowLeft, LayoutDashboard, DollarSign, Package, Calendar, TrendingUp, Target, Building2, Briefcase, HeadphonesIcon, RotateCcw, ArrowUp, ArrowDown } from "lucide-react";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
 
 interface FilterOptions {
   company_name: string[];
@@ -53,6 +54,14 @@ interface ResponsableData {
   montoFacturado: number;
   montoCuota: number;
   montoAvance: number | null;
+}
+
+interface MonthlyData {
+  month: string;
+  setupFacturado: number;
+  setupCuota: number;
+  montoFacturado: number;
+  montoCuota: number;
 }
 
 type SetupSortKey = 'responsable' | 'setupFacturado' | 'setupCuota' | 'setupAvance';
@@ -257,6 +266,23 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
       const url = queryString ? `/api/revenue/by-responsable?${queryString}` : "/api/revenue/by-responsable";
       const res = await fetch(url, { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch by responsable");
+      return res.json();
+    },
+  });
+
+  const monthlyFilterParams = new URLSearchParams();
+  if (filters.company_name.length > 0) monthlyFilterParams.set("company_name", filters.company_name.join(","));
+  if (filters.unidad_negocio.length > 0) monthlyFilterParams.set("unidad_negocio", filters.unidad_negocio.join(","));
+  if (filters.responsable.length > 0) monthlyFilterParams.set("responsable", filters.responsable.join(","));
+  if (filters.empresa_numaris.length > 0) monthlyFilterParams.set("empresa_numaris", filters.empresa_numaris.join(","));
+  const monthlyQueryString = monthlyFilterParams.toString();
+
+  const { data: monthlyData, isLoading: isLoadingMonthly } = useQuery<MonthlyData[]>({
+    queryKey: ["/api/revenue/monthly", filters],
+    queryFn: async () => {
+      const url = monthlyQueryString ? `/api/revenue/monthly?${monthlyQueryString}` : "/api/revenue/monthly";
+      const res = await fetch(url, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch monthly data");
       return res.json();
     },
   });
@@ -692,6 +718,48 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                 </CardContent>
               </Card>
             </div>
+
+            <Card data-testid="card-chart-setup">
+              <CardContent className="p-4">
+                <p className="text-xl font-bold text-[#013668] mb-4">Setup - Facturado vs Cuota (Últimos 12 meses)</p>
+                {isLoadingMonthly ? (
+                  <Skeleton className="h-[300px] w-full" />
+                ) : (
+                  <ResponsiveContainer width="100%" height={300}>
+                    <BarChart data={monthlyData || []} margin={{ top: 5, right: 20, left: 20, bottom: 5 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                      <XAxis dataKey="month" tick={{ fontSize: 11 }} />
+                      <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => v >= 1000 ? `${(v / 1000).toFixed(0)}k` : v} />
+                      <Tooltip formatter={(value: number) => formatNumber(value)} />
+                      <Legend />
+                      <Bar dataKey="setupFacturado" name="Facturado" fill="#17518f" radius={[3, 3, 0, 0]} />
+                      <Bar dataKey="setupCuota" name="Cuota" fill="#013668" radius={[3, 3, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                )}
+              </CardContent>
+            </Card>
+
+            <Card data-testid="card-chart-monto">
+              <CardContent className="p-4">
+                <p className="text-xl font-bold text-[#013668] mb-4">Monto Total - Facturado vs Cuota (Últimos 12 meses)</p>
+                {isLoadingMonthly ? (
+                  <Skeleton className="h-[300px] w-full" />
+                ) : (
+                  <ResponsiveContainer width="100%" height={300}>
+                    <BarChart data={monthlyData || []} margin={{ top: 5, right: 20, left: 20, bottom: 5 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                      <XAxis dataKey="month" tick={{ fontSize: 11 }} />
+                      <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => v >= 1000000 ? `$${(v / 1000000).toFixed(1)}M` : v >= 1000 ? `$${(v / 1000).toFixed(0)}k` : `$${v}`} />
+                      <Tooltip formatter={(value: number) => formatCurrency(value)} />
+                      <Legend />
+                      <Bar dataKey="montoFacturado" name="Facturado" fill="#17518f" radius={[3, 3, 0, 0]} />
+                      <Bar dataKey="montoCuota" name="Cuota" fill="#013668" radius={[3, 3, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                )}
+              </CardContent>
+            </Card>
           </div>
         );
       case "nuevos-negocios":
