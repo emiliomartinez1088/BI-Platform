@@ -479,7 +479,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                     <div className="space-y-2">
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-medium text-muted-foreground">Avance</span>
-                        <span className={`text-sm font-bold ${totals?.setupPercent == null ? 'text-muted-foreground' : totals.setupPercent >= 100 ? 'text-green-600' : totals.setupPercent >= 75 ? 'text-amber-600' : 'text-red-500'}`} data-testid="text-setup-percent">
+                        <span className={`text-sm font-bold ${totals?.setupPercent == null ? 'text-muted-foreground' : totals.setupPercent >= 100 ? 'text-green-600' : totals.setupPercent >= 75 ? 'text-amber-500' : 'text-red-500'}`} data-testid="text-setup-percent">
                           {totals?.setupPercent == null ? '-' : `${totals.setupPercent.toFixed(1)}%`}
                         </span>
                       </div>
@@ -516,7 +516,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                     <div className="space-y-2">
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-medium text-muted-foreground">Avance</span>
-                        <span className={`text-sm font-bold ${totals?.montoPercent == null ? 'text-muted-foreground' : totals.montoPercent >= 100 ? 'text-green-600' : totals.montoPercent >= 75 ? 'text-amber-600' : 'text-red-500'}`} data-testid="text-monto-percent">
+                        <span className={`text-sm font-bold ${totals?.montoPercent == null ? 'text-muted-foreground' : totals.montoPercent >= 100 ? 'text-green-600' : totals.montoPercent >= 75 ? 'text-amber-500' : 'text-red-500'}`} data-testid="text-monto-percent">
                           {totals?.montoPercent == null ? '-' : `${totals.montoPercent.toFixed(1)}%`}
                         </span>
                       </div>
@@ -576,7 +576,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                               <td className="py-1.5 px-1.5 text-right tabular-nums">{formatNumber(row.setupFacturado)}</td>
                               <td className="py-1.5 px-1.5 text-right tabular-nums text-muted-foreground">{formatNumber(row.setupCuota)}</td>
                               <td className="py-1.5 pl-1.5 text-right">
-                                <span className={`font-bold tabular-nums ${row.setupAvance == null ? 'text-muted-foreground' : row.setupAvance >= 100 ? 'text-green-600' : row.setupAvance >= 75 ? 'text-amber-600' : 'text-red-500'}`}>
+                                <span className={`font-bold tabular-nums ${row.setupAvance == null ? 'text-muted-foreground' : row.setupAvance >= 100 ? 'text-green-600' : row.setupAvance >= 75 ? 'text-amber-500' : 'text-red-500'}`}>
                                   {row.setupAvance == null ? '-' : `${row.setupAvance.toFixed(1)}%`}
                                 </span>
                               </td>
@@ -599,7 +599,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                                 <td className="py-2 px-1.5 text-right tabular-nums">{formatNumber(totalFacturado)}</td>
                                 <td className="py-2 px-1.5 text-right tabular-nums text-muted-foreground">{formatNumber(totalCuota)}</td>
                                 <td className="py-2 pl-1.5 text-right">
-                                  <span className={`tabular-nums ${totalAvance == null ? 'text-muted-foreground' : totalAvance >= 100 ? 'text-green-600' : totalAvance >= 75 ? 'text-amber-600' : 'text-red-500'}`}>
+                                  <span className={`tabular-nums ${totalAvance == null ? 'text-muted-foreground' : totalAvance >= 100 ? 'text-green-600' : totalAvance >= 75 ? 'text-amber-500' : 'text-red-500'}`}>
                                     {totalAvance == null ? '-' : `${totalAvance.toFixed(1)}%`}
                                   </span>
                                 </td>
@@ -655,7 +655,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                               <td className="py-1.5 px-1.5 text-right tabular-nums">{formatCurrency(row.montoFacturado)}</td>
                               <td className="py-1.5 px-1.5 text-right tabular-nums text-muted-foreground">{formatCurrency(row.montoCuota)}</td>
                               <td className="py-1.5 pl-1.5 text-right">
-                                <span className={`font-bold tabular-nums ${row.montoAvance == null ? 'text-muted-foreground' : row.montoAvance >= 100 ? 'text-green-600' : row.montoAvance >= 75 ? 'text-amber-600' : 'text-red-500'}`}>
+                                <span className={`font-bold tabular-nums ${row.montoAvance == null ? 'text-muted-foreground' : row.montoAvance >= 100 ? 'text-green-600' : row.montoAvance >= 75 ? 'text-amber-500' : 'text-red-500'}`}>
                                   {row.montoAvance == null ? '-' : `${row.montoAvance.toFixed(1)}%`}
                                 </span>
                               </td>
@@ -678,7 +678,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                                 <td className="py-2 px-1.5 text-right tabular-nums">{formatCurrency(totalFacturado)}</td>
                                 <td className="py-2 px-1.5 text-right tabular-nums text-muted-foreground">{formatCurrency(totalCuota)}</td>
                                 <td className="py-2 pl-1.5 text-right">
-                                  <span className={`tabular-nums ${totalAvance == null ? 'text-muted-foreground' : totalAvance >= 100 ? 'text-green-600' : totalAvance >= 75 ? 'text-amber-600' : 'text-red-500'}`}>
+                                  <span className={`tabular-nums ${totalAvance == null ? 'text-muted-foreground' : totalAvance >= 100 ? 'text-green-600' : totalAvance >= 75 ? 'text-amber-500' : 'text-red-500'}`}>
                                     {totalAvance == null ? '-' : `${totalAvance.toFixed(1)}%`}
                                   </span>
                                 </td>
