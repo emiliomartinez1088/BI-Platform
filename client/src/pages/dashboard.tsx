@@ -721,7 +721,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
 
             <Card data-testid="card-chart-setup">
               <CardContent className="p-4">
-                <p className="text-xl font-bold text-[#013668] mb-3">Setup - Facturado vs Cuota (Últimos 12 meses)</p>
+                <p className="text-xl font-bold text-[#013668] mb-3">Setup - Facturado vs Cuota (Últimos 13 meses)</p>
                 {isLoadingMonthly ? (
                   <Skeleton className="h-[240px] w-full" />
                 ) : (
@@ -750,7 +750,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
 
             <Card data-testid="card-chart-monto">
               <CardContent className="p-4">
-                <p className="text-xl font-bold text-[#013668] mb-3">Monto Total - Facturado vs Cuota (Últimos 12 meses)</p>
+                <p className="text-xl font-bold text-[#013668] mb-3">Monto Total - Facturado vs Cuota (Últimos 13 meses)</p>
                 {isLoadingMonthly ? (
                   <Skeleton className="h-[240px] w-full" />
                 ) : (

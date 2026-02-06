@@ -838,7 +838,7 @@ export async function registerRoutes(
       const empresasNumaris = empresa_numaris ? (empresa_numaris as string).split(",") : [];
 
       const now = new Date();
-      const startDate = new Date(now.getFullYear(), now.getMonth() - 11, 1);
+      const startDate = new Date(now.getFullYear(), now.getMonth() - 12, 1);
       const startStr = `${startDate.getFullYear()}-${String(startDate.getMonth() + 1).padStart(2, '0')}-01`;
       const endDate = new Date(now.getFullYear(), now.getMonth() + 1, 0);
       const endStr = `${endDate.getFullYear()}-${String(endDate.getMonth() + 1).padStart(2, '0')}-${String(endDate.getDate()).padStart(2, '0')}`;
@@ -909,7 +909,7 @@ export async function registerRoutes(
       const monthNames = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
       const monthlyMap: Record<string, { month: string; setupFacturado: number; setupCuota: number; montoFacturado: number; montoCuota: number }> = {};
 
-      for (let i = 0; i < 12; i++) {
+      for (let i = 0; i < 13; i++) {
         const d = new Date(startDate.getFullYear(), startDate.getMonth() + i, 1);
         const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
         monthlyMap[key] = {
