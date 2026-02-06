@@ -507,23 +507,23 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <Card data-testid="card-table-setup">
-                <CardContent className="p-6">
-                  <p className="text-lg font-bold text-[#013668] mb-4">Ventas por Responsable — Setup</p>
+                <CardContent className="p-4">
+                  <p className="text-sm font-bold text-[#013668] mb-2">Ventas por Responsable — Setup</p>
                   {isLoadingResponsable ? (
-                    <div className="space-y-3">
-                      <Skeleton className="h-8 w-full" />
+                    <div className="space-y-2">
                       <Skeleton className="h-6 w-full" />
-                      <Skeleton className="h-6 w-full" />
+                      <Skeleton className="h-5 w-full" />
+                      <Skeleton className="h-5 w-full" />
                     </div>
                   ) : (
-                    <div className="overflow-x-auto">
-                      <table className="w-full text-sm">
-                        <thead>
+                    <div className="overflow-y-auto max-h-64">
+                      <table className="w-full text-xs">
+                        <thead className="sticky top-0 bg-card z-10">
                           <tr className="border-b">
-                            <th className="text-left py-2 pr-4 font-semibold text-muted-foreground">Responsable</th>
-                            <th className="text-right py-2 px-2 font-semibold text-muted-foreground">Facturado</th>
-                            <th className="text-right py-2 px-2 font-semibold text-muted-foreground">Cuota</th>
-                            <th className="text-right py-2 pl-2 font-semibold text-muted-foreground">Avance</th>
+                            <th className="text-left py-1.5 pr-3 font-semibold text-muted-foreground">Responsable</th>
+                            <th className="text-right py-1.5 px-1.5 font-semibold text-muted-foreground">Facturado</th>
+                            <th className="text-right py-1.5 px-1.5 font-semibold text-muted-foreground">Cuota</th>
+                            <th className="text-right py-1.5 pl-1.5 font-semibold text-muted-foreground">Avance</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -532,10 +532,10 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                             .sort((a, b) => b.setupFacturado - a.setupFacturado)
                             .map((row, idx) => (
                             <tr key={idx} className="border-b last:border-0" data-testid={`row-setup-responsable-${idx}`}>
-                              <td className="py-2.5 pr-4 font-medium truncate max-w-[160px]">{row.responsable}</td>
-                              <td className="py-2.5 px-2 text-right tabular-nums">{formatNumber(row.setupFacturado)}</td>
-                              <td className="py-2.5 px-2 text-right tabular-nums text-muted-foreground">{formatNumber(row.setupCuota)}</td>
-                              <td className="py-2.5 pl-2 text-right">
+                              <td className="py-1.5 pr-3 font-medium truncate max-w-[140px]">{row.responsable}</td>
+                              <td className="py-1.5 px-1.5 text-right tabular-nums">{formatNumber(row.setupFacturado)}</td>
+                              <td className="py-1.5 px-1.5 text-right tabular-nums text-muted-foreground">{formatNumber(row.setupCuota)}</td>
+                              <td className="py-1.5 pl-1.5 text-right">
                                 <span className={`font-bold tabular-nums ${row.setupAvance >= 100 ? 'text-green-600' : row.setupAvance >= 75 ? 'text-amber-600' : 'text-red-500'}`}>
                                   {row.setupAvance}%
                                 </span>
@@ -544,7 +544,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                           ))}
                           {(!byResponsable || byResponsable.length === 0) && (
                             <tr>
-                              <td colSpan={4} className="py-6 text-center text-muted-foreground">Sin datos para el periodo seleccionado</td>
+                              <td colSpan={4} className="py-4 text-center text-muted-foreground">Sin datos para el periodo seleccionado</td>
                             </tr>
                           )}
                         </tbody>
@@ -555,23 +555,23 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
               </Card>
 
               <Card data-testid="card-table-monto">
-                <CardContent className="p-6">
-                  <p className="text-lg font-bold text-[#013668] mb-4">Ventas por Responsable — Monto Total</p>
+                <CardContent className="p-4">
+                  <p className="text-sm font-bold text-[#013668] mb-2">Ventas por Responsable — Monto Total</p>
                   {isLoadingResponsable ? (
-                    <div className="space-y-3">
-                      <Skeleton className="h-8 w-full" />
+                    <div className="space-y-2">
                       <Skeleton className="h-6 w-full" />
-                      <Skeleton className="h-6 w-full" />
+                      <Skeleton className="h-5 w-full" />
+                      <Skeleton className="h-5 w-full" />
                     </div>
                   ) : (
-                    <div className="overflow-x-auto">
-                      <table className="w-full text-sm">
-                        <thead>
+                    <div className="overflow-y-auto max-h-64">
+                      <table className="w-full text-xs">
+                        <thead className="sticky top-0 bg-card z-10">
                           <tr className="border-b">
-                            <th className="text-left py-2 pr-4 font-semibold text-muted-foreground">Responsable</th>
-                            <th className="text-right py-2 px-2 font-semibold text-muted-foreground">Facturado</th>
-                            <th className="text-right py-2 px-2 font-semibold text-muted-foreground">Cuota</th>
-                            <th className="text-right py-2 pl-2 font-semibold text-muted-foreground">Avance</th>
+                            <th className="text-left py-1.5 pr-3 font-semibold text-muted-foreground">Responsable</th>
+                            <th className="text-right py-1.5 px-1.5 font-semibold text-muted-foreground">Facturado</th>
+                            <th className="text-right py-1.5 px-1.5 font-semibold text-muted-foreground">Cuota</th>
+                            <th className="text-right py-1.5 pl-1.5 font-semibold text-muted-foreground">Avance</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -580,10 +580,10 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                             .sort((a, b) => b.montoFacturado - a.montoFacturado)
                             .map((row, idx) => (
                             <tr key={idx} className="border-b last:border-0" data-testid={`row-monto-responsable-${idx}`}>
-                              <td className="py-2.5 pr-4 font-medium truncate max-w-[160px]">{row.responsable}</td>
-                              <td className="py-2.5 px-2 text-right tabular-nums">{formatCurrency(row.montoFacturado)}</td>
-                              <td className="py-2.5 px-2 text-right tabular-nums text-muted-foreground">{formatCurrency(row.montoCuota)}</td>
-                              <td className="py-2.5 pl-2 text-right">
+                              <td className="py-1.5 pr-3 font-medium truncate max-w-[140px]">{row.responsable}</td>
+                              <td className="py-1.5 px-1.5 text-right tabular-nums">{formatCurrency(row.montoFacturado)}</td>
+                              <td className="py-1.5 px-1.5 text-right tabular-nums text-muted-foreground">{formatCurrency(row.montoCuota)}</td>
+                              <td className="py-1.5 pl-1.5 text-right">
                                 <span className={`font-bold tabular-nums ${row.montoAvance >= 100 ? 'text-green-600' : row.montoAvance >= 75 ? 'text-amber-600' : 'text-red-500'}`}>
                                   {row.montoAvance}%
                                 </span>
@@ -592,7 +592,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                           ))}
                           {(!byResponsable || byResponsable.length === 0) && (
                             <tr>
-                              <td colSpan={4} className="py-6 text-center text-muted-foreground">Sin datos para el periodo seleccionado</td>
+                              <td colSpan={4} className="py-4 text-center text-muted-foreground">Sin datos para el periodo seleccionado</td>
                             </tr>
                           )}
                         </tbody>
