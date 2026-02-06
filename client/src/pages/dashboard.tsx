@@ -9,7 +9,7 @@ import { MultiSelect } from "@/components/ui/multi-select";
 import { useQuery } from "@tanstack/react-query";
 import { AppHeader } from "@/components/app-header";
 import { ArrowLeft, LayoutDashboard, DollarSign, Package, Calendar, TrendingUp, Target, Building2, Briefcase, HeadphonesIcon, RotateCcw, ArrowUp, ArrowDown } from "lucide-react";
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LabelList } from "recharts";
+import { BarChart as TremorBarChart } from "@tremor/react";
 
 interface FilterOptions {
   company_name: string[];
@@ -725,21 +725,16 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                 {isLoadingMonthly ? (
                   <Skeleton className="h-[220px] w-full" />
                 ) : (
-                  <ResponsiveContainer width="100%" height={220}>
-                    <BarChart data={monthlyData || []} margin={{ top: 18, right: 10, left: 10, bottom: 0 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-                      <XAxis dataKey="month" tick={{ fontSize: 10 }} />
-                      <YAxis tick={{ fontSize: 10 }} tickFormatter={(v) => v >= 1000 ? `${(v / 1000).toFixed(0)}k` : v} />
-                      <Tooltip formatter={(value: number) => formatNumber(value)} />
-                      <Legend wrapperStyle={{ fontSize: 11 }} />
-                      <Bar dataKey="setupFacturado" name="Facturado" fill="#5BA4D9" radius={[3, 3, 0, 0]}>
-                        <LabelList dataKey="setupFacturado" position="top" formatter={(v: number) => v >= 1000 ? `${(v / 1000).toFixed(1)}k` : v} style={{ fontSize: 9, fill: '#5BA4D9' }} />
-                      </Bar>
-                      <Bar dataKey="setupCuota" name="Cuota" fill="#013668" radius={[3, 3, 0, 0]}>
-                        <LabelList dataKey="setupCuota" position="top" formatter={(v: number) => v >= 1000 ? `${(v / 1000).toFixed(1)}k` : v} style={{ fontSize: 9, fill: '#013668' }} />
-                      </Bar>
-                    </BarChart>
-                  </ResponsiveContainer>
+                  <TremorBarChart
+                    className="h-56"
+                    data={(monthlyData || []).map((d: any) => ({ Mes: d.month, Facturado: d.setupFacturado, Cuota: d.setupCuota }))}
+                    index="Mes"
+                    categories={["Facturado", "Cuota"]}
+                    colors={["cyan", "blue"]}
+                    valueFormatter={(v: number) => formatNumber(v)}
+                    yAxisWidth={56}
+                    showAnimation={true}
+                  />
                 )}
               </CardContent>
             </Card>
@@ -750,21 +745,16 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                 {isLoadingMonthly ? (
                   <Skeleton className="h-[220px] w-full" />
                 ) : (
-                  <ResponsiveContainer width="100%" height={220}>
-                    <BarChart data={monthlyData || []} margin={{ top: 18, right: 10, left: 10, bottom: 0 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-                      <XAxis dataKey="month" tick={{ fontSize: 10 }} />
-                      <YAxis tick={{ fontSize: 10 }} tickFormatter={(v) => v >= 1000000 ? `$${(v / 1000000).toFixed(1)}M` : v >= 1000 ? `$${(v / 1000).toFixed(0)}k` : `$${v}`} />
-                      <Tooltip formatter={(value: number) => formatCurrency(value)} />
-                      <Legend wrapperStyle={{ fontSize: 11 }} />
-                      <Bar dataKey="montoFacturado" name="Facturado" fill="#5BA4D9" radius={[3, 3, 0, 0]}>
-                        <LabelList dataKey="montoFacturado" position="top" formatter={(v: number) => v >= 1000000 ? `$${(v / 1000000).toFixed(1)}M` : v >= 1000 ? `$${(v / 1000).toFixed(0)}k` : `$${v}`} style={{ fontSize: 9, fill: '#5BA4D9' }} />
-                      </Bar>
-                      <Bar dataKey="montoCuota" name="Cuota" fill="#013668" radius={[3, 3, 0, 0]}>
-                        <LabelList dataKey="montoCuota" position="top" formatter={(v: number) => v >= 1000000 ? `$${(v / 1000000).toFixed(1)}M` : v >= 1000 ? `$${(v / 1000).toFixed(0)}k` : `$${v}`} style={{ fontSize: 9, fill: '#013668' }} />
-                      </Bar>
-                    </BarChart>
-                  </ResponsiveContainer>
+                  <TremorBarChart
+                    className="h-56"
+                    data={(monthlyData || []).map((d: any) => ({ Mes: d.month, Facturado: d.montoFacturado, Cuota: d.montoCuota }))}
+                    index="Mes"
+                    categories={["Facturado", "Cuota"]}
+                    colors={["cyan", "blue"]}
+                    valueFormatter={(v: number) => formatCurrency(v)}
+                    yAxisWidth={72}
+                    showAnimation={true}
+                  />
                 )}
               </CardContent>
             </Card>
