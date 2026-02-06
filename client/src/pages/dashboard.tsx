@@ -520,49 +520,45 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                       <Skeleton className="h-5 w-full" />
                     </div>
                   ) : (
-                    <>
-                      <div className="overflow-y-auto" style={{ maxHeight: '384px' }}>
-                        <table className="w-full text-xs">
-                          <thead className="sticky top-0 bg-card z-10">
-                            <tr className="border-b">
-                              <th className="text-left py-1.5 pr-3 font-semibold text-muted-foreground">Responsable</th>
-                              <th className="text-right py-1.5 px-1.5 font-semibold text-muted-foreground">Facturado</th>
-                              <th className="text-right py-1.5 px-1.5 font-semibold text-muted-foreground">Cuota</th>
-                              <th className="text-right py-1.5 pl-1.5 font-semibold text-muted-foreground">Avance</th>
+                    <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '384px' }}>
+                      <table className="w-full text-xs">
+                        <thead className="sticky top-0 bg-card z-10">
+                          <tr className="border-b">
+                            <th className="text-left py-1.5 pr-3 font-semibold text-muted-foreground">Responsable</th>
+                            <th className="text-right py-1.5 px-1.5 font-semibold text-muted-foreground">Facturado</th>
+                            <th className="text-right py-1.5 px-1.5 font-semibold text-muted-foreground">Cuota</th>
+                            <th className="text-right py-1.5 pl-1.5 font-semibold text-muted-foreground">Avance</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {(byResponsable || [])
+                            .slice()
+                            .sort((a, b) => b.setupFacturado - a.setupFacturado)
+                            .map((row, idx) => (
+                            <tr key={idx} className="border-b last:border-0" data-testid={`row-setup-responsable-${idx}`}>
+                              <td className="py-1.5 pr-3 font-medium truncate max-w-[140px]">{row.responsable}</td>
+                              <td className="py-1.5 px-1.5 text-right tabular-nums">{formatNumber(row.setupFacturado)}</td>
+                              <td className="py-1.5 px-1.5 text-right tabular-nums text-muted-foreground">{formatNumber(row.setupCuota)}</td>
+                              <td className="py-1.5 pl-1.5 text-right">
+                                <span className={`font-bold tabular-nums ${row.setupAvance == null ? 'text-muted-foreground' : row.setupAvance >= 100 ? 'text-green-600' : row.setupAvance >= 75 ? 'text-amber-600' : 'text-red-500'}`}>
+                                  {row.setupAvance == null ? '-' : `${row.setupAvance.toFixed(1)}%`}
+                                </span>
+                              </td>
                             </tr>
-                          </thead>
-                          <tbody>
-                            {(byResponsable || [])
-                              .slice()
-                              .sort((a, b) => b.setupFacturado - a.setupFacturado)
-                              .map((row, idx) => (
-                              <tr key={idx} className="border-b last:border-0" data-testid={`row-setup-responsable-${idx}`}>
-                                <td className="py-1.5 pr-3 font-medium truncate max-w-[140px]">{row.responsable}</td>
-                                <td className="py-1.5 px-1.5 text-right tabular-nums">{formatNumber(row.setupFacturado)}</td>
-                                <td className="py-1.5 px-1.5 text-right tabular-nums text-muted-foreground">{formatNumber(row.setupCuota)}</td>
-                                <td className="py-1.5 pl-1.5 text-right">
-                                  <span className={`font-bold tabular-nums ${row.setupAvance == null ? 'text-muted-foreground' : row.setupAvance >= 100 ? 'text-green-600' : row.setupAvance >= 75 ? 'text-amber-600' : 'text-red-500'}`}>
-                                    {row.setupAvance == null ? '-' : `${row.setupAvance.toFixed(1)}%`}
-                                  </span>
-                                </td>
-                              </tr>
-                            ))}
-                            {(!byResponsable || byResponsable.length === 0) && (
-                              <tr>
-                                <td colSpan={4} className="py-4 text-center text-muted-foreground">Sin datos para el periodo seleccionado</td>
-                              </tr>
-                            )}
-                          </tbody>
-                        </table>
-                      </div>
-                      {byResponsable && byResponsable.length > 0 && (() => {
-                        const totalFacturado = byResponsable.reduce((s: number, r: any) => s + r.setupFacturado, 0);
-                        const totalCuota = byResponsable.reduce((s: number, r: any) => s + r.setupCuota, 0);
-                        const totalAvance = totalCuota > 0 ? (totalFacturado / totalCuota) * 100 : null;
-                        return (
-                          <table key="setup-totals" className="w-full text-xs border-t-2">
-                            <tbody>
-                              <tr className="font-bold" data-testid="row-setup-totals">
+                          ))}
+                          {(!byResponsable || byResponsable.length === 0) && (
+                            <tr>
+                              <td colSpan={4} className="py-4 text-center text-muted-foreground">Sin datos para el periodo seleccionado</td>
+                            </tr>
+                          )}
+                        </tbody>
+                        {byResponsable && byResponsable.length > 0 && (() => {
+                          const totalFacturado = byResponsable.reduce((s: number, r: any) => s + r.setupFacturado, 0);
+                          const totalCuota = byResponsable.reduce((s: number, r: any) => s + r.setupCuota, 0);
+                          const totalAvance = totalCuota > 0 ? (totalFacturado / totalCuota) * 100 : null;
+                          return (
+                            <tfoot className="sticky bottom-0 bg-card border-t-2" data-testid="row-setup-totals">
+                              <tr className="font-bold">
                                 <td className="py-2 pr-3 text-[#013668]">Total</td>
                                 <td className="py-2 px-1.5 text-right tabular-nums">{formatNumber(totalFacturado)}</td>
                                 <td className="py-2 px-1.5 text-right tabular-nums text-muted-foreground">{formatNumber(totalCuota)}</td>
@@ -572,11 +568,11 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                                   </span>
                                 </td>
                               </tr>
-                            </tbody>
-                          </table>
-                        );
-                      })()}
-                    </>
+                            </tfoot>
+                          );
+                        })()}
+                      </table>
+                    </div>
                   )}
                 </CardContent>
               </Card>
@@ -591,49 +587,45 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                       <Skeleton className="h-5 w-full" />
                     </div>
                   ) : (
-                    <>
-                      <div className="overflow-y-auto" style={{ maxHeight: '384px' }}>
-                        <table className="w-full text-xs">
-                          <thead className="sticky top-0 bg-card z-10">
-                            <tr className="border-b">
-                              <th className="text-left py-1.5 pr-3 font-semibold text-muted-foreground">Responsable</th>
-                              <th className="text-right py-1.5 px-1.5 font-semibold text-muted-foreground">Facturado</th>
-                              <th className="text-right py-1.5 px-1.5 font-semibold text-muted-foreground">Cuota</th>
-                              <th className="text-right py-1.5 pl-1.5 font-semibold text-muted-foreground">Avance</th>
+                    <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '384px' }}>
+                      <table className="w-full text-xs">
+                        <thead className="sticky top-0 bg-card z-10">
+                          <tr className="border-b">
+                            <th className="text-left py-1.5 pr-3 font-semibold text-muted-foreground">Responsable</th>
+                            <th className="text-right py-1.5 px-1.5 font-semibold text-muted-foreground">Facturado</th>
+                            <th className="text-right py-1.5 px-1.5 font-semibold text-muted-foreground">Cuota</th>
+                            <th className="text-right py-1.5 pl-1.5 font-semibold text-muted-foreground">Avance</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {(byResponsable || [])
+                            .slice()
+                            .sort((a, b) => b.montoFacturado - a.montoFacturado)
+                            .map((row, idx) => (
+                            <tr key={idx} className="border-b last:border-0" data-testid={`row-monto-responsable-${idx}`}>
+                              <td className="py-1.5 pr-3 font-medium truncate max-w-[140px]">{row.responsable}</td>
+                              <td className="py-1.5 px-1.5 text-right tabular-nums">{formatCurrency(row.montoFacturado)}</td>
+                              <td className="py-1.5 px-1.5 text-right tabular-nums text-muted-foreground">{formatCurrency(row.montoCuota)}</td>
+                              <td className="py-1.5 pl-1.5 text-right">
+                                <span className={`font-bold tabular-nums ${row.montoAvance == null ? 'text-muted-foreground' : row.montoAvance >= 100 ? 'text-green-600' : row.montoAvance >= 75 ? 'text-amber-600' : 'text-red-500'}`}>
+                                  {row.montoAvance == null ? '-' : `${row.montoAvance.toFixed(1)}%`}
+                                </span>
+                              </td>
                             </tr>
-                          </thead>
-                          <tbody>
-                            {(byResponsable || [])
-                              .slice()
-                              .sort((a, b) => b.montoFacturado - a.montoFacturado)
-                              .map((row, idx) => (
-                              <tr key={idx} className="border-b last:border-0" data-testid={`row-monto-responsable-${idx}`}>
-                                <td className="py-1.5 pr-3 font-medium truncate max-w-[140px]">{row.responsable}</td>
-                                <td className="py-1.5 px-1.5 text-right tabular-nums">{formatCurrency(row.montoFacturado)}</td>
-                                <td className="py-1.5 px-1.5 text-right tabular-nums text-muted-foreground">{formatCurrency(row.montoCuota)}</td>
-                                <td className="py-1.5 pl-1.5 text-right">
-                                  <span className={`font-bold tabular-nums ${row.montoAvance == null ? 'text-muted-foreground' : row.montoAvance >= 100 ? 'text-green-600' : row.montoAvance >= 75 ? 'text-amber-600' : 'text-red-500'}`}>
-                                    {row.montoAvance == null ? '-' : `${row.montoAvance.toFixed(1)}%`}
-                                  </span>
-                                </td>
-                              </tr>
-                            ))}
-                            {(!byResponsable || byResponsable.length === 0) && (
-                              <tr>
-                                <td colSpan={4} className="py-4 text-center text-muted-foreground">Sin datos para el periodo seleccionado</td>
-                              </tr>
-                            )}
-                          </tbody>
-                        </table>
-                      </div>
-                      {byResponsable && byResponsable.length > 0 && (() => {
-                        const totalFacturado = byResponsable.reduce((s: number, r: any) => s + r.montoFacturado, 0);
-                        const totalCuota = byResponsable.reduce((s: number, r: any) => s + r.montoCuota, 0);
-                        const totalAvance = totalCuota > 0 ? (totalFacturado / totalCuota) * 100 : null;
-                        return (
-                          <table key="monto-totals" className="w-full text-xs border-t-2">
-                            <tbody>
-                              <tr className="font-bold" data-testid="row-monto-totals">
+                          ))}
+                          {(!byResponsable || byResponsable.length === 0) && (
+                            <tr>
+                              <td colSpan={4} className="py-4 text-center text-muted-foreground">Sin datos para el periodo seleccionado</td>
+                            </tr>
+                          )}
+                        </tbody>
+                        {byResponsable && byResponsable.length > 0 && (() => {
+                          const totalFacturado = byResponsable.reduce((s: number, r: any) => s + r.montoFacturado, 0);
+                          const totalCuota = byResponsable.reduce((s: number, r: any) => s + r.montoCuota, 0);
+                          const totalAvance = totalCuota > 0 ? (totalFacturado / totalCuota) * 100 : null;
+                          return (
+                            <tfoot className="sticky bottom-0 bg-card border-t-2" data-testid="row-monto-totals">
+                              <tr className="font-bold">
                                 <td className="py-2 pr-3 text-[#013668]">Total</td>
                                 <td className="py-2 px-1.5 text-right tabular-nums">{formatCurrency(totalFacturado)}</td>
                                 <td className="py-2 px-1.5 text-right tabular-nums text-muted-foreground">{formatCurrency(totalCuota)}</td>
@@ -643,11 +635,11 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                                   </span>
                                 </td>
                               </tr>
-                            </tbody>
-                          </table>
-                        );
-                      })()}
-                    </>
+                            </tfoot>
+                          );
+                        })()}
+                      </table>
+                    </div>
                   )}
                 </CardContent>
               </Card>
