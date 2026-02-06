@@ -8,7 +8,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { MultiSelect } from "@/components/ui/multi-select";
 import { useQuery } from "@tanstack/react-query";
 import { AppHeader } from "@/components/app-header";
-import { ArrowLeft, LayoutDashboard, DollarSign, Package, Calendar, TrendingUp, Target, Building2, Briefcase, HeadphonesIcon, RotateCcw, ArrowUp, ArrowDown } from "lucide-react";
+import { ArrowLeft, LayoutDashboard, DollarSign, Package, Calendar, TrendingUp, Target, Building2, UserPlus, Users, RotateCcw, ArrowUp, ArrowDown } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LabelList } from "recharts";
 
 interface FilterOptions {
@@ -139,8 +139,8 @@ function getPeriodOptions(): { id: PeriodType; label: string }[] {
 
 const dashboardPages = [
   { id: "numaris" as DashboardPage, name: "Numaris", icon: Building2 },
-  { id: "nuevos-negocios" as DashboardPage, name: "Nuevos Negocios", icon: Briefcase },
-  { id: "postventa" as DashboardPage, name: "Postventa", icon: HeadphonesIcon },
+  { id: "nuevos-negocios" as DashboardPage, name: "Nuevos Negocios", icon: UserPlus },
+  { id: "postventa" as DashboardPage, name: "Postventa", icon: Users },
 ];
 
 function getDateRange(period: PeriodType): { startDate?: string; endDate?: string } {
@@ -811,8 +811,8 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                 key={page.id}
                 onClick={() => setActivePage(page.id)}
                 data-testid={`nav-${page.id}`}
-                variant={isActive ? "default" : "ghost"}
-                className="w-full justify-start gap-3"
+                variant="ghost"
+                className={`w-full justify-start gap-3 ${isActive ? "bg-muted font-semibold" : ""}`}
               >
                 <Icon className="h-4 w-4" />
                 {page.name}
@@ -831,9 +831,9 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                 key={page.id}
                 onClick={() => setActivePage(page.id)}
                 data-testid={`nav-mobile-${page.id}`}
-                variant={isActive ? "default" : "ghost"}
+                variant="ghost"
                 size="sm"
-                className="gap-2 shrink-0"
+                className={`gap-2 shrink-0 ${isActive ? "bg-muted font-semibold" : ""}`}
               >
                 <Icon className="h-4 w-4" />
                 {page.name}
