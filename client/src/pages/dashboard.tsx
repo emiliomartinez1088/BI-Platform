@@ -45,6 +45,16 @@ interface RevenueTotals {
   setupPercent: number;
 }
 
+interface ResponsableData {
+  responsable: string;
+  setupFacturado: number;
+  setupCuota: number;
+  setupAvance: number;
+  montoFacturado: number;
+  montoCuota: number;
+  montoAvance: number;
+}
+
 function formatCurrency(value: number): string {
   return new Intl.NumberFormat('es-MX', {
     style: 'currency',
@@ -209,6 +219,16 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
       const url = queryString ? `/api/revenue/totals?${queryString}` : "/api/revenue/totals";
       const res = await fetch(url, { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch revenue totals");
+      return res.json();
+    },
+  });
+
+  const { data: byResponsable, isLoading: isLoadingResponsable } = useQuery<ResponsableData[]>({
+    queryKey: ["/api/revenue/by-responsable", period, filters, customStartMonth, customStartYear, customEndMonth, customEndYear],
+    queryFn: async () => {
+      const url = queryString ? `/api/revenue/by-responsable?${queryString}` : "/api/revenue/by-responsable";
+      const res = await fetch(url, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch by responsable");
       return res.json();
     },
   });
@@ -484,6 +504,104 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                 </Card>
               </div>
             )}
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <Card data-testid="card-table-setup">
+                <CardContent className="p-6">
+                  <p className="text-lg font-bold text-[#013668] mb-4">Ventas por Responsable — Setup</p>
+                  {isLoadingResponsable ? (
+                    <div className="space-y-3">
+                      <Skeleton className="h-8 w-full" />
+                      <Skeleton className="h-6 w-full" />
+                      <Skeleton className="h-6 w-full" />
+                    </div>
+                  ) : (
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-sm">
+                        <thead>
+                          <tr className="border-b">
+                            <th className="text-left py-2 pr-4 font-semibold text-muted-foreground">Responsable</th>
+                            <th className="text-right py-2 px-2 font-semibold text-muted-foreground">Facturado</th>
+                            <th className="text-right py-2 px-2 font-semibold text-muted-foreground">Cuota</th>
+                            <th className="text-right py-2 pl-2 font-semibold text-muted-foreground">Avance</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {(byResponsable || [])
+                            .slice()
+                            .sort((a, b) => b.setupFacturado - a.setupFacturado)
+                            .map((row, idx) => (
+                            <tr key={idx} className="border-b last:border-0" data-testid={`row-setup-responsable-${idx}`}>
+                              <td className="py-2.5 pr-4 font-medium truncate max-w-[160px]">{row.responsable}</td>
+                              <td className="py-2.5 px-2 text-right tabular-nums">{formatNumber(row.setupFacturado)}</td>
+                              <td className="py-2.5 px-2 text-right tabular-nums text-muted-foreground">{formatNumber(row.setupCuota)}</td>
+                              <td className="py-2.5 pl-2 text-right">
+                                <span className={`font-bold tabular-nums ${row.setupAvance >= 100 ? 'text-green-600' : row.setupAvance >= 75 ? 'text-amber-600' : 'text-red-500'}`}>
+                                  {row.setupAvance}%
+                                </span>
+                              </td>
+                            </tr>
+                          ))}
+                          {(!byResponsable || byResponsable.length === 0) && (
+                            <tr>
+                              <td colSpan={4} className="py-6 text-center text-muted-foreground">Sin datos para el periodo seleccionado</td>
+                            </tr>
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+
+              <Card data-testid="card-table-monto">
+                <CardContent className="p-6">
+                  <p className="text-lg font-bold text-[#013668] mb-4">Ventas por Responsable — Monto Total</p>
+                  {isLoadingResponsable ? (
+                    <div className="space-y-3">
+                      <Skeleton className="h-8 w-full" />
+                      <Skeleton className="h-6 w-full" />
+                      <Skeleton className="h-6 w-full" />
+                    </div>
+                  ) : (
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-sm">
+                        <thead>
+                          <tr className="border-b">
+                            <th className="text-left py-2 pr-4 font-semibold text-muted-foreground">Responsable</th>
+                            <th className="text-right py-2 px-2 font-semibold text-muted-foreground">Facturado</th>
+                            <th className="text-right py-2 px-2 font-semibold text-muted-foreground">Cuota</th>
+                            <th className="text-right py-2 pl-2 font-semibold text-muted-foreground">Avance</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {(byResponsable || [])
+                            .slice()
+                            .sort((a, b) => b.montoFacturado - a.montoFacturado)
+                            .map((row, idx) => (
+                            <tr key={idx} className="border-b last:border-0" data-testid={`row-monto-responsable-${idx}`}>
+                              <td className="py-2.5 pr-4 font-medium truncate max-w-[160px]">{row.responsable}</td>
+                              <td className="py-2.5 px-2 text-right tabular-nums">{formatCurrency(row.montoFacturado)}</td>
+                              <td className="py-2.5 px-2 text-right tabular-nums text-muted-foreground">{formatCurrency(row.montoCuota)}</td>
+                              <td className="py-2.5 pl-2 text-right">
+                                <span className={`font-bold tabular-nums ${row.montoAvance >= 100 ? 'text-green-600' : row.montoAvance >= 75 ? 'text-amber-600' : 'text-red-500'}`}>
+                                  {row.montoAvance}%
+                                </span>
+                              </td>
+                            </tr>
+                          ))}
+                          {(!byResponsable || byResponsable.length === 0) && (
+                            <tr>
+                              <td colSpan={4} className="py-6 text-center text-muted-foreground">Sin datos para el periodo seleccionado</td>
+                            </tr>
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
           </div>
         );
       case "nuevos-negocios":
