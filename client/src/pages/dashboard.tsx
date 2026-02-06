@@ -8,7 +8,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { MultiSelect } from "@/components/ui/multi-select";
 import { useQuery } from "@tanstack/react-query";
 import { AppHeader } from "@/components/app-header";
-import { ArrowLeft, LayoutDashboard, DollarSign, Package, Calendar, TrendingUp, Target, Building2, UserPlus, Users, RotateCcw, ArrowUp, ArrowDown } from "lucide-react";
+import { ArrowLeft, LayoutDashboard, DollarSign, Package, Calendar, TrendingUp, Target, Building2, UserPlus, ShieldCheck, RotateCcw, ArrowUp, ArrowDown } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LabelList } from "recharts";
 
 interface FilterOptions {
@@ -140,7 +140,7 @@ function getPeriodOptions(): { id: PeriodType; label: string }[] {
 const dashboardPages = [
   { id: "numaris" as DashboardPage, name: "Numaris", icon: Building2 },
   { id: "nuevos-negocios" as DashboardPage, name: "Nuevos Negocios", icon: UserPlus },
-  { id: "postventa" as DashboardPage, name: "Postventa", icon: Users },
+  { id: "postventa" as DashboardPage, name: "Postventa", icon: ShieldCheck },
 ];
 
 function getDateRange(period: PeriodType): { startDate?: string; endDate?: string } {
@@ -781,7 +781,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
       case "nuevos-negocios":
         return (
           <div className="text-center py-12 text-muted-foreground">
-            <Briefcase className="h-16 w-16 mx-auto mb-4 opacity-50" />
+            <UserPlus className="h-16 w-16 mx-auto mb-4 opacity-50" />
             <p className="text-lg font-medium mb-2">Nuevos Negocios</p>
             <p className="text-sm">El contenido de esta página estará disponible pronto.</p>
           </div>
@@ -789,7 +789,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
       case "postventa":
         return (
           <div className="text-center py-12 text-muted-foreground">
-            <HeadphonesIcon className="h-16 w-16 mx-auto mb-4 opacity-50" />
+            <ShieldCheck className="h-16 w-16 mx-auto mb-4 opacity-50" />
             <p className="text-lg font-medium mb-2">Postventa</p>
             <p className="text-sm">El contenido de esta página estará disponible pronto.</p>
           </div>
@@ -812,9 +812,9 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                 onClick={() => setActivePage(page.id)}
                 data-testid={`nav-${page.id}`}
                 variant="ghost"
-                className={`w-full justify-start gap-3 ${isActive ? "bg-muted font-semibold" : ""}`}
+                className={`w-full justify-start gap-3 text-[#1d1d1d] ${isActive ? "bg-muted font-semibold" : ""}`}
               >
-                <Icon className="h-4 w-4" />
+                <Icon className="h-4 w-4 text-[#1d1d1d]" />
                 {page.name}
               </Button>
             );
@@ -833,9 +833,9 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                 data-testid={`nav-mobile-${page.id}`}
                 variant="ghost"
                 size="sm"
-                className={`gap-2 shrink-0 ${isActive ? "bg-muted font-semibold" : ""}`}
+                className={`gap-2 shrink-0 text-[#1d1d1d] ${isActive ? "bg-muted font-semibold" : ""}`}
               >
-                <Icon className="h-4 w-4" />
+                <Icon className="h-4 w-4 text-[#1d1d1d]" />
                 {page.name}
               </Button>
             );
