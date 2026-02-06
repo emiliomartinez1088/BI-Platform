@@ -729,6 +729,121 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/revenue/by-sector", isAuthenticated, async (req: any, res) => {
+    try {
+      if (!supabase) {
+        return res.status(500).json({ message: "Supabase connection not configured" });
+      }
+
+      const { startDate, endDate, company_name, unidad_negocio, responsable, empresa_numaris } = req.query;
+
+      const companyNames = company_name ? (company_name as string).split(",") : [];
+      const unidadNegocios = unidad_negocio ? (unidad_negocio as string).split(",") : [];
+      const responsables = responsable ? (responsable as string).split(",") : [];
+      const empresasNumaris = empresa_numaris ? (empresa_numaris as string).split(",") : [];
+
+      const pageSize = 1000;
+
+      let numarisData: any[] = [];
+      let from = 0;
+      let hasMore = true;
+
+      while (hasMore) {
+        let query = supabase
+          .from('revenue_numaris')
+          .select('sector, sub_total, total_quantity')
+          .range(from, from + pageSize - 1);
+
+        if (startDate) query = query.gte('fecha_emision', startDate);
+        if (endDate) query = query.lte('fecha_emision', endDate);
+        if (companyNames.length > 0) query = query.in('company_name', companyNames);
+        if (unidadNegocios.length > 0) query = query.in('unidad_negocio', unidadNegocios);
+        if (responsables.length > 0) query = query.in('responsable', responsables);
+        if (empresasNumaris.length > 0) query = query.in('empresa_numaris', empresasNumaris);
+
+        const { data, error } = await query;
+        if (error) {
+          console.error("Supabase error (numaris by-sector):", error);
+          return res.status(500).json({ message: "Failed to fetch revenue data", error: error.message });
+        }
+        if (data && data.length > 0) {
+          numarisData = numarisData.concat(data);
+          from += pageSize;
+          hasMore = data.length === pageSize;
+        } else {
+          hasMore = false;
+        }
+      }
+
+      let cuotasData: any[] = [];
+      from = 0;
+      hasMore = true;
+
+      while (hasMore) {
+        let query = supabase
+          .from('revenue_cuota')
+          .select('sector, sub_total, total_quantity')
+          .range(from, from + pageSize - 1);
+
+        if (startDate) query = query.gte('fecha', startDate);
+        if (endDate) query = query.lte('fecha', endDate);
+        if (unidadNegocios.length > 0) query = query.in('unidad_negocio', unidadNegocios);
+        if (responsables.length > 0) query = query.in('responsable', responsables);
+        if (empresasNumaris.length > 0) query = query.in('empresa_numaris', empresasNumaris);
+
+        const { data, error } = await query;
+        if (error) {
+          console.error("Supabase error (cuotas by-sector):", error);
+          return res.status(500).json({ message: "Failed to fetch cuotas data", error: error.message });
+        }
+        if (data && data.length > 0) {
+          cuotasData = cuotasData.concat(data);
+          from += pageSize;
+          hasMore = data.length === pageSize;
+        } else {
+          hasMore = false;
+        }
+      }
+
+      const sectorMap: Record<string, { setupFacturado: number; montoFacturado: number; setupCuota: number; montoCuota: number }> = {};
+
+      for (const row of numarisData) {
+        const name = row.sector || "Sin asignar";
+        if (!sectorMap[name]) {
+          sectorMap[name] = { setupFacturado: 0, montoFacturado: 0, setupCuota: 0, montoCuota: 0 };
+        }
+        sectorMap[name].setupFacturado += Number(row.total_quantity) || 0;
+        sectorMap[name].montoFacturado += Number(row.sub_total) || 0;
+      }
+
+      for (const row of cuotasData) {
+        const name = row.sector || "Sin asignar";
+        if (!sectorMap[name]) {
+          sectorMap[name] = { setupFacturado: 0, montoFacturado: 0, setupCuota: 0, montoCuota: 0 };
+        }
+        sectorMap[name].setupCuota += Number(row.total_quantity) || 0;
+        sectorMap[name].montoCuota += Number(row.sub_total) || 0;
+      }
+
+      const result = Object.entries(sectorMap).map(([name, data]) => ({
+        sector: name,
+        setupFacturado: data.setupFacturado,
+        setupCuota: data.setupCuota,
+        setupAvance: data.setupCuota > 0 ? Math.round((data.setupFacturado / data.setupCuota) * 1000) / 10 : null,
+        montoFacturado: data.montoFacturado,
+        montoCuota: data.montoCuota,
+        montoAvance: data.montoCuota > 0 ? Math.round((data.montoFacturado / data.montoCuota) * 1000) / 10 : null,
+      }));
+
+      result.sort((a, b) => b.montoFacturado - a.montoFacturado);
+
+      res.json(result);
+    } catch (error) {
+      console.error("Error fetching revenue by sector:", error);
+      res.status(500).json({ message: "Failed to fetch revenue by sector" });
+    }
+  });
+
   app.get("/api/revenue/filter-options", isAuthenticated, async (req: any, res) => {
     try {
       if (!supabase) {
