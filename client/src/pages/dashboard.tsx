@@ -903,14 +903,14 @@ export default function DashboardPage() {
 
   if (isRevenueSetup) {
     return (
-      <div className="min-h-screen flex flex-col bg-[#f5f5f7] dark:bg-background">
+      <div className="h-screen flex flex-col bg-[#f5f5f7] dark:bg-background overflow-hidden">
         <AppHeader showBackButton backHref={`/${moduleId}`} />
 
-        <main className="flex-1 flex min-h-0">
+        <main className="flex-1 flex min-h-0 overflow-hidden">
           <RevenueSetupDashboard dashboardName={dashboard.name} />
         </main>
 
-        <footer className="border-t bg-white dark:bg-card">
+        <footer className="shrink-0 border-t bg-white dark:bg-card">
           <div className="px-6 lg:px-8 py-3">
             <p className="text-xs text-muted-foreground text-center" data-testid="text-footer">
               © 2026 Numaris. Todos los derechos reservados.
