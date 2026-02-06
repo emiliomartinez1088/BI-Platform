@@ -737,10 +737,10 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                       />
                       <Legend verticalAlign="bottom" align="center" iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12, fontFamily: 'Inter', paddingTop: 8, color: '#374151' }} />
                       <Bar dataKey="setupFacturado" name="Facturado" fill="#0059b2" radius={[4, 4, 0, 0]} animationDuration={800}>
-                        <LabelList dataKey="setupFacturado" position="top" formatter={(v: number) => v >= 1000 ? `${(v / 1000).toFixed(1)}k` : v} style={{ fontSize: 9, fill: '#0059b2', fontFamily: 'Inter', fontWeight: 500 }} />
+                        <LabelList dataKey="setupFacturado" position="top" formatter={(v: number) => formatNumber(v)} style={{ fontSize: 11, fill: '#0059b2', fontFamily: 'Inter', fontWeight: 600 }} />
                       </Bar>
                       <Bar dataKey="setupCuota" name="Cuota" fill="#013668" radius={[4, 4, 0, 0]} animationDuration={800}>
-                        <LabelList dataKey="setupCuota" position="top" formatter={(v: number) => v >= 1000 ? `${(v / 1000).toFixed(1)}k` : v} style={{ fontSize: 9, fill: '#013668', fontFamily: 'Inter', fontWeight: 500 }} />
+                        <LabelList dataKey="setupCuota" position="top" formatter={(v: number) => formatNumber(v)} style={{ fontSize: 11, fill: '#013668', fontFamily: 'Inter', fontWeight: 600 }} />
                       </Bar>
                     </BarChart>
                   </ResponsiveContainer>
@@ -766,10 +766,10 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                       />
                       <Legend verticalAlign="bottom" align="center" iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12, fontFamily: 'Inter', paddingTop: 8, color: '#374151' }} />
                       <Bar dataKey="montoFacturado" name="Facturado" fill="#0059b2" radius={[4, 4, 0, 0]} animationDuration={800}>
-                        <LabelList dataKey="montoFacturado" position="top" formatter={(v: number) => v >= 1000000 ? `${(v / 1000000).toFixed(1)}M` : v >= 1000 ? `${(v / 1000).toFixed(0)}k` : `$${v}`} style={{ fontSize: 9, fill: '#0059b2', fontFamily: 'Inter', fontWeight: 500 }} />
+                        <LabelList dataKey="montoFacturado" position="top" formatter={(v: number) => `$${v >= 1000000 ? `${(v / 1000000).toFixed(1)}M` : v >= 1000 ? `${(v / 1000).toFixed(0)}k` : v}`} style={{ fontSize: 11, fill: '#0059b2', fontFamily: 'Inter', fontWeight: 600 }} />
                       </Bar>
                       <Bar dataKey="montoCuota" name="Cuota" fill="#013668" radius={[4, 4, 0, 0]} animationDuration={800}>
-                        <LabelList dataKey="montoCuota" position="top" formatter={(v: number) => v >= 1000000 ? `${(v / 1000000).toFixed(1)}M` : v >= 1000 ? `${(v / 1000).toFixed(0)}k` : `$${v}`} style={{ fontSize: 9, fill: '#013668', fontFamily: 'Inter', fontWeight: 500 }} />
+                        <LabelList dataKey="montoCuota" position="top" formatter={(v: number) => `$${v >= 1000000 ? `${(v / 1000000).toFixed(1)}M` : v >= 1000 ? `${(v / 1000).toFixed(0)}k` : v}`} style={{ fontSize: 11, fill: '#013668', fontFamily: 'Inter', fontWeight: 600 }} />
                       </Bar>
                     </BarChart>
                   </ResponsiveContainer>
