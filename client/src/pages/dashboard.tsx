@@ -12,17 +12,16 @@ import { ArrowLeft, LayoutDashboard, DollarSign, Package, Calendar, TrendingUp, 
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LabelList } from "recharts";
 
 interface FilterOptions {
-  company_name: string[];
+  sector: string[];
   unidad_negocio: string[];
   responsable: string[];
   empresa_numaris: string[];
-  sector: string[];
   sub_sector: string[];
   subcategoria: string[];
 }
 
 interface Filters {
-  company_name: string[];
+  sector: string[];
   unidad_negocio: string[];
   responsable: string[];
   empresa_numaris: string[];
@@ -258,7 +257,7 @@ interface RevenueSetupDashboardProps {
 }
 
 const defaultFilters: Filters = {
-  company_name: [],
+  sector: [],
   unidad_negocio: [],
   responsable: [],
   empresa_numaris: [],
@@ -291,7 +290,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   if (dateRange.endDate) filterQueryParams.set("endDate", dateRange.endDate);
   if (filters.empresa_numaris.length > 0) filterQueryParams.set("empresa_numaris", filters.empresa_numaris.join(","));
   if (filters.unidad_negocio.length > 0) filterQueryParams.set("unidad_negocio", filters.unidad_negocio.join(","));
-  if (filters.company_name.length > 0) filterQueryParams.set("company_name", filters.company_name.join(","));
+  if (filters.sector.length > 0) filterQueryParams.set("sector", filters.sector.join(","));
   if (filters.responsable.length > 0) filterQueryParams.set("responsable", filters.responsable.join(","));
   const filterQueryString = filterQueryParams.toString();
 
@@ -308,7 +307,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   const queryParams = new URLSearchParams();
   if (dateRange.startDate) queryParams.set("startDate", dateRange.startDate);
   if (dateRange.endDate) queryParams.set("endDate", dateRange.endDate);
-  if (filters.company_name.length > 0) queryParams.set("company_name", filters.company_name.join(","));
+  if (filters.sector.length > 0) queryParams.set("sector", filters.sector.join(","));
   if (filters.unidad_negocio.length > 0) queryParams.set("unidad_negocio", filters.unidad_negocio.join(","));
   if (filters.responsable.length > 0) queryParams.set("responsable", filters.responsable.join(","));
   if (filters.empresa_numaris.length > 0) queryParams.set("empresa_numaris", filters.empresa_numaris.join(","));
@@ -355,7 +354,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   });
 
   const monthlyFilterParams = new URLSearchParams();
-  if (filters.company_name.length > 0) monthlyFilterParams.set("company_name", filters.company_name.join(","));
+  if (filters.sector.length > 0) monthlyFilterParams.set("sector", filters.sector.join(","));
   if (filters.unidad_negocio.length > 0) monthlyFilterParams.set("unidad_negocio", filters.unidad_negocio.join(","));
   if (filters.responsable.length > 0) monthlyFilterParams.set("responsable", filters.responsable.join(","));
   if (filters.empresa_numaris.length > 0) monthlyFilterParams.set("empresa_numaris", filters.empresa_numaris.join(","));
@@ -514,13 +513,13 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                 />
 
                 <MultiSelect
-                  options={filterOptions?.company_name || []}
-                  selected={filters.company_name}
-                  onChange={(values) => handleFilterChange("company_name", values)}
-                  placeholder="Cliente"
-                  searchPlaceholder="Buscar cliente..."
+                  options={filterOptions?.sector || []}
+                  selected={filters.sector}
+                  onChange={(values) => handleFilterChange("sector", values)}
+                  placeholder="Sector"
+                  searchPlaceholder="Buscar sector..."
                   popoverClassName="max-w-[300px]"
-                  data-testid="filter-company-name"
+                  data-testid="filter-sector"
                 />
 
                 <MultiSelect

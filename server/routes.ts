@@ -469,14 +469,14 @@ export async function registerRoutes(
         return res.status(500).json({ message: "Supabase connection not configured" });
       }
 
-      const { startDate, endDate, company_name, unidad_negocio, responsable, empresa_numaris } = req.query;
+      const { startDate, endDate, sector, unidad_negocio, responsable, empresa_numaris } = req.query;
 
-      const companyNames = company_name ? (company_name as string).split(",") : [];
+      const sectors = sector ? (sector as string).split(",") : [];
       const unidadNegocios = unidad_negocio ? (unidad_negocio as string).split(",") : [];
       const responsables = responsable ? (responsable as string).split(",") : [];
       const empresasNumaris = empresa_numaris ? (empresa_numaris as string).split(",") : [];
 
-      console.log("Filters:", { startDate, endDate, companyNames, unidadNegocios, responsables, empresasNumaris });
+      console.log("Filters:", { startDate, endDate, sectors, unidadNegocios, responsables, empresasNumaris });
 
       // Paginate through all results (Supabase limits to 1000 per request)
       const pageSize = 1000;
@@ -498,8 +498,8 @@ export async function registerRoutes(
         if (endDate) {
           query = query.lte('fecha_emision', endDate);
         }
-        if (companyNames.length > 0) {
-          query = query.in('company_name', companyNames);
+        if (sectors.length > 0) {
+          query = query.in('sector', sectors);
         }
         if (unidadNegocios.length > 0) {
           query = query.in('unidad_negocio', unidadNegocios);
@@ -620,9 +620,9 @@ export async function registerRoutes(
         return res.status(500).json({ message: "Supabase connection not configured" });
       }
 
-      const { startDate, endDate, company_name, unidad_negocio, responsable, empresa_numaris } = req.query;
+      const { startDate, endDate, sector, unidad_negocio, responsable, empresa_numaris } = req.query;
 
-      const companyNames = company_name ? (company_name as string).split(",") : [];
+      const sectors = sector ? (sector as string).split(",") : [];
       const unidadNegocios = unidad_negocio ? (unidad_negocio as string).split(",") : [];
       const responsables = responsable ? (responsable as string).split(",") : [];
       const empresasNumaris = empresa_numaris ? (empresa_numaris as string).split(",") : [];
@@ -641,7 +641,7 @@ export async function registerRoutes(
 
         if (startDate) query = query.gte('fecha_emision', startDate);
         if (endDate) query = query.lte('fecha_emision', endDate);
-        if (companyNames.length > 0) query = query.in('company_name', companyNames);
+        if (sectors.length > 0) query = query.in('sector', sectors);
         if (unidadNegocios.length > 0) query = query.in('unidad_negocio', unidadNegocios);
         if (responsables.length > 0) query = query.in('responsable', responsables);
         if (empresasNumaris.length > 0) query = query.in('empresa_numaris', empresasNumaris);
@@ -735,9 +735,9 @@ export async function registerRoutes(
         return res.status(500).json({ message: "Supabase connection not configured" });
       }
 
-      const { startDate, endDate, company_name, unidad_negocio, responsable, empresa_numaris } = req.query;
+      const { startDate, endDate, sector, unidad_negocio, responsable, empresa_numaris } = req.query;
 
-      const companyNames = company_name ? (company_name as string).split(",") : [];
+      const sectors = sector ? (sector as string).split(",") : [];
       const unidadNegocios = unidad_negocio ? (unidad_negocio as string).split(",") : [];
       const responsables = responsable ? (responsable as string).split(",") : [];
       const empresasNumaris = empresa_numaris ? (empresa_numaris as string).split(",") : [];
@@ -756,7 +756,7 @@ export async function registerRoutes(
 
         if (startDate) query = query.gte('fecha_emision', startDate);
         if (endDate) query = query.lte('fecha_emision', endDate);
-        if (companyNames.length > 0) query = query.in('company_name', companyNames);
+        if (sectors.length > 0) query = query.in('sector', sectors);
         if (unidadNegocios.length > 0) query = query.in('unidad_negocio', unidadNegocios);
         if (responsables.length > 0) query = query.in('responsable', responsables);
         if (empresasNumaris.length > 0) query = query.in('empresa_numaris', empresasNumaris);
@@ -850,9 +850,9 @@ export async function registerRoutes(
         return res.status(500).json({ message: "Supabase connection not configured" });
       }
 
-      const { startDate, endDate, company_name, unidad_negocio, responsable, empresa_numaris } = req.query;
+      const { startDate, endDate, sector, unidad_negocio, responsable, empresa_numaris } = req.query;
 
-      const companyNames = company_name ? (company_name as string).split(",") : [];
+      const sectors = sector ? (sector as string).split(",") : [];
       const unidadNegocios = unidad_negocio ? (unidad_negocio as string).split(",") : [];
       const responsables = responsable ? (responsable as string).split(",") : [];
       const empresasNumaris = empresa_numaris ? (empresa_numaris as string).split(",") : [];
@@ -871,7 +871,7 @@ export async function registerRoutes(
 
         if (startDate) query = query.gte('fecha_emision', startDate);
         if (endDate) query = query.lte('fecha_emision', endDate);
-        if (companyNames.length > 0) query = query.in('company_name', companyNames);
+        if (sectors.length > 0) query = query.in('sector', sectors);
         if (unidadNegocios.length > 0) query = query.in('unidad_negocio', unidadNegocios);
         if (responsables.length > 0) query = query.in('responsable', responsables);
         if (empresasNumaris.length > 0) query = query.in('empresa_numaris', empresasNumaris);
@@ -965,15 +965,15 @@ export async function registerRoutes(
         return res.status(500).json({ message: "Supabase connection not configured" });
       }
 
-      const { empresa_numaris, unidad_negocio, company_name, responsable, startDate, endDate } = req.query;
+      const { empresa_numaris, unidad_negocio, sector, responsable, startDate, endDate } = req.query;
 
       const empresasNumaris = empresa_numaris ? (empresa_numaris as string).split(",") : [];
       const unidadNegocios = unidad_negocio ? (unidad_negocio as string).split(",") : [];
-      const companyNames = company_name ? (company_name as string).split(",") : [];
+      const sectors = sector ? (sector as string).split(",") : [];
       const responsables = responsable ? (responsable as string).split(",") : [];
 
       const sharedFields = ['unidad_negocio', 'responsable', 'empresa_numaris'];
-      const numarisOnlyFields = ['company_name'];
+      const numarisOnlyFields = ['sector'];
       const allFields = [...numarisOnlyFields, ...sharedFields];
 
       const options: Record<string, string[]> = {};
@@ -992,8 +992,8 @@ export async function registerRoutes(
         if (field !== 'unidad_negocio' && unidadNegocios.length > 0) {
           query = query.in('unidad_negocio', unidadNegocios);
         }
-        if (table === 'numaris' && field !== 'company_name' && companyNames.length > 0) {
-          query = query.in('company_name', companyNames);
+        if (table === 'numaris' && field !== 'sector' && sectors.length > 0) {
+          query = query.in('sector', sectors);
         }
         if (field !== 'responsable' && responsables.length > 0) {
           query = query.in('responsable', responsables);
@@ -1060,9 +1060,9 @@ export async function registerRoutes(
         return res.status(500).json({ message: "Supabase connection not configured" });
       }
 
-      const { company_name, unidad_negocio, responsable, empresa_numaris } = req.query;
+      const { sector, unidad_negocio, responsable, empresa_numaris } = req.query;
 
-      const companyNames = company_name ? (company_name as string).split(",") : [];
+      const sectors = sector ? (sector as string).split(",") : [];
       const unidadNegocios = unidad_negocio ? (unidad_negocio as string).split(",") : [];
       const responsables = responsable ? (responsable as string).split(",") : [];
       const empresasNumaris = empresa_numaris ? (empresa_numaris as string).split(",") : [];
@@ -1087,7 +1087,7 @@ export async function registerRoutes(
           .lte('fecha_emision', endStr)
           .range(from, from + pageSize - 1);
 
-        if (companyNames.length > 0) query = query.in('company_name', companyNames);
+        if (sectors.length > 0) query = query.in('sector', sectors);
         if (unidadNegocios.length > 0) query = query.in('unidad_negocio', unidadNegocios);
         if (responsables.length > 0) query = query.in('responsable', responsables);
         if (empresasNumaris.length > 0) query = query.in('empresa_numaris', empresasNumaris);
