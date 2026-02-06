@@ -458,25 +458,25 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <Card data-testid="card-setup-total">
-                  <CardContent className="p-6">
-                    <p className="text-xl font-bold text-[#013668] mb-4" data-testid="label-setup-total">Setup</p>
+                  <CardContent className="p-3">
+                    <p className="text-xl font-bold text-[#013668] mb-2" data-testid="label-setup-total">Setup</p>
 
-                    <div className="flex items-end justify-between gap-4 mb-5">
+                    <div className="flex items-end justify-between gap-4 mb-3">
                       <div>
-                        <p className="text-xs text-muted-foreground mb-1">Facturado</p>
+                        <p className="text-xs text-muted-foreground mb-0.5">Facturado</p>
                         <p className="text-3xl font-bold tracking-tight text-foreground" data-testid="text-setup-total">
                           {formatNumber(totals?.setupTotal || 0)}
                         </p>
                       </div>
                       <div className="text-right">
-                        <p className="text-xs text-muted-foreground mb-1">Cuota</p>
+                        <p className="text-xs text-muted-foreground mb-0.5">Cuota</p>
                         <p className="text-xl font-semibold text-muted-foreground" data-testid="text-setup-cuota">
                           {formatNumber(totals?.cuotasSetup || 0)}
                         </p>
                       </div>
                     </div>
 
-                    <div className="space-y-2">
+                    <div className="space-y-1">
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-medium text-muted-foreground">Avance</span>
                         <span className={`text-sm font-bold ${totals?.setupPercent == null ? 'text-muted-foreground' : totals.setupPercent >= 100 ? 'text-green-600' : totals.setupPercent >= 75 ? 'text-yellow-600' : 'text-red-500'}`} data-testid="text-setup-percent">
@@ -495,25 +495,25 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                 </Card>
 
                 <Card data-testid="card-monto-total">
-                  <CardContent className="p-6">
-                    <p className="text-xl font-bold text-[#013668] mb-4" data-testid="label-monto-total">Monto Total</p>
+                  <CardContent className="p-3">
+                    <p className="text-xl font-bold text-[#013668] mb-2" data-testid="label-monto-total">Monto Total</p>
 
-                    <div className="flex items-end justify-between gap-4 mb-5">
+                    <div className="flex items-end justify-between gap-4 mb-3">
                       <div>
-                        <p className="text-xs text-muted-foreground mb-1">Facturado</p>
+                        <p className="text-xs text-muted-foreground mb-0.5">Facturado</p>
                         <p className="text-3xl font-bold tracking-tight text-foreground" data-testid="text-monto-total">
                           {formatCurrency(totals?.montoTotal || 0)}
                         </p>
                       </div>
                       <div className="text-right">
-                        <p className="text-xs text-muted-foreground mb-1">Cuota</p>
+                        <p className="text-xs text-muted-foreground mb-0.5">Cuota</p>
                         <p className="text-xl font-semibold text-muted-foreground" data-testid="text-monto-cuota">
                           {formatCurrency(totals?.cuotasMonto || 0)}
                         </p>
                       </div>
                     </div>
 
-                    <div className="space-y-2">
+                    <div className="space-y-1">
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-medium text-muted-foreground">Avance</span>
                         <span className={`text-sm font-bold ${totals?.montoPercent == null ? 'text-muted-foreground' : totals.montoPercent >= 100 ? 'text-green-600' : totals.montoPercent >= 75 ? 'text-yellow-600' : 'text-red-500'}`} data-testid="text-monto-percent">
