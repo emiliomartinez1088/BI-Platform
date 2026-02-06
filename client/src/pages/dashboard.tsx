@@ -820,67 +820,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
             </Card>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <Card data-testid="card-chart-sector-setup">
-                <CardContent className="p-4">
-                  <p className="text-xl font-bold text-[#013668] mb-3">Avance por Sector - Setup</p>
-                  {isLoadingSector ? (
-                    <Skeleton className="h-[280px] w-full" />
-                  ) : (() => {
-                    const sorted = [...(bySector || [])].sort((a, b) => (b.setupAvance ?? 0) - (a.setupAvance ?? 0));
-                    const chartHeight = Math.max(200, sorted.length * 36 + 40);
-                    return (
-                      <ResponsiveContainer width="100%" height={chartHeight}>
-                        <BarChart data={sorted} layout="vertical" margin={{ top: 5, right: 60, left: 10, bottom: 5 }}>
-                          <CartesianGrid strokeDasharray="3 3" stroke="#e5edf9" horizontal={false} />
-                          <XAxis type="number" tick={{ fontSize: 11, fill: '#6b7280', fontFamily: 'Inter' }} axisLine={{ stroke: '#e5edf9' }} tickLine={false} tickFormatter={(v) => `${v}%`} />
-                          <YAxis type="category" dataKey="sector" tick={{ fontSize: 11, fill: '#374151', fontFamily: 'Inter' }} axisLine={false} tickLine={false} width={120} />
-                          <Tooltip
-                            formatter={(value: number) => [`${value.toFixed(1)}%`, 'Avance']}
-                            contentStyle={{ borderRadius: '8px', border: '1px solid #e5edf9', boxShadow: '0 4px 12px rgba(0,0,0,0.08)', fontFamily: 'Inter', fontSize: 12 }}
-                            cursor={{ fill: 'rgba(50,116,186,0.06)' }}
-                          />
-                          <Bar dataKey="setupAvance" name="Avance" fill="#013668" radius={[0, 4, 4, 0]} animationDuration={800} barSize={20}>
-                            <LabelList dataKey="setupAvance" position="right" formatter={(v: number | null) => v == null ? '-' : `${v.toFixed(1)}%`} style={{ fontSize: 11, fill: '#013668', fontFamily: 'Inter', fontWeight: 600 }} />
-                          </Bar>
-                        </BarChart>
-                      </ResponsiveContainer>
-                    );
-                  })()}
-                </CardContent>
-              </Card>
-
-              <Card data-testid="card-chart-sector-monto">
-                <CardContent className="p-4">
-                  <p className="text-xl font-bold text-[#013668] mb-3">Avance por Sector - Monto Total</p>
-                  {isLoadingSector ? (
-                    <Skeleton className="h-[280px] w-full" />
-                  ) : (() => {
-                    const sorted = [...(bySector || [])].sort((a, b) => (b.montoAvance ?? 0) - (a.montoAvance ?? 0));
-                    const chartHeight = Math.max(200, sorted.length * 36 + 40);
-                    return (
-                      <ResponsiveContainer width="100%" height={chartHeight}>
-                        <BarChart data={sorted} layout="vertical" margin={{ top: 5, right: 60, left: 10, bottom: 5 }}>
-                          <CartesianGrid strokeDasharray="3 3" stroke="#e5edf9" horizontal={false} />
-                          <XAxis type="number" tick={{ fontSize: 11, fill: '#6b7280', fontFamily: 'Inter' }} axisLine={{ stroke: '#e5edf9' }} tickLine={false} tickFormatter={(v) => `${v}%`} />
-                          <YAxis type="category" dataKey="sector" tick={{ fontSize: 11, fill: '#374151', fontFamily: 'Inter' }} axisLine={false} tickLine={false} width={120} />
-                          <Tooltip
-                            formatter={(value: number) => [`${value.toFixed(1)}%`, 'Avance']}
-                            contentStyle={{ borderRadius: '8px', border: '1px solid #e5edf9', boxShadow: '0 4px 12px rgba(0,0,0,0.08)', fontFamily: 'Inter', fontSize: 12 }}
-                            cursor={{ fill: 'rgba(50,116,186,0.06)' }}
-                          />
-                          <Bar dataKey="montoAvance" name="Avance" fill="#013668" radius={[0, 4, 4, 0]} animationDuration={800} barSize={20}>
-                            <LabelList dataKey="montoAvance" position="right" formatter={(v: number | null) => v == null ? '-' : `${v.toFixed(1)}%`} style={{ fontSize: 11, fill: '#013668', fontFamily: 'Inter', fontWeight: 600 }} />
-                          </Bar>
-                        </BarChart>
-                      </ResponsiveContainer>
-                    );
-                  })()}
-                </CardContent>
-              </Card>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <Card data-testid="card-table-sector-setup">
+              <Card data-testid="card-sector-setup">
                 <CardContent className="p-4">
                   <p className="text-xl font-bold text-[#013668] mb-2">Ventas Sector - Setup</p>
                   {isLoadingSector ? (
@@ -890,76 +830,101 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                       <Skeleton className="h-5 w-full" />
                     </div>
                   ) : (
-                    <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '384px' }}>
-                      <table className="w-full text-xs">
-                        <thead className="sticky top-0 bg-card z-10">
-                          <tr className="border-b">
-                            {([
-                              { key: 'sector' as SectorSetupSortKey, label: 'Sector', align: 'text-left pr-3' },
-                              { key: 'setupFacturado' as SectorSetupSortKey, label: 'Facturado', align: 'text-right px-1.5' },
-                              { key: 'setupCuota' as SectorSetupSortKey, label: 'Cuota', align: 'text-right px-1.5' },
-                              { key: 'setupAvance' as SectorSetupSortKey, label: 'Avance', align: 'text-right pl-1.5' },
-                            ]).map(col => (
-                              <th
-                                key={col.key}
-                                className={`${col.align} py-1.5 font-semibold text-muted-foreground cursor-pointer select-none hover:text-foreground transition-colors`}
-                                onClick={() => setSectorSetupSort(prev => ({ key: col.key, dir: prev.key === col.key && prev.dir === 'desc' ? 'asc' : 'desc' }))}
-                                data-testid={`th-sector-setup-${col.key}`}
-                              >
-                                <span className="inline-flex items-center gap-1">
-                                  {col.label}
-                                  {sectorSetupSort.key === col.key && (sectorSetupSort.dir === 'desc' ? <ArrowDown className="h-3 w-3" /> : <ArrowUp className="h-3 w-3" />)}
-                                </span>
-                              </th>
-                            ))}
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {sortSector(bySector || [], sectorSetupSort.key, sectorSetupSort.dir)
-                            .map((row, idx) => (
-                            <tr key={idx} className="border-b last:border-0" data-testid={`row-sector-setup-${idx}`}>
-                              <td className="py-1.5 pr-3 font-medium truncate max-w-[140px]">{row.sector}</td>
-                              <td className="py-1.5 px-1.5 text-right tabular-nums">{formatNumber(row.setupFacturado)}</td>
-                              <td className="py-1.5 px-1.5 text-right tabular-nums text-muted-foreground">{formatNumber(row.setupCuota)}</td>
-                              <td className="py-1.5 pl-1.5 text-right">
-                                <span className={`font-bold tabular-nums ${row.setupAvance == null ? 'text-muted-foreground' : row.setupAvance >= 100 ? 'text-green-600' : row.setupAvance >= 75 ? 'text-yellow-600' : 'text-red-500'}`}>
-                                  {row.setupAvance == null ? '-' : `${row.setupAvance.toFixed(1)}%`}
-                                </span>
-                              </td>
+                    <>
+                      <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '384px' }}>
+                        <table className="w-full text-xs">
+                          <thead className="sticky top-0 bg-card z-10">
+                            <tr className="border-b">
+                              {([
+                                { key: 'sector' as SectorSetupSortKey, label: 'Sector', align: 'text-left pr-3' },
+                                { key: 'setupFacturado' as SectorSetupSortKey, label: 'Facturado', align: 'text-right px-1.5' },
+                                { key: 'setupCuota' as SectorSetupSortKey, label: 'Cuota', align: 'text-right px-1.5' },
+                                { key: 'setupAvance' as SectorSetupSortKey, label: 'Avance', align: 'text-right pl-1.5' },
+                              ]).map(col => (
+                                <th
+                                  key={col.key}
+                                  className={`${col.align} py-1.5 font-semibold text-muted-foreground cursor-pointer select-none hover:text-foreground transition-colors`}
+                                  onClick={() => setSectorSetupSort(prev => ({ key: col.key, dir: prev.key === col.key && prev.dir === 'desc' ? 'asc' : 'desc' }))}
+                                  data-testid={`th-sector-setup-${col.key}`}
+                                >
+                                  <span className="inline-flex items-center gap-1">
+                                    {col.label}
+                                    {sectorSetupSort.key === col.key && (sectorSetupSort.dir === 'desc' ? <ArrowDown className="h-3 w-3" /> : <ArrowUp className="h-3 w-3" />)}
+                                  </span>
+                                </th>
+                              ))}
                             </tr>
-                          ))}
-                          {(!bySector || bySector.length === 0) && (
-                            <tr>
-                              <td colSpan={4} className="py-4 text-center text-muted-foreground">Sin datos para el periodo seleccionado</td>
-                            </tr>
-                          )}
-                        </tbody>
-                        {bySector && bySector.length > 0 && (() => {
-                          const totalFacturado = bySector.reduce((s: number, r: any) => s + r.setupFacturado, 0);
-                          const totalCuota = bySector.reduce((s: number, r: any) => s + r.setupCuota, 0);
-                          const totalAvance = totalCuota > 0 ? (totalFacturado / totalCuota) * 100 : null;
-                          return (
-                            <tfoot className="sticky bottom-0 bg-card border-t-2" data-testid="row-sector-setup-totals">
-                              <tr className="font-bold">
-                                <td className="py-2 pr-3 text-[#013668]">Total</td>
-                                <td className="py-2 px-1.5 text-right tabular-nums">{formatNumber(totalFacturado)}</td>
-                                <td className="py-2 px-1.5 text-right tabular-nums text-muted-foreground">{formatNumber(totalCuota)}</td>
-                                <td className="py-2 pl-1.5 text-right">
-                                  <span className={`tabular-nums ${totalAvance == null ? 'text-muted-foreground' : totalAvance >= 100 ? 'text-green-600' : totalAvance >= 75 ? 'text-yellow-600' : 'text-red-500'}`}>
-                                    {totalAvance == null ? '-' : `${totalAvance.toFixed(1)}%`}
+                          </thead>
+                          <tbody>
+                            {sortSector(bySector || [], sectorSetupSort.key, sectorSetupSort.dir)
+                              .map((row, idx) => (
+                              <tr key={idx} className="border-b last:border-0" data-testid={`row-sector-setup-${idx}`}>
+                                <td className="py-1.5 pr-3 font-medium truncate max-w-[140px]">{row.sector}</td>
+                                <td className="py-1.5 px-1.5 text-right tabular-nums">{formatNumber(row.setupFacturado)}</td>
+                                <td className="py-1.5 px-1.5 text-right tabular-nums text-muted-foreground">{formatNumber(row.setupCuota)}</td>
+                                <td className="py-1.5 pl-1.5 text-right">
+                                  <span className={`font-bold tabular-nums ${row.setupAvance == null ? 'text-muted-foreground' : row.setupAvance >= 100 ? 'text-green-600' : row.setupAvance >= 75 ? 'text-yellow-600' : 'text-red-500'}`}>
+                                    {row.setupAvance == null ? '-' : `${row.setupAvance.toFixed(1)}%`}
                                   </span>
                                 </td>
                               </tr>
-                            </tfoot>
-                          );
-                        })()}
-                      </table>
-                    </div>
+                            ))}
+                            {(!bySector || bySector.length === 0) && (
+                              <tr>
+                                <td colSpan={4} className="py-4 text-center text-muted-foreground">Sin datos para el periodo seleccionado</td>
+                              </tr>
+                            )}
+                          </tbody>
+                          {bySector && bySector.length > 0 && (() => {
+                            const totalFacturado = bySector.reduce((s: number, r: any) => s + r.setupFacturado, 0);
+                            const totalCuota = bySector.reduce((s: number, r: any) => s + r.setupCuota, 0);
+                            const totalAvance = totalCuota > 0 ? (totalFacturado / totalCuota) * 100 : null;
+                            return (
+                              <tfoot className="sticky bottom-0 bg-card border-t-2" data-testid="row-sector-setup-totals">
+                                <tr className="font-bold">
+                                  <td className="py-2 pr-3 text-[#013668]">Total</td>
+                                  <td className="py-2 px-1.5 text-right tabular-nums">{formatNumber(totalFacturado)}</td>
+                                  <td className="py-2 px-1.5 text-right tabular-nums text-muted-foreground">{formatNumber(totalCuota)}</td>
+                                  <td className="py-2 pl-1.5 text-right">
+                                    <span className={`tabular-nums ${totalAvance == null ? 'text-muted-foreground' : totalAvance >= 100 ? 'text-green-600' : totalAvance >= 75 ? 'text-yellow-600' : 'text-red-500'}`}>
+                                      {totalAvance == null ? '-' : `${totalAvance.toFixed(1)}%`}
+                                    </span>
+                                  </td>
+                                </tr>
+                              </tfoot>
+                            );
+                          })()}
+                        </table>
+                      </div>
+                      {bySector && bySector.length > 0 && (() => {
+                        const sorted = [...bySector].sort((a, b) => (b.setupAvance ?? 0) - (a.setupAvance ?? 0));
+                        const chartHeight = Math.max(200, sorted.length * 36 + 40);
+                        return (
+                          <div className="mt-4 pt-4 border-t">
+                            <ResponsiveContainer width="100%" height={chartHeight}>
+                              <BarChart data={sorted} layout="vertical" margin={{ top: 5, right: 60, left: 10, bottom: 5 }}>
+                                <CartesianGrid strokeDasharray="3 3" stroke="#e5edf9" horizontal={false} />
+                                <XAxis type="number" tick={{ fontSize: 11, fill: '#6b7280', fontFamily: 'Inter' }} axisLine={{ stroke: '#e5edf9' }} tickLine={false} tickFormatter={(v) => `${v}%`} />
+                                <YAxis type="category" dataKey="sector" tick={{ fontSize: 11, fill: '#374151', fontFamily: 'Inter' }} axisLine={false} tickLine={false} width={120} />
+                                <Tooltip
+                                  formatter={(value: number) => [`${value.toFixed(1)}%`, 'Avance']}
+                                  contentStyle={{ borderRadius: '8px', border: '1px solid #e5edf9', boxShadow: '0 4px 12px rgba(0,0,0,0.08)', fontFamily: 'Inter', fontSize: 12 }}
+                                  cursor={{ fill: 'rgba(50,116,186,0.06)' }}
+                                />
+                                <Bar dataKey="setupAvance" name="Avance" fill="#013668" radius={[0, 4, 4, 0]} animationDuration={800} barSize={20}>
+                                  <LabelList dataKey="setupAvance" position="right" formatter={(v: number | null) => v == null ? '-' : `${v.toFixed(1)}%`} style={{ fontSize: 11, fill: '#013668', fontFamily: 'Inter', fontWeight: 600 }} />
+                                </Bar>
+                              </BarChart>
+                            </ResponsiveContainer>
+                          </div>
+                        );
+                      })()}
+                    </>
                   )}
                 </CardContent>
               </Card>
 
-              <Card data-testid="card-table-sector-monto">
+              <Card data-testid="card-sector-monto">
                 <CardContent className="p-4">
                   <p className="text-xl font-bold text-[#013668] mb-2">Ventas Sector - Monto Total</p>
                   {isLoadingSector ? (
@@ -969,71 +934,96 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                       <Skeleton className="h-5 w-full" />
                     </div>
                   ) : (
-                    <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '384px' }}>
-                      <table className="w-full text-xs">
-                        <thead className="sticky top-0 bg-card z-10">
-                          <tr className="border-b">
-                            {([
-                              { key: 'sector' as SectorMontoSortKey, label: 'Sector', align: 'text-left pr-3' },
-                              { key: 'montoFacturado' as SectorMontoSortKey, label: 'Facturado', align: 'text-right px-1.5' },
-                              { key: 'montoCuota' as SectorMontoSortKey, label: 'Cuota', align: 'text-right px-1.5' },
-                              { key: 'montoAvance' as SectorMontoSortKey, label: 'Avance', align: 'text-right pl-1.5' },
-                            ]).map(col => (
-                              <th
-                                key={col.key}
-                                className={`${col.align} py-1.5 font-semibold text-muted-foreground cursor-pointer select-none hover:text-foreground transition-colors`}
-                                onClick={() => setSectorMontoSort(prev => ({ key: col.key, dir: prev.key === col.key && prev.dir === 'desc' ? 'asc' : 'desc' }))}
-                                data-testid={`th-sector-monto-${col.key}`}
-                              >
-                                <span className="inline-flex items-center gap-1">
-                                  {col.label}
-                                  {sectorMontoSort.key === col.key && (sectorMontoSort.dir === 'desc' ? <ArrowDown className="h-3 w-3" /> : <ArrowUp className="h-3 w-3" />)}
-                                </span>
-                              </th>
-                            ))}
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {sortSector(bySector || [], sectorMontoSort.key, sectorMontoSort.dir)
-                            .map((row, idx) => (
-                            <tr key={idx} className="border-b last:border-0" data-testid={`row-sector-monto-${idx}`}>
-                              <td className="py-1.5 pr-3 font-medium truncate max-w-[140px]">{row.sector}</td>
-                              <td className="py-1.5 px-1.5 text-right tabular-nums">{formatCurrency(row.montoFacturado)}</td>
-                              <td className="py-1.5 px-1.5 text-right tabular-nums text-muted-foreground">{formatCurrency(row.montoCuota)}</td>
-                              <td className="py-1.5 pl-1.5 text-right">
-                                <span className={`font-bold tabular-nums ${row.montoAvance == null ? 'text-muted-foreground' : row.montoAvance >= 100 ? 'text-green-600' : row.montoAvance >= 75 ? 'text-yellow-600' : 'text-red-500'}`}>
-                                  {row.montoAvance == null ? '-' : `${row.montoAvance.toFixed(1)}%`}
-                                </span>
-                              </td>
+                    <>
+                      <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '384px' }}>
+                        <table className="w-full text-xs">
+                          <thead className="sticky top-0 bg-card z-10">
+                            <tr className="border-b">
+                              {([
+                                { key: 'sector' as SectorMontoSortKey, label: 'Sector', align: 'text-left pr-3' },
+                                { key: 'montoFacturado' as SectorMontoSortKey, label: 'Facturado', align: 'text-right px-1.5' },
+                                { key: 'montoCuota' as SectorMontoSortKey, label: 'Cuota', align: 'text-right px-1.5' },
+                                { key: 'montoAvance' as SectorMontoSortKey, label: 'Avance', align: 'text-right pl-1.5' },
+                              ]).map(col => (
+                                <th
+                                  key={col.key}
+                                  className={`${col.align} py-1.5 font-semibold text-muted-foreground cursor-pointer select-none hover:text-foreground transition-colors`}
+                                  onClick={() => setSectorMontoSort(prev => ({ key: col.key, dir: prev.key === col.key && prev.dir === 'desc' ? 'asc' : 'desc' }))}
+                                  data-testid={`th-sector-monto-${col.key}`}
+                                >
+                                  <span className="inline-flex items-center gap-1">
+                                    {col.label}
+                                    {sectorMontoSort.key === col.key && (sectorMontoSort.dir === 'desc' ? <ArrowDown className="h-3 w-3" /> : <ArrowUp className="h-3 w-3" />)}
+                                  </span>
+                                </th>
+                              ))}
                             </tr>
-                          ))}
-                          {(!bySector || bySector.length === 0) && (
-                            <tr>
-                              <td colSpan={4} className="py-4 text-center text-muted-foreground">Sin datos para el periodo seleccionado</td>
-                            </tr>
-                          )}
-                        </tbody>
-                        {bySector && bySector.length > 0 && (() => {
-                          const totalFacturado = bySector.reduce((s: number, r: any) => s + r.montoFacturado, 0);
-                          const totalCuota = bySector.reduce((s: number, r: any) => s + r.montoCuota, 0);
-                          const totalAvance = totalCuota > 0 ? (totalFacturado / totalCuota) * 100 : null;
-                          return (
-                            <tfoot className="sticky bottom-0 bg-card border-t-2" data-testid="row-sector-monto-totals">
-                              <tr className="font-bold">
-                                <td className="py-2 pr-3 text-[#013668]">Total</td>
-                                <td className="py-2 px-1.5 text-right tabular-nums">{formatCurrency(totalFacturado)}</td>
-                                <td className="py-2 px-1.5 text-right tabular-nums text-muted-foreground">{formatCurrency(totalCuota)}</td>
-                                <td className="py-2 pl-1.5 text-right">
-                                  <span className={`tabular-nums ${totalAvance == null ? 'text-muted-foreground' : totalAvance >= 100 ? 'text-green-600' : totalAvance >= 75 ? 'text-yellow-600' : 'text-red-500'}`}>
-                                    {totalAvance == null ? '-' : `${totalAvance.toFixed(1)}%`}
+                          </thead>
+                          <tbody>
+                            {sortSector(bySector || [], sectorMontoSort.key, sectorMontoSort.dir)
+                              .map((row, idx) => (
+                              <tr key={idx} className="border-b last:border-0" data-testid={`row-sector-monto-${idx}`}>
+                                <td className="py-1.5 pr-3 font-medium truncate max-w-[140px]">{row.sector}</td>
+                                <td className="py-1.5 px-1.5 text-right tabular-nums">{formatCurrency(row.montoFacturado)}</td>
+                                <td className="py-1.5 px-1.5 text-right tabular-nums text-muted-foreground">{formatCurrency(row.montoCuota)}</td>
+                                <td className="py-1.5 pl-1.5 text-right">
+                                  <span className={`font-bold tabular-nums ${row.montoAvance == null ? 'text-muted-foreground' : row.montoAvance >= 100 ? 'text-green-600' : row.montoAvance >= 75 ? 'text-yellow-600' : 'text-red-500'}`}>
+                                    {row.montoAvance == null ? '-' : `${row.montoAvance.toFixed(1)}%`}
                                   </span>
                                 </td>
                               </tr>
-                            </tfoot>
-                          );
-                        })()}
-                      </table>
-                    </div>
+                            ))}
+                            {(!bySector || bySector.length === 0) && (
+                              <tr>
+                                <td colSpan={4} className="py-4 text-center text-muted-foreground">Sin datos para el periodo seleccionado</td>
+                              </tr>
+                            )}
+                          </tbody>
+                          {bySector && bySector.length > 0 && (() => {
+                            const totalFacturado = bySector.reduce((s: number, r: any) => s + r.montoFacturado, 0);
+                            const totalCuota = bySector.reduce((s: number, r: any) => s + r.montoCuota, 0);
+                            const totalAvance = totalCuota > 0 ? (totalFacturado / totalCuota) * 100 : null;
+                            return (
+                              <tfoot className="sticky bottom-0 bg-card border-t-2" data-testid="row-sector-monto-totals">
+                                <tr className="font-bold">
+                                  <td className="py-2 pr-3 text-[#013668]">Total</td>
+                                  <td className="py-2 px-1.5 text-right tabular-nums">{formatCurrency(totalFacturado)}</td>
+                                  <td className="py-2 px-1.5 text-right tabular-nums text-muted-foreground">{formatCurrency(totalCuota)}</td>
+                                  <td className="py-2 pl-1.5 text-right">
+                                    <span className={`tabular-nums ${totalAvance == null ? 'text-muted-foreground' : totalAvance >= 100 ? 'text-green-600' : totalAvance >= 75 ? 'text-yellow-600' : 'text-red-500'}`}>
+                                      {totalAvance == null ? '-' : `${totalAvance.toFixed(1)}%`}
+                                    </span>
+                                  </td>
+                                </tr>
+                              </tfoot>
+                            );
+                          })()}
+                        </table>
+                      </div>
+                      {bySector && bySector.length > 0 && (() => {
+                        const sorted = [...bySector].sort((a, b) => (b.montoAvance ?? 0) - (a.montoAvance ?? 0));
+                        const chartHeight = Math.max(200, sorted.length * 36 + 40);
+                        return (
+                          <div className="mt-4 pt-4 border-t">
+                            <ResponsiveContainer width="100%" height={chartHeight}>
+                              <BarChart data={sorted} layout="vertical" margin={{ top: 5, right: 60, left: 10, bottom: 5 }}>
+                                <CartesianGrid strokeDasharray="3 3" stroke="#e5edf9" horizontal={false} />
+                                <XAxis type="number" tick={{ fontSize: 11, fill: '#6b7280', fontFamily: 'Inter' }} axisLine={{ stroke: '#e5edf9' }} tickLine={false} tickFormatter={(v) => `${v}%`} />
+                                <YAxis type="category" dataKey="sector" tick={{ fontSize: 11, fill: '#374151', fontFamily: 'Inter' }} axisLine={false} tickLine={false} width={120} />
+                                <Tooltip
+                                  formatter={(value: number) => [`${value.toFixed(1)}%`, 'Avance']}
+                                  contentStyle={{ borderRadius: '8px', border: '1px solid #e5edf9', boxShadow: '0 4px 12px rgba(0,0,0,0.08)', fontFamily: 'Inter', fontSize: 12 }}
+                                  cursor={{ fill: 'rgba(50,116,186,0.06)' }}
+                                />
+                                <Bar dataKey="montoAvance" name="Avance" fill="#013668" radius={[0, 4, 4, 0]} animationDuration={800} barSize={20}>
+                                  <LabelList dataKey="montoAvance" position="right" formatter={(v: number | null) => v == null ? '-' : `${v.toFixed(1)}%`} style={{ fontSize: 11, fill: '#013668', fontFamily: 'Inter', fontWeight: 600 }} />
+                                </Bar>
+                              </BarChart>
+                            </ResponsiveContainer>
+                          </div>
+                        );
+                      })()}
+                    </>
                   )}
                 </CardContent>
               </Card>
