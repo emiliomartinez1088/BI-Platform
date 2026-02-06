@@ -800,8 +800,8 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   };
 
   return (
-    <div className="flex flex-col md:flex-row flex-1 min-h-0">
-      <aside className="w-56 shrink-0 border-r bg-white dark:bg-card hidden md:block">
+    <div className="flex flex-col md:flex-row flex-1 min-h-0 overflow-hidden">
+      <aside className="w-56 shrink-0 border-r bg-white dark:bg-card hidden md:flex flex-col h-full overflow-y-auto">
         <nav className="p-4 space-y-1">
           {dashboardPages.map((page) => {
             const Icon = page.icon;
