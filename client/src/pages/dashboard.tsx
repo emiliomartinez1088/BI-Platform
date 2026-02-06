@@ -66,6 +66,16 @@ interface SectorData {
   montoAvance: number | null;
 }
 
+interface SubSectorData {
+  subSector: string;
+  setupFacturado: number;
+  setupCuota: number;
+  setupAvance: number | null;
+  montoFacturado: number;
+  montoCuota: number;
+  montoAvance: number | null;
+}
+
 interface MonthlyData {
   month: string;
   setupFacturado: number;
@@ -78,6 +88,8 @@ type SetupSortKey = 'responsable' | 'setupFacturado' | 'setupCuota' | 'setupAvan
 type MontoSortKey = 'responsable' | 'montoFacturado' | 'montoCuota' | 'montoAvance';
 type SectorSetupSortKey = 'sector' | 'setupFacturado' | 'setupCuota' | 'setupAvance';
 type SectorMontoSortKey = 'sector' | 'montoFacturado' | 'montoCuota' | 'montoAvance';
+type SubSectorSetupSortKey = 'subSector' | 'setupFacturado' | 'setupCuota' | 'setupAvance';
+type SubSectorMontoSortKey = 'subSector' | 'montoFacturado' | 'montoCuota' | 'montoAvance';
 type SortDir = 'asc' | 'desc';
 
 function sortResponsable<T extends SetupSortKey | MontoSortKey>(
@@ -106,6 +118,24 @@ function sortSector<T extends SectorSetupSortKey | SectorMontoSortKey>(
   return data.slice().sort((a, b) => {
     const aVal = a[key as keyof SectorData];
     const bVal = b[key as keyof SectorData];
+    if (aVal == null && bVal == null) return 0;
+    if (aVal == null) return 1;
+    if (bVal == null) return -1;
+    if (typeof aVal === 'string' && typeof bVal === 'string') {
+      return dir === 'asc' ? aVal.localeCompare(bVal) : bVal.localeCompare(aVal);
+    }
+    return dir === 'asc' ? (aVal as number) - (bVal as number) : (bVal as number) - (aVal as number);
+  });
+}
+
+function sortSubSector<T extends SubSectorSetupSortKey | SubSectorMontoSortKey>(
+  data: SubSectorData[],
+  key: T,
+  dir: SortDir
+): SubSectorData[] {
+  return data.slice().sort((a, b) => {
+    const aVal = a[key as keyof SubSectorData];
+    const bVal = b[key as keyof SubSectorData];
     if (aVal == null && bVal == null) return 0;
     if (aVal == null) return 1;
     if (bVal == null) return -1;
@@ -248,6 +278,8 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   const [montoSort, setMontoSort] = useState<{ key: MontoSortKey; dir: SortDir }>({ key: 'montoFacturado', dir: 'desc' });
   const [sectorSetupSort, setSectorSetupSort] = useState<{ key: SectorSetupSortKey; dir: SortDir }>({ key: 'setupFacturado', dir: 'desc' });
   const [sectorMontoSort, setSectorMontoSort] = useState<{ key: SectorMontoSortKey; dir: SortDir }>({ key: 'montoFacturado', dir: 'desc' });
+  const [subSectorSetupSort, setSubSectorSetupSort] = useState<{ key: SubSectorSetupSortKey; dir: SortDir }>({ key: 'setupFacturado', dir: 'desc' });
+  const [subSectorMontoSort, setSubSectorMontoSort] = useState<{ key: SubSectorMontoSortKey; dir: SortDir }>({ key: 'montoFacturado', dir: 'desc' });
   
   const customRange = getMonthDateRange(customStartMonth, customStartYear, customEndMonth, customEndYear);
   const dateRange = period === "custom" 
@@ -308,6 +340,16 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
       const url = queryString ? `/api/revenue/by-sector?${queryString}` : "/api/revenue/by-sector";
       const res = await fetch(url, { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch by sector");
+      return res.json();
+    },
+  });
+
+  const { data: bySubSector, isLoading: isLoadingSubSector } = useQuery<SubSectorData[]>({
+    queryKey: ["/api/revenue/by-sub-sector", period, filters, customStartMonth, customStartYear, customEndMonth, customEndYear],
+    queryFn: async () => {
+      const url = queryString ? `/api/revenue/by-sub-sector?${queryString}` : "/api/revenue/by-sub-sector";
+      const res = await fetch(url, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch by sub-sector");
       return res.json();
     },
   });
@@ -1010,6 +1052,216 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                                 <CartesianGrid strokeDasharray="3 3" stroke="#e5edf9" horizontal={false} />
                                 <XAxis type="number" tick={{ fontSize: 11, fill: '#6b7280', fontFamily: 'Inter' }} axisLine={{ stroke: '#e5edf9' }} tickLine={false} tickFormatter={(v) => `${v}%`} />
                                 <YAxis type="category" dataKey="sector" tick={{ fontSize: 11, fill: '#374151', fontFamily: 'Inter' }} axisLine={false} tickLine={false} width={120} />
+                                <Tooltip
+                                  formatter={(value: number) => [`${value.toFixed(1)}%`, 'Avance']}
+                                  contentStyle={{ borderRadius: '8px', border: '1px solid #e5edf9', boxShadow: '0 4px 12px rgba(0,0,0,0.08)', fontFamily: 'Inter', fontSize: 12 }}
+                                  cursor={{ fill: 'rgba(50,116,186,0.06)' }}
+                                />
+                                <Bar dataKey="montoAvance" name="Avance" fill="#013668" radius={[0, 4, 4, 0]} animationDuration={800} barSize={20}>
+                                  <LabelList dataKey="montoAvance" position="right" formatter={(v: number | null) => v == null ? '-' : `${v.toFixed(1)}%`} style={{ fontSize: 11, fill: '#013668', fontFamily: 'Inter', fontWeight: 600 }} />
+                                </Bar>
+                              </BarChart>
+                            </ResponsiveContainer>
+                          </div>
+                        );
+                      })()}
+                    </>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <Card data-testid="card-sub-sector-setup">
+                <CardContent className="p-4">
+                  <p className="text-xl font-bold text-[#013668] mb-2">Ventas Sub-Sector - Setup</p>
+                  {isLoadingSubSector ? (
+                    <div className="space-y-2">
+                      <Skeleton className="h-6 w-full" />
+                      <Skeleton className="h-5 w-full" />
+                      <Skeleton className="h-5 w-full" />
+                    </div>
+                  ) : (
+                    <>
+                      <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '384px' }}>
+                        <table className="w-full text-xs">
+                          <thead className="sticky top-0 bg-card z-10">
+                            <tr className="border-b">
+                              {([
+                                { key: 'subSector' as SubSectorSetupSortKey, label: 'Sub-Sector', align: 'text-left pr-3' },
+                                { key: 'setupFacturado' as SubSectorSetupSortKey, label: 'Facturado', align: 'text-right px-1.5' },
+                                { key: 'setupCuota' as SubSectorSetupSortKey, label: 'Cuota', align: 'text-right px-1.5' },
+                                { key: 'setupAvance' as SubSectorSetupSortKey, label: 'Avance', align: 'text-right pl-1.5' },
+                              ]).map(col => (
+                                <th
+                                  key={col.key}
+                                  className={`${col.align} py-1.5 font-semibold text-muted-foreground cursor-pointer select-none hover:text-foreground transition-colors`}
+                                  onClick={() => setSubSectorSetupSort(prev => ({ key: col.key, dir: prev.key === col.key && prev.dir === 'desc' ? 'asc' : 'desc' }))}
+                                  data-testid={`th-sub-sector-setup-${col.key}`}
+                                >
+                                  <span className="inline-flex items-center gap-1">
+                                    {col.label}
+                                    {subSectorSetupSort.key === col.key && (subSectorSetupSort.dir === 'desc' ? <ArrowDown className="h-3 w-3" /> : <ArrowUp className="h-3 w-3" />)}
+                                  </span>
+                                </th>
+                              ))}
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {sortSubSector(bySubSector || [], subSectorSetupSort.key, subSectorSetupSort.dir)
+                              .map((row, idx) => (
+                              <tr key={idx} className="border-b last:border-0" data-testid={`row-sub-sector-setup-${idx}`}>
+                                <td className="py-1.5 pr-3 font-medium truncate max-w-[140px]">{row.subSector}</td>
+                                <td className="py-1.5 px-1.5 text-right tabular-nums">{formatNumber(row.setupFacturado)}</td>
+                                <td className="py-1.5 px-1.5 text-right tabular-nums text-muted-foreground">{formatNumber(row.setupCuota)}</td>
+                                <td className="py-1.5 pl-1.5 text-right">
+                                  <span className={`font-bold tabular-nums ${row.setupAvance == null ? 'text-muted-foreground' : row.setupAvance >= 100 ? 'text-green-600' : row.setupAvance >= 75 ? 'text-yellow-600' : 'text-red-500'}`}>
+                                    {row.setupAvance == null ? '-' : `${row.setupAvance.toFixed(1)}%`}
+                                  </span>
+                                </td>
+                              </tr>
+                            ))}
+                            {(!bySubSector || bySubSector.length === 0) && (
+                              <tr>
+                                <td colSpan={4} className="py-4 text-center text-muted-foreground">Sin datos para el periodo seleccionado</td>
+                              </tr>
+                            )}
+                          </tbody>
+                          {bySubSector && bySubSector.length > 0 && (() => {
+                            const totalFacturado = bySubSector.reduce((s: number, r: any) => s + r.setupFacturado, 0);
+                            const totalCuota = bySubSector.reduce((s: number, r: any) => s + r.setupCuota, 0);
+                            const totalAvance = totalCuota > 0 ? (totalFacturado / totalCuota) * 100 : null;
+                            return (
+                              <tfoot className="sticky bottom-0 bg-card border-t-2" data-testid="row-sub-sector-setup-totals">
+                                <tr className="font-bold">
+                                  <td className="py-2 pr-3 text-[#013668]">Total</td>
+                                  <td className="py-2 px-1.5 text-right tabular-nums">{formatNumber(totalFacturado)}</td>
+                                  <td className="py-2 px-1.5 text-right tabular-nums text-muted-foreground">{formatNumber(totalCuota)}</td>
+                                  <td className="py-2 pl-1.5 text-right">
+                                    <span className={`tabular-nums ${totalAvance == null ? 'text-muted-foreground' : totalAvance >= 100 ? 'text-green-600' : totalAvance >= 75 ? 'text-yellow-600' : 'text-red-500'}`}>
+                                      {totalAvance == null ? '-' : `${totalAvance.toFixed(1)}%`}
+                                    </span>
+                                  </td>
+                                </tr>
+                              </tfoot>
+                            );
+                          })()}
+                        </table>
+                      </div>
+                      {bySubSector && bySubSector.length > 0 && (() => {
+                        const sorted = [...bySubSector].sort((a, b) => (b.setupAvance ?? 0) - (a.setupAvance ?? 0));
+                        const chartHeight = Math.max(200, sorted.length * 36 + 40);
+                        return (
+                          <div className="mt-4 pt-4 border-t">
+                            <ResponsiveContainer width="100%" height={chartHeight}>
+                              <BarChart data={sorted} layout="vertical" margin={{ top: 5, right: 60, left: 10, bottom: 5 }}>
+                                <CartesianGrid strokeDasharray="3 3" stroke="#e5edf9" horizontal={false} />
+                                <XAxis type="number" tick={{ fontSize: 11, fill: '#6b7280', fontFamily: 'Inter' }} axisLine={{ stroke: '#e5edf9' }} tickLine={false} tickFormatter={(v) => `${v}%`} />
+                                <YAxis type="category" dataKey="subSector" tick={{ fontSize: 11, fill: '#374151', fontFamily: 'Inter' }} axisLine={false} tickLine={false} width={120} />
+                                <Tooltip
+                                  formatter={(value: number) => [`${value.toFixed(1)}%`, 'Avance']}
+                                  contentStyle={{ borderRadius: '8px', border: '1px solid #e5edf9', boxShadow: '0 4px 12px rgba(0,0,0,0.08)', fontFamily: 'Inter', fontSize: 12 }}
+                                  cursor={{ fill: 'rgba(50,116,186,0.06)' }}
+                                />
+                                <Bar dataKey="setupAvance" name="Avance" fill="#013668" radius={[0, 4, 4, 0]} animationDuration={800} barSize={20}>
+                                  <LabelList dataKey="setupAvance" position="right" formatter={(v: number | null) => v == null ? '-' : `${v.toFixed(1)}%`} style={{ fontSize: 11, fill: '#013668', fontFamily: 'Inter', fontWeight: 600 }} />
+                                </Bar>
+                              </BarChart>
+                            </ResponsiveContainer>
+                          </div>
+                        );
+                      })()}
+                    </>
+                  )}
+                </CardContent>
+              </Card>
+
+              <Card data-testid="card-sub-sector-monto">
+                <CardContent className="p-4">
+                  <p className="text-xl font-bold text-[#013668] mb-2">Ventas Sub-Sector - Monto Total</p>
+                  {isLoadingSubSector ? (
+                    <div className="space-y-2">
+                      <Skeleton className="h-6 w-full" />
+                      <Skeleton className="h-5 w-full" />
+                      <Skeleton className="h-5 w-full" />
+                    </div>
+                  ) : (
+                    <>
+                      <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '384px' }}>
+                        <table className="w-full text-xs">
+                          <thead className="sticky top-0 bg-card z-10">
+                            <tr className="border-b">
+                              {([
+                                { key: 'subSector' as SubSectorMontoSortKey, label: 'Sub-Sector', align: 'text-left pr-3' },
+                                { key: 'montoFacturado' as SubSectorMontoSortKey, label: 'Facturado', align: 'text-right px-1.5' },
+                                { key: 'montoCuota' as SubSectorMontoSortKey, label: 'Cuota', align: 'text-right px-1.5' },
+                                { key: 'montoAvance' as SubSectorMontoSortKey, label: 'Avance', align: 'text-right pl-1.5' },
+                              ]).map(col => (
+                                <th
+                                  key={col.key}
+                                  className={`${col.align} py-1.5 font-semibold text-muted-foreground cursor-pointer select-none hover:text-foreground transition-colors`}
+                                  onClick={() => setSubSectorMontoSort(prev => ({ key: col.key, dir: prev.key === col.key && prev.dir === 'desc' ? 'asc' : 'desc' }))}
+                                  data-testid={`th-sub-sector-monto-${col.key}`}
+                                >
+                                  <span className="inline-flex items-center gap-1">
+                                    {col.label}
+                                    {subSectorMontoSort.key === col.key && (subSectorMontoSort.dir === 'desc' ? <ArrowDown className="h-3 w-3" /> : <ArrowUp className="h-3 w-3" />)}
+                                  </span>
+                                </th>
+                              ))}
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {sortSubSector(bySubSector || [], subSectorMontoSort.key, subSectorMontoSort.dir)
+                              .map((row, idx) => (
+                              <tr key={idx} className="border-b last:border-0" data-testid={`row-sub-sector-monto-${idx}`}>
+                                <td className="py-1.5 pr-3 font-medium truncate max-w-[140px]">{row.subSector}</td>
+                                <td className="py-1.5 px-1.5 text-right tabular-nums">{formatCurrency(row.montoFacturado)}</td>
+                                <td className="py-1.5 px-1.5 text-right tabular-nums text-muted-foreground">{formatCurrency(row.montoCuota)}</td>
+                                <td className="py-1.5 pl-1.5 text-right">
+                                  <span className={`font-bold tabular-nums ${row.montoAvance == null ? 'text-muted-foreground' : row.montoAvance >= 100 ? 'text-green-600' : row.montoAvance >= 75 ? 'text-yellow-600' : 'text-red-500'}`}>
+                                    {row.montoAvance == null ? '-' : `${row.montoAvance.toFixed(1)}%`}
+                                  </span>
+                                </td>
+                              </tr>
+                            ))}
+                            {(!bySubSector || bySubSector.length === 0) && (
+                              <tr>
+                                <td colSpan={4} className="py-4 text-center text-muted-foreground">Sin datos para el periodo seleccionado</td>
+                              </tr>
+                            )}
+                          </tbody>
+                          {bySubSector && bySubSector.length > 0 && (() => {
+                            const totalFacturado = bySubSector.reduce((s: number, r: any) => s + r.montoFacturado, 0);
+                            const totalCuota = bySubSector.reduce((s: number, r: any) => s + r.montoCuota, 0);
+                            const totalAvance = totalCuota > 0 ? (totalFacturado / totalCuota) * 100 : null;
+                            return (
+                              <tfoot className="sticky bottom-0 bg-card border-t-2" data-testid="row-sub-sector-monto-totals">
+                                <tr className="font-bold">
+                                  <td className="py-2 pr-3 text-[#013668]">Total</td>
+                                  <td className="py-2 px-1.5 text-right tabular-nums">{formatCurrency(totalFacturado)}</td>
+                                  <td className="py-2 px-1.5 text-right tabular-nums text-muted-foreground">{formatCurrency(totalCuota)}</td>
+                                  <td className="py-2 pl-1.5 text-right">
+                                    <span className={`tabular-nums ${totalAvance == null ? 'text-muted-foreground' : totalAvance >= 100 ? 'text-green-600' : totalAvance >= 75 ? 'text-yellow-600' : 'text-red-500'}`}>
+                                      {totalAvance == null ? '-' : `${totalAvance.toFixed(1)}%`}
+                                    </span>
+                                  </td>
+                                </tr>
+                              </tfoot>
+                            );
+                          })()}
+                        </table>
+                      </div>
+                      {bySubSector && bySubSector.length > 0 && (() => {
+                        const sorted = [...bySubSector].sort((a, b) => (b.montoAvance ?? 0) - (a.montoAvance ?? 0));
+                        const chartHeight = Math.max(200, sorted.length * 36 + 40);
+                        return (
+                          <div className="mt-4 pt-4 border-t">
+                            <ResponsiveContainer width="100%" height={chartHeight}>
+                              <BarChart data={sorted} layout="vertical" margin={{ top: 5, right: 60, left: 10, bottom: 5 }}>
+                                <CartesianGrid strokeDasharray="3 3" stroke="#e5edf9" horizontal={false} />
+                                <XAxis type="number" tick={{ fontSize: 11, fill: '#6b7280', fontFamily: 'Inter' }} axisLine={{ stroke: '#e5edf9' }} tickLine={false} tickFormatter={(v) => `${v}%`} />
+                                <YAxis type="category" dataKey="subSector" tick={{ fontSize: 11, fill: '#374151', fontFamily: 'Inter' }} axisLine={false} tickLine={false} width={120} />
                                 <Tooltip
                                   formatter={(value: number) => [`${value.toFixed(1)}%`, 'Avance']}
                                   contentStyle={{ borderRadius: '8px', border: '1px solid #e5edf9', boxShadow: '0 4px 12px rgba(0,0,0,0.08)', fontFamily: 'Inter', fontSize: 12 }}
