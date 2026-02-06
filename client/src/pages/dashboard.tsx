@@ -391,80 +391,106 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <Card>
                   <CardContent className="p-6">
-                    <Skeleton className="h-4 w-24 mb-2" />
-                    <Skeleton className="h-10 w-48" />
+                    <Skeleton className="h-4 w-32 mb-4" />
+                    <Skeleton className="h-10 w-48 mb-6" />
+                    <Skeleton className="h-3 w-full mb-4" />
+                    <Skeleton className="h-4 w-40" />
                   </CardContent>
                 </Card>
                 <Card>
                   <CardContent className="p-6">
-                    <Skeleton className="h-4 w-24 mb-2" />
-                    <Skeleton className="h-10 w-48" />
+                    <Skeleton className="h-4 w-32 mb-4" />
+                    <Skeleton className="h-10 w-48 mb-6" />
+                    <Skeleton className="h-3 w-full mb-4" />
+                    <Skeleton className="h-4 w-40" />
                   </CardContent>
                 </Card>
               </div>
             ) : (
-              <div className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <Card data-testid="card-monto-total">
-                    <CardContent className="p-6">
-                      <div className="flex items-center gap-4">
-                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-primary">
-                          <DollarSign className="h-6 w-6 text-white" />
-                        </div>
-                        <div className="flex-1">
-                          <p className="text-sm text-muted-foreground font-medium" data-testid="label-monto-total">Monto Total</p>
-                          <p className="text-2xl lg:text-3xl font-semibold tracking-tight text-foreground" data-testid="text-monto-total">
-                            {formatCurrency(totals?.montoTotal || 0)}
-                          </p>
-                          <div className="flex items-center gap-2 mt-2">
-                            <div className="flex items-center gap-1 text-sm">
-                              <Target className="h-4 w-4 text-muted-foreground" />
-                              <span className="text-muted-foreground">Meta:</span>
-                              <span className="font-medium">{formatCurrency(totals?.cuotasMonto || 0)}</span>
-                            </div>
-                          </div>
-                        </div>
-                        <div className="text-right">
-                          <div className={`flex items-center gap-1 text-lg font-semibold ${(totals?.montoPercent || 0) >= 100 ? 'text-green-600' : (totals?.montoPercent || 0) >= 75 ? 'text-yellow-600' : 'text-red-500'}`}>
-                            <TrendingUp className="h-5 w-5" />
-                            <span data-testid="text-monto-percent">{totals?.montoPercent || 0}%</span>
-                          </div>
-                          <p className="text-xs text-muted-foreground">Avance</p>
-                        </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <Card data-testid="card-setup-total">
+                  <CardContent className="p-6">
+                    <div className="flex items-center gap-3 mb-4">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#013668]">
+                        <Package className="h-5 w-5 text-white" />
                       </div>
-                    </CardContent>
-                  </Card>
+                      <p className="text-sm font-semibold text-muted-foreground uppercase tracking-wide" data-testid="label-setup-total">Setup Total</p>
+                    </div>
 
-                  <Card data-testid="card-setup-total">
-                    <CardContent className="p-6">
-                      <div className="flex items-center gap-4">
-                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-secondary">
-                          <Package className="h-6 w-6 text-white" />
-                        </div>
-                        <div className="flex-1">
-                          <p className="text-sm text-muted-foreground font-medium" data-testid="label-setup-total">Setup Total</p>
-                          <p className="text-2xl lg:text-3xl font-semibold tracking-tight text-foreground" data-testid="text-setup-total">
-                            {formatNumber(totals?.setupTotal || 0)}
-                          </p>
-                          <div className="flex items-center gap-2 mt-2">
-                            <div className="flex items-center gap-1 text-sm">
-                              <Target className="h-4 w-4 text-muted-foreground" />
-                              <span className="text-muted-foreground">Meta:</span>
-                              <span className="font-medium">{formatNumber(totals?.cuotasSetup || 0)}</span>
-                            </div>
-                          </div>
-                        </div>
-                        <div className="text-right">
-                          <div className={`flex items-center gap-1 text-lg font-semibold ${(totals?.setupPercent || 0) >= 100 ? 'text-green-600' : (totals?.setupPercent || 0) >= 75 ? 'text-yellow-600' : 'text-red-500'}`}>
-                            <TrendingUp className="h-5 w-5" />
-                            <span data-testid="text-setup-percent">{totals?.setupPercent || 0}%</span>
-                          </div>
-                          <p className="text-xs text-muted-foreground">Avance</p>
-                        </div>
+                    <div className="flex items-end justify-between gap-4 mb-5">
+                      <div>
+                        <p className="text-xs text-muted-foreground mb-1">Facturado</p>
+                        <p className="text-3xl font-bold tracking-tight text-foreground" data-testid="text-setup-total">
+                          {formatNumber(totals?.setupTotal || 0)}
+                        </p>
                       </div>
-                    </CardContent>
-                  </Card>
-                </div>
+                      <div className="text-right">
+                        <p className="text-xs text-muted-foreground mb-1">Cuota</p>
+                        <p className="text-xl font-semibold text-muted-foreground" data-testid="text-setup-cuota">
+                          {formatNumber(totals?.cuotasSetup || 0)}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-medium text-muted-foreground">Avance</span>
+                        <span className={`text-sm font-bold ${(totals?.setupPercent || 0) >= 100 ? 'text-green-600' : (totals?.setupPercent || 0) >= 75 ? 'text-amber-600' : 'text-red-500'}`} data-testid="text-setup-percent">
+                          {totals?.setupPercent || 0}%
+                        </span>
+                      </div>
+                      <div className="h-3 w-full rounded-full bg-muted overflow-hidden">
+                        <div
+                          className={`h-full rounded-full transition-all duration-500 ${(totals?.setupPercent || 0) >= 100 ? 'bg-green-500' : (totals?.setupPercent || 0) >= 75 ? 'bg-amber-500' : 'bg-red-400'}`}
+                          style={{ width: `${Math.min(totals?.setupPercent || 0, 100)}%` }}
+                          data-testid="bar-setup-progress"
+                        />
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                <Card data-testid="card-monto-total">
+                  <CardContent className="p-6">
+                    <div className="flex items-center gap-3 mb-4">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#3274BA]">
+                        <DollarSign className="h-5 w-5 text-white" />
+                      </div>
+                      <p className="text-sm font-semibold text-muted-foreground uppercase tracking-wide" data-testid="label-monto-total">Monto Total</p>
+                    </div>
+
+                    <div className="flex items-end justify-between gap-4 mb-5">
+                      <div>
+                        <p className="text-xs text-muted-foreground mb-1">Facturado</p>
+                        <p className="text-3xl font-bold tracking-tight text-foreground" data-testid="text-monto-total">
+                          {formatCurrency(totals?.montoTotal || 0)}
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-xs text-muted-foreground mb-1">Cuota</p>
+                        <p className="text-xl font-semibold text-muted-foreground" data-testid="text-monto-cuota">
+                          {formatCurrency(totals?.cuotasMonto || 0)}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-medium text-muted-foreground">Avance</span>
+                        <span className={`text-sm font-bold ${(totals?.montoPercent || 0) >= 100 ? 'text-green-600' : (totals?.montoPercent || 0) >= 75 ? 'text-amber-600' : 'text-red-500'}`} data-testid="text-monto-percent">
+                          {totals?.montoPercent || 0}%
+                        </span>
+                      </div>
+                      <div className="h-3 w-full rounded-full bg-muted overflow-hidden">
+                        <div
+                          className={`h-full rounded-full transition-all duration-500 ${(totals?.montoPercent || 0) >= 100 ? 'bg-green-500' : (totals?.montoPercent || 0) >= 75 ? 'bg-amber-500' : 'bg-red-400'}`}
+                          style={{ width: `${Math.min(totals?.montoPercent || 0, 100)}%` }}
+                          data-testid="bar-monto-progress"
+                        />
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
               </div>
             )}
           </div>
