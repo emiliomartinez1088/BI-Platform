@@ -230,7 +230,8 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
           <div className="space-y-6">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
               <h1 
-                className="text-3xl lg:text-4xl tracking-tight text-[#013668]" 
+                className="text-3xl lg:text-4xl tracking-tight text-[#013668]"
+                style={{ fontFamily: "'Raleway', sans-serif" }}
                 data-testid="text-dashboard-title"
               >
                 Revenue <span className="font-bold">Setup</span>
