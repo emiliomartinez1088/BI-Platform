@@ -1148,29 +1148,6 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                           })()}
                         </table>
                       </div>
-                      {bySubSector && bySubSector.length > 0 && (() => {
-                        const sorted = [...bySubSector].sort((a, b) => (b.setupAvance ?? 0) - (a.setupAvance ?? 0));
-                        const chartHeight = Math.max(200, sorted.length * 36 + 40);
-                        return (
-                          <div className="mt-4 pt-4 border-t">
-                            <ResponsiveContainer width="100%" height={chartHeight}>
-                              <BarChart data={sorted} layout="vertical" margin={{ top: 5, right: 60, left: 10, bottom: 5 }}>
-                                <CartesianGrid strokeDasharray="3 3" stroke="#e5edf9" horizontal={false} />
-                                <XAxis type="number" tick={{ fontSize: 11, fill: '#6b7280', fontFamily: 'Inter' }} axisLine={{ stroke: '#e5edf9' }} tickLine={false} tickFormatter={(v) => `${v}%`} />
-                                <YAxis type="category" dataKey="subSector" tick={{ fontSize: 11, fill: '#374151', fontFamily: 'Inter' }} axisLine={false} tickLine={false} width={120} />
-                                <Tooltip
-                                  formatter={(value: number) => [`${value.toFixed(1)}%`, 'Avance']}
-                                  contentStyle={{ borderRadius: '8px', border: '1px solid #e5edf9', boxShadow: '0 4px 12px rgba(0,0,0,0.08)', fontFamily: 'Inter', fontSize: 12 }}
-                                  cursor={{ fill: 'rgba(50,116,186,0.06)' }}
-                                />
-                                <Bar dataKey="setupAvance" name="Avance" fill="#013668" radius={[0, 4, 4, 0]} animationDuration={800} barSize={20}>
-                                  <LabelList dataKey="setupAvance" position="right" formatter={(v: number | null) => v == null ? '-' : `${v.toFixed(1)}%`} style={{ fontSize: 11, fill: '#013668', fontFamily: 'Inter', fontWeight: 600 }} />
-                                </Bar>
-                              </BarChart>
-                            </ResponsiveContainer>
-                          </div>
-                        );
-                      })()}
                     </>
                   )}
                 </CardContent>
@@ -1252,29 +1229,6 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                           })()}
                         </table>
                       </div>
-                      {bySubSector && bySubSector.length > 0 && (() => {
-                        const sorted = [...bySubSector].sort((a, b) => (b.montoAvance ?? 0) - (a.montoAvance ?? 0));
-                        const chartHeight = Math.max(200, sorted.length * 36 + 40);
-                        return (
-                          <div className="mt-4 pt-4 border-t">
-                            <ResponsiveContainer width="100%" height={chartHeight}>
-                              <BarChart data={sorted} layout="vertical" margin={{ top: 5, right: 60, left: 10, bottom: 5 }}>
-                                <CartesianGrid strokeDasharray="3 3" stroke="#e5edf9" horizontal={false} />
-                                <XAxis type="number" tick={{ fontSize: 11, fill: '#6b7280', fontFamily: 'Inter' }} axisLine={{ stroke: '#e5edf9' }} tickLine={false} tickFormatter={(v) => `${v}%`} />
-                                <YAxis type="category" dataKey="subSector" tick={{ fontSize: 11, fill: '#374151', fontFamily: 'Inter' }} axisLine={false} tickLine={false} width={120} />
-                                <Tooltip
-                                  formatter={(value: number) => [`${value.toFixed(1)}%`, 'Avance']}
-                                  contentStyle={{ borderRadius: '8px', border: '1px solid #e5edf9', boxShadow: '0 4px 12px rgba(0,0,0,0.08)', fontFamily: 'Inter', fontSize: 12 }}
-                                  cursor={{ fill: 'rgba(50,116,186,0.06)' }}
-                                />
-                                <Bar dataKey="montoAvance" name="Avance" fill="#013668" radius={[0, 4, 4, 0]} animationDuration={800} barSize={20}>
-                                  <LabelList dataKey="montoAvance" position="right" formatter={(v: number | null) => v == null ? '-' : `${v.toFixed(1)}%`} style={{ fontSize: 11, fill: '#013668', fontFamily: 'Inter', fontWeight: 600 }} />
-                                </Bar>
-                              </BarChart>
-                            </ResponsiveContainer>
-                          </div>
-                        );
-                      })()}
                     </>
                   )}
                 </CardContent>
