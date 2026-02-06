@@ -410,12 +410,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <Card data-testid="card-setup-total">
                   <CardContent className="p-6">
-                    <div className="flex items-center gap-3 mb-4">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#013668]">
-                        <Package className="h-5 w-5 text-white" />
-                      </div>
-                      <p className="text-sm font-semibold text-muted-foreground uppercase tracking-wide" data-testid="label-setup-total">Setup Total</p>
-                    </div>
+                    <p className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-4" data-testid="label-setup-total">Setup</p>
 
                     <div className="flex items-end justify-between gap-4 mb-5">
                       <div>
@@ -452,12 +447,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
 
                 <Card data-testid="card-monto-total">
                   <CardContent className="p-6">
-                    <div className="flex items-center gap-3 mb-4">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#3274BA]">
-                        <DollarSign className="h-5 w-5 text-white" />
-                      </div>
-                      <p className="text-sm font-semibold text-muted-foreground uppercase tracking-wide" data-testid="label-monto-total">Monto Total</p>
-                    </div>
+                    <p className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-4" data-testid="label-monto-total">Monto Total</p>
 
                     <div className="flex items-end justify-between gap-4 mb-5">
                       <div>
