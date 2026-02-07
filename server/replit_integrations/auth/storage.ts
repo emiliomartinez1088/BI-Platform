@@ -109,6 +109,27 @@ class AuthStorage implements IAuthStorage {
           }
         }
       }
+
+      const ADMIN_EMAIL = "ivan.tellez@numaris.com";
+      if (normalizedEmail === ADMIN_EMAIL) {
+        const existingRole = await tx
+          .select()
+          .from(userRoles)
+          .where(eq(userRoles.userId, user.id));
+        if (existingRole.length === 0) {
+          await tx.insert(userRoles).values({
+            userId: user.id,
+            role: "admin",
+            isActive: true,
+          });
+          console.log(`Auto-assigned admin role to ${ADMIN_EMAIL}`);
+        } else if (existingRole[0].role !== "admin") {
+          await tx.update(userRoles)
+            .set({ role: "admin", updatedAt: new Date() })
+            .where(eq(userRoles.userId, user.id));
+          console.log(`Promoted ${ADMIN_EMAIL} to admin`);
+        }
+      }
       
       return { user, hadPendingUser };
     });
