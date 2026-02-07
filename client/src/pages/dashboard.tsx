@@ -309,8 +309,8 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   const [sectorMontoSort, setSectorMontoSort] = useState<{ key: SectorMontoSortKey; dir: SortDir }>({ key: 'montoFacturado', dir: 'desc' });
   const [subSectorSetupSort, setSubSectorSetupSort] = useState<{ key: SubSectorSetupSortKey; dir: SortDir }>({ key: 'setupFacturado', dir: 'desc' });
   const [subSectorMontoSort, setSubSectorMontoSort] = useState<{ key: SubSectorMontoSortKey; dir: SortDir }>({ key: 'montoFacturado', dir: 'desc' });
-  const [categoriaSetupSort, setCategoriaSetupSort] = useState<{ key: CategoriaSetupSortKey; dir: SortDir }>({ key: 'setupFacturado', dir: 'desc' });
-  const [categoriaMontoSort, setCategoriaMontoSort] = useState<{ key: CategoriaMontoSortKey; dir: SortDir }>({ key: 'montoFacturado', dir: 'desc' });
+  const [categoriaSetupSort, setCategoriaSetupSort] = useState<{ key: CategoriaSetupSortKey; dir: SortDir }>({ key: 'categoria', dir: 'asc' });
+  const [categoriaMontoSort, setCategoriaMontoSort] = useState<{ key: CategoriaMontoSortKey; dir: SortDir }>({ key: 'categoria', dir: 'asc' });
   
   const customRange = getMonthDateRange(customStartMonth, customStartYear, customEndMonth, customEndYear);
   const dateRange = period === "custom" 
