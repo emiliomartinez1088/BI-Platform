@@ -75,6 +75,16 @@ interface SubSectorData {
   montoAvance: number | null;
 }
 
+interface CategoriaData {
+  categoria: string;
+  setupFacturado: number;
+  setupCuota: number;
+  setupAvance: number | null;
+  montoFacturado: number;
+  montoCuota: number;
+  montoAvance: number | null;
+}
+
 interface MonthlyData {
   month: string;
   setupFacturado: number;
@@ -89,6 +99,8 @@ type SectorSetupSortKey = 'sector' | 'setupFacturado' | 'setupCuota' | 'setupAva
 type SectorMontoSortKey = 'sector' | 'montoFacturado' | 'montoCuota' | 'montoAvance';
 type SubSectorSetupSortKey = 'subSector' | 'setupFacturado' | 'setupCuota' | 'setupAvance';
 type SubSectorMontoSortKey = 'subSector' | 'montoFacturado' | 'montoCuota' | 'montoAvance';
+type CategoriaSetupSortKey = 'categoria' | 'setupFacturado' | 'setupCuota' | 'setupAvance';
+type CategoriaMontoSortKey = 'categoria' | 'montoFacturado' | 'montoCuota' | 'montoAvance';
 type SortDir = 'asc' | 'desc';
 
 function sortResponsable<T extends SetupSortKey | MontoSortKey>(
@@ -135,6 +147,24 @@ function sortSubSector<T extends SubSectorSetupSortKey | SubSectorMontoSortKey>(
   return data.slice().sort((a, b) => {
     const aVal = a[key as keyof SubSectorData];
     const bVal = b[key as keyof SubSectorData];
+    if (aVal == null && bVal == null) return 0;
+    if (aVal == null) return 1;
+    if (bVal == null) return -1;
+    if (typeof aVal === 'string' && typeof bVal === 'string') {
+      return dir === 'asc' ? aVal.localeCompare(bVal) : bVal.localeCompare(aVal);
+    }
+    return dir === 'asc' ? (aVal as number) - (bVal as number) : (bVal as number) - (aVal as number);
+  });
+}
+
+function sortCategoria<T extends CategoriaSetupSortKey | CategoriaMontoSortKey>(
+  data: CategoriaData[],
+  key: T,
+  dir: SortDir
+): CategoriaData[] {
+  return data.slice().sort((a, b) => {
+    const aVal = a[key as keyof CategoriaData];
+    const bVal = b[key as keyof CategoriaData];
     if (aVal == null && bVal == null) return 0;
     if (aVal == null) return 1;
     if (bVal == null) return -1;
@@ -279,6 +309,8 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   const [sectorMontoSort, setSectorMontoSort] = useState<{ key: SectorMontoSortKey; dir: SortDir }>({ key: 'montoFacturado', dir: 'desc' });
   const [subSectorSetupSort, setSubSectorSetupSort] = useState<{ key: SubSectorSetupSortKey; dir: SortDir }>({ key: 'setupFacturado', dir: 'desc' });
   const [subSectorMontoSort, setSubSectorMontoSort] = useState<{ key: SubSectorMontoSortKey; dir: SortDir }>({ key: 'montoFacturado', dir: 'desc' });
+  const [categoriaSetupSort, setCategoriaSetupSort] = useState<{ key: CategoriaSetupSortKey; dir: SortDir }>({ key: 'setupFacturado', dir: 'desc' });
+  const [categoriaMontoSort, setCategoriaMontoSort] = useState<{ key: CategoriaMontoSortKey; dir: SortDir }>({ key: 'montoFacturado', dir: 'desc' });
   
   const customRange = getMonthDateRange(customStartMonth, customStartYear, customEndMonth, customEndYear);
   const dateRange = period === "custom" 
@@ -349,6 +381,16 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
       const url = queryString ? `/api/revenue/by-sub-sector?${queryString}` : "/api/revenue/by-sub-sector";
       const res = await fetch(url, { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch by sub-sector");
+      return res.json();
+    },
+  });
+
+  const { data: byCategoria, isLoading: isLoadingCategoria } = useQuery<CategoriaData[]>({
+    queryKey: ["/api/revenue/by-categoria", period, filters, customStartMonth, customStartYear, customEndMonth, customEndYear],
+    queryFn: async () => {
+      const url = queryString ? `/api/revenue/by-categoria?${queryString}` : "/api/revenue/by-categoria";
+      const res = await fetch(url, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch by categoria");
       return res.json();
     },
   });
@@ -1213,6 +1255,170 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                             const totalAvance = totalCuota > 0 ? (totalFacturado / totalCuota) * 100 : null;
                             return (
                               <tfoot className="sticky bottom-0 bg-card border-t-2" data-testid="row-sub-sector-monto-totals">
+                                <tr className="font-bold">
+                                  <td className="py-2 pr-3 text-[#013668]">Total</td>
+                                  <td className="py-2 px-1.5 text-right tabular-nums">{formatCurrency(totalFacturado)}</td>
+                                  <td className="py-2 px-1.5 text-right tabular-nums text-muted-foreground">{formatCurrency(totalCuota)}</td>
+                                  <td className="py-2 pl-1.5 text-right">
+                                    <span className={`tabular-nums ${totalAvance == null ? 'text-muted-foreground' : totalAvance >= 100 ? 'text-green-600' : totalAvance >= 75 ? 'text-yellow-600' : 'text-red-500'}`}>
+                                      {totalAvance == null ? '-' : `${totalAvance.toFixed(1)}%`}
+                                    </span>
+                                  </td>
+                                </tr>
+                              </tfoot>
+                            );
+                          })()}
+                        </table>
+                      </div>
+                    </>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <Card data-testid="card-categoria-setup">
+                <CardContent className="p-4">
+                  <p className="text-xl font-bold text-[#013668] mb-2">Ventas Categoría - Setup</p>
+                  {isLoadingCategoria ? (
+                    <div className="space-y-2">
+                      <Skeleton className="h-6 w-full" />
+                      <Skeleton className="h-5 w-full" />
+                      <Skeleton className="h-5 w-full" />
+                    </div>
+                  ) : (
+                    <>
+                      <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '384px' }}>
+                        <table className="w-full text-xs">
+                          <thead className="sticky top-0 bg-card z-10">
+                            <tr className="border-b">
+                              {([
+                                { key: 'categoria' as CategoriaSetupSortKey, label: 'Categoría', align: 'text-left pr-3' },
+                                { key: 'setupFacturado' as CategoriaSetupSortKey, label: 'Facturado', align: 'text-right px-1.5' },
+                                { key: 'setupCuota' as CategoriaSetupSortKey, label: 'Cuota', align: 'text-right px-1.5' },
+                                { key: 'setupAvance' as CategoriaSetupSortKey, label: 'Avance', align: 'text-right pl-1.5' },
+                              ]).map(col => (
+                                <th
+                                  key={col.key}
+                                  className={`${col.align} py-1.5 font-semibold text-muted-foreground cursor-pointer select-none hover:text-foreground transition-colors`}
+                                  onClick={() => setCategoriaSetupSort(prev => ({ key: col.key, dir: prev.key === col.key && prev.dir === 'desc' ? 'asc' : 'desc' }))}
+                                  data-testid={`th-categoria-setup-${col.key}`}
+                                >
+                                  <span className="inline-flex items-center gap-1">
+                                    {col.label}
+                                    {categoriaSetupSort.key === col.key && (categoriaSetupSort.dir === 'desc' ? <ArrowDown className="h-3 w-3" /> : <ArrowUp className="h-3 w-3" />)}
+                                  </span>
+                                </th>
+                              ))}
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {sortCategoria(byCategoria || [], categoriaSetupSort.key, categoriaSetupSort.dir)
+                              .map((row, idx) => (
+                              <tr key={idx} className="border-b last:border-0" data-testid={`row-categoria-setup-${idx}`}>
+                                <td className="py-1.5 pr-3 font-medium truncate max-w-[140px]">{row.categoria}</td>
+                                <td className="py-1.5 px-1.5 text-right tabular-nums">{formatNumber(row.setupFacturado)}</td>
+                                <td className="py-1.5 px-1.5 text-right tabular-nums text-muted-foreground">{formatNumber(row.setupCuota)}</td>
+                                <td className="py-1.5 pl-1.5 text-right">
+                                  <span className={`font-bold tabular-nums ${row.setupAvance == null ? 'text-muted-foreground' : row.setupAvance >= 100 ? 'text-green-600' : row.setupAvance >= 75 ? 'text-yellow-600' : 'text-red-500'}`}>
+                                    {row.setupAvance == null ? '-' : `${row.setupAvance.toFixed(1)}%`}
+                                  </span>
+                                </td>
+                              </tr>
+                            ))}
+                            {(!byCategoria || byCategoria.length === 0) && (
+                              <tr>
+                                <td colSpan={4} className="py-4 text-center text-muted-foreground">Sin datos para el periodo seleccionado</td>
+                              </tr>
+                            )}
+                          </tbody>
+                          {byCategoria && byCategoria.length > 0 && (() => {
+                            const totalFacturado = byCategoria.reduce((s: number, r: any) => s + r.setupFacturado, 0);
+                            const totalCuota = byCategoria.reduce((s: number, r: any) => s + r.setupCuota, 0);
+                            const totalAvance = totalCuota > 0 ? (totalFacturado / totalCuota) * 100 : null;
+                            return (
+                              <tfoot className="sticky bottom-0 bg-card border-t-2" data-testid="row-categoria-setup-totals">
+                                <tr className="font-bold">
+                                  <td className="py-2 pr-3 text-[#013668]">Total</td>
+                                  <td className="py-2 px-1.5 text-right tabular-nums">{formatNumber(totalFacturado)}</td>
+                                  <td className="py-2 px-1.5 text-right tabular-nums text-muted-foreground">{formatNumber(totalCuota)}</td>
+                                  <td className="py-2 pl-1.5 text-right">
+                                    <span className={`tabular-nums ${totalAvance == null ? 'text-muted-foreground' : totalAvance >= 100 ? 'text-green-600' : totalAvance >= 75 ? 'text-yellow-600' : 'text-red-500'}`}>
+                                      {totalAvance == null ? '-' : `${totalAvance.toFixed(1)}%`}
+                                    </span>
+                                  </td>
+                                </tr>
+                              </tfoot>
+                            );
+                          })()}
+                        </table>
+                      </div>
+                    </>
+                  )}
+                </CardContent>
+              </Card>
+
+              <Card data-testid="card-categoria-monto">
+                <CardContent className="p-4">
+                  <p className="text-xl font-bold text-[#013668] mb-2">Ventas Categoría - Monto Total</p>
+                  {isLoadingCategoria ? (
+                    <div className="space-y-2">
+                      <Skeleton className="h-6 w-full" />
+                      <Skeleton className="h-5 w-full" />
+                      <Skeleton className="h-5 w-full" />
+                    </div>
+                  ) : (
+                    <>
+                      <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '384px' }}>
+                        <table className="w-full text-xs">
+                          <thead className="sticky top-0 bg-card z-10">
+                            <tr className="border-b">
+                              {([
+                                { key: 'categoria' as CategoriaMontoSortKey, label: 'Categoría', align: 'text-left pr-3' },
+                                { key: 'montoFacturado' as CategoriaMontoSortKey, label: 'Facturado', align: 'text-right px-1.5' },
+                                { key: 'montoCuota' as CategoriaMontoSortKey, label: 'Cuota', align: 'text-right px-1.5' },
+                                { key: 'montoAvance' as CategoriaMontoSortKey, label: 'Avance', align: 'text-right pl-1.5' },
+                              ]).map(col => (
+                                <th
+                                  key={col.key}
+                                  className={`${col.align} py-1.5 font-semibold text-muted-foreground cursor-pointer select-none hover:text-foreground transition-colors`}
+                                  onClick={() => setCategoriaMontoSort(prev => ({ key: col.key, dir: prev.key === col.key && prev.dir === 'desc' ? 'asc' : 'desc' }))}
+                                  data-testid={`th-categoria-monto-${col.key}`}
+                                >
+                                  <span className="inline-flex items-center gap-1">
+                                    {col.label}
+                                    {categoriaMontoSort.key === col.key && (categoriaMontoSort.dir === 'desc' ? <ArrowDown className="h-3 w-3" /> : <ArrowUp className="h-3 w-3" />)}
+                                  </span>
+                                </th>
+                              ))}
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {sortCategoria(byCategoria || [], categoriaMontoSort.key, categoriaMontoSort.dir)
+                              .map((row, idx) => (
+                              <tr key={idx} className="border-b last:border-0" data-testid={`row-categoria-monto-${idx}`}>
+                                <td className="py-1.5 pr-3 font-medium truncate max-w-[140px]">{row.categoria}</td>
+                                <td className="py-1.5 px-1.5 text-right tabular-nums">{formatCurrency(row.montoFacturado)}</td>
+                                <td className="py-1.5 px-1.5 text-right tabular-nums text-muted-foreground">{formatCurrency(row.montoCuota)}</td>
+                                <td className="py-1.5 pl-1.5 text-right">
+                                  <span className={`font-bold tabular-nums ${row.montoAvance == null ? 'text-muted-foreground' : row.montoAvance >= 100 ? 'text-green-600' : row.montoAvance >= 75 ? 'text-yellow-600' : 'text-red-500'}`}>
+                                    {row.montoAvance == null ? '-' : `${row.montoAvance.toFixed(1)}%`}
+                                  </span>
+                                </td>
+                              </tr>
+                            ))}
+                            {(!byCategoria || byCategoria.length === 0) && (
+                              <tr>
+                                <td colSpan={4} className="py-4 text-center text-muted-foreground">Sin datos para el periodo seleccionado</td>
+                              </tr>
+                            )}
+                          </tbody>
+                          {byCategoria && byCategoria.length > 0 && (() => {
+                            const totalFacturado = byCategoria.reduce((s: number, r: any) => s + r.montoFacturado, 0);
+                            const totalCuota = byCategoria.reduce((s: number, r: any) => s + r.montoCuota, 0);
+                            const totalAvance = totalCuota > 0 ? (totalFacturado / totalCuota) * 100 : null;
+                            return (
+                              <tfoot className="sticky bottom-0 bg-card border-t-2" data-testid="row-categoria-monto-totals">
                                 <tr className="font-bold">
                                   <td className="py-2 pr-3 text-[#013668]">Total</td>
                                   <td className="py-2 px-1.5 text-right tabular-nums">{formatCurrency(totalFacturado)}</td>
