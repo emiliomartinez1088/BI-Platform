@@ -996,7 +996,7 @@ export async function registerRoutes(
       while (hasMore) {
         let query = supabase
           .from('revenue_numaris')
-          .select('categoria, sub_total, total_quantity')
+          .select('subcategoria, sub_total, total_quantity')
           .range(from, from + pageSize - 1);
 
         if (startDate) query = query.gte('fecha_emision', startDate);
@@ -1027,7 +1027,7 @@ export async function registerRoutes(
       while (hasMore) {
         let query = supabase
           .from('revenue_cuota')
-          .select('categoria, sub_total, total_quantity')
+          .select('subcategoria, sub_total, total_quantity')
           .range(from, from + pageSize - 1);
 
         if (startDate) query = query.gte('fecha', startDate);
@@ -1054,7 +1054,7 @@ export async function registerRoutes(
       const categoriaMap: Record<string, { setupFacturado: number; montoFacturado: number; setupCuota: number; montoCuota: number }> = {};
 
       for (const row of numarisData) {
-        const name = row.categoria || "Sin asignar";
+        const name = row.subcategoria || "Sin asignar";
         if (!categoriaMap[name]) {
           categoriaMap[name] = { setupFacturado: 0, montoFacturado: 0, setupCuota: 0, montoCuota: 0 };
         }
@@ -1063,7 +1063,7 @@ export async function registerRoutes(
       }
 
       for (const row of cuotasData) {
-        const name = row.categoria || "Sin asignar";
+        const name = row.subcategoria || "Sin asignar";
         if (!categoriaMap[name]) {
           categoriaMap[name] = { setupFacturado: 0, montoFacturado: 0, setupCuota: 0, montoCuota: 0 };
         }
