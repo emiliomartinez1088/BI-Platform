@@ -1,5 +1,5 @@
 import { drizzle } from "drizzle-orm/node-postgres";
-import { sql } from "drizzle-orm";
+import { sql, eq } from "drizzle-orm";
 import pg from "pg";
 import * as schema from "@shared/schema";
 
@@ -12,6 +12,45 @@ const pool = new pg.Pool({
 });
 
 export const db = drizzle(pool, { schema });
+
+const SEED_DASHBOARDS = [
+  {
+    id: "ventas-estadistica",
+    moduleId: "ventas",
+    name: "Estadística de Ventas",
+    description: "Análisis estadístico de ventas, tendencias y métricas clave",
+    icon: "BarChart3",
+    order: 1,
+  },
+  {
+    id: "ventas-setup",
+    moduleId: "ventas",
+    name: "Revenue Setup",
+    description: "Ingresos, facturación y proyecciones de ventas",
+    icon: "DollarSign",
+    order: 2,
+  },
+];
+
+async function seedDashboards() {
+  for (const d of SEED_DASHBOARDS) {
+    const existing = await db
+      .select()
+      .from(schema.dashboards)
+      .where(eq(schema.dashboards.id, d.id));
+    if (existing.length === 0) {
+      await db.insert(schema.dashboards).values({
+        id: d.id,
+        moduleId: d.moduleId,
+        name: d.name,
+        description: d.description,
+        icon: d.icon,
+        order: String(d.order),
+      });
+      console.log(`Seeded dashboard: ${d.id}`);
+    }
+  }
+}
 
 export async function ensureDbConstraints() {
   try {
@@ -26,6 +65,8 @@ export async function ensureDbConstraints() {
       ON users (LOWER(email)) 
       WHERE email IS NOT NULL
     `);
+    
+    await seedDashboards();
     
     console.log("Database constraints verified successfully");
   } catch (error) {
