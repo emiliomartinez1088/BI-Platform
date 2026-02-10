@@ -77,13 +77,14 @@ class AuthStorage implements IAuthStorage {
       }
       
       // Now upsert the real user (no email conflict since pending users are deleted)
+      // On subsequent logins (conflict), only update email and updatedAt.
+      // firstName, lastName, profileImageUrl are preserved so admin edits persist.
       const [user] = await tx
         .insert(users)
         .values({ ...userData, email: normalizedEmail })
         .onConflictDoUpdate({
           target: users.id,
           set: {
-            ...userData,
             email: normalizedEmail,
             updatedAt: new Date(),
           },
