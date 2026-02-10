@@ -23,6 +23,7 @@ const updatePermissionsSchema = z.object({
 const createUserSchema = z.object({
   email: z.string().email(),
   modules: z.array(z.enum(VALID_MODULES)).default([]),
+  dashboardIds: z.array(z.string()).default([]),
   role: z.enum(VALID_ROLES).default("user"),
 });
 
@@ -188,7 +189,7 @@ export async function registerRoutes(
         });
       }
 
-      const { email: rawEmail, modules, role } = parseResult.data;
+      const { email: rawEmail, modules, dashboardIds, role } = parseResult.data;
       const email = rawEmail.toLowerCase().trim();
 
       const { users } = await import("@shared/schema");
@@ -224,6 +225,16 @@ export async function registerRoutes(
             await tx.insert(modulePermissions).values({
               userId: newUserId,
               moduleId,
+            });
+          }
+        }
+
+        if (dashboardIds.length > 0) {
+          const uniqueDashboards = [...new Set(dashboardIds)];
+          for (const dashboardId of uniqueDashboards) {
+            await tx.insert(dashboardPermissions).values({
+              userId: newUserId,
+              dashboardId,
             });
           }
         }

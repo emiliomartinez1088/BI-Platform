@@ -1,5 +1,5 @@
 import { users, type User, type UpsertUser } from "@shared/models/auth";
-import { userRoles, modulePermissions, adminNotifications } from "@shared/schema";
+import { userRoles, modulePermissions, dashboardPermissions, adminNotifications } from "@shared/schema";
 import { db } from "../../db";
 import { eq, and, like } from "drizzle-orm";
 
@@ -29,6 +29,7 @@ class AuthStorage implements IAuthStorage {
     const user = await db.transaction(async (tx) => {
       let pendingRoles: typeof userRoles.$inferSelect[] = [];
       let pendingPermissions: typeof modulePermissions.$inferSelect[] = [];
+      let pendingDashboardPerms: typeof dashboardPermissions.$inferSelect[] = [];
       let hadPendingUser = false;
       
       // First, check for pending users with this email and collect their permissions BEFORE deleting
@@ -59,9 +60,15 @@ class AuthStorage implements IAuthStorage {
             .select()
             .from(modulePermissions)
             .where(eq(modulePermissions.userId, pendingUser.id));
+
+          pendingDashboardPerms = await tx
+            .select()
+            .from(dashboardPermissions)
+            .where(eq(dashboardPermissions.userId, pendingUser.id));
           
           // Delete all pending users with this email (to avoid unique constraint violation)
           for (const pu of pendingUsers) {
+            await tx.delete(dashboardPermissions).where(eq(dashboardPermissions.userId, pu.id));
             await tx.delete(modulePermissions).where(eq(modulePermissions.userId, pu.id));
             await tx.delete(userRoles).where(eq(userRoles.userId, pu.id));
             await tx.delete(users).where(eq(users.id, pu.id));
@@ -105,6 +112,20 @@ class AuthStorage implements IAuthStorage {
             await tx.insert(modulePermissions).values({
               userId: user.id,
               moduleId: p.moduleId,
+            });
+          }
+        }
+      }
+
+      if (pendingDashboardPerms.length > 0) {
+        await tx.delete(dashboardPermissions).where(eq(dashboardPermissions.userId, user.id));
+        const seenDashboards = new Set<string>();
+        for (const p of pendingDashboardPerms) {
+          if (!seenDashboards.has(p.dashboardId)) {
+            seenDashboards.add(p.dashboardId);
+            await tx.insert(dashboardPermissions).values({
+              userId: user.id,
+              dashboardId: p.dashboardId,
             });
           }
         }
