@@ -328,6 +328,9 @@ function UserEditDialog({ user, allDashboards, onSave }: { user: UserWithPermiss
   const [selectedModules, setSelectedModules] = useState<string[]>(user.modules);
   const [selectedDashboards, setSelectedDashboards] = useState<string[]>([]);
   const [selectedRole, setSelectedRole] = useState(user.role);
+  const [editFirstName, setEditFirstName] = useState(user.firstName || "");
+  const [editLastName, setEditLastName] = useState(user.lastName || "");
+  const [editProfileImageUrl, setEditProfileImageUrl] = useState(user.profileImageUrl || "");
   const [expandedModules, setExpandedModules] = useState<Set<string>>(new Set());
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
@@ -347,6 +350,9 @@ function UserEditDialog({ user, allDashboards, onSave }: { user: UserWithPermiss
   useEffect(() => {
     setSelectedModules(user.modules);
     setSelectedRole(user.role);
+    setEditFirstName(user.firstName || "");
+    setEditLastName(user.lastName || "");
+    setEditProfileImageUrl(user.profileImageUrl || "");
   }, [user]);
 
   useEffect(() => {
@@ -363,6 +369,11 @@ function UserEditDialog({ user, allDashboards, onSave }: { user: UserWithPermiss
 
   const updateMutation = useMutation({
     mutationFn: async () => {
+      await apiRequest("PATCH", `/api/admin/users/${user.id}/profile`, {
+        firstName: editFirstName,
+        lastName: editLastName,
+        profileImageUrl: editProfileImageUrl,
+      });
       await apiRequest("POST", `/api/admin/users/${user.id}/permissions`, {
         modules: selectedModules,
         role: selectedRole,
@@ -373,8 +384,8 @@ function UserEditDialog({ user, allDashboards, onSave }: { user: UserWithPermiss
     },
     onSuccess: () => {
       toast({
-        title: "Permisos actualizados",
-        description: `Los permisos de ${user.firstName || user.email} han sido guardados.`,
+        title: "Usuario actualizado",
+        description: `Los datos de ${editFirstName || user.email} han sido guardados.`,
       });
       setOpen(false);
       onSave();
@@ -453,28 +464,60 @@ function UserEditDialog({ user, allDashboards, onSave }: { user: UserWithPermiss
     }}>
       <DialogTrigger asChild>
         <Button variant="outline" size="sm" data-testid={`button-edit-user-${user.id}`}>
-          Editar permisos
+          Editar usuario
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Editar permisos</DialogTitle>
+          <DialogTitle>Editar usuario</DialogTitle>
           <DialogDescription>
-            Configura el rol, módulos y dashboards para {getUserName()}
+            Configura el perfil, rol y permisos de {getUserName()}
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-6 py-4">
           <div className="flex items-center gap-3">
             <Avatar className="h-10 w-10">
-              <AvatarImage src={user.profileImageUrl || ""} />
+              <AvatarImage src={editProfileImageUrl || ""} />
               <AvatarFallback className="bg-[#013668] text-white">
                 {getInitials()}
               </AvatarFallback>
             </Avatar>
             <div>
-              <p className="font-medium">{getUserName()}</p>
+              <p className="font-medium">{editFirstName || editLastName ? `${editFirstName} ${editLastName}`.trim() : user.email || "Usuario"}</p>
               <p className="text-sm text-muted-foreground">{user.email}</p>
+            </div>
+          </div>
+
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Nombre</label>
+                <Input
+                  value={editFirstName}
+                  onChange={(e) => setEditFirstName(e.target.value)}
+                  placeholder="Nombre"
+                  data-testid="input-edit-firstname"
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Apellido</label>
+                <Input
+                  value={editLastName}
+                  onChange={(e) => setEditLastName(e.target.value)}
+                  placeholder="Apellido"
+                  data-testid="input-edit-lastname"
+                />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Foto de perfil (URL)</label>
+              <Input
+                value={editProfileImageUrl}
+                onChange={(e) => setEditProfileImageUrl(e.target.value)}
+                placeholder="https://ejemplo.com/foto.jpg"
+                data-testid="input-edit-profile-image"
+              />
             </div>
           </div>
 

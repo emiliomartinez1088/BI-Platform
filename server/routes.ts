@@ -98,6 +98,48 @@ export async function registerRoutes(
     }
   });
 
+  app.patch("/api/admin/users/:userId/profile", isAuthenticated, async (req: any, res) => {
+    try {
+      const adminId = req.user.claims.sub;
+      const { userId } = req.params;
+
+      const adminRole = await db
+        .select()
+        .from(userRoles)
+        .where(eq(userRoles.userId, adminId));
+
+      if (adminRole[0]?.role !== "admin") {
+        return res.status(403).json({ message: "Forbidden" });
+      }
+
+      const profileSchema = z.object({
+        firstName: z.string().optional(),
+        lastName: z.string().optional(),
+        profileImageUrl: z.string().url().or(z.literal("")).optional(),
+      });
+
+      const parseResult = profileSchema.safeParse(req.body);
+      if (!parseResult.success) {
+        return res.status(400).json({
+          message: "Invalid request body",
+          errors: parseResult.error.errors,
+        });
+      }
+
+      const updates: Record<string, any> = { updatedAt: new Date() };
+      if (parseResult.data.firstName !== undefined) updates.firstName = parseResult.data.firstName;
+      if (parseResult.data.lastName !== undefined) updates.lastName = parseResult.data.lastName;
+      if (parseResult.data.profileImageUrl !== undefined) updates.profileImageUrl = parseResult.data.profileImageUrl || null;
+
+      await db.update(users).set(updates).where(eq(users.id, userId));
+
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error updating user profile:", error);
+      res.status(500).json({ message: "Failed to update user profile" });
+    }
+  });
+
   app.post("/api/admin/users/:userId/permissions", isAuthenticated, async (req: any, res) => {
     try {
       const adminId = req.user.claims.sub;
