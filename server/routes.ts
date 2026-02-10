@@ -76,7 +76,7 @@ export async function registerRoutes(
       }
 
       const { users } = await import("@shared/schema");
-      const allUsers = await db.select().from(users);
+      const allUsers = await db.select().from(users).orderBy(desc(users.createdAt));
       const allRoles = await db.select().from(userRoles);
       const allPermissions = await db.select().from(modulePermissions);
 
