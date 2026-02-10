@@ -30,6 +30,14 @@ const SEED_DASHBOARDS = [
     icon: "DollarSign",
     order: 2,
   },
+  {
+    id: "compras-gastos",
+    moduleId: "compras",
+    name: "Compras y Gastos",
+    description: "Seguimiento de compras y gastos operativos",
+    icon: "ShoppingCart",
+    order: 1,
+  },
 ];
 
 async function seedDashboards() {
