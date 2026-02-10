@@ -20,7 +20,9 @@ import {
   LayoutDashboard,
   Wrench,
   Keyboard,
-  TrendingUp
+  TrendingUp,
+  Activity,
+  Table2
 } from "lucide-react";
 
 interface Dashboard {
@@ -30,6 +32,7 @@ interface Dashboard {
   description: string | null;
   icon: string | null;
   order: string | null;
+  embedUrl: string | null;
 }
 
 const moduleInfo: Record<string, { title: string; icon: ReactNode; accentColor: string }> = {
@@ -97,10 +100,99 @@ const dashboardIcons: Record<string, ReactNode> = {
   LayoutDashboard: <LayoutDashboard className="h-5 w-5 text-white" />,
 };
 
+const dashboardPreviewIcons: Record<string, ReactNode> = {
+  BarChart3: <BarChart3 className="h-8 w-8" />,
+  DollarSign: <DollarSign className="h-8 w-8" />,
+  TrendingUp: <TrendingUp className="h-8 w-8" />,
+  LayoutDashboard: <LayoutDashboard className="h-8 w-8" />,
+};
+
 interface DashboardCardProps {
   dashboard: Dashboard;
   accentColor: string;
   moduleId: string;
+}
+
+function PlaceholderPreview({ dashboard, accentColor }: { dashboard: Dashboard; accentColor: string }) {
+  const bgClass = accentColor === "bg-primary" ? "from-[#3274BA]/10 to-[#93bae6]/20" : "from-[#013668]/10 to-[#93bae6]/20";
+  const barClass = accentColor === "bg-primary" ? "bg-[#3274BA]" : "bg-[#013668]";
+  const barLightClass = accentColor === "bg-primary" ? "bg-[#93bae6]" : "bg-[#93bae6]";
+
+  const previewIcon = dashboard.icon && dashboardPreviewIcons[dashboard.icon]
+    ? dashboardPreviewIcons[dashboard.icon]
+    : <LayoutDashboard className="h-8 w-8" />;
+
+  return (
+    <div className={`relative w-full h-40 rounded-t-md bg-gradient-to-br ${bgClass} overflow-hidden`}>
+      <div className="absolute inset-0 p-4 flex flex-col gap-3">
+        <div className="flex items-center gap-2">
+          <div className={`h-2 w-2 rounded-full ${barClass} opacity-60`} />
+          <div className={`h-1.5 w-16 rounded-full ${barLightClass} opacity-40`} />
+          <div className={`h-1.5 w-10 rounded-full ${barLightClass} opacity-30`} />
+        </div>
+
+        <div className="flex gap-2 flex-1">
+          <div className="flex flex-col justify-end gap-1 flex-1 items-center">
+            <div className={`w-full rounded-sm ${barClass} opacity-30`} style={{ height: "45%" }} />
+          </div>
+          <div className="flex flex-col justify-end gap-1 flex-1 items-center">
+            <div className={`w-full rounded-sm ${barClass} opacity-50`} style={{ height: "70%" }} />
+          </div>
+          <div className="flex flex-col justify-end gap-1 flex-1 items-center">
+            <div className={`w-full rounded-sm ${barClass} opacity-35`} style={{ height: "55%" }} />
+          </div>
+          <div className="flex flex-col justify-end gap-1 flex-1 items-center">
+            <div className={`w-full rounded-sm ${barClass} opacity-60`} style={{ height: "85%" }} />
+          </div>
+          <div className="flex flex-col justify-end gap-1 flex-1 items-center">
+            <div className={`w-full rounded-sm ${barClass} opacity-40`} style={{ height: "40%" }} />
+          </div>
+          <div className="flex flex-col justify-end gap-1 flex-1 items-center">
+            <div className={`w-full rounded-sm ${barClass} opacity-55`} style={{ height: "65%" }} />
+          </div>
+          <div className="flex flex-col justify-end gap-1 flex-1 items-center">
+            <div className={`w-full rounded-sm ${barClass} opacity-45`} style={{ height: "50%" }} />
+          </div>
+        </div>
+
+        <div className="flex gap-2">
+          <div className={`h-1.5 flex-1 rounded-full ${barLightClass} opacity-25`} />
+          <div className={`h-1.5 flex-1 rounded-full ${barLightClass} opacity-20`} />
+          <div className={`h-1.5 flex-1 rounded-full ${barLightClass} opacity-15`} />
+        </div>
+      </div>
+
+      <div className="absolute inset-0 flex items-center justify-center">
+        <div className={`${accentColor} text-white p-3 rounded-lg opacity-20`}>
+          {previewIcon}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function EmbedPreview({ embedUrl }: { embedUrl: string }) {
+  return (
+    <div className="relative w-full h-40 rounded-t-md overflow-hidden bg-muted">
+      <div className="absolute inset-0" style={{ pointerEvents: "none" }}>
+        <iframe
+          src={embedUrl}
+          title="Dashboard preview"
+          className="border-0 origin-top-left"
+          style={{
+            width: "1280px",
+            height: "800px",
+            transform: "scale(0.28)",
+            transformOrigin: "top left",
+          }}
+          tabIndex={-1}
+          loading="lazy"
+          sandbox="allow-scripts allow-same-origin"
+        />
+      </div>
+      <div className="absolute inset-0 bg-transparent" />
+    </div>
+  );
 }
 
 function DashboardCard({ dashboard, accentColor, moduleId }: DashboardCardProps) {
@@ -111,25 +203,32 @@ function DashboardCard({ dashboard, accentColor, moduleId }: DashboardCardProps)
   return (
     <Link href={`/${moduleId}/${dashboard.id}`}>
       <Card 
-        className="group cursor-pointer h-full shadow-sm hover:shadow-md border border-transparent hover:border-[#3274BA] transition-all duration-200"
+        className="group cursor-pointer h-full shadow-sm hover:shadow-md border border-transparent hover:border-[#3274BA] transition-all duration-200 overflow-hidden"
         data-testid={`card-dashboard-${dashboard.id}`}
       >
-        <CardHeader className="p-6 space-y-4">
-          <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-md ${accentColor}`}>
-            {icon}
-          </div>
-          <div className="space-y-2">
-            <div className="flex items-center justify-between gap-2">
-              <CardTitle className="text-base font-semibold tracking-tight">{dashboard.name}</CardTitle>
-              <ArrowRight className="h-4 w-4 text-muted-foreground opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200" />
+        {dashboard.embedUrl ? (
+          <EmbedPreview embedUrl={dashboard.embedUrl} />
+        ) : (
+          <PlaceholderPreview dashboard={dashboard} accentColor={accentColor} />
+        )}
+        <div className="p-4 space-y-2">
+          <div className="flex items-center gap-3">
+            <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-md ${accentColor}`}>
+              {icon}
             </div>
-            {dashboard.description && (
-              <CardDescription className="text-sm leading-relaxed">
-                {dashboard.description}
-              </CardDescription>
-            )}
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center justify-between gap-2">
+                <CardTitle className="text-sm font-semibold tracking-tight truncate">{dashboard.name}</CardTitle>
+                <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200" />
+              </div>
+            </div>
           </div>
-        </CardHeader>
+          {dashboard.description && (
+            <CardDescription className="text-xs leading-relaxed line-clamp-2 pl-12">
+              {dashboard.description}
+            </CardDescription>
+          )}
+        </div>
       </Card>
     </Link>
   );
@@ -200,14 +299,15 @@ export default function ModulePage() {
           {isLoading ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-5">
               {[...Array(3)].map((_, i) => (
-                <Card key={i} className="h-40">
-                  <CardHeader className="p-6 space-y-4">
-                    <Skeleton className="h-11 w-11 rounded-md" />
-                    <div className="space-y-2">
+                <Card key={i} className="overflow-hidden">
+                  <Skeleton className="h-40 w-full rounded-none" />
+                  <div className="p-4 space-y-2">
+                    <div className="flex items-center gap-3">
+                      <Skeleton className="h-9 w-9 rounded-md" />
                       <Skeleton className="h-5 w-32" />
-                      <Skeleton className="h-4 w-full" />
                     </div>
-                  </CardHeader>
+                    <Skeleton className="h-4 w-full ml-12" />
+                  </div>
                 </Card>
               ))}
             </div>
