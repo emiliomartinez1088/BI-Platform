@@ -6,28 +6,9 @@ import logoNumaris from "@assets/logo-numaris_1769724061569.png";
 export default function Landing() {
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      <header className="sticky top-0 z-50 border-b bg-white/80 backdrop-blur-md dark:bg-card/80">
-        <div className="w-full px-6 lg:px-8">
-          <div className="flex h-16 items-center justify-between">
-            <div className="flex items-center">
-              <img 
-                src={logoNumaris} 
-                alt="Numaris" 
-                className="h-8 w-auto"
-                data-testid="img-logo"
-              />
-            </div>
-            <a href="/api/login">
-              <Button variant="default" data-testid="button-login-header">
-                Iniciar Sesión
-              </Button>
-            </a>
-          </div>
-        </div>
-      </header>
       <main className="flex-1">
         <section className="py-16 lg:py-24">
-          <div className="w-full px-6 lg:px-8">
+          <div className="max-w-6xl mx-auto px-6 lg:px-8">
             <div className="grid lg:grid-cols-2 gap-12 items-center">
               <div className="space-y-8">
                 <div className="space-y-4">
@@ -111,7 +92,7 @@ export default function Landing() {
         </section>
 
         <section className="py-16 bg-[#e5edf9]">
-          <div className="w-full px-6 lg:px-8">
+          <div className="max-w-6xl mx-auto px-6 lg:px-8">
             <div className="text-center mb-12">
               <h2 className="text-2xl lg:text-3xl font-semibold mb-4 text-secondary">
                 Todo lo que necesitas ahora en un solo lugar
@@ -162,7 +143,7 @@ export default function Landing() {
         </section>
       </main>
       <footer className="border-t bg-white dark:bg-card">
-        <div className="w-full px-6 lg:px-8 py-6">
+        <div className="max-w-6xl mx-auto px-6 lg:px-8 py-6">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
             <img 
               src={logoNumaris} 
