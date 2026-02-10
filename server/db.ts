@@ -78,9 +78,7 @@ async function seedDashboards() {
 export async function ensureDbConstraints() {
   try {
     await db.execute(sql`
-      CREATE UNIQUE INDEX IF NOT EXISTS user_roles_single_admin_idx 
-      ON user_roles (role) 
-      WHERE role = 'admin'
+      DROP INDEX IF EXISTS user_roles_single_admin_idx
     `);
     
     await db.execute(sql`
