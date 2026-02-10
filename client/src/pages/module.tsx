@@ -22,7 +22,7 @@ import {
   Keyboard,
   TrendingUp
 } from "lucide-react";
-import ventasEstadisticaPreview from "@assets/image_1770740340029.png";
+import ventasEstadisticaPreview from "@assets/image_1770740897884.png";
 import ventasSetupPreview from "@assets/image_1770740700999.png";
 
 interface Dashboard {
