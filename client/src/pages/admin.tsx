@@ -13,7 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { ArrowLeft, Save, Users, ShieldCheck, UserPlus, ChevronDown, ChevronRight, Trash2, Bell } from "lucide-react";
+import { ArrowLeft, Save, Users, ShieldCheck, UserPlus, ChevronDown, ChevronRight, Trash2, Bell, Search } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -816,7 +816,16 @@ export default function Admin() {
     enabled: !!user && permissions?.isAdmin,
   });
 
+  const [searchQuery, setSearchQuery] = useState("");
   const isLoading = authLoading || usersLoading;
+
+  const filteredUsers = users?.filter((u) => {
+    if (!searchQuery.trim()) return true;
+    const query = searchQuery.toLowerCase();
+    const fullName = `${u.firstName || ""} ${u.lastName || ""}`.toLowerCase();
+    const email = (u.email || "").toLowerCase();
+    return fullName.includes(query) || email.includes(query);
+  });
 
   if (!permissions?.isAdmin) {
     return (
@@ -882,6 +891,17 @@ export default function Admin() {
             <CreateUserDialog allDashboards={allDashboards} onSuccess={() => refetch()} />
           </div>
 
+          <div className="mb-6 relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Buscar por nombre o correo..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-9"
+              data-testid="input-search-users"
+            />
+          </div>
+
           {isLoading ? (
             <div className="space-y-4">
               {[...Array(3)].map((_, i) => (
@@ -899,9 +919,9 @@ export default function Admin() {
                 </Card>
               ))}
             </div>
-          ) : users && users.length > 0 ? (
+          ) : filteredUsers && filteredUsers.length > 0 ? (
             <div className="space-y-4">
-              {users.map((u) => {
+              {filteredUsers.map((u) => {
                 const userName = u.firstName || u.lastName 
                   ? `${u.firstName || ""} ${u.lastName || ""}`.trim()
                   : u.email || "Usuario";
@@ -960,10 +980,12 @@ export default function Admin() {
           ) : (
             <Card>
               <CardHeader className="text-center">
-                <Users className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-                <CardTitle>No hay usuarios</CardTitle>
+                <Search className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
+                <CardTitle>{searchQuery ? "Sin resultados" : "No hay usuarios"}</CardTitle>
                 <CardDescription>
-                  Aún no hay usuarios registrados en el sistema.
+                  {searchQuery
+                    ? `No se encontraron usuarios para "${searchQuery}".`
+                    : "Aún no hay usuarios registrados en el sistema."}
                 </CardDescription>
               </CardHeader>
             </Card>
