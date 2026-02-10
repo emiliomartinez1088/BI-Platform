@@ -23,6 +23,7 @@ import {
   TrendingUp
 } from "lucide-react";
 import ventasEstadisticaPreview from "@assets/image_1770740340029.png";
+import ventasSetupPreview from "@assets/image_1770740453617.png";
 
 interface Dashboard {
   id: string;
@@ -36,6 +37,7 @@ interface Dashboard {
 
 const dashboardPreviewImages: Record<string, string> = {
   "ventas-estadistica": ventasEstadisticaPreview,
+  "ventas-setup": ventasSetupPreview,
 };
 
 const moduleInfo: Record<string, { title: string; icon: ReactNode; accentColor: string }> = {
