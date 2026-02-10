@@ -21,7 +21,7 @@ const SEED_DASHBOARDS = [
     description: "Análisis estadístico de ventas, tendencias y métricas clave",
     icon: "BarChart3",
     order: 1,
-    embedUrl: "https://fsm-dashboard.replit.app/",
+    embedUrl: "https://lookerstudio.google.com/embed/reporting/05b669bc-a18c-47a9-9c8a-cf0f46ce8b3a/page/p_bwudozlxvd",
   },
   {
     id: "ventas-setup",
