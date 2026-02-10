@@ -23,7 +23,7 @@ import {
   TrendingUp
 } from "lucide-react";
 import ventasEstadisticaPreview from "@assets/image_1770740340029.png";
-import ventasSetupPreview from "@assets/image_1770740453617.png";
+import ventasSetupPreview from "@assets/image_1770740700999.png";
 
 interface Dashboard {
   id: string;
