@@ -434,7 +434,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                 style={{ fontFamily: "'Inter', sans-serif" }}
                 data-testid="text-dashboard-title"
               >
-                Revenue Setup <span className="font-bold">Numaris</span>
+                Ventas Setup <span className="font-bold">Numaris</span>
               </h1>
               
               <div className="flex items-center gap-2">

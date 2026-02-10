@@ -17,7 +17,7 @@ const SEED_DASHBOARDS = [
   {
     id: "ventas-estadistica",
     moduleId: "ventas",
-    name: "Estadística de Ventas",
+    name: "Revenue Numaris",
     description: "Análisis estadístico de ventas, tendencias y métricas clave",
     icon: "BarChart3",
     order: 1,
@@ -26,7 +26,7 @@ const SEED_DASHBOARDS = [
   {
     id: "ventas-setup",
     moduleId: "ventas",
-    name: "Revenue Setup",
+    name: "Ventas Setup",
     description: "Ingresos, facturación y proyecciones de ventas",
     icon: "DollarSign",
     order: 2,
