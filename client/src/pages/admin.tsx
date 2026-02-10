@@ -894,7 +894,7 @@ export default function Admin() {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <header className="sticky top-0 z-50 border-b bg-white dark:bg-card">
-        <div className="max-w-6xl mx-auto px-6 lg:px-8">
+        <div className="w-full px-6 lg:px-8">
           <div className="flex h-16 items-center justify-between gap-4">
             <div className="flex items-center gap-4">
               <img 
@@ -921,7 +921,7 @@ export default function Admin() {
       </header>
 
       <main className="flex-1">
-        <div className="max-w-6xl mx-auto px-6 lg:px-8 py-8 lg:py-12">
+        <div className="w-full px-6 lg:px-8 py-8 lg:py-12">
           <div className="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
               <h1 className="text-2xl lg:text-3xl font-semibold tracking-tight mb-2" data-testid="text-admin-title">
@@ -1037,7 +1037,7 @@ export default function Admin() {
       </main>
 
       <footer className="border-t bg-white dark:bg-card">
-        <div className="max-w-6xl mx-auto px-6 lg:px-8 py-3">
+        <div className="w-full px-6 lg:px-8 py-3">
           <p className="text-xs text-muted-foreground text-center">
             © 2026 Numaris. Todos los derechos reservados.
           </p>

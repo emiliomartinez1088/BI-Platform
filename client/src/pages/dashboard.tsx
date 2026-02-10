@@ -1527,7 +1527,7 @@ export default function DashboardPage() {
     return (
       <div className="min-h-screen bg-background flex flex-col">
         <header className="sticky top-0 z-50 border-b bg-white dark:bg-card">
-          <div className="max-w-6xl mx-auto px-6 lg:px-8">
+          <div className="w-full px-6 lg:px-8">
             <div className="flex h-16 items-center gap-4">
               <Skeleton className="h-9 w-9" />
               <Skeleton className="h-8 w-24" />
@@ -1607,7 +1607,7 @@ export default function DashboardPage() {
       <AppHeader showBackButton backHref={`/${moduleId}`} />
       
       <main className="flex-1">
-        <div className="max-w-6xl mx-auto px-6 lg:px-8 py-8 lg:py-12">
+        <div className="w-full px-6 lg:px-8 py-8 lg:py-12">
           <div className="flex items-center gap-4 mb-8 lg:mb-10">
             <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-primary">
               <LayoutDashboard className="h-6 w-6 text-white" />
@@ -1640,7 +1640,7 @@ export default function DashboardPage() {
       </main>
 
       <footer className="border-t bg-white dark:bg-card">
-        <div className="max-w-6xl mx-auto px-6 lg:px-8 py-3">
+        <div className="w-full px-6 lg:px-8 py-3">
           <p className="text-xs text-muted-foreground text-center" data-testid="text-footer">
             © 2026 Numaris. Todos los derechos reservados.
           </p>

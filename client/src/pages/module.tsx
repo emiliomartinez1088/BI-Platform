@@ -243,7 +243,7 @@ export default function ModulePage() {
       <AppHeader showBackButton backHref="/home" />
       
       <main className="flex-1">
-        <div className="max-w-6xl mx-auto px-6 lg:px-8 py-8 lg:py-12">
+        <div className="w-full px-6 lg:px-8 py-8 lg:py-12">
           <div className="flex items-center gap-4 mb-8 lg:mb-10">
             <div className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-lg ${module.accentColor}`}>
               {module.icon}
@@ -262,7 +262,7 @@ export default function ModulePage() {
           </div>
 
           {isLoading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 lg:gap-5">
               {[...Array(3)].map((_, i) => (
                 <Card key={i} className="overflow-hidden">
                   <Skeleton className="h-40 w-full rounded-none" />
@@ -277,7 +277,7 @@ export default function ModulePage() {
               ))}
             </div>
           ) : dashboards && dashboards.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 lg:gap-5">
               {dashboards.map((dashboard) => (
                 <DashboardCard
                   key={dashboard.id}
@@ -307,7 +307,7 @@ export default function ModulePage() {
       </main>
 
       <footer className="border-t bg-white dark:bg-card">
-        <div className="max-w-6xl mx-auto px-6 lg:px-8 py-3">
+        <div className="w-full px-6 lg:px-8 py-3">
           <p className="text-xs text-muted-foreground text-center" data-testid="text-footer">
             © 2026 Numaris. Todos los derechos reservados.
           </p>

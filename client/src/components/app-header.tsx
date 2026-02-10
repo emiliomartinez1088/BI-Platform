@@ -48,7 +48,7 @@ export function AppHeader({ showBackButton = false, backHref = "/", showHomeButt
 
   return (
     <header className="sticky top-0 z-50 border-b bg-white dark:bg-card">
-      <div className="max-w-6xl mx-auto px-6 lg:px-8">
+      <div className="w-full px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             {showBackButton && backHref && (
