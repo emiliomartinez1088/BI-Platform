@@ -4,7 +4,7 @@ import { setupAuth, registerAuthRoutes, isAuthenticated } from "./replit_integra
 import { db, ensureDbConstraints } from "./db";
 import { modulePermissions, userRoles, dashboards, dashboardPermissions, adminNotifications } from "@shared/schema";
 import { users } from "@shared/models/auth";
-import { eq, and, desc, count } from "drizzle-orm";
+import { eq, and, desc, asc, count } from "drizzle-orm";
 import { z } from "zod";
 import { supabase } from "./supabase";
 
@@ -396,7 +396,8 @@ export async function registerRoutes(
       const moduleDashboards = await db
         .select()
         .from(dashboards)
-        .where(eq(dashboards.moduleId, moduleId));
+        .where(eq(dashboards.moduleId, moduleId))
+        .orderBy(asc(dashboards.order));
 
       if (isAdmin) {
         return res.json(moduleDashboards);
