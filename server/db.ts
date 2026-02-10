@@ -60,11 +60,17 @@ async function seedDashboards() {
         embedUrl: d.embedUrl,
       });
       console.log(`Seeded dashboard: ${d.id}`);
-    } else if (d.embedUrl && existing[0].embedUrl !== d.embedUrl) {
-      await db.update(schema.dashboards)
-        .set({ embedUrl: d.embedUrl })
-        .where(eq(schema.dashboards.id, d.id));
-      console.log(`Updated embed URL for dashboard: ${d.id}`);
+    } else {
+      const updates: Record<string, any> = {};
+      if (existing[0].name !== d.name) updates.name = d.name;
+      if (d.embedUrl && existing[0].embedUrl !== d.embedUrl) updates.embedUrl = d.embedUrl;
+      if (existing[0].order !== String(d.order)) updates.order = String(d.order);
+      if (Object.keys(updates).length > 0) {
+        await db.update(schema.dashboards)
+          .set(updates)
+          .where(eq(schema.dashboards.id, d.id));
+        console.log(`Updated dashboard: ${d.id} (${Object.keys(updates).join(", ")})`);
+      }
     }
   }
 }
