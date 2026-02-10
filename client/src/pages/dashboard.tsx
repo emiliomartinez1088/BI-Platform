@@ -34,6 +34,7 @@ interface Dashboard {
   description: string | null;
   icon: string | null;
   order: string | null;
+  embedUrl: string | null;
 }
 
 interface RevenueTotals {
@@ -1558,6 +1559,23 @@ export default function DashboardPage() {
             </Link>
           </CardHeader>
         </Card>
+      </div>
+    );
+  }
+
+  if (dashboard.embedUrl) {
+    return (
+      <div className="h-screen flex flex-col bg-[#f5f5f7] dark:bg-background overflow-hidden">
+        <AppHeader showBackButton backHref={`/${moduleId}`} />
+        <main className="flex-1 min-h-0">
+          <iframe
+            src={dashboard.embedUrl}
+            className="w-full h-full border-0"
+            title={dashboard.name}
+            allow="fullscreen"
+            data-testid="iframe-embed-dashboard"
+          />
+        </main>
       </div>
     );
   }

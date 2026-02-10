@@ -21,6 +21,7 @@ const SEED_DASHBOARDS = [
     description: "Análisis estadístico de ventas, tendencias y métricas clave",
     icon: "BarChart3",
     order: 1,
+    embedUrl: "https://revenue.numaris.com/",
   },
   {
     id: "ventas-setup",
@@ -29,6 +30,7 @@ const SEED_DASHBOARDS = [
     description: "Ingresos, facturación y proyecciones de ventas",
     icon: "DollarSign",
     order: 2,
+    embedUrl: null,
   },
   {
     id: "compras-gastos",
@@ -37,6 +39,7 @@ const SEED_DASHBOARDS = [
     description: "Seguimiento de compras y gastos operativos",
     icon: "ShoppingCart",
     order: 1,
+    embedUrl: null,
   },
 ];
 
@@ -54,8 +57,14 @@ async function seedDashboards() {
         description: d.description,
         icon: d.icon,
         order: String(d.order),
+        embedUrl: d.embedUrl,
       });
       console.log(`Seeded dashboard: ${d.id}`);
+    } else if (d.embedUrl && existing[0].embedUrl !== d.embedUrl) {
+      await db.update(schema.dashboards)
+        .set({ embedUrl: d.embedUrl })
+        .where(eq(schema.dashboards.id, d.id));
+      console.log(`Updated embed URL for dashboard: ${d.id}`);
     }
   }
 }

@@ -32,6 +32,7 @@ export const dashboards = pgTable("dashboards", {
   description: varchar("description"),
   icon: varchar("icon"),
   order: varchar("display_order").default("0"),
+  embedUrl: varchar("embed_url"),
   createdAt: timestamp("created_at").defaultNow(),
 }, (table) => [
   index("dashboards_module_idx").on(table.moduleId),
