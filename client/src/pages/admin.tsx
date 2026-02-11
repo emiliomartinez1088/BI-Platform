@@ -934,7 +934,7 @@ export default function Admin() {
             <CreateUserDialog allDashboards={allDashboards} onSuccess={() => refetch()} />
           </div>
 
-          <div className="mb-6 relative">
+          <div className="mb-6 relative max-w-xs">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               placeholder="Buscar por nombre o correo..."
@@ -946,24 +946,23 @@ export default function Admin() {
           </div>
 
           {isLoading ? (
-            <div className="space-y-4">
-              {[...Array(3)].map((_, i) => (
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+              {[...Array(6)].map((_, i) => (
                 <Card key={i}>
-                  <CardContent className="p-6">
-                    <div className="flex items-center gap-4">
-                      <Skeleton className="h-12 w-12 rounded-full" />
+                  <CardContent className="p-4">
+                    <div className="flex items-center gap-3">
+                      <Skeleton className="h-10 w-10 rounded-full" />
                       <div className="flex-1 space-y-2">
-                        <Skeleton className="h-5 w-40" />
-                        <Skeleton className="h-4 w-60" />
+                        <Skeleton className="h-4 w-32" />
+                        <Skeleton className="h-3 w-44" />
                       </div>
-                      <Skeleton className="h-9 w-32" />
                     </div>
                   </CardContent>
                 </Card>
               ))}
             </div>
           ) : filteredUsers && filteredUsers.length > 0 ? (
-            <div className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
               {filteredUsers.map((u) => {
                 const userName = u.firstName || u.lastName 
                   ? `${u.firstName || ""} ${u.lastName || ""}`.trim()
@@ -972,45 +971,45 @@ export default function Admin() {
 
                 return (
                   <Card key={u.id} data-testid={`card-user-${u.id}`}>
-                    <CardContent className="p-6">
-                      <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-                        <Avatar className="h-12 w-12">
+                    <CardContent className="p-4">
+                      <div className="flex items-start gap-3">
+                        <Avatar className="h-10 w-10 shrink-0">
                           <AvatarImage src={u.profileImageUrl || ""} />
-                          <AvatarFallback className="bg-[#013668] text-white">
+                          <AvatarFallback className="bg-[#013668] text-white text-sm">
                             {initials}
                           </AvatarFallback>
                         </Avatar>
                         
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <p className="font-medium" data-testid={`text-user-name-${u.id}`}>{userName}</p>
+                            <p className="font-medium text-sm" data-testid={`text-user-name-${u.id}`}>{userName}</p>
                             <Badge variant={u.role === "admin" ? "default" : "secondary"}>
                               {u.role === "admin" ? "Admin" : "Usuario"}
                             </Badge>
                           </div>
-                          <p className="text-sm text-muted-foreground truncate" data-testid={`text-user-email-${u.id}`}>
+                          <p className="text-xs text-muted-foreground truncate" data-testid={`text-user-email-${u.id}`}>
                             {u.email}
                           </p>
                           {u.role !== "admin" && u.modules.length > 0 && (
-                            <div className="flex flex-wrap gap-1 mt-2">
-                              {u.modules.slice(0, 5).map(moduleId => {
+                            <div className="flex flex-wrap gap-1 mt-1.5">
+                              {u.modules.slice(0, 4).map(moduleId => {
                                 const moduleName = allModules.find(m => m.id === moduleId)?.name || moduleId;
                                 return (
-                                  <Badge key={moduleId} variant="outline" className="text-xs">
+                                  <Badge key={moduleId} variant="outline">
                                     {moduleName}
                                   </Badge>
                                 );
                               })}
-                              {u.modules.length > 5 && (
-                                <Badge variant="outline" className="text-xs">
-                                  +{u.modules.length - 5} más
+                              {u.modules.length > 4 && (
+                                <Badge variant="outline">
+                                  +{u.modules.length - 4}
                                 </Badge>
                               )}
                             </div>
                           )}
                         </div>
 
-                        <div className="flex items-center gap-1">
+                        <div className="flex items-center gap-1 shrink-0">
                           <UserEditDialog user={u} allDashboards={allDashboards} onSave={() => refetch()} />
                           <DeleteUserDialog user={u} currentUserId={user?.id || ""} onSuccess={() => refetch()} />
                         </div>
