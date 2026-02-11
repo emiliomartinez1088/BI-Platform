@@ -21,7 +21,7 @@ const SEED_DASHBOARDS = [
     description: "Análisis estadístico de ventas, tendencias y métricas clave",
     icon: "BarChart3",
     order: 1,
-    embedUrl: null,
+    embedUrl: "https://revenue.numaris.com/",
   },
   {
     id: "ventas-setup",
