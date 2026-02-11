@@ -467,7 +467,7 @@ function UserEditDialog({ user, allDashboards, onSave }: { user: UserWithPermiss
           Editar usuario
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-3xl">
         <DialogHeader>
           <DialogTitle>Editar usuario</DialogTitle>
           <DialogDescription>
@@ -475,23 +475,23 @@ function UserEditDialog({ user, allDashboards, onSave }: { user: UserWithPermiss
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-6 py-4">
-          <div className="flex items-center gap-3">
-            <Avatar className="h-10 w-10">
-              <AvatarImage src={editProfileImageUrl || ""} />
-              <AvatarFallback className="bg-[#013668] text-white">
-                {getInitials()}
-              </AvatarFallback>
-            </Avatar>
-            <div>
-              <p className="font-medium">{editFirstName || editLastName ? `${editFirstName} ${editLastName}`.trim() : user.email || "Usuario"}</p>
-              <p className="text-sm text-muted-foreground">{user.email}</p>
-            </div>
-          </div>
-
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="space-y-4">
+            <div className="flex items-center gap-3">
+              <Avatar className="h-10 w-10">
+                <AvatarImage src={editProfileImageUrl || ""} />
+                <AvatarFallback className="bg-[#013668] text-white">
+                  {getInitials()}
+                </AvatarFallback>
+              </Avatar>
+              <div>
+                <p className="font-medium text-sm">{editFirstName || editLastName ? `${editFirstName} ${editLastName}`.trim() : user.email || "Usuario"}</p>
+                <p className="text-xs text-muted-foreground">{user.email}</p>
+              </div>
+            </div>
+
             <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-2">
+              <div className="space-y-1">
                 <label className="text-sm font-medium">Nombre</label>
                 <Input
                   value={editFirstName}
@@ -500,7 +500,7 @@ function UserEditDialog({ user, allDashboards, onSave }: { user: UserWithPermiss
                   data-testid="input-edit-firstname"
                 />
               </div>
-              <div className="space-y-2">
+              <div className="space-y-1">
                 <label className="text-sm font-medium">Apellido</label>
                 <Input
                   value={editLastName}
@@ -510,7 +510,8 @@ function UserEditDialog({ user, allDashboards, onSave }: { user: UserWithPermiss
                 />
               </div>
             </div>
-            <div className="space-y-2">
+
+            <div className="space-y-1">
               <label className="text-sm font-medium">Foto de perfil (URL)</label>
               <Input
                 value={editProfileImageUrl}
@@ -519,40 +520,40 @@ function UserEditDialog({ user, allDashboards, onSave }: { user: UserWithPermiss
                 data-testid="input-edit-profile-image"
               />
             </div>
-          </div>
 
-          <div className="space-y-2">
-            <label className="text-sm font-medium">Rol</label>
-            <Select value={selectedRole} onValueChange={setSelectedRole}>
-              <SelectTrigger data-testid="select-role">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="user">Usuario</SelectItem>
-                <SelectItem value="admin">Administrador</SelectItem>
-              </SelectContent>
-            </Select>
-            {selectedRole === "admin" && (
-              <p className="text-xs text-muted-foreground">
-                Los administradores tienen acceso a todos los módulos y dashboards.
-              </p>
-            )}
+            <div className="space-y-1">
+              <label className="text-sm font-medium">Rol</label>
+              <Select value={selectedRole} onValueChange={setSelectedRole}>
+                <SelectTrigger data-testid="select-role">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="user">Usuario</SelectItem>
+                  <SelectItem value="admin">Administrador</SelectItem>
+                </SelectContent>
+              </Select>
+              {selectedRole === "admin" && (
+                <p className="text-xs text-muted-foreground">
+                  Los administradores tienen acceso a todos los módulos y dashboards.
+                </p>
+              )}
+            </div>
           </div>
 
           {selectedRole !== "admin" && (
-            <div className="space-y-3">
+            <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <label className="text-sm font-medium">Módulos y Dashboards</label>
                 <div className="flex gap-2">
-                  <Button variant="ghost" size="sm" onClick={selectAll} className="text-xs h-7">
+                  <Button variant="ghost" size="sm" onClick={selectAll} className="text-xs">
                     Todos
                   </Button>
-                  <Button variant="ghost" size="sm" onClick={deselectAll} className="text-xs h-7">
+                  <Button variant="ghost" size="sm" onClick={deselectAll} className="text-xs">
                     Ninguno
                   </Button>
                 </div>
               </div>
-              <div className="space-y-1 max-h-64 overflow-y-auto border rounded-md p-2">
+              <div className="space-y-0.5 max-h-[340px] overflow-y-auto border rounded-md p-2">
                 {allModules.map((module) => {
                   const moduleDashboards = dashboardsByModule[module.id] || [];
                   const hasDashboards = moduleDashboards.length > 0;
@@ -560,8 +561,8 @@ function UserEditDialog({ user, allDashboards, onSave }: { user: UserWithPermiss
                   const isModuleSelected = selectedModules.includes(module.id);
 
                   return (
-                    <div key={module.id} className="space-y-1">
-                      <div className="flex items-center gap-2 p-2 rounded-md hover:bg-muted">
+                    <div key={module.id}>
+                      <div className="flex items-center gap-2 py-1.5 px-2 rounded-md hover:bg-muted">
                         {hasDashboards ? (
                           <button
                             type="button"
@@ -569,32 +570,32 @@ function UserEditDialog({ user, allDashboards, onSave }: { user: UserWithPermiss
                             className="p-0.5 hover:bg-muted-foreground/10 rounded"
                           >
                             {isExpanded ? (
-                              <ChevronDown className="h-4 w-4 text-muted-foreground" />
+                              <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
                             ) : (
-                              <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                              <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />
                             )}
                           </button>
                         ) : (
-                          <div className="w-5" />
+                          <div className="w-4" />
                         )}
                         <Checkbox
                           checked={isModuleSelected}
                           onCheckedChange={() => toggleModule(module.id)}
                           data-testid={`checkbox-module-${module.id}`}
                         />
-                        <span className="text-sm font-medium">{module.name}</span>
+                        <span className="text-sm">{module.name}</span>
                         {hasDashboards && (
-                          <Badge variant="outline" className="text-xs ml-auto">
-                            {moduleDashboards.length} dashboard{moduleDashboards.length > 1 ? 's' : ''}
+                          <Badge variant="outline" className="ml-auto">
+                            {moduleDashboards.length}
                           </Badge>
                         )}
                       </div>
                       {hasDashboards && isExpanded && isModuleSelected && (
-                        <div className="ml-9 space-y-1 border-l-2 border-muted pl-3">
+                        <div className="ml-8 space-y-0.5 border-l-2 border-muted pl-3">
                           {moduleDashboards.map((dashboard) => (
                             <label
                               key={dashboard.id}
-                              className="flex items-center gap-2 p-2 rounded-md hover:bg-muted cursor-pointer"
+                              className="flex items-center gap-2 py-1 px-2 rounded-md hover:bg-muted cursor-pointer"
                             >
                               <Checkbox
                                 checked={selectedDashboards.includes(dashboard.id)}
@@ -946,8 +947,8 @@ export default function Admin() {
           </div>
 
           {isLoading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-              {[...Array(6)].map((_, i) => (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {[...Array(4)].map((_, i) => (
                 <Card key={i}>
                   <CardContent className="p-4">
                     <div className="flex items-center gap-3">
@@ -962,7 +963,7 @@ export default function Admin() {
               ))}
             </div>
           ) : filteredUsers && filteredUsers.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {filteredUsers.map((u) => {
                 const userName = u.firstName || u.lastName 
                   ? `${u.firstName || ""} ${u.lastName || ""}`.trim()
