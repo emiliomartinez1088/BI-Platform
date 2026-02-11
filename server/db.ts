@@ -21,7 +21,7 @@ const SEED_DASHBOARDS = [
     description: "Análisis estadístico de ventas, tendencias y métricas clave",
     icon: "BarChart3",
     order: 1,
-    embedUrl: "https://revenue-numaris.replit.app/",
+    embedUrl: null,
   },
   {
     id: "ventas-setup",
@@ -63,7 +63,7 @@ async function seedDashboards() {
     } else {
       const updates: Record<string, any> = {};
       if (existing[0].name !== d.name) updates.name = d.name;
-      if (d.embedUrl && existing[0].embedUrl !== d.embedUrl) updates.embedUrl = d.embedUrl;
+      if (existing[0].embedUrl !== (d.embedUrl ?? null)) updates.embedUrl = d.embedUrl ?? null;
       if (existing[0].order !== String(d.order)) updates.order = String(d.order);
       if (Object.keys(updates).length > 0) {
         await db.update(schema.dashboards)
