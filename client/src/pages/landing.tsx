@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ShieldCheck, LayoutDashboard, Share2, ArrowRight, Shield, Zap, BarChart3 } from "lucide-react";
 import logoNumaris from "@assets/logo-numaris_1769724061569.png";
+import oneNumarisLogo from "@assets/one_numaris_1771021385482.png";
 
 export default function Landing() {
   return (
@@ -87,6 +88,9 @@ export default function Landing() {
             
             <div className="mt-16 mb-0 flex items-center justify-center">
               <p className="font-medium text-primary font-sans text-[20px]">Cambiamos todos los días, para que el cliente no tenga que hacerlo</p>
+            </div>
+            <div className="mt-10 flex items-center justify-center">
+              <img src={oneNumarisLogo} alt="One Numaris" className="w-[400px]" data-testid="img-one-numaris-logo" />
             </div>
           </div>
         </section>
