@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ShieldCheck, LayoutDashboard, Share2, ArrowRight, Shield, Zap, BarChart3 } from "lucide-react";
 import logoNumaris from "@assets/logo-numaris_1769724061569.png";
-import oneNumarisLogo from "@assets/one_numaris_1771021385482.png";
+import oneNumarisLogo from "@assets/logo-numaris_1771021548419.png";
 
 export default function Landing() {
   return (
