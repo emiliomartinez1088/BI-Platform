@@ -39,7 +39,7 @@ interface Dashboard {
 const dashboardPreviewImages: Record<string, string> = {
   "revenue": ventasEstadisticaPreview,
   "ventas-setup": ventasSetupPreview,
-  "capital-humano-vacantes": capitalHumanoVacantesPreview,
+  "vacantes-headcount": capitalHumanoVacantesPreview,
 };
 
 const moduleInfo: Record<string, { title: string; icon: ReactNode; accentColor: string }> = {

@@ -42,7 +42,7 @@ const SEED_DASHBOARDS = [
     embedUrl: null,
   },
   {
-    id: "capital-humano-vacantes",
+    id: "vacantes-headcount",
     moduleId: "capital-humano",
     name: "Vacantes y Headcount",
     description: "Control de vacantes activas, cobertura y headcount",
