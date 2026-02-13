@@ -15,7 +15,7 @@ export const db = drizzle(pool, { schema });
 
 const SEED_DASHBOARDS = [
   {
-    id: "ventas-estadistica",
+    id: "revenue",
     moduleId: "ventas",
     name: "Revenue Numaris",
     description: "Análisis estadístico de ventas, tendencias y métricas clave",

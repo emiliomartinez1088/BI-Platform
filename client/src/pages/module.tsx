@@ -37,7 +37,7 @@ interface Dashboard {
 }
 
 const dashboardPreviewImages: Record<string, string> = {
-  "ventas-estadistica": ventasEstadisticaPreview,
+  "revenue": ventasEstadisticaPreview,
   "ventas-setup": ventasSetupPreview,
   "capital-humano-vacantes": capitalHumanoVacantesPreview,
 };
