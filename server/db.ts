@@ -41,6 +41,15 @@ const SEED_DASHBOARDS = [
     order: 1,
     embedUrl: null,
   },
+  {
+    id: "capital-humano-vacantes",
+    moduleId: "capital-humano",
+    name: "Vacantes y Headcount",
+    description: "Control de vacantes activas, cobertura y headcount",
+    icon: "Users",
+    order: 1,
+    embedUrl: "https://lookerstudio.google.com/embed/reporting/9e8ea638-c4b3-47f2-8c36-13e8b5efa2a8/page/PeeoF",
+  },
 ];
 
 async function seedDashboards() {

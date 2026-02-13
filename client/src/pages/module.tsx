@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import ventasEstadisticaPreview from "@assets/image_1770740897884.png";
 import ventasSetupPreview from "@assets/image_1770744194106.png";
+import capitalHumanoVacantesPreview from "@assets/image_1771019538069.png";
 
 interface Dashboard {
   id: string;
@@ -38,6 +39,7 @@ interface Dashboard {
 const dashboardPreviewImages: Record<string, string> = {
   "ventas-estadistica": ventasEstadisticaPreview,
   "ventas-setup": ventasSetupPreview,
+  "capital-humano-vacantes": capitalHumanoVacantesPreview,
 };
 
 const moduleInfo: Record<string, { title: string; icon: ReactNode; accentColor: string }> = {
