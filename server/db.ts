@@ -82,6 +82,18 @@ async function seedDashboards() {
       }
     }
   }
+
+  const seedIds = SEED_DASHBOARDS.map(d => d.id);
+  const allDashboards = await db.select().from(schema.dashboards);
+  for (const existing of allDashboards) {
+    if (!seedIds.includes(existing.id)) {
+      await db.delete(schema.dashboardPermissions)
+        .where(eq(schema.dashboardPermissions.dashboardId, existing.id));
+      await db.delete(schema.dashboards)
+        .where(eq(schema.dashboards.id, existing.id));
+      console.log(`Removed stale dashboard: ${existing.id}`);
+    }
+  }
 }
 
 export async function ensureDbConstraints() {
