@@ -1511,7 +1511,7 @@ export async function registerRoutes(
 
   const COMPRAS_GASTOS_SHEET_ID = "15Srqgwht8EbOh_Ycv2jg1yZGDvQM7Zdgf1fajwQ73Aw";
   const COMPRAS_GASTOS_GID = "212496540";
-  const SHEET_CSV_URL = `https://docs.google.com/spreadsheets/d/${COMPRAS_GASTOS_SHEET_ID}/gviz/tq?tqx=out:csv&gid=${COMPRAS_GASTOS_GID}`;
+  const SHEET_CSV_URL = `https://docs.google.com/spreadsheets/d/${COMPRAS_GASTOS_SHEET_ID}/export?format=csv&gid=${COMPRAS_GASTOS_GID}`;
 
   let cachedSheetData: any[] | null = null;
   let cacheTimestamp = 0;
