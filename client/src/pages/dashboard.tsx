@@ -1526,12 +1526,12 @@ interface ComprasGastosCategoria {
   real: number;
 }
 
-const CATEGORIA_ORDER = [
-  "Equipos GPS",
-  "Material Instalación",
-  "Material",
-  "Paquetería",
-  "Rastreo Satelital y Telematica",
+const CATEGORIA_ORDER: { key: string; label: string }[] = [
+  { key: "Equipos GPS", label: "Equipos GPS" },
+  { key: "Material Instalación", label: "Material Instalación" },
+  { key: "Material", label: "Material" },
+  { key: "Paqueteria", label: "Paquetería" },
+  { key: "Rastreo Satelital y Telematica", label: "Rastreo Satelital y Telemática" },
 ];
 
 const comprasGastosPages = [
@@ -1737,8 +1737,9 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
           catMap.set(c.categoria, c.real);
         }
         const orderedRows = CATEGORIA_ORDER.map(cat => ({
-          categoria: cat,
-          real: catMap.get(cat) ?? 0,
+          key: cat.key,
+          label: cat.label,
+          real: catMap.get(cat.key) ?? 0,
           presupuesto: null as number | null,
           cumplimiento: null as number | null,
         }));
@@ -1756,8 +1757,8 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
               </thead>
               <tbody>
                 {orderedRows.map((row) => (
-                  <tr key={row.categoria} className="border-b border-white/10">
-                    <td className="p-3 text-white">{row.categoria}</td>
+                  <tr key={row.key} className="border-b border-white/10">
+                    <td className="p-3 text-white">{row.label}</td>
                     <td className="p-3 text-right text-white">{formatCurrency(row.real)}</td>
                     <td className="p-3 text-right text-white">{row.presupuesto !== null ? formatCurrency(row.presupuesto) : "—"}</td>
                     <td className="p-3 text-right text-white">{row.cumplimiento !== null ? `${row.cumplimiento.toFixed(1)}%` : "—"}</td>
