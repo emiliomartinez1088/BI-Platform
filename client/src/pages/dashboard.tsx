@@ -1518,12 +1518,14 @@ type ComprasGastosPeriod = "this_month" | "last_month" | "custom";
 
 interface ComprasGastosTotals {
   subtotalSum: number;
+  presupuestoSum: number;
   rowCount: number;
 }
 
 interface ComprasGastosCategoria {
   categoria: string;
   real: number;
+  presupuesto: number;
 }
 
 const CATEGORIA_ORDER: { key: string; label: string; icon: LucideIcon }[] = [
@@ -1703,8 +1705,8 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
         </div>
       ) : (() => {
         const real = totals?.subtotalSum ?? 0;
-        const presupuesto: number | null = null;
-        const cumplimiento = presupuesto && presupuesto > 0 ? (real / presupuesto) * 100 : null;
+        const presupuesto = totals?.presupuestoSum ?? 0;
+        const cumplimiento = presupuesto > 0 ? (real / presupuesto) * 100 : null;
         return (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4" data-testid="kpi-container">
             <div className="bg-white rounded-md p-5" data-testid="kpi-real">
@@ -1716,7 +1718,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
             <div className="bg-white rounded-md p-5" data-testid="kpi-presupuesto">
               <p className="text-sm font-medium text-[#00244f]/60 mb-2">Presupuesto</p>
               <p className="text-3xl font-bold text-[#00244f]">
-                {presupuesto !== null ? formatCurrency(presupuesto) : "—"}
+                {presupuesto > 0 ? formatCurrency(presupuesto) : "—"}
               </p>
             </div>
             <div className="bg-white rounded-md p-5" data-testid="kpi-cumplimiento">
@@ -1732,21 +1734,25 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
       {isLoadingCategorias ? (
         <Skeleton className="h-64 w-full" />
       ) : (() => {
-        const catMap = new Map<string, number>();
+        const catMap = new Map<string, { real: number; presupuesto: number }>();
         for (const c of categoriaData || []) {
-          catMap.set(c.categoria, c.real);
+          catMap.set(c.categoria, { real: c.real, presupuesto: c.presupuesto });
         }
-        const orderedRows = CATEGORIA_ORDER.map(cat => ({
-          key: cat.key,
-          label: cat.label,
-          icon: cat.icon,
-          real: catMap.get(cat.key) ?? 0,
-          presupuesto: null as number | null,
-          cumplimiento: null as number | null,
-        }));
+        const orderedRows = CATEGORIA_ORDER.map(cat => {
+          const data = catMap.get(cat.key) ?? { real: 0, presupuesto: 0 };
+          const cumplimiento = data.presupuesto > 0 ? (data.real / data.presupuesto) * 100 : null;
+          return {
+            key: cat.key,
+            label: cat.label,
+            icon: cat.icon,
+            real: data.real,
+            presupuesto: data.presupuesto > 0 ? data.presupuesto : null as number | null,
+            cumplimiento,
+          };
+        });
         const totalReal = orderedRows.reduce((s, r) => s + r.real, 0);
-        const totalPresupuesto: number | null = null;
-        const totalCumplimiento = totalPresupuesto && totalPresupuesto > 0 ? (totalReal / totalPresupuesto) * 100 : null;
+        const totalPresupuesto = orderedRows.reduce((s, r) => s + (r.presupuesto ?? 0), 0);
+        const totalCumplimiento = totalPresupuesto > 0 ? (totalReal / totalPresupuesto) * 100 : null;
         return (
           <div className="overflow-x-auto rounded-md bg-white p-2" data-testid="table-categorias">
             <table className="w-full">
@@ -1791,6 +1797,31 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                     </tr>
                   );
                 })}
+                <tr className="border-t-2 border-[#3274BA]">
+                  <td className="px-4 py-2.5">
+                    <div className="flex items-center gap-3">
+                      <div className="w-7" />
+                      <span className="text-[#00244f] font-bold text-base">Total</span>
+                    </div>
+                  </td>
+                  <td className="px-4 py-2.5 text-center text-[#00244f] text-base font-bold">{formatCurrency(totalReal)}</td>
+                  <td className="px-4 py-2.5 text-center text-[#00244f] text-base font-bold">{totalPresupuesto > 0 ? formatCurrency(totalPresupuesto) : "—"}</td>
+                  <td className="px-4 py-2.5">
+                    {totalCumplimiento !== null ? (
+                      <div className="flex items-center justify-center gap-3">
+                        <div className="w-24 h-2 bg-[#e5edf9] rounded-full overflow-hidden">
+                          <div
+                            className="h-full rounded-full bg-[#3274BA]"
+                            style={{ width: `${Math.min(totalCumplimiento, 100)}%` }}
+                          />
+                        </div>
+                        <span className="text-[#00244f] text-base font-bold w-14 text-right">{totalCumplimiento.toFixed(1)}%</span>
+                      </div>
+                    ) : (
+                      <span className="text-[#00244f]/40 text-base text-center block">—</span>
+                    )}
+                  </td>
+                </tr>
               </tbody>
             </table>
           </div>

@@ -1512,9 +1512,12 @@ export async function registerRoutes(
   const COMPRAS_GASTOS_SHEET_ID = "15Srqgwht8EbOh_Ycv2jg1yZGDvQM7Zdgf1fajwQ73Aw";
   const COMPRAS_GASTOS_GID = "212496540";
   const SHEET_CSV_URL = `https://docs.google.com/spreadsheets/d/${COMPRAS_GASTOS_SHEET_ID}/export?format=csv&gid=${COMPRAS_GASTOS_GID}`;
+  const BUDGET_CSV_URL = `https://docs.google.com/spreadsheets/d/${COMPRAS_GASTOS_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=sb_presupuesto`;
 
   let cachedSheetData: any[] | null = null;
   let cacheTimestamp = 0;
+  let cachedBudgetData: any[] | null = null;
+  let budgetCacheTimestamp = 0;
   const CACHE_TTL = 5 * 60 * 1000;
 
   async function fetchSheetData(): Promise<any[]> {
@@ -1541,6 +1544,38 @@ export async function registerRoutes(
     return records;
   }
 
+  async function fetchBudgetData(): Promise<any[]> {
+    const now = Date.now();
+    if (cachedBudgetData && (now - budgetCacheTimestamp) < CACHE_TTL) {
+      return cachedBudgetData;
+    }
+
+    const response = await fetch(BUDGET_CSV_URL);
+    if (!response.ok) {
+      throw new Error(`Failed to fetch budget sheet: ${response.status}`);
+    }
+
+    const csvText = await response.text();
+    const records = parse(csvText, {
+      columns: true,
+      skip_empty_lines: true,
+      trim: true,
+      relax_quotes: true,
+    });
+
+    const filtered = records.filter((row: any) => row.vendor_name && row.vendor_name.trim() !== "");
+    cachedBudgetData = filtered;
+    budgetCacheTimestamp = now;
+    return filtered;
+  }
+
+  function parseBudgetAmount(value: string): number {
+    if (!value) return 0;
+    const cleaned = value.replace(/[^\d.\-]/g, "");
+    const num = parseFloat(cleaned);
+    return isNaN(num) ? 0 : num;
+  }
+
   function parseSheetDate(dateStr: string): Date | null {
     if (!dateStr) return null;
     const parts = dateStr.split("/");
@@ -1563,19 +1598,31 @@ export async function registerRoutes(
     return isNaN(num) ? 0 : num;
   }
 
+  function filterBudgetByRange(budgetRows: any[], dashboardFilter: string, start: Date | null, end: Date | null): any[] {
+    return budgetRows.filter((row: any) => {
+      if (String(row.dashboard) !== dashboardFilter) return false;
+      if (start || end) {
+        const rowDate = parseSheetDate(row.fecha);
+        if (!rowDate) return false;
+        if (start && rowDate < start) return false;
+        if (end && rowDate > end) return false;
+      }
+      return true;
+    });
+  }
+
   app.get("/api/compras-gastos/totals", isAuthenticated, async (req: any, res) => {
     try {
       const { startDate, endDate, tab } = req.query;
       const dashboardFilter = tab === "gastos" ? "2" : "1";
 
-      const data = await fetchSheetData();
-
       const start = startDate ? new Date(startDate as string) : null;
       const end = endDate ? new Date(endDate as string) : null;
 
+      const [data, budgetData] = await Promise.all([fetchSheetData(), fetchBudgetData()]);
+
       let filteredData = data.filter((row: any) => {
         if (String(row.dashboard) !== dashboardFilter) return false;
-
         if (start || end) {
           const rowDate = parseSheetDate(row.fecha_emision);
           if (!rowDate) return false;
@@ -1589,9 +1636,14 @@ export async function registerRoutes(
         return sum + parseSubtotal(row.subtotal);
       }, 0);
 
+      const filteredBudget = filterBudgetByRange(budgetData, dashboardFilter, start, end);
+      const presupuestoSum = filteredBudget.reduce((sum: number, row: any) => {
+        return sum + parseBudgetAmount(row.presupuesto);
+      }, 0);
+
       const rowCount = filteredData.length;
 
-      res.json({ subtotalSum, rowCount });
+      res.json({ subtotalSum, presupuestoSum, rowCount });
     } catch (error) {
       console.error("Error fetching compras-gastos data:", error);
       res.status(500).json({ message: "Failed to fetch compras-gastos data" });
@@ -1603,10 +1655,10 @@ export async function registerRoutes(
       const { startDate, endDate, tab } = req.query;
       const dashboardFilter = tab === "gastos" ? "2" : "1";
 
-      const data = await fetchSheetData();
-
       const start = startDate ? new Date(startDate as string) : null;
       const end = endDate ? new Date(endDate as string) : null;
+
+      const [data, budgetData] = await Promise.all([fetchSheetData(), fetchBudgetData()]);
 
       const filteredData = data.filter((row: any) => {
         if (String(row.dashboard) !== dashboardFilter) return false;
@@ -1626,9 +1678,20 @@ export async function registerRoutes(
         categoriaMap[cat] += parseSubtotal(row.subtotal);
       }
 
-      const result = Object.entries(categoriaMap).map(([categoria, real]) => ({
+      const filteredBudget = filterBudgetByRange(budgetData, dashboardFilter, start, end);
+      const budgetMap: Record<string, number> = {};
+      for (const row of filteredBudget) {
+        const cat = (row.categoria || "").trim();
+        if (!cat) continue;
+        if (!budgetMap[cat]) budgetMap[cat] = 0;
+        budgetMap[cat] += parseBudgetAmount(row.presupuesto);
+      }
+
+      const allCategories = new Set([...Object.keys(categoriaMap), ...Object.keys(budgetMap)]);
+      const result = Array.from(allCategories).map(categoria => ({
         categoria,
-        real,
+        real: categoriaMap[categoria] || 0,
+        presupuesto: budgetMap[categoria] || 0,
       }));
 
       res.json(result);
