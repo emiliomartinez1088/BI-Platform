@@ -1673,25 +1673,38 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
       </div>
 
       {isLoading ? (
-        <Skeleton className="h-36 w-full max-w-sm" />
-      ) : (
-        <Card className="max-w-sm bg-white/10 border-white/20" data-testid="card-subtotal">
-          <CardContent className="p-5">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#3274BA]">
-                <TabIcon className="h-5 w-5 text-white" />
-              </div>
-              <span className="text-sm font-medium text-white/70">Subtotal {tabLabel}</span>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <Skeleton className="h-28 w-full" />
+          <Skeleton className="h-28 w-full" />
+          <Skeleton className="h-28 w-full" />
+        </div>
+      ) : (() => {
+        const real = totals?.subtotalSum ?? 0;
+        const presupuesto: number | null = null;
+        const cumplimiento = presupuesto && presupuesto > 0 ? (real / presupuesto) * 100 : null;
+        return (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4" data-testid="kpi-container">
+            <div className="bg-white/10 border border-white/20 rounded-md p-5" data-testid="kpi-real">
+              <p className="text-sm font-medium text-white/70 mb-2">Real</p>
+              <p className="text-3xl font-bold text-white">
+                {formatCurrency(real)}
+              </p>
             </div>
-            <p className="text-3xl font-bold text-white" data-testid="text-subtotal-value">
-              {formatCurrency(totals?.subtotalSum ?? 0)}
-            </p>
-            <p className="text-xs text-white/60 mt-1" data-testid="text-row-count">
-              {formatNumber(totals?.rowCount ?? 0)} registros
-            </p>
-          </CardContent>
-        </Card>
-      )}
+            <div className="bg-white/10 border border-white/20 rounded-md p-5" data-testid="kpi-presupuesto">
+              <p className="text-sm font-medium text-white/70 mb-2">Presupuesto</p>
+              <p className="text-3xl font-bold text-white">
+                {presupuesto !== null ? formatCurrency(presupuesto) : "—"}
+              </p>
+            </div>
+            <div className="bg-white/10 border border-white/20 rounded-md p-5" data-testid="kpi-cumplimiento">
+              <p className="text-sm font-medium text-white/70 mb-2">% Cumplimiento</p>
+              <p className="text-3xl font-bold text-white">
+                {cumplimiento !== null ? `${cumplimiento.toFixed(1)}%` : "—"}
+              </p>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 
