@@ -1598,5 +1598,45 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/compras-gastos/by-categoria", isAuthenticated, async (req: any, res) => {
+    try {
+      const { startDate, endDate, tab } = req.query;
+      const dashboardFilter = tab === "gastos" ? "2" : "1";
+
+      const data = await fetchSheetData();
+
+      const start = startDate ? new Date(startDate as string) : null;
+      const end = endDate ? new Date(endDate as string) : null;
+
+      const filteredData = data.filter((row: any) => {
+        if (String(row.dashboard) !== dashboardFilter) return false;
+        if (start || end) {
+          const rowDate = parseSheetDate(row.fecha_emision);
+          if (!rowDate) return false;
+          if (start && rowDate < start) return false;
+          if (end && rowDate > end) return false;
+        }
+        return true;
+      });
+
+      const categoriaMap: Record<string, number> = {};
+      for (const row of filteredData) {
+        const cat = (row.categoria || "Sin categoría").trim();
+        if (!categoriaMap[cat]) categoriaMap[cat] = 0;
+        categoriaMap[cat] += parseSubtotal(row.subtotal);
+      }
+
+      const result = Object.entries(categoriaMap).map(([categoria, real]) => ({
+        categoria,
+        real,
+      }));
+
+      res.json(result);
+    } catch (error) {
+      console.error("Error fetching compras-gastos by categoria:", error);
+      res.status(500).json({ message: "Failed to fetch compras-gastos by categoria" });
+    }
+  });
+
   return httpServer;
 }

@@ -1521,6 +1521,19 @@ interface ComprasGastosTotals {
   rowCount: number;
 }
 
+interface ComprasGastosCategoria {
+  categoria: string;
+  real: number;
+}
+
+const CATEGORIA_ORDER = [
+  "Equipos GPS",
+  "Material Instalación",
+  "Material",
+  "Paquetería",
+  "Rastreo Satelital y Telematica",
+];
+
 const comprasGastosPages = [
   { id: "compras" as ComprasGastosTab, name: "Compras", icon: ShoppingCart },
   { id: "gastos" as ComprasGastosTab, name: "Gastos", icon: Receipt },
@@ -1553,6 +1566,16 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
       const url = `/api/compras-gastos/totals?${queryString}`;
       const res = await fetch(url, { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch compras-gastos totals");
+      return res.json();
+    },
+  });
+
+  const { data: categoriaData, isLoading: isLoadingCategorias } = useQuery<ComprasGastosCategoria[]>({
+    queryKey: ["/api/compras-gastos/by-categoria", activeTab, period, customStartMonth, customStartYear, customEndMonth, customEndYear],
+    queryFn: async () => {
+      const url = `/api/compras-gastos/by-categoria?${queryString}`;
+      const res = await fetch(url, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch compras-gastos by categoria");
       return res.json();
     },
   });
@@ -1702,6 +1725,54 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                 {cumplimiento !== null ? `${cumplimiento.toFixed(1)}%` : "—"}
               </p>
             </div>
+          </div>
+        );
+      })()}
+
+      {isLoadingCategorias ? (
+        <Skeleton className="h-64 w-full" />
+      ) : (() => {
+        const catMap = new Map<string, number>();
+        for (const c of categoriaData || []) {
+          catMap.set(c.categoria, c.real);
+        }
+        const orderedRows = CATEGORIA_ORDER.map(cat => ({
+          categoria: cat,
+          real: catMap.get(cat) ?? 0,
+          presupuesto: null as number | null,
+          cumplimiento: null as number | null,
+        }));
+        const totalReal = orderedRows.reduce((s, r) => s + r.real, 0);
+        return (
+          <div className="overflow-x-auto rounded-md border border-white/20" data-testid="table-categorias">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="bg-white/10 border-b border-white/20">
+                  <th className="text-left p-3 text-white/70 font-medium">Categoría</th>
+                  <th className="text-right p-3 text-white/70 font-medium">Real</th>
+                  <th className="text-right p-3 text-white/70 font-medium">Presupuesto</th>
+                  <th className="text-right p-3 text-white/70 font-medium">% Cumplimiento</th>
+                </tr>
+              </thead>
+              <tbody>
+                {orderedRows.map((row) => (
+                  <tr key={row.categoria} className="border-b border-white/10">
+                    <td className="p-3 text-white">{row.categoria}</td>
+                    <td className="p-3 text-right text-white">{formatCurrency(row.real)}</td>
+                    <td className="p-3 text-right text-white">{row.presupuesto !== null ? formatCurrency(row.presupuesto) : "—"}</td>
+                    <td className="p-3 text-right text-white">{row.cumplimiento !== null ? `${row.cumplimiento.toFixed(1)}%` : "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot>
+                <tr className="bg-white/10 border-t border-white/20">
+                  <td className="p-3 text-white font-semibold">Total</td>
+                  <td className="p-3 text-right text-white font-semibold">{formatCurrency(totalReal)}</td>
+                  <td className="p-3 text-right text-white font-semibold">—</td>
+                  <td className="p-3 text-right text-white font-semibold">—</td>
+                </tr>
+              </tfoot>
+            </table>
           </div>
         );
       })()}
