@@ -16,7 +16,7 @@ export const db = drizzle(pool, { schema });
 const SEED_DASHBOARDS = [
   {
     id: "revenue",
-    moduleId: "ventas",
+    moduleId: "finanzas",
     name: "Revenue Numaris",
     description: "Análisis estadístico de ventas, tendencias y métricas clave",
     icon: "BarChart3",
@@ -29,7 +29,7 @@ const SEED_DASHBOARDS = [
     name: "Ventas Setup",
     description: "Ingresos, facturación y proyecciones de ventas",
     icon: "DollarSign",
-    order: 2,
+    order: 1,
     embedUrl: null,
   },
   {
@@ -71,6 +71,7 @@ async function seedDashboards() {
       console.log(`Seeded dashboard: ${d.id}`);
     } else {
       const updates: Record<string, any> = {};
+      if (existing[0].moduleId !== d.moduleId) updates.moduleId = d.moduleId;
       if (existing[0].name !== d.name) updates.name = d.name;
       if (existing[0].embedUrl !== (d.embedUrl ?? null)) updates.embedUrl = d.embedUrl ?? null;
       if (existing[0].order !== String(d.order)) updates.order = String(d.order);
