@@ -1775,9 +1775,9 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
               <thead>
                 <tr className="border-b-2 border-[#e5edf9]">
                   <th className="text-left pl-[3.25rem] pr-4 py-2 text-[#00244f]/60 text-base font-semibold">Categoría</th>
-                  <th className="text-right px-4 py-2 text-[#00244f]/60 text-base font-semibold">Real</th>
-                  <th className="text-right px-4 py-2 text-[#00244f]/60 text-base font-semibold">Presupuesto</th>
-                  <th className="text-right px-4 py-2 text-[#00244f]/60 text-base font-semibold w-56">% Cumplimiento</th>
+                  <th className="text-center px-4 py-2 text-[#00244f]/60 text-base font-semibold">Real</th>
+                  <th className="text-center px-4 py-2 text-[#00244f]/60 text-base font-semibold">Presupuesto</th>
+                  <th className="text-center px-4 py-2 text-[#00244f]/60 text-base font-semibold w-56">% Cumplimiento</th>
                 </tr>
               </thead>
               <tbody>
@@ -1794,11 +1794,11 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                           <span className="text-[#00244f] font-medium text-base">{row.label}</span>
                         </div>
                       </td>
-                      <td className="px-4 py-2.5 text-right text-[#00244f] text-base font-medium">{formatCurrency(row.real)}</td>
-                      <td className="px-4 py-2.5 text-right text-[#00244f] text-base font-medium">{row.presupuesto !== null ? formatCurrency(row.presupuesto) : "—"}</td>
+                      <td className="px-4 py-2.5 text-center text-[#00244f] text-base font-medium">{formatCurrency(row.real)}</td>
+                      <td className="px-4 py-2.5 text-center text-[#00244f] text-base font-medium">{row.presupuesto !== null ? formatCurrency(row.presupuesto) : "—"}</td>
                       <td className="px-4 py-2.5">
                         {row.cumplimiento !== null && colors ? (
-                          <div className="flex items-center justify-end gap-3">
+                          <div className="flex items-center justify-center gap-3">
                             <div className={`w-24 h-2 rounded-full overflow-hidden ${colors.bg}`}>
                               <div
                                 className={`h-full rounded-full ${colors.bar}`}
@@ -1810,7 +1810,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                             </span>
                           </div>
                         ) : (
-                          <span className="text-[#00244f]/40 text-base text-right block">—</span>
+                          <span className="text-[#00244f]/40 text-base text-center block">—</span>
                         )}
                       </td>
                     </tr>
@@ -1823,13 +1823,13 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                       <span className="text-[#00244f] font-bold text-base">Total</span>
                     </div>
                   </td>
-                  <td className="px-4 py-2.5 text-right text-[#00244f] text-base font-bold">{formatCurrency(totalReal)}</td>
-                  <td className="px-4 py-2.5 text-right text-[#00244f] text-base font-bold">{totalPresupuesto > 0 ? formatCurrency(totalPresupuesto) : "—"}</td>
+                  <td className="px-4 py-2.5 text-center text-[#00244f] text-base font-bold">{formatCurrency(totalReal)}</td>
+                  <td className="px-4 py-2.5 text-center text-[#00244f] text-base font-bold">{totalPresupuesto > 0 ? formatCurrency(totalPresupuesto) : "—"}</td>
                   <td className="px-4 py-2.5">
                     {(() => {
                       const totalColors = totalCumplimiento !== null ? getCumplimientoClasses(totalCumplimiento) : null;
                       return totalCumplimiento !== null && totalColors ? (
-                        <div className="flex items-center justify-end gap-3">
+                        <div className="flex items-center justify-center gap-3">
                           <div className={`w-24 h-2 rounded-full overflow-hidden ${totalColors.bg}`}>
                             <div
                               className={`h-full rounded-full ${totalColors.bar}`}
