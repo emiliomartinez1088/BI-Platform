@@ -1707,6 +1707,12 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
         const real = totals?.subtotalSum ?? 0;
         const presupuesto = totals?.presupuestoSum ?? 0;
         const cumplimiento = presupuesto > 0 ? (real / presupuesto) * 100 : null;
+        function getKpiCumplimientoColor(value: number): { text: string; bg: string } {
+          if (value >= 90 && value <= 110) return { text: "#16a34a", bg: "#dcfce7" };
+          if ((value >= 70 && value < 90) || (value > 110 && value <= 130)) return { text: "#ca8a04", bg: "#fef9c3" };
+          return { text: "#dc2626", bg: "#fee2e2" };
+        }
+        const kpiColors = cumplimiento !== null ? getKpiCumplimientoColor(cumplimiento) : null;
         return (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4" data-testid="kpi-container">
             <div className="bg-white rounded-md p-5" data-testid="kpi-real">
@@ -1723,9 +1729,13 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
             </div>
             <div className="bg-white rounded-md p-5" data-testid="kpi-cumplimiento">
               <p className="text-sm font-medium text-[#00244f]/60 mb-2">% Cumplimiento</p>
-              <p className="text-3xl font-bold text-[#00244f]">
-                {cumplimiento !== null ? `${cumplimiento.toFixed(1)}%` : "—"}
-              </p>
+              {cumplimiento !== null && kpiColors ? (
+                <p className="text-3xl font-bold" style={{ color: kpiColors.text }}>
+                  {cumplimiento.toFixed(1)}%
+                </p>
+              ) : (
+                <p className="text-3xl font-bold text-[#00244f]">—</p>
+              )}
             </div>
           </div>
         );
@@ -1753,20 +1763,28 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
         const totalReal = orderedRows.reduce((s, r) => s + r.real, 0);
         const totalPresupuesto = orderedRows.reduce((s, r) => s + (r.presupuesto ?? 0), 0);
         const totalCumplimiento = totalPresupuesto > 0 ? (totalReal / totalPresupuesto) * 100 : null;
+
+        function getCumplimientoColor(value: number): { text: string; bg: string; bar: string } {
+          if (value >= 90 && value <= 110) return { text: "#16a34a", bg: "#dcfce7", bar: "#16a34a" };
+          if ((value >= 70 && value < 90) || (value > 110 && value <= 130)) return { text: "#ca8a04", bg: "#fef9c3", bar: "#ca8a04" };
+          return { text: "#dc2626", bg: "#fee2e2", bar: "#dc2626" };
+        }
+
         return (
           <div className="overflow-x-auto rounded-md bg-white p-2" data-testid="table-categorias">
             <table className="w-full">
               <thead>
                 <tr className="border-b-2 border-[#e5edf9]">
                   <th className="text-left pl-[3.25rem] pr-4 py-2 text-[#3274BA] text-base font-semibold">Categoría</th>
-                  <th className="text-center px-4 py-2 text-[#3274BA] text-base font-semibold">Real</th>
-                  <th className="text-center px-4 py-2 text-[#3274BA] text-base font-semibold">Presupuesto</th>
-                  <th className="text-center px-4 py-2 text-[#3274BA] text-base font-semibold w-48">% Cumplimiento</th>
+                  <th className="text-right px-4 py-2 text-[#3274BA] text-base font-semibold">Real</th>
+                  <th className="text-right px-4 py-2 text-[#3274BA] text-base font-semibold">Presupuesto</th>
+                  <th className="text-right px-4 py-2 text-[#3274BA] text-base font-semibold w-56">% Cumplimiento</th>
                 </tr>
               </thead>
               <tbody>
                 {orderedRows.map((row) => {
                   const Icon = row.icon;
+                  const colors = row.cumplimiento !== null ? getCumplimientoColor(row.cumplimiento) : null;
                   return (
                     <tr key={row.key} className="border-b border-[#e5edf9]">
                       <td className="px-4 py-2.5">
@@ -1777,21 +1795,26 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                           <span className="text-[#00244f] font-medium text-base">{row.label}</span>
                         </div>
                       </td>
-                      <td className="px-4 py-2.5 text-center text-[#00244f] text-base font-medium">{formatCurrency(row.real)}</td>
-                      <td className="px-4 py-2.5 text-center text-[#00244f] text-base font-medium">{row.presupuesto !== null ? formatCurrency(row.presupuesto) : "—"}</td>
+                      <td className="px-4 py-2.5 text-right text-[#00244f] text-base font-medium">{formatCurrency(row.real)}</td>
+                      <td className="px-4 py-2.5 text-right text-[#00244f] text-base font-medium">{row.presupuesto !== null ? formatCurrency(row.presupuesto) : "—"}</td>
                       <td className="px-4 py-2.5">
-                        {row.cumplimiento !== null ? (
-                          <div className="flex items-center justify-center gap-3">
-                            <div className="w-24 h-2 bg-[#e5edf9] rounded-full overflow-hidden">
+                        {row.cumplimiento !== null && colors ? (
+                          <div className="flex items-center justify-end gap-3">
+                            <div className="w-24 h-2 rounded-full overflow-hidden" style={{ backgroundColor: `${colors.bg}` }}>
                               <div
-                                className="h-full rounded-full bg-[#3274BA]"
-                                style={{ width: `${Math.min(row.cumplimiento, 100)}%` }}
+                                className="h-full rounded-full"
+                                style={{ width: `${Math.min(row.cumplimiento, 100)}%`, backgroundColor: colors.bar }}
                               />
                             </div>
-                            <span className="text-[#00244f] text-base font-medium w-14 text-right">{row.cumplimiento.toFixed(1)}%</span>
+                            <span
+                              className="text-base font-semibold w-16 text-right rounded-md px-1.5 py-0.5"
+                              style={{ color: colors.text, backgroundColor: colors.bg }}
+                            >
+                              {row.cumplimiento.toFixed(1)}%
+                            </span>
                           </div>
                         ) : (
-                          <span className="text-[#00244f]/40 text-base text-center block">—</span>
+                          <span className="text-[#00244f]/40 text-base text-right block">—</span>
                         )}
                       </td>
                     </tr>
@@ -1804,22 +1827,30 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                       <span className="text-[#00244f] font-bold text-base">Total</span>
                     </div>
                   </td>
-                  <td className="px-4 py-2.5 text-center text-[#00244f] text-base font-bold">{formatCurrency(totalReal)}</td>
-                  <td className="px-4 py-2.5 text-center text-[#00244f] text-base font-bold">{totalPresupuesto > 0 ? formatCurrency(totalPresupuesto) : "—"}</td>
+                  <td className="px-4 py-2.5 text-right text-[#00244f] text-base font-bold">{formatCurrency(totalReal)}</td>
+                  <td className="px-4 py-2.5 text-right text-[#00244f] text-base font-bold">{totalPresupuesto > 0 ? formatCurrency(totalPresupuesto) : "—"}</td>
                   <td className="px-4 py-2.5">
-                    {totalCumplimiento !== null ? (
-                      <div className="flex items-center justify-center gap-3">
-                        <div className="w-24 h-2 bg-[#e5edf9] rounded-full overflow-hidden">
-                          <div
-                            className="h-full rounded-full bg-[#3274BA]"
-                            style={{ width: `${Math.min(totalCumplimiento, 100)}%` }}
-                          />
+                    {(() => {
+                      const totalColors = totalCumplimiento !== null ? getCumplimientoColor(totalCumplimiento) : null;
+                      return totalCumplimiento !== null && totalColors ? (
+                        <div className="flex items-center justify-end gap-3">
+                          <div className="w-24 h-2 rounded-full overflow-hidden" style={{ backgroundColor: totalColors.bg }}>
+                            <div
+                              className="h-full rounded-full"
+                              style={{ width: `${Math.min(totalCumplimiento, 100)}%`, backgroundColor: totalColors.bar }}
+                            />
+                          </div>
+                          <span
+                            className="text-base font-bold w-16 text-right rounded-md px-1.5 py-0.5"
+                            style={{ color: totalColors.text, backgroundColor: totalColors.bg }}
+                          >
+                            {totalCumplimiento.toFixed(1)}%
+                          </span>
                         </div>
-                        <span className="text-[#00244f] text-base font-bold w-14 text-right">{totalCumplimiento.toFixed(1)}%</span>
-                      </div>
-                    ) : (
-                      <span className="text-[#00244f]/40 text-base text-center block">—</span>
-                    )}
+                      ) : (
+                        <span className="text-[#00244f]/40 text-base text-right block">—</span>
+                      );
+                    })()}
                   </td>
                 </tr>
               </tbody>
