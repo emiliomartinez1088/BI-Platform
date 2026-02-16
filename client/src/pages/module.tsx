@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 import ventasEstadisticaPreview from "@assets/image_1770740897884.png";
 import ventasSetupPreview from "@assets/image_1770744194106.png";
-import capitalHumanoVacantesPreview from "@assets/image_1771019538069.png";
+import capitalHumanoVacantesPreview from "@assets/image_1771257396004.png";
 
 interface Dashboard {
   id: string;
