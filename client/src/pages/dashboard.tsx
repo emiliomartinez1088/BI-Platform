@@ -1707,21 +1707,21 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
         const cumplimiento = presupuesto && presupuesto > 0 ? (real / presupuesto) * 100 : null;
         return (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4" data-testid="kpi-container">
-            <div className="bg-white/10 border border-white/20 rounded-md p-5" data-testid="kpi-real">
-              <p className="text-sm font-medium text-white/70 mb-2">Real</p>
-              <p className="text-3xl font-bold text-white">
+            <div className="bg-white rounded-md p-5" data-testid="kpi-real">
+              <p className="text-sm font-medium text-[#00244f]/60 mb-2">Real</p>
+              <p className="text-3xl font-bold text-[#00244f]">
                 {formatCurrency(real)}
               </p>
             </div>
-            <div className="bg-white/10 border border-white/20 rounded-md p-5" data-testid="kpi-presupuesto">
-              <p className="text-sm font-medium text-white/70 mb-2">Presupuesto</p>
-              <p className="text-3xl font-bold text-white">
+            <div className="bg-white rounded-md p-5" data-testid="kpi-presupuesto">
+              <p className="text-sm font-medium text-[#00244f]/60 mb-2">Presupuesto</p>
+              <p className="text-3xl font-bold text-[#00244f]">
                 {presupuesto !== null ? formatCurrency(presupuesto) : "—"}
               </p>
             </div>
-            <div className="bg-white/10 border border-white/20 rounded-md p-5" data-testid="kpi-cumplimiento">
-              <p className="text-sm font-medium text-white/70 mb-2">% Cumplimiento</p>
-              <p className="text-3xl font-bold text-white">
+            <div className="bg-white rounded-md p-5" data-testid="kpi-cumplimiento">
+              <p className="text-sm font-medium text-[#00244f]/60 mb-2">% Cumplimiento</p>
+              <p className="text-3xl font-bold text-[#00244f]">
                 {cumplimiento !== null ? `${cumplimiento.toFixed(1)}%` : "—"}
               </p>
             </div>
@@ -1745,28 +1745,28 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
         }));
         const totalReal = orderedRows.reduce((s, r) => s + r.real, 0);
         return (
-          <div className="overflow-x-auto rounded-md border border-white/20" data-testid="table-categorias">
+          <div className="overflow-x-auto rounded-md bg-white" data-testid="table-categorias">
             <table className="w-full text-sm">
               <thead>
-                <tr className="bg-white/10 border-b border-white/20">
-                  <th className="text-left p-3 text-white/70 font-medium">Categoría</th>
-                  <th className="text-right p-3 text-white/70 font-medium">Real</th>
-                  <th className="text-right p-3 text-white/70 font-medium">Presupuesto</th>
-                  <th className="text-right p-3 text-white/70 font-medium">% Cumplimiento</th>
+                <tr className="bg-[#3274BA]">
+                  <th className="text-left p-3 text-white font-medium">Categoría</th>
+                  <th className="text-right p-3 text-white font-medium">Real</th>
+                  <th className="text-right p-3 text-white font-medium">Presupuesto</th>
+                  <th className="text-right p-3 text-white font-medium">% Cumplimiento</th>
                 </tr>
               </thead>
               <tbody>
-                {orderedRows.map((row) => (
-                  <tr key={row.key} className="border-b border-white/10">
-                    <td className="p-3 text-white">{row.label}</td>
-                    <td className="p-3 text-right text-white">{formatCurrency(row.real)}</td>
-                    <td className="p-3 text-right text-white">{row.presupuesto !== null ? formatCurrency(row.presupuesto) : "—"}</td>
-                    <td className="p-3 text-right text-white">{row.cumplimiento !== null ? `${row.cumplimiento.toFixed(1)}%` : "—"}</td>
+                {orderedRows.map((row, idx) => (
+                  <tr key={row.key} className={idx % 2 === 0 ? "bg-white" : "bg-[#f3f6fc]"}>
+                    <td className="p-3 text-[#00244f] font-medium">{row.label}</td>
+                    <td className="p-3 text-right text-[#00244f]">{formatCurrency(row.real)}</td>
+                    <td className="p-3 text-right text-[#00244f]">{row.presupuesto !== null ? formatCurrency(row.presupuesto) : "—"}</td>
+                    <td className="p-3 text-right text-[#00244f]">{row.cumplimiento !== null ? `${row.cumplimiento.toFixed(1)}%` : "—"}</td>
                   </tr>
                 ))}
               </tbody>
               <tfoot>
-                <tr className="bg-white/10 border-t border-white/20">
+                <tr className="bg-[#013668]">
                   <td className="p-3 text-white font-semibold">Total</td>
                   <td className="p-3 text-right text-white font-semibold">{formatCurrency(totalReal)}</td>
                   <td className="p-3 text-right text-white font-semibold">—</td>
