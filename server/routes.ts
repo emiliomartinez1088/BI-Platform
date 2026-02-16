@@ -1598,16 +1598,9 @@ export async function registerRoutes(
     return isNaN(num) ? 0 : num;
   }
 
-  function filterBudgetByRange(budgetRows: any[], dashboardFilter: string, start: Date | null, end: Date | null): any[] {
+  function filterBudgetByDashboard(budgetRows: any[], dashboardFilter: string): any[] {
     return budgetRows.filter((row: any) => {
-      if (String(row.dashboard) !== dashboardFilter) return false;
-      if (start || end) {
-        const rowDate = parseSheetDate(row.fecha);
-        if (!rowDate) return false;
-        if (start && rowDate < start) return false;
-        if (end && rowDate > end) return false;
-      }
-      return true;
+      return String(row.dashboard) === dashboardFilter;
     });
   }
 
