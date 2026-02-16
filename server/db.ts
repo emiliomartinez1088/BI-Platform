@@ -48,7 +48,7 @@ const SEED_DASHBOARDS = [
     description: "Control de vacantes activas, cobertura y headcount",
     icon: "Users",
     order: 1,
-    embedUrl: "https://lookerstudio.google.com/embed/reporting/9e8ea638-c4b3-47f2-8c36-13e8b5efa2a8/page/PeeoF",
+    embedUrl: "https://lookerstudio.google.com/embed/u/0/reporting/9e8ea638-c4b3-47f2-8c36-13e8b5efa2a8/page/p_ox3sv9xw0d",
   },
 ];
 
