@@ -1603,10 +1603,10 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
           {getPeriodOptions().map((opt) => (
             <Button
               key={opt.id}
-              variant="outline"
+              variant="ghost"
               size="sm"
               onClick={() => setPeriod(opt.id as ComprasGastosPeriod)}
-              className={period === opt.id ? "bg-white text-[#00244f] border border-white hover:bg-white/90 hover:text-[#00244f]" : "text-white border border-white/80 hover:bg-white/10 hover:text-white"}
+              className={period === opt.id ? "bg-white text-[#00244f] !border-white hover:bg-white/90 hover:text-[#00244f]" : "text-white !border-white/80 hover:bg-white/10 hover:text-white"}
               data-testid={`period-${opt.id}`}
             >
               {opt.label}
@@ -1616,9 +1616,9 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
           <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
             <PopoverTrigger asChild>
               <Button
-                variant="outline"
+                variant="ghost"
                 size="sm"
-                className={`gap-1.5 ${period === "custom" ? "bg-white text-[#00244f] border border-white hover:bg-white/90 hover:text-[#00244f]" : "text-white border border-white/80 hover:bg-white/10 hover:text-white"}`}
+                className={`gap-1.5 ${period === "custom" ? "bg-white text-[#00244f] !border-white hover:bg-white/90 hover:text-[#00244f]" : "text-white !border-white/80 hover:bg-white/10 hover:text-white"}`}
                 data-testid="period-custom"
               >
                 <Calendar className="h-3.5 w-3.5" />
