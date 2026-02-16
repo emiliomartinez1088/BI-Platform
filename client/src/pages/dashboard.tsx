@@ -8,7 +8,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { MultiSelect } from "@/components/ui/multi-select";
 import { useQuery } from "@tanstack/react-query";
 import { AppHeader } from "@/components/app-header";
-import { ArrowLeft, LayoutDashboard, DollarSign, Package, Calendar, TrendingUp, Target, Building2, UserPlus, ShieldCheck, RotateCcw, ArrowUp, ArrowDown, ShoppingCart, Receipt } from "lucide-react";
+import { ArrowLeft, LayoutDashboard, DollarSign, Package, Calendar, TrendingUp, Target, Building2, UserPlus, ShieldCheck, RotateCcw, ArrowUp, ArrowDown, ShoppingCart, Receipt, MapPin, Wrench, Box, Truck, Satellite, type LucideIcon } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LabelList } from "recharts";
 
 interface FilterOptions {
@@ -1526,12 +1526,12 @@ interface ComprasGastosCategoria {
   real: number;
 }
 
-const CATEGORIA_ORDER: { key: string; label: string }[] = [
-  { key: "Equipos GPS", label: "Equipos GPS" },
-  { key: "Material Instalación", label: "Material Instalación" },
-  { key: "Material", label: "Material" },
-  { key: "Paqueteria", label: "Paquetería" },
-  { key: "Rastreo Satelital y Telematica", label: "Rastreo Satelital y Telemática" },
+const CATEGORIA_ORDER: { key: string; label: string; icon: LucideIcon }[] = [
+  { key: "Equipos GPS", label: "Equipos GPS", icon: MapPin },
+  { key: "Material Instalación", label: "Material Instalación", icon: Wrench },
+  { key: "Material", label: "Material", icon: Box },
+  { key: "Paqueteria", label: "Paquetería", icon: Truck },
+  { key: "Rastreo Satelital y Telematica", label: "Rastreo Satelital y Telemática", icon: Satellite },
 ];
 
 const comprasGastosPages = [
@@ -1739,38 +1739,79 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
         const orderedRows = CATEGORIA_ORDER.map(cat => ({
           key: cat.key,
           label: cat.label,
+          icon: cat.icon,
           real: catMap.get(cat.key) ?? 0,
           presupuesto: null as number | null,
           cumplimiento: null as number | null,
         }));
         const totalReal = orderedRows.reduce((s, r) => s + r.real, 0);
+        const totalPresupuesto: number | null = null;
+        const totalCumplimiento = totalPresupuesto && totalPresupuesto > 0 ? (totalReal / totalPresupuesto) * 100 : null;
         return (
-          <div className="overflow-x-auto rounded-md bg-white" data-testid="table-categorias">
-            <table className="w-full text-sm">
+          <div className="overflow-x-auto rounded-md bg-white p-2" data-testid="table-categorias">
+            <table className="w-full">
               <thead>
-                <tr className="bg-[#3274BA]">
-                  <th className="text-left p-3 text-white font-medium">Categoría</th>
-                  <th className="text-right p-3 text-white font-medium">Real</th>
-                  <th className="text-right p-3 text-white font-medium">Presupuesto</th>
-                  <th className="text-right p-3 text-white font-medium">% Cumplimiento</th>
+                <tr className="border-b-2 border-[#e5edf9]">
+                  <th className="text-left px-4 py-3 text-[#3274BA] text-base font-semibold">Categoría</th>
+                  <th className="text-right px-4 py-3 text-[#3274BA] text-base font-semibold">Real</th>
+                  <th className="text-right px-4 py-3 text-[#3274BA] text-base font-semibold">Presupuesto</th>
+                  <th className="text-right px-4 py-3 text-[#3274BA] text-base font-semibold w-48">% Cumplimiento</th>
                 </tr>
               </thead>
               <tbody>
-                {orderedRows.map((row, idx) => (
-                  <tr key={row.key} className={idx % 2 === 0 ? "bg-white" : "bg-[#f3f6fc]"}>
-                    <td className="p-3 text-[#00244f] font-medium">{row.label}</td>
-                    <td className="p-3 text-right text-[#00244f]">{formatCurrency(row.real)}</td>
-                    <td className="p-3 text-right text-[#00244f]">{row.presupuesto !== null ? formatCurrency(row.presupuesto) : "—"}</td>
-                    <td className="p-3 text-right text-[#00244f]">{row.cumplimiento !== null ? `${row.cumplimiento.toFixed(1)}%` : "—"}</td>
-                  </tr>
-                ))}
+                {orderedRows.map((row) => {
+                  const Icon = row.icon;
+                  return (
+                    <tr key={row.key} className="border-b border-[#e5edf9]">
+                      <td className="px-4 py-4">
+                        <div className="flex items-center gap-3">
+                          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#e5edf9]">
+                            <Icon className="h-4 w-4 text-[#3274BA]" />
+                          </div>
+                          <span className="text-[#00244f] font-medium text-base">{row.label}</span>
+                        </div>
+                      </td>
+                      <td className="px-4 py-4 text-right text-[#00244f] text-base font-medium">{formatCurrency(row.real)}</td>
+                      <td className="px-4 py-4 text-right text-[#00244f] text-base font-medium">{row.presupuesto !== null ? formatCurrency(row.presupuesto) : "—"}</td>
+                      <td className="px-4 py-4 text-right">
+                        {row.cumplimiento !== null ? (
+                          <div className="flex items-center justify-end gap-3">
+                            <div className="w-24 h-2 bg-[#e5edf9] rounded-full overflow-hidden">
+                              <div
+                                className="h-full rounded-full bg-[#3274BA]"
+                                style={{ width: `${Math.min(row.cumplimiento, 100)}%` }}
+                              />
+                            </div>
+                            <span className="text-[#00244f] text-base font-medium w-14 text-right">{row.cumplimiento.toFixed(1)}%</span>
+                          </div>
+                        ) : (
+                          <span className="text-[#00244f]/40 text-base">—</span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
               <tfoot>
-                <tr className="bg-[#013668]">
-                  <td className="p-3 text-white font-semibold">Total</td>
-                  <td className="p-3 text-right text-white font-semibold">{formatCurrency(totalReal)}</td>
-                  <td className="p-3 text-right text-white font-semibold">—</td>
-                  <td className="p-3 text-right text-white font-semibold">—</td>
+                <tr className="border-t-2 border-[#3274BA]">
+                  <td className="px-4 py-4 text-[#013668] font-bold text-base">Total</td>
+                  <td className="px-4 py-4 text-right text-[#013668] font-bold text-base">{formatCurrency(totalReal)}</td>
+                  <td className="px-4 py-4 text-right text-[#013668] font-bold text-base">{totalPresupuesto !== null ? formatCurrency(totalPresupuesto) : "—"}</td>
+                  <td className="px-4 py-4 text-right">
+                    {totalCumplimiento !== null ? (
+                      <div className="flex items-center justify-end gap-3">
+                        <div className="w-24 h-2 bg-[#e5edf9] rounded-full overflow-hidden">
+                          <div
+                            className="h-full rounded-full bg-[#013668]"
+                            style={{ width: `${Math.min(totalCumplimiento, 100)}%` }}
+                          />
+                        </div>
+                        <span className="text-[#013668] text-base font-bold w-14 text-right">{totalCumplimiento.toFixed(1)}%</span>
+                      </div>
+                    ) : (
+                      <span className="text-[#013668]/40 text-base">—</span>
+                    )}
+                  </td>
                 </tr>
               </tfoot>
             </table>
