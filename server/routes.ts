@@ -7,6 +7,7 @@ import { users } from "@shared/models/auth";
 import { eq, and, desc, asc, count } from "drizzle-orm";
 import { z } from "zod";
 import { supabase } from "./supabase";
+import { parse } from "csv-parse/sync";
 
 const VALID_MODULES = [
   "ventas", "operaciones", "compras", "cobranza", "almacen",
@@ -1505,6 +1506,95 @@ export async function registerRoutes(
     } catch (error) {
       console.error("Error updating dashboard permissions:", error);
       res.status(500).json({ message: "Failed to update dashboard permissions" });
+    }
+  });
+
+  const COMPRAS_GASTOS_SHEET_ID = "15Srqgwht8EbOh_Ycv2jg1yZGDvQM7Zdgf1fajwQ73Aw";
+  const COMPRAS_GASTOS_GID = "212496540";
+  const SHEET_CSV_URL = `https://docs.google.com/spreadsheets/d/${COMPRAS_GASTOS_SHEET_ID}/gviz/tq?tqx=out:csv&gid=${COMPRAS_GASTOS_GID}`;
+
+  let cachedSheetData: any[] | null = null;
+  let cacheTimestamp = 0;
+  const CACHE_TTL = 5 * 60 * 1000;
+
+  async function fetchSheetData(): Promise<any[]> {
+    const now = Date.now();
+    if (cachedSheetData && (now - cacheTimestamp) < CACHE_TTL) {
+      return cachedSheetData;
+    }
+
+    const response = await fetch(SHEET_CSV_URL);
+    if (!response.ok) {
+      throw new Error(`Failed to fetch Google Sheet: ${response.status}`);
+    }
+
+    const csvText = await response.text();
+    const records = parse(csvText, {
+      columns: true,
+      skip_empty_lines: true,
+      trim: true,
+      relax_quotes: true,
+    });
+
+    cachedSheetData = records;
+    cacheTimestamp = now;
+    return records;
+  }
+
+  function parseSheetDate(dateStr: string): Date | null {
+    if (!dateStr) return null;
+    const parts = dateStr.split("/");
+    if (parts.length === 3) {
+      const month = parseInt(parts[0], 10) - 1;
+      const day = parseInt(parts[1], 10);
+      const year = parseInt(parts[2], 10);
+      if (!isNaN(day) && !isNaN(month) && !isNaN(year)) {
+        return new Date(year, month, day);
+      }
+    }
+    const d = new Date(dateStr);
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  function parseSubtotal(value: string): number {
+    if (!value) return 0;
+    const cleaned = value.replace(/[^\d.\-]/g, "");
+    const num = parseFloat(cleaned);
+    return isNaN(num) ? 0 : num;
+  }
+
+  app.get("/api/compras-gastos/totals", isAuthenticated, async (req: any, res) => {
+    try {
+      const { startDate, endDate, tab } = req.query;
+      const dashboardFilter = tab === "gastos" ? "2" : "1";
+
+      const data = await fetchSheetData();
+
+      const start = startDate ? new Date(startDate as string) : null;
+      const end = endDate ? new Date(endDate as string) : null;
+
+      let filteredData = data.filter((row: any) => {
+        if (String(row.dashboard) !== dashboardFilter) return false;
+
+        if (start || end) {
+          const rowDate = parseSheetDate(row.fecha_emision);
+          if (!rowDate) return false;
+          if (start && rowDate < start) return false;
+          if (end && rowDate > end) return false;
+        }
+        return true;
+      });
+
+      const subtotalSum = filteredData.reduce((sum: number, row: any) => {
+        return sum + parseSubtotal(row.subtotal);
+      }, 0);
+
+      const rowCount = filteredData.length;
+
+      res.json({ subtotalSum, rowCount });
+    } catch (error) {
+      console.error("Error fetching compras-gastos data:", error);
+      res.status(500).json({ message: "Failed to fetch compras-gastos data" });
     }
   });
 

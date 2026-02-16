@@ -8,7 +8,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { MultiSelect } from "@/components/ui/multi-select";
 import { useQuery } from "@tanstack/react-query";
 import { AppHeader } from "@/components/app-header";
-import { ArrowLeft, LayoutDashboard, DollarSign, Package, Calendar, TrendingUp, Target, Building2, UserPlus, ShieldCheck, RotateCcw, ArrowUp, ArrowDown } from "lucide-react";
+import { ArrowLeft, LayoutDashboard, DollarSign, Package, Calendar, TrendingUp, Target, Building2, UserPlus, ShieldCheck, RotateCcw, ArrowUp, ArrowDown, ShoppingCart, Receipt } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LabelList } from "recharts";
 
 interface FilterOptions {
@@ -1513,6 +1513,206 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   );
 }
 
+type ComprasGastosTab = "compras" | "gastos";
+type ComprasGastosPeriod = "this_month" | "last_month" | "custom";
+
+interface ComprasGastosTotals {
+  subtotalSum: number;
+  rowCount: number;
+}
+
+function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
+  const now = new Date();
+  const [activeTab, setActiveTab] = useState<ComprasGastosTab>("compras");
+  const [period, setPeriod] = useState<ComprasGastosPeriod>("this_month");
+  const [customStartMonth, setCustomStartMonth] = useState<number>(now.getMonth());
+  const [customStartYear, setCustomStartYear] = useState<number>(now.getFullYear());
+  const [customEndMonth, setCustomEndMonth] = useState<number>(now.getMonth());
+  const [customEndYear, setCustomEndYear] = useState<number>(now.getFullYear());
+  const [popoverOpen, setPopoverOpen] = useState(false);
+
+  const customRange = getMonthDateRange(customStartMonth, customStartYear, customEndMonth, customEndYear);
+  const dateRange = period === "custom"
+    ? customRange
+    : getDateRange(period);
+
+  const queryParams = new URLSearchParams();
+  if (dateRange.startDate) queryParams.set("startDate", dateRange.startDate);
+  if (dateRange.endDate) queryParams.set("endDate", dateRange.endDate);
+  queryParams.set("tab", activeTab);
+  const queryString = queryParams.toString();
+
+  const { data: totals, isLoading } = useQuery<ComprasGastosTotals>({
+    queryKey: ["/api/compras-gastos/totals", activeTab, period, customStartMonth, customStartYear, customEndMonth, customEndYear],
+    queryFn: async () => {
+      const url = `/api/compras-gastos/totals?${queryString}`;
+      const res = await fetch(url, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch compras-gastos totals");
+      return res.json();
+    },
+  });
+
+  const tabLabel = activeTab === "compras" ? "Compras" : "Gastos";
+  const TabIcon = activeTab === "compras" ? ShoppingCart : Receipt;
+
+  return (
+    <div className="flex-1 p-6 overflow-auto">
+      <div className="space-y-6">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <h1
+            className="text-3xl lg:text-4xl tracking-tight text-[#013668]"
+            style={{ fontFamily: "'Inter', sans-serif" }}
+            data-testid="text-dashboard-title"
+          >
+            {dashboardName}
+          </h1>
+
+          <div className="flex items-center gap-2">
+            {getPeriodOptions().map((opt) => (
+              <Button
+                key={opt.id}
+                variant="outline"
+                size="sm"
+                onClick={() => setPeriod(opt.id as ComprasGastosPeriod)}
+                className={period === opt.id ? "bg-[#013668] text-white border-[#013668] hover:bg-[#013668]/90 hover:text-white" : ""}
+                data-testid={`period-${opt.id}`}
+              >
+                {opt.label}
+              </Button>
+            ))}
+
+            <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className={`gap-1.5 ${period === "custom" ? "bg-[#013668] text-white border-[#013668] hover:bg-[#013668]/90 hover:text-white" : ""}`}
+                  data-testid="period-custom"
+                >
+                  <Calendar className="h-3.5 w-3.5" />
+                  {period === "custom"
+                    ? formatMonthRange(customStartMonth, customStartYear, customEndMonth, customEndYear)
+                    : "Personalizado"
+                  }
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-4" align="end">
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <span className="text-sm font-medium">Desde</span>
+                    <div className="flex gap-2">
+                      <Select value={customStartMonth.toString()} onValueChange={(v) => setCustomStartMonth(parseInt(v))}>
+                        <SelectTrigger className="w-32" data-testid="select-cg-start-month">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {months.map((m) => (
+                            <SelectItem key={m.value} value={m.value.toString()} className="focus:bg-[#013668] focus:text-white">{m.label}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <Select value={customStartYear.toString()} onValueChange={(v) => setCustomStartYear(parseInt(v))}>
+                        <SelectTrigger className="w-24" data-testid="select-cg-start-year">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {years.map((y) => (
+                            <SelectItem key={y} value={y.toString()} className="focus:bg-[#013668] focus:text-white">{y}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <span className="text-sm font-medium">Hasta</span>
+                    <div className="flex gap-2">
+                      <Select value={customEndMonth.toString()} onValueChange={(v) => setCustomEndMonth(parseInt(v))}>
+                        <SelectTrigger className="w-32" data-testid="select-cg-end-month">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {months.map((m) => (
+                            <SelectItem key={m.value} value={m.value.toString()} className="focus:bg-[#013668] focus:text-white">{m.label}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <Select value={customEndYear.toString()} onValueChange={(v) => setCustomEndYear(parseInt(v))}>
+                        <SelectTrigger className="w-24" data-testid="select-cg-end-year">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {years.map((y) => (
+                            <SelectItem key={y} value={y.toString()} className="focus:bg-[#013668] focus:text-white">{y}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                  <Button
+                    className="w-full bg-[#013668] hover:bg-[#013668]/90"
+                    size="sm"
+                    onClick={() => {
+                      setPeriod("custom");
+                      setPopoverOpen(false);
+                    }}
+                    data-testid="button-apply-cg-custom"
+                  >
+                    Aplicar
+                  </Button>
+                </div>
+              </PopoverContent>
+            </Popover>
+          </div>
+        </div>
+
+        <div className="flex gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setActiveTab("compras")}
+            className={`gap-2 ${activeTab === "compras" ? "bg-[#013668] text-white border-[#013668] hover:bg-[#013668]/90 hover:text-white" : ""}`}
+            data-testid="tab-compras"
+          >
+            <ShoppingCart className="h-4 w-4" />
+            Compras
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setActiveTab("gastos")}
+            className={`gap-2 ${activeTab === "gastos" ? "bg-[#013668] text-white border-[#013668] hover:bg-[#013668]/90 hover:text-white" : ""}`}
+            data-testid="tab-gastos"
+          >
+            <Receipt className="h-4 w-4" />
+            Gastos
+          </Button>
+        </div>
+
+        {isLoading ? (
+          <Skeleton className="h-36 w-full max-w-sm" />
+        ) : (
+          <Card className="max-w-sm" data-testid="card-subtotal">
+            <CardContent className="p-5">
+              <div className="flex items-center gap-3 mb-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#3274BA]">
+                  <TabIcon className="h-5 w-5 text-white" />
+                </div>
+                <span className="text-sm font-medium text-muted-foreground">Subtotal {tabLabel}</span>
+              </div>
+              <p className="text-3xl font-bold text-[#013668]" data-testid="text-subtotal-value">
+                {formatCurrency(totals?.subtotalSum ?? 0)}
+              </p>
+              <p className="text-xs text-muted-foreground mt-1" data-testid="text-row-count">
+                {formatNumber(totals?.rowCount ?? 0)} registros
+              </p>
+            </CardContent>
+          </Card>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export default function DashboardPage() {
   const [, params] = useRoute("/:moduleId/:dashboardId");
   const moduleId = params?.moduleId || "";
@@ -1581,6 +1781,7 @@ export default function DashboardPage() {
   }
 
   const isRevenueSetup = dashboardId === "ventas-setup";
+  const isComprasGastos = dashboardId === "compras-gastos";
 
   if (isRevenueSetup) {
     return (
@@ -1589,6 +1790,26 @@ export default function DashboardPage() {
 
         <main className="flex-1 flex min-h-0 overflow-hidden">
           <RevenueSetupDashboard dashboardName={dashboard.name} />
+        </main>
+
+        <footer className="shrink-0 border-t bg-white dark:bg-card">
+          <div className="px-6 lg:px-8 py-3">
+            <p className="text-xs text-muted-foreground text-center" data-testid="text-footer">
+              © 2026 Numaris. Todos los derechos reservados.
+            </p>
+          </div>
+        </footer>
+      </div>
+    );
+  }
+
+  if (isComprasGastos) {
+    return (
+      <div className="h-screen flex flex-col bg-[#f5f5f7] dark:bg-background overflow-hidden">
+        <AppHeader showBackButton backHref={`/${moduleId}`} />
+
+        <main className="flex-1 flex min-h-0 overflow-hidden">
+          <ComprasGastosDashboard dashboardName={dashboard.name} />
         </main>
 
         <footer className="shrink-0 border-t bg-white dark:bg-card">
