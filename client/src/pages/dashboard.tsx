@@ -1567,7 +1567,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <h1
-          className="text-3xl lg:text-4xl tracking-tight text-[#013668]"
+          className="text-3xl lg:text-4xl tracking-tight text-white"
           style={{ fontFamily: "'Inter', sans-serif" }}
           data-testid="text-dashboard-title"
         >
@@ -1581,7 +1581,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
               variant="outline"
               size="sm"
               onClick={() => setPeriod(opt.id as ComprasGastosPeriod)}
-              className={period === opt.id ? "bg-[#013668] text-white border-[#013668] hover:bg-[#013668]/90 hover:text-white" : ""}
+              className={period === opt.id ? "bg-white text-[#00244f] border-white hover:bg-white/90 hover:text-[#00244f]" : "text-white border-white/40 hover:bg-white/10 hover:text-white"}
               data-testid={`period-${opt.id}`}
             >
               {opt.label}
@@ -1593,7 +1593,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
               <Button
                 variant="outline"
                 size="sm"
-                className={`gap-1.5 ${period === "custom" ? "bg-[#013668] text-white border-[#013668] hover:bg-[#013668]/90 hover:text-white" : ""}`}
+                className={`gap-1.5 ${period === "custom" ? "bg-white text-[#00244f] border-white hover:bg-white/90 hover:text-[#00244f]" : "text-white border-white/40 hover:bg-white/10 hover:text-white"}`}
                 data-testid="period-custom"
               >
                 <Calendar className="h-3.5 w-3.5" />
@@ -1675,18 +1675,18 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
       {isLoading ? (
         <Skeleton className="h-36 w-full max-w-sm" />
       ) : (
-        <Card className="max-w-sm" data-testid="card-subtotal">
+        <Card className="max-w-sm bg-white/10 border-white/20" data-testid="card-subtotal">
           <CardContent className="p-5">
             <div className="flex items-center gap-3 mb-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#3274BA]">
                 <TabIcon className="h-5 w-5 text-white" />
               </div>
-              <span className="text-sm font-medium text-muted-foreground">Subtotal {tabLabel}</span>
+              <span className="text-sm font-medium text-white/70">Subtotal {tabLabel}</span>
             </div>
-            <p className="text-3xl font-bold text-[#013668]" data-testid="text-subtotal-value">
+            <p className="text-3xl font-bold text-white" data-testid="text-subtotal-value">
               {formatCurrency(totals?.subtotalSum ?? 0)}
             </p>
-            <p className="text-xs text-muted-foreground mt-1" data-testid="text-row-count">
+            <p className="text-xs text-white/60 mt-1" data-testid="text-row-count">
               {formatNumber(totals?.rowCount ?? 0)} registros
             </p>
           </CardContent>
@@ -1738,7 +1738,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
           })}
         </div>
       </div>
-      <div className="flex-1 p-6 overflow-auto min-w-0">
+      <div className="flex-1 p-6 overflow-auto min-w-0 bg-[#00244f]">
         {renderPageContent()}
       </div>
     </div>
