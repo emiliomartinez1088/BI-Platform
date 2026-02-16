@@ -1611,6 +1611,62 @@ export async function registerRoutes(
     });
   }
 
+  app.get("/api/compras-gastos/filter-options", isAuthenticated, async (req: any, res) => {
+    try {
+      const { startDate, endDate, tab, sucursal_numaris, vendor_name, categoria } = req.query;
+      const dashboardFilter = tab === "gastos" ? "2" : "1";
+      const start = startDate ? new Date(startDate as string) : null;
+      const end = endDate ? new Date(endDate as string) : null;
+
+      const data = await fetchSheetData();
+
+      let filteredData = data.filter((row: any) => {
+        if (String(row.dashboard) !== dashboardFilter) return false;
+        if (start || end) {
+          const rowDate = parseSheetDate(row.fecha_emision);
+          if (!rowDate) return false;
+          if (start && rowDate < start) return false;
+          if (end && rowDate > end) return false;
+        }
+        return true;
+      });
+
+      const sucursalFilter = sucursal_numaris ? (sucursal_numaris as string).split(",") : [];
+      const vendorFilter = vendor_name ? (vendor_name as string).split(",") : [];
+      const categoriaFilter = categoria ? (categoria as string).split(",") : [];
+
+      const applyOtherFilters = (excludeField: string) => {
+        return filteredData.filter((row: any) => {
+          if (excludeField !== "sucursal_numaris" && sucursalFilter.length > 0 && !sucursalFilter.includes((row.sucursal_numaris || "").trim())) return false;
+          if (excludeField !== "vendor_name" && vendorFilter.length > 0 && !vendorFilter.includes((row.vendor_name || "").trim())) return false;
+          if (excludeField !== "categoria" && categoriaFilter.length > 0 && !categoriaFilter.includes((row.categoria || "").trim())) return false;
+          return true;
+        });
+      };
+
+      const sucursalOptions = [...new Set(applyOtherFilters("sucursal_numaris").map((r: any) => (r.sucursal_numaris || "").trim()).filter(Boolean))].sort();
+      const vendorOptions = [...new Set(applyOtherFilters("vendor_name").map((r: any) => (r.vendor_name || "").trim()).filter(Boolean))].sort();
+      const categoriaOptions = [...new Set(applyOtherFilters("categoria").map((r: any) => (r.categoria || "").trim()).filter(Boolean))].sort();
+
+      res.json({ sucursal_numaris: sucursalOptions, vendor_name: vendorOptions, categoria: categoriaOptions });
+    } catch (error) {
+      console.error("Error fetching compras-gastos filter options:", error);
+      res.status(500).json({ message: "Failed to fetch compras-gastos filter options" });
+    }
+  });
+
+  function applyComprasGastosFilters(data: any[], query: any) {
+    const sucursalFilter = query.sucursal_numaris ? (query.sucursal_numaris as string).split(",") : [];
+    const vendorFilter = query.vendor_name ? (query.vendor_name as string).split(",") : [];
+    const categoriaFilter = query.categoria ? (query.categoria as string).split(",") : [];
+    return data.filter((row: any) => {
+      if (sucursalFilter.length > 0 && !sucursalFilter.includes((row.sucursal_numaris || "").trim())) return false;
+      if (vendorFilter.length > 0 && !vendorFilter.includes((row.vendor_name || "").trim())) return false;
+      if (categoriaFilter.length > 0 && !categoriaFilter.includes((row.categoria || "").trim())) return false;
+      return true;
+    });
+  }
+
   app.get("/api/compras-gastos/totals", isAuthenticated, async (req: any, res) => {
     try {
       const { startDate, endDate, tab } = req.query;
@@ -1631,6 +1687,8 @@ export async function registerRoutes(
         }
         return true;
       });
+
+      filteredData = applyComprasGastosFilters(filteredData, req.query);
 
       const subtotalSum = filteredData.reduce((sum: number, row: any) => {
         return sum + parseSubtotal(row.subtotal);
@@ -1660,7 +1718,7 @@ export async function registerRoutes(
 
       const [data, budgetData] = await Promise.all([fetchSheetData(), fetchBudgetData()]);
 
-      const filteredData = data.filter((row: any) => {
+      let filteredData = data.filter((row: any) => {
         if (String(row.dashboard) !== dashboardFilter) return false;
         if (start || end) {
           const rowDate = parseSheetDate(row.fecha_emision);
@@ -1670,6 +1728,8 @@ export async function registerRoutes(
         }
         return true;
       });
+
+      filteredData = applyComprasGastosFilters(filteredData, req.query);
 
       const categoriaMap: Record<string, number> = {};
       for (const row of filteredData) {

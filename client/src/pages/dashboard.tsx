@@ -1541,6 +1541,24 @@ const comprasGastosPages = [
   { id: "gastos" as ComprasGastosTab, name: "Gastos", icon: Receipt },
 ];
 
+interface ComprasGastosFilterOptions {
+  sucursal_numaris: string[];
+  vendor_name: string[];
+  categoria: string[];
+}
+
+interface ComprasGastosFilters {
+  sucursal_numaris: string[];
+  vendor_name: string[];
+  categoria: string[];
+}
+
+const defaultComprasGastosFilters: ComprasGastosFilters = {
+  sucursal_numaris: [],
+  vendor_name: [],
+  categoria: [],
+};
+
 function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   const now = new Date();
   const [activeTab, setActiveTab] = useState<ComprasGastosTab>("compras");
@@ -1550,6 +1568,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   const [customEndMonth, setCustomEndMonth] = useState<number>(now.getMonth());
   const [customEndYear, setCustomEndYear] = useState<number>(now.getFullYear());
   const [popoverOpen, setPopoverOpen] = useState(false);
+  const [cgFilters, setCgFilters] = useState<ComprasGastosFilters>(defaultComprasGastosFilters);
 
   const customRange = getMonthDateRange(customStartMonth, customStartYear, customEndMonth, customEndYear);
   const dateRange = period === "custom"
@@ -1560,10 +1579,42 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   if (dateRange.startDate) queryParams.set("startDate", dateRange.startDate);
   if (dateRange.endDate) queryParams.set("endDate", dateRange.endDate);
   queryParams.set("tab", activeTab);
+  if (cgFilters.sucursal_numaris.length > 0) queryParams.set("sucursal_numaris", cgFilters.sucursal_numaris.join(","));
+  if (cgFilters.vendor_name.length > 0) queryParams.set("vendor_name", cgFilters.vendor_name.join(","));
+  if (cgFilters.categoria.length > 0) queryParams.set("categoria", cgFilters.categoria.join(","));
   const queryString = queryParams.toString();
 
+  const filterQueryParams = new URLSearchParams();
+  if (dateRange.startDate) filterQueryParams.set("startDate", dateRange.startDate);
+  if (dateRange.endDate) filterQueryParams.set("endDate", dateRange.endDate);
+  filterQueryParams.set("tab", activeTab);
+  if (cgFilters.sucursal_numaris.length > 0) filterQueryParams.set("sucursal_numaris", cgFilters.sucursal_numaris.join(","));
+  if (cgFilters.vendor_name.length > 0) filterQueryParams.set("vendor_name", cgFilters.vendor_name.join(","));
+  if (cgFilters.categoria.length > 0) filterQueryParams.set("categoria", cgFilters.categoria.join(","));
+  const filterQueryString = filterQueryParams.toString();
+
+  const { data: cgFilterOptions } = useQuery<ComprasGastosFilterOptions>({
+    queryKey: ["/api/compras-gastos/filter-options", cgFilters, activeTab, dateRange],
+    queryFn: async () => {
+      const url = filterQueryString ? `/api/compras-gastos/filter-options?${filterQueryString}` : "/api/compras-gastos/filter-options";
+      const res = await fetch(url, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch filter options");
+      return res.json();
+    },
+  });
+
+  const handleCgFilterChange = (key: keyof ComprasGastosFilters, values: string[]) => {
+    setCgFilters(prev => ({ ...prev, [key]: values }));
+  };
+
+  const hasCgActiveFilters = Object.values(cgFilters).some(arr => arr.length > 0);
+
+  const clearCgFilters = () => {
+    setCgFilters(defaultComprasGastosFilters);
+  };
+
   const { data: totals, isLoading } = useQuery<ComprasGastosTotals>({
-    queryKey: ["/api/compras-gastos/totals", activeTab, period, customStartMonth, customStartYear, customEndMonth, customEndYear],
+    queryKey: ["/api/compras-gastos/totals", activeTab, period, cgFilters, customStartMonth, customStartYear, customEndMonth, customEndYear],
     queryFn: async () => {
       const url = `/api/compras-gastos/totals?${queryString}`;
       const res = await fetch(url, { credentials: "include" });
@@ -1573,7 +1624,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   });
 
   const { data: categoriaData, isLoading: isLoadingCategorias } = useQuery<ComprasGastosCategoria[]>({
-    queryKey: ["/api/compras-gastos/by-categoria", activeTab, period, customStartMonth, customStartYear, customEndMonth, customEndYear],
+    queryKey: ["/api/compras-gastos/by-categoria", activeTab, period, cgFilters, customStartMonth, customStartYear, customEndMonth, customEndYear],
     queryFn: async () => {
       const url = `/api/compras-gastos/by-categoria?${queryString}`;
       const res = await fetch(url, { credentials: "include" });
@@ -1695,6 +1746,49 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
             </PopoverContent>
           </Popover>
         </div>
+      </div>
+
+      <div className="flex flex-col md:flex-row gap-3">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 flex-1">
+          <MultiSelect
+            options={cgFilterOptions?.sucursal_numaris || []}
+            selected={cgFilters.sucursal_numaris}
+            onChange={(values) => handleCgFilterChange("sucursal_numaris", values)}
+            placeholder="Sucursal"
+            searchPlaceholder="Buscar sucursal..."
+            data-testid="filter-cg-sucursal"
+          />
+
+          <MultiSelect
+            options={cgFilterOptions?.vendor_name || []}
+            selected={cgFilters.vendor_name}
+            onChange={(values) => handleCgFilterChange("vendor_name", values)}
+            placeholder="Proveedor"
+            searchPlaceholder="Buscar proveedor..."
+            data-testid="filter-cg-vendor"
+          />
+
+          <MultiSelect
+            options={cgFilterOptions?.categoria || []}
+            selected={cgFilters.categoria}
+            onChange={(values) => handleCgFilterChange("categoria", values)}
+            placeholder="Categoría"
+            searchPlaceholder="Buscar categoría..."
+            data-testid="filter-cg-categoria"
+          />
+        </div>
+
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={clearCgFilters}
+          disabled={!hasCgActiveFilters}
+          className="gap-1.5 text-muted-foreground hover:text-foreground shrink-0"
+          data-testid="button-clear-cg-filters"
+        >
+          <RotateCcw className="h-3.5 w-3.5" />
+          Limpiar
+        </Button>
       </div>
 
       {isLoading ? (
