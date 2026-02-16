@@ -1774,10 +1774,10 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
             <table className="w-full">
               <thead>
                 <tr className="border-b-2 border-[#e5edf9]">
-                  <th className="text-left pl-[3.25rem] pr-4 py-2 text-[#3274BA] text-base font-semibold">Categoría</th>
-                  <th className="text-right px-4 py-2 text-[#3274BA] text-base font-semibold">Real</th>
-                  <th className="text-right px-4 py-2 text-[#3274BA] text-base font-semibold">Presupuesto</th>
-                  <th className="text-right px-4 py-2 text-[#3274BA] text-base font-semibold w-56">% Cumplimiento</th>
+                  <th className="text-left pl-[3.25rem] pr-4 py-2 text-[#00244f]/60 text-base font-semibold">Categoría</th>
+                  <th className="text-right px-4 py-2 text-[#00244f]/60 text-base font-semibold">Real</th>
+                  <th className="text-right px-4 py-2 text-[#00244f]/60 text-base font-semibold">Presupuesto</th>
+                  <th className="text-right px-4 py-2 text-[#00244f]/60 text-base font-semibold w-56">% Cumplimiento</th>
                 </tr>
               </thead>
               <tbody>
@@ -1788,8 +1788,8 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                     <tr key={row.key} className="border-b border-[#e5edf9]">
                       <td className="px-4 py-2.5">
                         <div className="flex items-center gap-3">
-                          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#e5edf9]">
-                            <Icon className="h-3.5 w-3.5 text-[#3274BA]" />
+                          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#00244f]/10">
+                            <Icon className="h-3.5 w-3.5 text-[#00244f]/60" />
                           </div>
                           <span className="text-[#00244f] font-medium text-base">{row.label}</span>
                         </div>
