@@ -1756,6 +1756,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
             onChange={(values) => handleCgFilterChange("sucursal_numaris", values)}
             placeholder="Sucursal"
             searchPlaceholder="Buscar sucursal..."
+            className="text-white !border-white/80 hover:bg-white/10 hover:text-white [&_span]:text-white/70 [&_.lucide-chevrons-up-down]:text-white/70"
             data-testid="filter-cg-sucursal"
           />
 
@@ -1765,6 +1766,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
             onChange={(values) => handleCgFilterChange("vendor_name", values)}
             placeholder="Proveedor"
             searchPlaceholder="Buscar proveedor..."
+            className="text-white !border-white/80 hover:bg-white/10 hover:text-white [&_span]:text-white/70 [&_.lucide-chevrons-up-down]:text-white/70"
             data-testid="filter-cg-vendor"
           />
 
@@ -1774,6 +1776,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
             onChange={(values) => handleCgFilterChange("categoria", values)}
             placeholder="Categoría"
             searchPlaceholder="Buscar categoría..."
+            className="text-white !border-white/80 hover:bg-white/10 hover:text-white [&_span]:text-white/70 [&_.lucide-chevrons-up-down]:text-white/70"
             data-testid="filter-cg-categoria"
           />
         </div>
@@ -1783,7 +1786,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
           size="sm"
           onClick={clearCgFilters}
           disabled={!hasCgActiveFilters}
-          className="gap-1.5 text-muted-foreground hover:text-foreground shrink-0"
+          className="gap-1.5 text-white/70 hover:text-white shrink-0"
           data-testid="button-clear-cg-filters"
         >
           <RotateCcw className="h-3.5 w-3.5" />
