@@ -1598,7 +1598,10 @@ export async function registerRoutes(
     return isNaN(num) ? 0 : num;
   }
 
-  function filterBudgetByRange(budgetRows: any[], dashboardFilter: string, start: Date | null, end: Date | null): any[] {
+  function filterBudgetByRange(budgetRows: any[], dashboardFilter: string, start: Date | null, end: Date | null, query?: any): any[] {
+    const sucursalFilter = query?.sucursal_numaris ? (query.sucursal_numaris as string).split(",") : [];
+    const vendorFilter = query?.vendor_name ? (query.vendor_name as string).split(",") : [];
+    const categoriaFilter = query?.categoria ? (query.categoria as string).split(",") : [];
     return budgetRows.filter((row: any) => {
       if (String(row.dashboard) !== dashboardFilter) return false;
       if (start || end) {
@@ -1607,6 +1610,9 @@ export async function registerRoutes(
         if (start && rowDate < start) return false;
         if (end && rowDate > end) return false;
       }
+      if (sucursalFilter.length > 0 && !sucursalFilter.includes((row.sucursal_numaris || "").trim())) return false;
+      if (vendorFilter.length > 0 && !vendorFilter.includes((row.vendor_name || "").trim())) return false;
+      if (categoriaFilter.length > 0 && !categoriaFilter.includes((row.categoria || "").trim())) return false;
       return true;
     });
   }
@@ -1694,7 +1700,7 @@ export async function registerRoutes(
         return sum + parseSubtotal(row.subtotal);
       }, 0);
 
-      const filteredBudget = filterBudgetByRange(budgetData, dashboardFilter, start, end);
+      const filteredBudget = filterBudgetByRange(budgetData, dashboardFilter, start, end, req.query);
       const presupuestoSum = filteredBudget.reduce((sum: number, row: any) => {
         return sum + parseBudgetAmount(row.presupuesto);
       }, 0);
@@ -1738,7 +1744,7 @@ export async function registerRoutes(
         categoriaMap[cat] += parseSubtotal(row.subtotal);
       }
 
-      const filteredBudget = filterBudgetByRange(budgetData, dashboardFilter, start, end);
+      const filteredBudget = filterBudgetByRange(budgetData, dashboardFilter, start, end, req.query);
       const budgetMap: Record<string, number> = {};
       for (const row of filteredBudget) {
         const cat = (row.categoria || "").trim();
