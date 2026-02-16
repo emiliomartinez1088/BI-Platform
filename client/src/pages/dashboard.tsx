@@ -1752,10 +1752,10 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
             <table className="w-full">
               <thead>
                 <tr className="border-b-2 border-[#e5edf9]">
-                  <th className="text-left px-4 py-2 text-[#3274BA] text-base font-semibold">Categoría</th>
-                  <th className="text-right px-4 py-2 text-[#3274BA] text-base font-semibold">Real</th>
-                  <th className="text-right px-4 py-2 text-[#3274BA] text-base font-semibold">Presupuesto</th>
-                  <th className="text-right px-4 py-2 text-[#3274BA] text-base font-semibold w-48">% Cumplimiento</th>
+                  <th className="text-left pl-[3.25rem] pr-4 py-2 text-[#3274BA] text-base font-semibold">Categoría</th>
+                  <th className="text-center px-4 py-2 text-[#3274BA] text-base font-semibold">Real</th>
+                  <th className="text-center px-4 py-2 text-[#3274BA] text-base font-semibold">Presupuesto</th>
+                  <th className="text-center px-4 py-2 text-[#3274BA] text-base font-semibold w-48">% Cumplimiento</th>
                 </tr>
               </thead>
               <tbody>
@@ -1771,11 +1771,11 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                           <span className="text-[#00244f] font-medium text-base">{row.label}</span>
                         </div>
                       </td>
-                      <td className="px-4 py-2.5 text-right text-[#00244f] text-base font-medium">{formatCurrency(row.real)}</td>
-                      <td className="px-4 py-2.5 text-right text-[#00244f] text-base font-medium">{row.presupuesto !== null ? formatCurrency(row.presupuesto) : "—"}</td>
-                      <td className="px-4 py-2.5 text-right">
+                      <td className="px-4 py-2.5 text-center text-[#00244f] text-base font-medium">{formatCurrency(row.real)}</td>
+                      <td className="px-4 py-2.5 text-center text-[#00244f] text-base font-medium">{row.presupuesto !== null ? formatCurrency(row.presupuesto) : "—"}</td>
+                      <td className="px-4 py-2.5">
                         {row.cumplimiento !== null ? (
-                          <div className="flex items-center justify-end gap-3">
+                          <div className="flex items-center justify-center gap-3">
                             <div className="w-24 h-2 bg-[#e5edf9] rounded-full overflow-hidden">
                               <div
                                 className="h-full rounded-full bg-[#3274BA]"
@@ -1785,7 +1785,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                             <span className="text-[#00244f] text-base font-medium w-14 text-right">{row.cumplimiento.toFixed(1)}%</span>
                           </div>
                         ) : (
-                          <span className="text-[#00244f]/40 text-base">—</span>
+                          <span className="text-[#00244f]/40 text-base text-center block">—</span>
                         )}
                       </td>
                     </tr>
