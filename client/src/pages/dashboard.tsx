@@ -1521,6 +1521,11 @@ interface ComprasGastosTotals {
   rowCount: number;
 }
 
+const comprasGastosPages = [
+  { id: "compras" as ComprasGastosTab, name: "Compras", icon: ShoppingCart },
+  { id: "gastos" as ComprasGastosTab, name: "Gastos", icon: Receipt },
+];
+
 function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   const now = new Date();
   const [activeTab, setActiveTab] = useState<ComprasGastosTab>("compras");
@@ -1554,160 +1559,187 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
 
   const tabLabel = activeTab === "compras" ? "Compras" : "Gastos";
   const TabIcon = activeTab === "compras" ? ShoppingCart : Receipt;
+  const pageTitle = activeTab === "compras"
+    ? <>{tabLabel} <span className="font-bold">Numaris</span></>
+    : <>{tabLabel} <span className="font-bold">Numaris</span></>;
 
-  return (
-    <div className="flex-1 p-6 overflow-auto">
-      <div className="space-y-6">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <h1
-            className="text-3xl lg:text-4xl tracking-tight text-[#013668]"
-            style={{ fontFamily: "'Inter', sans-serif" }}
-            data-testid="text-dashboard-title"
-          >
-            {dashboardName}
-          </h1>
+  const renderPageContent = () => (
+    <div className="space-y-6">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <h1
+          className="text-3xl lg:text-4xl tracking-tight text-[#013668]"
+          style={{ fontFamily: "'Inter', sans-serif" }}
+          data-testid="text-dashboard-title"
+        >
+          {pageTitle}
+        </h1>
 
-          <div className="flex items-center gap-2">
-            {getPeriodOptions().map((opt) => (
+        <div className="flex items-center gap-2">
+          {getPeriodOptions().map((opt) => (
+            <Button
+              key={opt.id}
+              variant="outline"
+              size="sm"
+              onClick={() => setPeriod(opt.id as ComprasGastosPeriod)}
+              className={period === opt.id ? "bg-[#013668] text-white border-[#013668] hover:bg-[#013668]/90 hover:text-white" : ""}
+              data-testid={`period-${opt.id}`}
+            >
+              {opt.label}
+            </Button>
+          ))}
+
+          <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
+            <PopoverTrigger asChild>
               <Button
-                key={opt.id}
                 variant="outline"
                 size="sm"
-                onClick={() => setPeriod(opt.id as ComprasGastosPeriod)}
-                className={period === opt.id ? "bg-[#013668] text-white border-[#013668] hover:bg-[#013668]/90 hover:text-white" : ""}
-                data-testid={`period-${opt.id}`}
+                className={`gap-1.5 ${period === "custom" ? "bg-[#013668] text-white border-[#013668] hover:bg-[#013668]/90 hover:text-white" : ""}`}
+                data-testid="period-custom"
               >
-                {opt.label}
+                <Calendar className="h-3.5 w-3.5" />
+                {period === "custom"
+                  ? formatMonthRange(customStartMonth, customStartYear, customEndMonth, customEndYear)
+                  : "Personalizado"
+                }
               </Button>
-            ))}
-
-            <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
-              <PopoverTrigger asChild>
+            </PopoverTrigger>
+            <PopoverContent className="w-auto p-4" align="end">
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <span className="text-sm font-medium">Desde</span>
+                  <div className="flex gap-2">
+                    <Select value={customStartMonth.toString()} onValueChange={(v) => setCustomStartMonth(parseInt(v))}>
+                      <SelectTrigger className="w-32" data-testid="select-cg-start-month">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {months.map((m) => (
+                          <SelectItem key={m.value} value={m.value.toString()} className="focus:bg-[#013668] focus:text-white">{m.label}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <Select value={customStartYear.toString()} onValueChange={(v) => setCustomStartYear(parseInt(v))}>
+                      <SelectTrigger className="w-24" data-testid="select-cg-start-year">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {years.map((y) => (
+                          <SelectItem key={y} value={y.toString()} className="focus:bg-[#013668] focus:text-white">{y}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <span className="text-sm font-medium">Hasta</span>
+                  <div className="flex gap-2">
+                    <Select value={customEndMonth.toString()} onValueChange={(v) => setCustomEndMonth(parseInt(v))}>
+                      <SelectTrigger className="w-32" data-testid="select-cg-end-month">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {months.map((m) => (
+                          <SelectItem key={m.value} value={m.value.toString()} className="focus:bg-[#013668] focus:text-white">{m.label}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <Select value={customEndYear.toString()} onValueChange={(v) => setCustomEndYear(parseInt(v))}>
+                      <SelectTrigger className="w-24" data-testid="select-cg-end-year">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {years.map((y) => (
+                          <SelectItem key={y} value={y.toString()} className="focus:bg-[#013668] focus:text-white">{y}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
                 <Button
-                  variant="outline"
+                  className="w-full bg-[#013668] hover:bg-[#013668]/90"
                   size="sm"
-                  className={`gap-1.5 ${period === "custom" ? "bg-[#013668] text-white border-[#013668] hover:bg-[#013668]/90 hover:text-white" : ""}`}
-                  data-testid="period-custom"
+                  onClick={() => {
+                    setPeriod("custom");
+                    setPopoverOpen(false);
+                  }}
+                  data-testid="button-apply-cg-custom"
                 >
-                  <Calendar className="h-3.5 w-3.5" />
-                  {period === "custom"
-                    ? formatMonthRange(customStartMonth, customStartYear, customEndMonth, customEndYear)
-                    : "Personalizado"
-                  }
+                  Aplicar
                 </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-auto p-4" align="end">
-                <div className="space-y-4">
-                  <div className="space-y-2">
-                    <span className="text-sm font-medium">Desde</span>
-                    <div className="flex gap-2">
-                      <Select value={customStartMonth.toString()} onValueChange={(v) => setCustomStartMonth(parseInt(v))}>
-                        <SelectTrigger className="w-32" data-testid="select-cg-start-month">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {months.map((m) => (
-                            <SelectItem key={m.value} value={m.value.toString()} className="focus:bg-[#013668] focus:text-white">{m.label}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      <Select value={customStartYear.toString()} onValueChange={(v) => setCustomStartYear(parseInt(v))}>
-                        <SelectTrigger className="w-24" data-testid="select-cg-start-year">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {years.map((y) => (
-                            <SelectItem key={y} value={y.toString()} className="focus:bg-[#013668] focus:text-white">{y}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
-                  <div className="space-y-2">
-                    <span className="text-sm font-medium">Hasta</span>
-                    <div className="flex gap-2">
-                      <Select value={customEndMonth.toString()} onValueChange={(v) => setCustomEndMonth(parseInt(v))}>
-                        <SelectTrigger className="w-32" data-testid="select-cg-end-month">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {months.map((m) => (
-                            <SelectItem key={m.value} value={m.value.toString()} className="focus:bg-[#013668] focus:text-white">{m.label}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      <Select value={customEndYear.toString()} onValueChange={(v) => setCustomEndYear(parseInt(v))}>
-                        <SelectTrigger className="w-24" data-testid="select-cg-end-year">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {years.map((y) => (
-                            <SelectItem key={y} value={y.toString()} className="focus:bg-[#013668] focus:text-white">{y}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
-                  <Button
-                    className="w-full bg-[#013668] hover:bg-[#013668]/90"
-                    size="sm"
-                    onClick={() => {
-                      setPeriod("custom");
-                      setPopoverOpen(false);
-                    }}
-                    data-testid="button-apply-cg-custom"
-                  >
-                    Aplicar
-                  </Button>
-                </div>
-              </PopoverContent>
-            </Popover>
-          </div>
-        </div>
-
-        <div className="flex gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setActiveTab("compras")}
-            className={`gap-2 ${activeTab === "compras" ? "bg-[#013668] text-white border-[#013668] hover:bg-[#013668]/90 hover:text-white" : ""}`}
-            data-testid="tab-compras"
-          >
-            <ShoppingCart className="h-4 w-4" />
-            Compras
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setActiveTab("gastos")}
-            className={`gap-2 ${activeTab === "gastos" ? "bg-[#013668] text-white border-[#013668] hover:bg-[#013668]/90 hover:text-white" : ""}`}
-            data-testid="tab-gastos"
-          >
-            <Receipt className="h-4 w-4" />
-            Gastos
-          </Button>
-        </div>
-
-        {isLoading ? (
-          <Skeleton className="h-36 w-full max-w-sm" />
-        ) : (
-          <Card className="max-w-sm" data-testid="card-subtotal">
-            <CardContent className="p-5">
-              <div className="flex items-center gap-3 mb-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#3274BA]">
-                  <TabIcon className="h-5 w-5 text-white" />
-                </div>
-                <span className="text-sm font-medium text-muted-foreground">Subtotal {tabLabel}</span>
               </div>
-              <p className="text-3xl font-bold text-[#013668]" data-testid="text-subtotal-value">
-                {formatCurrency(totals?.subtotalSum ?? 0)}
-              </p>
-              <p className="text-xs text-muted-foreground mt-1" data-testid="text-row-count">
-                {formatNumber(totals?.rowCount ?? 0)} registros
-              </p>
-            </CardContent>
-          </Card>
-        )}
+            </PopoverContent>
+          </Popover>
+        </div>
+      </div>
+
+      {isLoading ? (
+        <Skeleton className="h-36 w-full max-w-sm" />
+      ) : (
+        <Card className="max-w-sm" data-testid="card-subtotal">
+          <CardContent className="p-5">
+            <div className="flex items-center gap-3 mb-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#3274BA]">
+                <TabIcon className="h-5 w-5 text-white" />
+              </div>
+              <span className="text-sm font-medium text-muted-foreground">Subtotal {tabLabel}</span>
+            </div>
+            <p className="text-3xl font-bold text-[#013668]" data-testid="text-subtotal-value">
+              {formatCurrency(totals?.subtotalSum ?? 0)}
+            </p>
+            <p className="text-xs text-muted-foreground mt-1" data-testid="text-row-count">
+              {formatNumber(totals?.rowCount ?? 0)} registros
+            </p>
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+
+  return (
+    <div className="flex flex-col md:flex-row flex-1 min-h-0 overflow-hidden">
+      <aside className="w-56 shrink-0 border-r bg-white dark:bg-card hidden md:flex flex-col h-full overflow-y-auto">
+        <nav className="p-4 space-y-1">
+          {comprasGastosPages.map((page) => {
+            const Icon = page.icon;
+            const isActive = activeTab === page.id;
+            return (
+              <Button
+                key={page.id}
+                onClick={() => setActiveTab(page.id)}
+                data-testid={`nav-${page.id}`}
+                variant="ghost"
+                className={`w-full justify-start gap-3 text-[#1d1d1d] ${isActive ? "bg-muted font-semibold" : ""}`}
+              >
+                <Icon className="h-4 w-4 text-[#1d1d1d]" />
+                {page.name}
+              </Button>
+            );
+          })}
+        </nav>
+      </aside>
+      <div className="md:hidden border-b bg-white dark:bg-card">
+        <div className="flex gap-1 p-2 overflow-x-auto">
+          {comprasGastosPages.map((page) => {
+            const Icon = page.icon;
+            const isActive = activeTab === page.id;
+            return (
+              <Button
+                key={page.id}
+                onClick={() => setActiveTab(page.id)}
+                data-testid={`nav-mobile-${page.id}`}
+                variant="ghost"
+                size="sm"
+                className={`gap-2 shrink-0 text-[#1d1d1d] ${isActive ? "bg-muted font-semibold" : ""}`}
+              >
+                <Icon className="h-4 w-4 text-[#1d1d1d]" />
+                {page.name}
+              </Button>
+            );
+          })}
+        </div>
+      </div>
+      <div className="flex-1 p-6 overflow-auto min-w-0">
+        {renderPageContent()}
       </div>
     </div>
   );
