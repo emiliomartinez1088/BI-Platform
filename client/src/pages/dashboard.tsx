@@ -1805,7 +1805,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                                 style={{ width: `${Math.min(row.cumplimiento, 100)}%` }}
                               />
                             </div>
-                            <span className={`text-base font-semibold w-16 text-right rounded-md px-1.5 py-0.5 ${colors.text} ${colors.bg}`}>
+                            <span className={`text-base font-semibold w-16 text-right ${colors.text}`}>
                               {row.cumplimiento.toFixed(1)}%
                             </span>
                           </div>
@@ -1836,7 +1836,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                               style={{ width: `${Math.min(totalCumplimiento, 100)}%` }}
                             />
                           </div>
-                          <span className={`text-base font-bold w-16 text-right rounded-md px-1.5 py-0.5 ${totalColors.text} ${totalColors.bg}`}>
+                          <span className={`text-base font-bold w-16 text-right ${totalColors.text}`}>
                             {totalCumplimiento.toFixed(1)}%
                           </span>
                         </div>
