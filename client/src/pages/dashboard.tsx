@@ -1810,8 +1810,8 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
         const presupuesto = totals?.presupuestoSum ?? 0;
         const cumplimiento = presupuesto > 0 ? (real / presupuesto) * 100 : null;
         function getKpiCumplimientoClass(value: number): string {
-          if (value >= 90 && value <= 110) return "text-green-600";
-          if ((value >= 70 && value < 90) || (value > 110 && value <= 130)) return "text-yellow-600";
+          if (value >= 0 && value <= 100) return "text-green-600";
+          if (value > 100 && value <= 115) return "text-yellow-600";
           return "text-red-500";
         }
         return (
@@ -1866,8 +1866,8 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
         const totalCumplimiento = totalPresupuesto > 0 ? (totalReal / totalPresupuesto) * 100 : null;
 
         function getCumplimientoClasses(value: number): { text: string; bg: string; bar: string } {
-          if (value >= 90 && value <= 110) return { text: "text-green-600", bg: "bg-green-100", bar: "bg-green-500" };
-          if ((value >= 70 && value < 90) || (value > 110 && value <= 130)) return { text: "text-yellow-600", bg: "bg-yellow-100", bar: "bg-yellow-500" };
+          if (value >= 0 && value <= 100) return { text: "text-green-600", bg: "bg-green-100", bar: "bg-green-500" };
+          if (value > 100 && value <= 115) return { text: "text-yellow-600", bg: "bg-yellow-100", bar: "bg-yellow-500" };
           return { text: "text-red-500", bg: "bg-red-100", bar: "bg-red-400" };
         }
 
