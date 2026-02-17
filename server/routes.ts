@@ -1882,6 +1882,78 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/compras-gastos/compras-monthly", isAuthenticated, async (req: any, res) => {
+    try {
+      const [data, budgetData] = await Promise.all([fetchSheetData(), fetchBudgetData()]);
+      const { tab } = req.query;
+      const dashboardFilter = tab === "gastos" ? "2" : "1";
+
+      const sucursalFilter = req.query.sucursal_numaris ? (req.query.sucursal_numaris as string).split(",") : [];
+      const vendorFilter = req.query.vendor_name ? (req.query.vendor_name as string).split(",") : [];
+      const categoriaFilter = req.query.categoria ? (req.query.categoria as string).split(",") : [];
+
+      const now = new Date();
+      const chartPeriod = req.query.chartPeriod as string || "13m";
+      const months: { year: number; month: number; label: string }[] = [];
+      if (chartPeriod === "year") {
+        for (let m = 0; m < 12; m++) {
+          const d = new Date(now.getFullYear(), m, 1);
+          months.push({
+            year: d.getFullYear(),
+            month: d.getMonth(),
+            label: `${d.toLocaleString("es-MX", { month: "short" })} ${d.getFullYear().toString().slice(-2)}`,
+          });
+        }
+      } else {
+        for (let i = 12; i >= 0; i--) {
+          const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+          months.push({
+            year: d.getFullYear(),
+            month: d.getMonth(),
+            label: `${d.toLocaleString("es-MX", { month: "short" })} ${d.getFullYear().toString().slice(-2)}`,
+          });
+        }
+      }
+
+      let realData = data.filter((row: any) => String(row.dashboard) === dashboardFilter);
+      if (sucursalFilter.length > 0) realData = realData.filter((r: any) => sucursalFilter.includes((r.sucursal_numaris || "").trim()));
+      if (vendorFilter.length > 0) realData = realData.filter((r: any) => vendorFilter.includes((r.vendor_name || "").trim()));
+      if (categoriaFilter.length > 0) realData = realData.filter((r: any) => categoriaFilter.includes((r.categoria || "").trim()));
+
+      let budgetFiltered = budgetData.filter((row: any) => String(row.dashboard) === dashboardFilter);
+      if (sucursalFilter.length > 0) budgetFiltered = budgetFiltered.filter((r: any) => sucursalFilter.includes((r.sucursal_numaris || "").trim()));
+      if (vendorFilter.length > 0) budgetFiltered = budgetFiltered.filter((r: any) => vendorFilter.includes((r.vendor_name || "").trim()));
+      if (categoriaFilter.length > 0) budgetFiltered = budgetFiltered.filter((r: any) => categoriaFilter.includes((r.categoria || "").trim()));
+
+      const result = months.map(m => {
+        const realSum = realData.reduce((sum: number, row: any) => {
+          const rowDate = parseSheetDate(row.fecha_emision);
+          if (!rowDate) return sum;
+          if (rowDate.getFullYear() === m.year && rowDate.getMonth() === m.month) {
+            return sum + parseSubtotal(row.subtotal);
+          }
+          return sum;
+        }, 0);
+
+        const budgetSum = budgetFiltered.reduce((sum: number, row: any) => {
+          const rowDate = parseSheetDate(row.fecha);
+          if (!rowDate) return sum;
+          if (rowDate.getFullYear() === m.year && rowDate.getMonth() === m.month) {
+            return sum + parseBudgetAmount(row.presupuesto);
+          }
+          return sum;
+        }, 0);
+
+        return { month: m.label, real: realSum, presupuesto: budgetSum };
+      });
+
+      res.json(result);
+    } catch (error) {
+      console.error("Error fetching compras monthly:", error);
+      res.status(500).json({ message: "Failed to fetch compras monthly" });
+    }
+  });
+
   app.get("/api/compras-gastos/equipos-gps-monthly", isAuthenticated, async (req: any, res) => {
     try {
       const [data, budgetData] = await Promise.all([fetchSheetData(), fetchBudgetData()]);
