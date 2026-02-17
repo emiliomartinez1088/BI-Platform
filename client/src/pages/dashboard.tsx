@@ -8,7 +8,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { MultiSelect } from "@/components/ui/multi-select";
 import { useQuery } from "@tanstack/react-query";
 import { AppHeader } from "@/components/app-header";
-import { ArrowLeft, LayoutDashboard, DollarSign, Package, Calendar, TrendingUp, Target, Building2, UserPlus, ShieldCheck, RotateCcw, ArrowUp, ArrowDown, ShoppingCart, Receipt, MapPin, Wrench, Box, Truck, Satellite, Monitor, Users, CircleDot, Server, Briefcase, X, ChevronDown, ChevronRight, type LucideIcon } from "lucide-react";
+import { ArrowLeft, LayoutDashboard, DollarSign, Package, Calendar, TrendingUp, Target, Building2, UserPlus, ShieldCheck, RotateCcw, ArrowUp, ArrowDown, ShoppingCart, Receipt, MapPin, Wrench, Box, Truck, Satellite, Monitor, Users, CircleDot, Server, Briefcase, X, ChevronDown, ChevronRight, ChevronsDownUp, ChevronsUpDown, type LucideIcon } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LabelList } from "recharts";
 
 interface FilterOptions {
@@ -3310,7 +3310,29 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
         <>
           <Card data-testid="table-rst-grouped">
             <CardContent className="p-4">
-              <p className="text-xl font-bold text-[#00244f] mb-2">Compras - Rastreo Satelital y Telemática</p>
+              <div className="flex items-center gap-2 mb-2 flex-wrap">
+                <p className="text-xl font-bold text-[#00244f]">Compras - Rastreo Satelital y Telemática</p>
+                {rstGrouped?.byCuenta && rstGrouped.byCuenta.length > 0 && (
+                  <div className="inline-flex items-center gap-1 ml-auto">
+                    <button
+                      onClick={() => setRstExpandedCuentas(new Set(rstGrouped.byCuenta.map(c => c.cuenta)))}
+                      className="p-1 rounded-md text-[#00244f]/60 hover:text-[#00244f] hover:bg-[#e5edf9] transition-colors"
+                      title="Expandir todas"
+                      data-testid="button-rst-expand-all"
+                    >
+                      <ChevronsUpDown className="h-4 w-4" />
+                    </button>
+                    <button
+                      onClick={() => setRstExpandedCuentas(new Set())}
+                      className="p-1 rounded-md text-[#00244f]/60 hover:text-[#00244f] hover:bg-[#e5edf9] transition-colors"
+                      title="Contraer todas"
+                      data-testid="button-rst-collapse-all"
+                    >
+                      <ChevronsDownUp className="h-4 w-4" />
+                    </button>
+                  </div>
+                )}
+              </div>
               {isLoadingRstGrouped ? (
                 <div className="space-y-2">
                   <Skeleton className="h-6 w-full" />
