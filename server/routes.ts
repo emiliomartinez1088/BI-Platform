@@ -1882,6 +1882,88 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/compras-gastos/categoria-grouped", isAuthenticated, async (req: any, res) => {
+    try {
+      const { startDate, endDate, cat } = req.query;
+      const dashboardFilter = "1";
+      const categoriaFilter = (cat as string) || "Equipos GPS";
+      const start = startDate ? new Date(startDate as string) : null;
+      const end = endDate ? new Date(endDate as string) : null;
+
+      const [data, budgetData] = await Promise.all([fetchSheetData(), fetchBudgetData()]);
+
+      let filteredData = data.filter((row: any) => {
+        if (String(row.dashboard) !== dashboardFilter) return false;
+        if ((row.categoria || "").trim() !== categoriaFilter) return false;
+        if (start || end) {
+          const rowDate = parseSheetDate(row.fecha_emision);
+          if (!rowDate) return false;
+          if (start && rowDate < start) return false;
+          if (end && rowDate > end) return false;
+        }
+        return true;
+      });
+
+      filteredData = applyComprasGastosFilters(filteredData, req.query);
+
+      const grouped: Record<string, Record<string, number>> = {};
+      for (const row of filteredData) {
+        const cuenta = (row.cuenta || "Sin Cuenta").trim();
+        const vendor = (row.vendor_name || "").trim();
+        if (!vendor) continue;
+        if (!grouped[cuenta]) grouped[cuenta] = {};
+        if (!grouped[cuenta][vendor]) grouped[cuenta][vendor] = 0;
+        grouped[cuenta][vendor] += parseSubtotal(row.subtotal);
+      }
+
+      let filteredBudget = budgetData.filter((row: any) => {
+        if (String(row.dashboard) !== dashboardFilter) return false;
+        if ((row.categoria || "").trim() !== categoriaFilter) return false;
+        if (start || end) {
+          const rowDate = parseSheetDate(row.fecha);
+          if (!rowDate) return false;
+          if (start && rowDate < start) return false;
+          if (end && rowDate > end) return false;
+        }
+        return true;
+      });
+      const sucursalF = req.query.sucursal_numaris ? (req.query.sucursal_numaris as string).split(",") : [];
+      const vendorF = req.query.vendor_name ? (req.query.vendor_name as string).split(",") : [];
+      if (sucursalF.length > 0) filteredBudget = filteredBudget.filter((r: any) => sucursalF.includes((r.sucursal_numaris || "").trim()));
+      if (vendorF.length > 0) filteredBudget = filteredBudget.filter((r: any) => vendorF.includes((r.vendor_name || "").trim()));
+
+      const budgetGrouped: Record<string, Record<string, number>> = {};
+      for (const row of filteredBudget) {
+        const cuenta = (row.cuenta || "Sin Cuenta").trim();
+        const vendor = (row.vendor_name || "").trim();
+        if (!vendor) continue;
+        if (!budgetGrouped[cuenta]) budgetGrouped[cuenta] = {};
+        if (!budgetGrouped[cuenta][vendor]) budgetGrouped[cuenta][vendor] = 0;
+        budgetGrouped[cuenta][vendor] += parseBudgetAmount(row.presupuesto);
+      }
+
+      const allCuentas = new Set([...Object.keys(grouped), ...Object.keys(budgetGrouped)]);
+      const byCuenta = Array.from(allCuentas).map(cuenta => {
+        const realVendors = grouped[cuenta] || {};
+        const budgetVendors = budgetGrouped[cuenta] || {};
+        const allVendors = new Set([...Object.keys(realVendors), ...Object.keys(budgetVendors)]);
+        const vendors = Array.from(allVendors).map(vendor => ({
+          vendor,
+          real: realVendors[vendor] || 0,
+          presupuesto: budgetVendors[vendor] || 0,
+        })).sort((a, b) => b.real - a.real);
+        const totalReal = vendors.reduce((s, v) => s + v.real, 0);
+        const totalPresupuesto = vendors.reduce((s, v) => s + v.presupuesto, 0);
+        return { cuenta, vendors, totalReal, totalPresupuesto };
+      }).sort((a, b) => b.totalReal - a.totalReal);
+
+      res.json({ byCuenta });
+    } catch (error) {
+      console.error("Error fetching categoria grouped:", error);
+      res.status(500).json({ message: "Failed to fetch categoria grouped" });
+    }
+  });
+
   app.get("/api/compras-gastos/compras-monthly", isAuthenticated, async (req: any, res) => {
     try {
       const [data, budgetData] = await Promise.all([fetchSheetData(), fetchBudgetData()]);

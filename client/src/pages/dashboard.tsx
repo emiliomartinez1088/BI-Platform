@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, Fragment } from "react";
 import { Link, useRoute } from "wouter";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -8,7 +8,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { MultiSelect } from "@/components/ui/multi-select";
 import { useQuery } from "@tanstack/react-query";
 import { AppHeader } from "@/components/app-header";
-import { ArrowLeft, LayoutDashboard, DollarSign, Package, Calendar, TrendingUp, Target, Building2, UserPlus, ShieldCheck, RotateCcw, ArrowUp, ArrowDown, ShoppingCart, Receipt, MapPin, Wrench, Box, Truck, Satellite, Monitor, Users, CircleDot, Server, Briefcase, X, type LucideIcon } from "lucide-react";
+import { ArrowLeft, LayoutDashboard, DollarSign, Package, Calendar, TrendingUp, Target, Building2, UserPlus, ShieldCheck, RotateCcw, ArrowUp, ArrowDown, ShoppingCart, Receipt, MapPin, Wrench, Box, Truck, Satellite, Monitor, Users, CircleDot, Server, Briefcase, X, ChevronDown, ChevronRight, type LucideIcon } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LabelList } from "recharts";
 
 interface FilterOptions {
@@ -1807,12 +1807,8 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
     enabled: activeTab === "compras",
   });
 
-  const [selectedRstVendors, setSelectedRstVendors] = useState<string[]>([]);
   const [rstChartPeriod, setRstChartPeriod] = useState<"13m" | "year">("13m");
-  type RstVendorSortKey = 'vendor' | 'real' | 'presupuesto' | 'cumpl';
-  type RstItemSortKey = 'item' | 'quantity' | 'real';
-  const [rstVendorSort, setRstVendorSort] = useState<{ key: RstVendorSortKey; dir: 'asc' | 'desc' }>({ key: 'real', dir: 'desc' });
-  const [rstItemSort, setRstItemSort] = useState<{ key: RstItemSortKey; dir: 'asc' | 'desc' }>({ key: 'real', dir: 'desc' });
+  const [rstExpandedCuentas, setRstExpandedCuentas] = useState<Set<string>>(new Set());
 
   const rstQueryString = new URLSearchParams();
   rstQueryString.set("cat", "Rastreo Satelital y Telematica");
@@ -1821,39 +1817,25 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   if (cgFilters.sucursal_numaris.length > 0) rstQueryString.set("sucursal_numaris", cgFilters.sucursal_numaris.join(","));
   if (cgFilters.vendor_name.length > 0) rstQueryString.set("vendor_name", cgFilters.vendor_name.join(","));
 
-  const { data: rstDetail, isLoading: isLoadingRstDetail } = useQuery<{ byVendor: { vendor: string; real: number; presupuesto: number }[]; byItem: { item: string; quantity: number; real: number }[] }>({
-    queryKey: ["/api/compras-gastos/categoria-detail", "Rastreo Satelital y Telematica", period, cgFilters, customStartMonth, customStartYear, customEndMonth, customEndYear],
+  type RstGroupedData = { byCuenta: { cuenta: string; vendors: { vendor: string; real: number; presupuesto: number }[]; totalReal: number; totalPresupuesto: number }[] };
+  const { data: rstGrouped, isLoading: isLoadingRstGrouped } = useQuery<RstGroupedData>({
+    queryKey: ["/api/compras-gastos/categoria-grouped", "Rastreo Satelital y Telematica", period, cgFilters, customStartMonth, customStartYear, customEndMonth, customEndYear],
     queryFn: async () => {
-      const res = await fetch(`/api/compras-gastos/categoria-detail?${rstQueryString.toString()}`, { credentials: "include" });
-      if (!res.ok) throw new Error("Failed to fetch rastreo satelital detail");
+      const res = await fetch(`/api/compras-gastos/categoria-grouped?${rstQueryString.toString()}`, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch rastreo satelital grouped");
       return res.json();
     },
     enabled: activeTab === "compras",
   });
 
-  const rstFilteredQs = new URLSearchParams(rstQueryString.toString());
-  if (selectedRstVendors.length > 0) rstFilteredQs.set("vendor_name", selectedRstVendors.join(","));
-  const { data: rstFiltered, isLoading: isLoadingRstFiltered } = useQuery<{ byVendor: { vendor: string; real: number; presupuesto: number }[]; byItem: { item: string; quantity: number; real: number }[] }>({
-    queryKey: ["/api/compras-gastos/categoria-detail", "Rastreo Satelital y Telematica", period, cgFilters, customStartMonth, customStartYear, customEndMonth, customEndYear, selectedRstVendors],
-    queryFn: async () => {
-      const res = await fetch(`/api/compras-gastos/categoria-detail?${rstFilteredQs.toString()}`, { credentials: "include" });
-      if (!res.ok) throw new Error("Failed to fetch rastreo satelital filtered");
-      return res.json();
-    },
-    enabled: activeTab === "compras" && selectedRstVendors.length > 0,
-  });
-  const rstItemsData = selectedRstVendors.length > 0 ? rstFiltered : rstDetail;
-  const isLoadingRstItems = selectedRstVendors.length > 0 ? isLoadingRstFiltered : isLoadingRstDetail;
-
   const rstMonthlyQs = new URLSearchParams();
   rstMonthlyQs.set("cat", "Rastreo Satelital y Telematica");
   if (cgFilters.sucursal_numaris.length > 0) rstMonthlyQs.set("sucursal_numaris", cgFilters.sucursal_numaris.join(","));
-  const rstMonthlyVendorFilter = selectedRstVendors.length > 0 ? selectedRstVendors : cgFilters.vendor_name;
-  if (rstMonthlyVendorFilter.length > 0) rstMonthlyQs.set("vendor_name", rstMonthlyVendorFilter.join(","));
+  if (cgFilters.vendor_name.length > 0) rstMonthlyQs.set("vendor_name", cgFilters.vendor_name.join(","));
   rstMonthlyQs.set("chartPeriod", rstChartPeriod);
 
   const { data: rstMonthly, isLoading: isLoadingRstMonthly } = useQuery<{ month: string; real: number; presupuesto: number }[]>({
-    queryKey: ["/api/compras-gastos/categoria-monthly", "Rastreo Satelital y Telematica", cgFilters, selectedRstVendors, rstChartPeriod],
+    queryKey: ["/api/compras-gastos/categoria-monthly", "Rastreo Satelital y Telematica", cgFilters, rstChartPeriod],
     queryFn: async () => {
       const res = await fetch(`/api/compras-gastos/categoria-monthly?${rstMonthlyQs.toString()}`, { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch rastreo satelital monthly");
@@ -3326,193 +3308,110 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
 
       {activeTab === "compras" && (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-[3fr_2fr] gap-6">
-            <Card data-testid="table-rst-vendor">
-              <CardContent className="p-4">
-                <p className="text-xl font-bold text-[#00244f] mb-2">Compras - Rastreo Satelital y Telemática</p>
-                {isLoadingRstDetail ? (
-                  <div className="space-y-2">
-                    <Skeleton className="h-6 w-full" />
-                    <Skeleton className="h-5 w-full" />
-                    <Skeleton className="h-5 w-full" />
-                  </div>
-                ) : (
-                  <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '384px' }}>
-                    <table className="w-full text-xs">
-                      <thead className="sticky top-0 bg-card z-10">
-                        <tr className="border-b">
-                          {([
-                            { key: 'vendor' as RstVendorSortKey, label: 'Proveedor', align: 'text-left pr-3' },
-                            { key: 'real' as RstVendorSortKey, label: 'Real', align: 'text-right px-1.5' },
-                            { key: 'presupuesto' as RstVendorSortKey, label: 'Presupuesto', align: 'text-right px-1.5' },
-                            { key: 'cumpl' as RstVendorSortKey, label: '% Cumpl.', align: 'text-right pl-1.5' },
-                          ]).map(col => (
-                            <th
-                              key={col.key}
-                              className={`${col.align} py-1.5 font-semibold text-muted-foreground cursor-pointer select-none hover:text-foreground transition-colors`}
-                              onClick={() => setRstVendorSort(prev => ({ key: col.key, dir: prev.key === col.key && prev.dir === 'desc' ? 'asc' : 'desc' }))}
-                              data-testid={`th-rst-vendor-${col.key}`}
-                            >
-                              <span className="inline-flex items-center gap-1">
-                                {col.label}
-                                {rstVendorSort.key === col.key && (rstVendorSort.dir === 'desc' ? <ArrowDown className="h-3 w-3" /> : <ArrowUp className="h-3 w-3" />)}
-                              </span>
-                            </th>
-                          ))}
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {(() => {
-                          const vendorRows = (rstDetail?.byVendor || []).map(r => ({
-                            ...r,
-                            cumpl: r.presupuesto > 0 ? (r.real / r.presupuesto) * 100 : null as number | null,
-                          }));
-                          const sorted = [...vendorRows].sort((a, b) => {
-                            const dir = rstVendorSort.dir === 'asc' ? 1 : -1;
-                            if (rstVendorSort.key === 'vendor') return dir * a.vendor.localeCompare(b.vendor);
-                            if (rstVendorSort.key === 'cumpl') return dir * ((a.cumpl ?? -1) - (b.cumpl ?? -1));
-                            return dir * ((a[rstVendorSort.key] ?? 0) - (b[rstVendorSort.key] ?? 0));
-                          });
-                          return sorted.map((row, idx) => (
-                            <tr
-                              key={idx}
-                              className={`border-b last:border-0 cursor-pointer transition-colors ${selectedRstVendors.includes(row.vendor) ? 'bg-[#e5edf9]' : 'hover:bg-[#f3f6fc]'}`}
-                              onClick={(e) => {
-                                if (e.ctrlKey || e.metaKey) {
-                                  setSelectedRstVendors(prev => prev.includes(row.vendor) ? prev.filter(v => v !== row.vendor) : [...prev, row.vendor]);
-                                } else {
-                                  setSelectedRstVendors(prev => prev.length === 1 && prev[0] === row.vendor ? [] : [row.vendor]);
-                                }
-                              }}
-                              data-testid={`row-rst-vendor-${idx}`}
-                            >
-                              <td className="py-1.5 pr-3 font-medium truncate max-w-[180px]">{row.vendor}</td>
-                              <td className="py-1.5 px-1.5 text-right tabular-nums">{formatCurrency(row.real)}</td>
-                              <td className="py-1.5 px-1.5 text-right tabular-nums text-muted-foreground">{row.presupuesto > 0 ? formatCurrency(row.presupuesto) : "—"}</td>
-                              <td className="py-1.5 pl-1.5 text-right">
-                                <span className={`font-bold tabular-nums ${row.cumpl == null ? 'text-muted-foreground' : row.cumpl <= 100 ? 'text-green-600' : row.cumpl <= 115 ? 'text-yellow-600' : 'text-red-500'}`}>
-                                  {row.cumpl == null ? '—' : `${row.cumpl.toFixed(1)}%`}
-                                </span>
-                              </td>
-                            </tr>
-                          ));
-                        })()}
-                        {(!rstDetail?.byVendor || rstDetail.byVendor.length === 0) && (
-                          <tr>
-                            <td colSpan={4} className="py-4 text-center text-muted-foreground">Sin datos para el periodo seleccionado</td>
-                          </tr>
-                        )}
-                      </tbody>
-                      {rstDetail?.byVendor && rstDetail.byVendor.length > 0 && (() => {
-                        const totalReal = rstDetail.byVendor.reduce((s, r) => s + r.real, 0);
-                        const totalPres = rstDetail.byVendor.reduce((s, r) => s + r.presupuesto, 0);
-                        const totalCumpl = totalPres > 0 ? (totalReal / totalPres) * 100 : null;
-                        return (
-                          <tfoot className="sticky bottom-0 bg-card border-t-2" data-testid="row-rst-vendor-totals">
-                            <tr className="font-bold">
-                              <td className="py-2 pr-3 text-[#00244f]">Total</td>
-                              <td className="py-2 px-1.5 text-right tabular-nums">{formatCurrency(totalReal)}</td>
-                              <td className="py-2 px-1.5 text-right tabular-nums text-muted-foreground">{totalPres > 0 ? formatCurrency(totalPres) : "—"}</td>
-                              <td className="py-2 pl-1.5 text-right">
-                                <span className={`tabular-nums ${totalCumpl == null ? 'text-muted-foreground' : totalCumpl <= 100 ? 'text-green-600' : totalCumpl <= 115 ? 'text-yellow-600' : 'text-red-500'}`}>
-                                  {totalCumpl == null ? '—' : `${totalCumpl.toFixed(1)}%`}
-                                </span>
-                              </td>
-                            </tr>
-                          </tfoot>
-                        );
-                      })()}
-                    </table>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-
-            <Card data-testid="table-rst-items">
-              <CardContent className="p-4">
-                <div className="flex items-center gap-2 mb-2 flex-wrap">
-                  <p className="text-xl font-bold text-[#00244f]">Items - Rastreo Satelital y Telemática</p>
-                  {selectedRstVendors.map(v => (
-                    <span key={v} className="inline-flex items-center gap-1 bg-[#e5edf9] text-[#00244f] text-xs font-medium px-2 py-0.5 rounded-md" data-testid={`badge-rst-vendor-filter-${v}`}>
-                      {v}
-                      <button onClick={() => setSelectedRstVendors(prev => prev.filter(x => x !== v))} className="ml-0.5 hover:text-red-500 transition-colors" data-testid={`button-clear-rst-vendor-${v}`}><X className="h-3 w-3" /></button>
-                    </span>
-                  ))}
-                  {selectedRstVendors.length > 1 && (
-                    <button onClick={() => setSelectedRstVendors([])} className="text-xs text-muted-foreground hover:text-red-500 transition-colors" data-testid="button-clear-all-rst-vendors">Limpiar</button>
-                  )}
+          <Card data-testid="table-rst-grouped">
+            <CardContent className="p-4">
+              <p className="text-xl font-bold text-[#00244f] mb-2">Compras - Rastreo Satelital y Telemática</p>
+              {isLoadingRstGrouped ? (
+                <div className="space-y-2">
+                  <Skeleton className="h-6 w-full" />
+                  <Skeleton className="h-5 w-full" />
+                  <Skeleton className="h-5 w-full" />
+                  <Skeleton className="h-5 w-full" />
                 </div>
-                {isLoadingRstItems ? (
-                  <div className="space-y-2">
-                    <Skeleton className="h-6 w-full" />
-                    <Skeleton className="h-5 w-full" />
-                    <Skeleton className="h-5 w-full" />
-                  </div>
-                ) : (
-                  <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '384px' }}>
-                    <table className="w-full text-xs">
-                      <thead className="sticky top-0 bg-card z-10">
-                        <tr className="border-b">
-                          {([
-                            { key: 'item' as RstItemSortKey, label: 'Item', align: 'text-left pr-3' },
-                            { key: 'quantity' as RstItemSortKey, label: 'Cantidad', align: 'text-right px-1.5' },
-                            { key: 'real' as RstItemSortKey, label: 'Real', align: 'text-right pl-1.5' },
-                          ]).map(col => (
-                            <th
-                              key={col.key}
-                              className={`${col.align} py-1.5 font-semibold text-muted-foreground cursor-pointer select-none hover:text-foreground transition-colors`}
-                              onClick={() => setRstItemSort(prev => ({ key: col.key, dir: prev.key === col.key && prev.dir === 'desc' ? 'asc' : 'desc' }))}
-                              data-testid={`th-rst-item-${col.key}`}
-                            >
-                              <span className="inline-flex items-center gap-1">
-                                {col.label}
-                                {rstItemSort.key === col.key && (rstItemSort.dir === 'desc' ? <ArrowDown className="h-3 w-3" /> : <ArrowUp className="h-3 w-3" />)}
-                              </span>
-                            </th>
-                          ))}
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {(() => {
-                          const itemRows = rstItemsData?.byItem || [];
-                          const sorted = [...itemRows].sort((a, b) => {
-                            const dir = rstItemSort.dir === 'asc' ? 1 : -1;
-                            if (rstItemSort.key === 'item') return dir * a.item.localeCompare(b.item);
-                            return dir * (a[rstItemSort.key] - b[rstItemSort.key]);
-                          });
-                          return sorted.map((row, idx) => (
-                            <tr key={idx} className="border-b last:border-0" data-testid={`row-rst-item-${idx}`}>
-                              <td className="py-1.5 pr-3 font-medium truncate max-w-[180px]">{row.item}</td>
-                              <td className="py-1.5 px-1.5 text-right tabular-nums">{row.quantity.toLocaleString("es-MX")}</td>
-                              <td className="py-1.5 pl-1.5 text-right tabular-nums">{formatCurrency(row.real)}</td>
+              ) : (
+                <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '480px' }}>
+                  <table className="w-full text-xs">
+                    <thead className="sticky top-0 bg-card z-10">
+                      <tr className="border-b">
+                        <th className="text-left pr-3 py-1.5 font-semibold text-muted-foreground">Cuenta / Proveedor</th>
+                        <th className="text-right px-1.5 py-1.5 font-semibold text-muted-foreground">Real</th>
+                        <th className="text-right px-1.5 py-1.5 font-semibold text-muted-foreground">Presupuesto</th>
+                        <th className="text-right pl-1.5 py-1.5 font-semibold text-muted-foreground">% Cumpl.</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {(() => {
+                        const cuentas = rstGrouped?.byCuenta || [];
+                        if (cuentas.length === 0) {
+                          return (
+                            <tr>
+                              <td colSpan={4} className="py-4 text-center text-muted-foreground">Sin datos para el periodo seleccionado</td>
                             </tr>
-                          ));
-                        })()}
-                        {(!rstItemsData?.byItem || rstItemsData.byItem.length === 0) && (
-                          <tr>
-                            <td colSpan={3} className="py-4 text-center text-muted-foreground">Sin datos para el periodo seleccionado</td>
-                          </tr>
-                        )}
-                      </tbody>
-                      {rstItemsData?.byItem && rstItemsData.byItem.length > 0 && (() => {
-                        const totalQty = rstItemsData.byItem.reduce((s, r) => s + r.quantity, 0);
-                        const totalReal = rstItemsData.byItem.reduce((s, r) => s + r.real, 0);
-                        return (
-                          <tfoot className="sticky bottom-0 bg-card border-t-2" data-testid="row-rst-item-totals">
-                            <tr className="font-bold">
-                              <td className="py-2 pr-3 text-[#00244f]">Total</td>
-                              <td className="py-2 px-1.5 text-right tabular-nums">{totalQty.toLocaleString("es-MX")}</td>
-                              <td className="py-2 pl-1.5 text-right tabular-nums">{formatCurrency(totalReal)}</td>
-                            </tr>
-                          </tfoot>
-                        );
+                          );
+                        }
+                        return cuentas.map((cta, cIdx) => {
+                          const isExpanded = rstExpandedCuentas.has(cta.cuenta);
+                          const ctaCumpl = cta.totalPresupuesto > 0 ? (cta.totalReal / cta.totalPresupuesto) * 100 : null;
+                          return (
+                            <Fragment key={`cuenta-${cIdx}`}>
+                              <tr
+                                className="border-b cursor-pointer hover:bg-[#f3f6fc] transition-colors bg-[#f8fafd]"
+                                onClick={() => setRstExpandedCuentas(prev => {
+                                  const next = new Set(prev);
+                                  if (next.has(cta.cuenta)) next.delete(cta.cuenta);
+                                  else next.add(cta.cuenta);
+                                  return next;
+                                })}
+                                data-testid={`row-rst-cuenta-${cIdx}`}
+                              >
+                                <td className="py-2 pr-3 font-bold text-[#00244f]">
+                                  <span className="inline-flex items-center gap-1">
+                                    {isExpanded ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
+                                    {cta.cuenta}
+                                  </span>
+                                </td>
+                                <td className="py-2 px-1.5 text-right tabular-nums font-bold">{formatCurrency(cta.totalReal)}</td>
+                                <td className="py-2 px-1.5 text-right tabular-nums font-bold text-muted-foreground">{cta.totalPresupuesto > 0 ? formatCurrency(cta.totalPresupuesto) : "—"}</td>
+                                <td className="py-2 pl-1.5 text-right">
+                                  <span className={`font-bold tabular-nums ${ctaCumpl == null ? 'text-muted-foreground' : ctaCumpl <= 100 ? 'text-green-600' : ctaCumpl <= 115 ? 'text-yellow-600' : 'text-red-500'}`}>
+                                    {ctaCumpl == null ? '—' : `${ctaCumpl.toFixed(1)}%`}
+                                  </span>
+                                </td>
+                              </tr>
+                              {isExpanded && cta.vendors.map((v, vIdx) => {
+                                const vCumpl = v.presupuesto > 0 ? (v.real / v.presupuesto) * 100 : null;
+                                return (
+                                  <tr key={`vendor-${cIdx}-${vIdx}`} className="border-b last:border-0" data-testid={`row-rst-vendor-${cIdx}-${vIdx}`}>
+                                    <td className="py-1.5 pr-3 font-medium truncate max-w-[260px] pl-6">{v.vendor}</td>
+                                    <td className="py-1.5 px-1.5 text-right tabular-nums">{formatCurrency(v.real)}</td>
+                                    <td className="py-1.5 px-1.5 text-right tabular-nums text-muted-foreground">{v.presupuesto > 0 ? formatCurrency(v.presupuesto) : "—"}</td>
+                                    <td className="py-1.5 pl-1.5 text-right">
+                                      <span className={`font-bold tabular-nums ${vCumpl == null ? 'text-muted-foreground' : vCumpl <= 100 ? 'text-green-600' : vCumpl <= 115 ? 'text-yellow-600' : 'text-red-500'}`}>
+                                        {vCumpl == null ? '—' : `${vCumpl.toFixed(1)}%`}
+                                      </span>
+                                    </td>
+                                  </tr>
+                                );
+                              })}
+                            </Fragment>
+                          );
+                        });
                       })()}
-                    </table>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </div>
+                    </tbody>
+                    {rstGrouped?.byCuenta && rstGrouped.byCuenta.length > 0 && (() => {
+                      const totalReal = rstGrouped.byCuenta.reduce((s, c) => s + c.totalReal, 0);
+                      const totalPres = rstGrouped.byCuenta.reduce((s, c) => s + c.totalPresupuesto, 0);
+                      const totalCumpl = totalPres > 0 ? (totalReal / totalPres) * 100 : null;
+                      return (
+                        <tfoot className="sticky bottom-0 bg-card border-t-2" data-testid="row-rst-grouped-totals">
+                          <tr className="font-bold">
+                            <td className="py-2 pr-3 text-[#00244f]">Total General</td>
+                            <td className="py-2 px-1.5 text-right tabular-nums">{formatCurrency(totalReal)}</td>
+                            <td className="py-2 px-1.5 text-right tabular-nums text-muted-foreground">{totalPres > 0 ? formatCurrency(totalPres) : "—"}</td>
+                            <td className="py-2 pl-1.5 text-right">
+                              <span className={`tabular-nums ${totalCumpl == null ? 'text-muted-foreground' : totalCumpl <= 100 ? 'text-green-600' : totalCumpl <= 115 ? 'text-yellow-600' : 'text-red-500'}`}>
+                                {totalCumpl == null ? '—' : `${totalCumpl.toFixed(1)}%`}
+                              </span>
+                            </td>
+                          </tr>
+                        </tfoot>
+                      );
+                    })()}
+                  </table>
+                </div>
+              )}
+            </CardContent>
+          </Card>
 
           <Card data-testid="chart-rst-monthly">
             <CardContent className="p-4">
@@ -3536,17 +3435,6 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                     Este Año ({new Date().getFullYear()})
                   </button>
                 </div>
-              </div>
-              <div className="flex items-center gap-2 mb-2 flex-wrap">
-                {selectedRstVendors.map(v => (
-                  <span key={v} className="inline-flex items-center gap-1 bg-[#e5edf9] text-[#00244f] text-xs font-medium px-2 py-0.5 rounded-md" data-testid={`badge-rst-chart-vendor-${v}`}>
-                    {v}
-                    <button onClick={() => setSelectedRstVendors(prev => prev.filter(x => x !== v))} className="ml-0.5 hover:text-red-500 transition-colors"><X className="h-3 w-3" /></button>
-                  </span>
-                ))}
-                {selectedRstVendors.length > 1 && (
-                  <button onClick={() => setSelectedRstVendors([])} className="text-xs text-muted-foreground hover:text-red-500 transition-colors">Limpiar</button>
-                )}
               </div>
               {isLoadingRstMonthly ? (
                 <Skeleton className="h-[240px] w-full" />
