@@ -1624,12 +1624,23 @@ export async function registerRoutes(
       const start = startDate ? new Date(startDate as string) : null;
       const end = endDate ? new Date(endDate as string) : null;
 
-      const data = await fetchSheetData();
+      const [data, budgetData] = await Promise.all([fetchSheetData(), fetchBudgetData()]);
 
       let filteredData = data.filter((row: any) => {
         if (String(row.dashboard) !== dashboardFilter) return false;
         if (start || end) {
           const rowDate = parseSheetDate(row.fecha_emision);
+          if (!rowDate) return false;
+          if (start && rowDate < start) return false;
+          if (end && rowDate > end) return false;
+        }
+        return true;
+      });
+
+      let filteredBudget = budgetData.filter((row: any) => {
+        if (String(row.dashboard) !== dashboardFilter) return false;
+        if (start || end) {
+          const rowDate = parseSheetDate(row.fecha);
           if (!rowDate) return false;
           if (start && rowDate < start) return false;
           if (end && rowDate > end) return false;
@@ -1650,9 +1661,27 @@ export async function registerRoutes(
         });
       };
 
-      const sucursalOptions = [...new Set(applyOtherFilters("sucursal_numaris").map((r: any) => (r.sucursal_numaris || "").trim()).filter(Boolean))].sort();
-      const vendorOptions = [...new Set(applyOtherFilters("vendor_name").map((r: any) => (r.vendor_name || "").trim()).filter(Boolean))].sort();
-      const categoriaOptions = [...new Set(applyOtherFilters("categoria").map((r: any) => (r.categoria || "").trim()).filter(Boolean))].sort();
+      const applyOtherFiltersBudget = (excludeField: string) => {
+        return filteredBudget.filter((row: any) => {
+          if (excludeField !== "sucursal_numaris" && sucursalFilter.length > 0 && !sucursalFilter.includes((row.sucursal_numaris || "").trim())) return false;
+          if (excludeField !== "vendor_name" && vendorFilter.length > 0 && !vendorFilter.includes((row.vendor_name || "").trim())) return false;
+          if (excludeField !== "categoria" && categoriaFilter.length > 0 && !categoriaFilter.includes((row.categoria || "").trim())) return false;
+          return true;
+        });
+      };
+
+      const sucursalOptions = [...new Set([
+        ...applyOtherFilters("sucursal_numaris").map((r: any) => (r.sucursal_numaris || "").trim()),
+        ...applyOtherFiltersBudget("sucursal_numaris").map((r: any) => (r.sucursal_numaris || "").trim()),
+      ].filter(Boolean))].sort();
+      const vendorOptions = [...new Set([
+        ...applyOtherFilters("vendor_name").map((r: any) => (r.vendor_name || "").trim()),
+        ...applyOtherFiltersBudget("vendor_name").map((r: any) => (r.vendor_name || "").trim()),
+      ].filter(Boolean))].sort();
+      const categoriaOptions = [...new Set([
+        ...applyOtherFilters("categoria").map((r: any) => (r.categoria || "").trim()),
+        ...applyOtherFiltersBudget("categoria").map((r: any) => (r.categoria || "").trim()),
+      ].filter(Boolean))].sort();
 
       res.json({ sucursal_numaris: sucursalOptions, vendor_name: vendorOptions, categoria: categoriaOptions });
     } catch (error) {
