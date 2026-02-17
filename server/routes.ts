@@ -1796,11 +1796,11 @@ export async function registerRoutes(
     }
   });
 
-  app.get("/api/compras-gastos/equipos-gps-detail", isAuthenticated, async (req: any, res) => {
+  app.get("/api/compras-gastos/categoria-detail", isAuthenticated, async (req: any, res) => {
     try {
-      const { startDate, endDate } = req.query;
+      const { startDate, endDate, cat } = req.query;
       const dashboardFilter = "1";
-      const categoriaFilter = "Equipos GPS";
+      const categoriaFilter = (cat as string) || "Equipos GPS";
       const start = startDate ? new Date(startDate as string) : null;
       const end = endDate ? new Date(endDate as string) : null;
 
@@ -1954,11 +1954,11 @@ export async function registerRoutes(
     }
   });
 
-  app.get("/api/compras-gastos/equipos-gps-monthly", isAuthenticated, async (req: any, res) => {
+  app.get("/api/compras-gastos/categoria-monthly", isAuthenticated, async (req: any, res) => {
     try {
       const [data, budgetData] = await Promise.all([fetchSheetData(), fetchBudgetData()]);
       const dashboardFilter = "1";
-      const categoriaFilter = "Equipos GPS";
+      const categoriaFilter = (req.query.cat as string) || "Equipos GPS";
 
       const sucursalFilter = req.query.sucursal_numaris ? (req.query.sucursal_numaris as string).split(",") : [];
       const vendorFilter = req.query.vendor_name ? (req.query.vendor_name as string).split(",") : [];

@@ -1650,15 +1650,16 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   });
 
   const equiposGpsQueryString = new URLSearchParams();
+  equiposGpsQueryString.set("cat", "Equipos GPS");
   if (dateRange.startDate) equiposGpsQueryString.set("startDate", dateRange.startDate);
   if (dateRange.endDate) equiposGpsQueryString.set("endDate", dateRange.endDate);
   if (cgFilters.sucursal_numaris.length > 0) equiposGpsQueryString.set("sucursal_numaris", cgFilters.sucursal_numaris.join(","));
   if (cgFilters.vendor_name.length > 0) equiposGpsQueryString.set("vendor_name", cgFilters.vendor_name.join(","));
 
   const { data: equiposGpsDetail, isLoading: isLoadingEquiposDetail } = useQuery<{ byVendor: { vendor: string; real: number; presupuesto: number }[]; byItem: { item: string; quantity: number; real: number }[] }>({
-    queryKey: ["/api/compras-gastos/equipos-gps-detail", period, cgFilters, customStartMonth, customStartYear, customEndMonth, customEndYear],
+    queryKey: ["/api/compras-gastos/categoria-detail", "Equipos GPS", period, cgFilters, customStartMonth, customStartYear, customEndMonth, customEndYear],
     queryFn: async () => {
-      const res = await fetch(`/api/compras-gastos/equipos-gps-detail?${equiposGpsQueryString.toString()}`, { credentials: "include" });
+      const res = await fetch(`/api/compras-gastos/categoria-detail?${equiposGpsQueryString.toString()}`, { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch equipos GPS detail");
       return res.json();
     },
@@ -1668,9 +1669,9 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   const equiposGpsFilteredQs = new URLSearchParams(equiposGpsQueryString.toString());
   if (selectedGpsVendors.length > 0) equiposGpsFilteredQs.set("vendor_name", selectedGpsVendors.join(","));
   const { data: equiposGpsFiltered, isLoading: isLoadingEquiposFiltered } = useQuery<{ byVendor: { vendor: string; real: number; presupuesto: number }[]; byItem: { item: string; quantity: number; real: number }[] }>({
-    queryKey: ["/api/compras-gastos/equipos-gps-detail", period, cgFilters, customStartMonth, customStartYear, customEndMonth, customEndYear, selectedGpsVendors],
+    queryKey: ["/api/compras-gastos/categoria-detail", "Equipos GPS", period, cgFilters, customStartMonth, customStartYear, customEndMonth, customEndYear, selectedGpsVendors],
     queryFn: async () => {
-      const res = await fetch(`/api/compras-gastos/equipos-gps-detail?${equiposGpsFilteredQs.toString()}`, { credentials: "include" });
+      const res = await fetch(`/api/compras-gastos/categoria-detail?${equiposGpsFilteredQs.toString()}`, { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch equipos GPS filtered");
       return res.json();
     },
@@ -1680,16 +1681,72 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   const isLoadingGpsItems = selectedGpsVendors.length > 0 ? isLoadingEquiposFiltered : isLoadingEquiposDetail;
 
   const equiposGpsMonthlyQs = new URLSearchParams();
+  equiposGpsMonthlyQs.set("cat", "Equipos GPS");
   if (cgFilters.sucursal_numaris.length > 0) equiposGpsMonthlyQs.set("sucursal_numaris", cgFilters.sucursal_numaris.join(","));
   const gpsMonthlyVendorFilter = selectedGpsVendors.length > 0 ? selectedGpsVendors : cgFilters.vendor_name;
   if (gpsMonthlyVendorFilter.length > 0) equiposGpsMonthlyQs.set("vendor_name", gpsMonthlyVendorFilter.join(","));
   equiposGpsMonthlyQs.set("chartPeriod", gpsChartPeriod);
 
   const { data: equiposGpsMonthly, isLoading: isLoadingEquiposMonthly } = useQuery<{ month: string; real: number; presupuesto: number }[]>({
-    queryKey: ["/api/compras-gastos/equipos-gps-monthly", cgFilters, selectedGpsVendors, gpsChartPeriod],
+    queryKey: ["/api/compras-gastos/categoria-monthly", "Equipos GPS", cgFilters, selectedGpsVendors, gpsChartPeriod],
     queryFn: async () => {
-      const res = await fetch(`/api/compras-gastos/equipos-gps-monthly?${equiposGpsMonthlyQs.toString()}`, { credentials: "include" });
+      const res = await fetch(`/api/compras-gastos/categoria-monthly?${equiposGpsMonthlyQs.toString()}`, { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch equipos GPS monthly");
+      return res.json();
+    },
+    enabled: activeTab === "compras",
+  });
+
+  const [selectedMiVendors, setSelectedMiVendors] = useState<string[]>([]);
+  const [miChartPeriod, setMiChartPeriod] = useState<"13m" | "year">("13m");
+  type MiVendorSortKey = 'vendor' | 'real' | 'presupuesto' | 'cumpl';
+  type MiItemSortKey = 'item' | 'quantity' | 'real';
+  const [miVendorSort, setMiVendorSort] = useState<{ key: MiVendorSortKey; dir: 'asc' | 'desc' }>({ key: 'real', dir: 'desc' });
+  const [miItemSort, setMiItemSort] = useState<{ key: MiItemSortKey; dir: 'asc' | 'desc' }>({ key: 'real', dir: 'desc' });
+
+  const miQueryString = new URLSearchParams();
+  miQueryString.set("cat", "Material Instalación");
+  if (dateRange.startDate) miQueryString.set("startDate", dateRange.startDate);
+  if (dateRange.endDate) miQueryString.set("endDate", dateRange.endDate);
+  if (cgFilters.sucursal_numaris.length > 0) miQueryString.set("sucursal_numaris", cgFilters.sucursal_numaris.join(","));
+  if (cgFilters.vendor_name.length > 0) miQueryString.set("vendor_name", cgFilters.vendor_name.join(","));
+
+  const { data: miDetail, isLoading: isLoadingMiDetail } = useQuery<{ byVendor: { vendor: string; real: number; presupuesto: number }[]; byItem: { item: string; quantity: number; real: number }[] }>({
+    queryKey: ["/api/compras-gastos/categoria-detail", "Material Instalación", period, cgFilters, customStartMonth, customStartYear, customEndMonth, customEndYear],
+    queryFn: async () => {
+      const res = await fetch(`/api/compras-gastos/categoria-detail?${miQueryString.toString()}`, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch material instalación detail");
+      return res.json();
+    },
+    enabled: activeTab === "compras",
+  });
+
+  const miFilteredQs = new URLSearchParams(miQueryString.toString());
+  if (selectedMiVendors.length > 0) miFilteredQs.set("vendor_name", selectedMiVendors.join(","));
+  const { data: miFiltered, isLoading: isLoadingMiFiltered } = useQuery<{ byVendor: { vendor: string; real: number; presupuesto: number }[]; byItem: { item: string; quantity: number; real: number }[] }>({
+    queryKey: ["/api/compras-gastos/categoria-detail", "Material Instalación", period, cgFilters, customStartMonth, customStartYear, customEndMonth, customEndYear, selectedMiVendors],
+    queryFn: async () => {
+      const res = await fetch(`/api/compras-gastos/categoria-detail?${miFilteredQs.toString()}`, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch material instalación filtered");
+      return res.json();
+    },
+    enabled: activeTab === "compras" && selectedMiVendors.length > 0,
+  });
+  const miItemsData = selectedMiVendors.length > 0 ? miFiltered : miDetail;
+  const isLoadingMiItems = selectedMiVendors.length > 0 ? isLoadingMiFiltered : isLoadingMiDetail;
+
+  const miMonthlyQs = new URLSearchParams();
+  miMonthlyQs.set("cat", "Material Instalación");
+  if (cgFilters.sucursal_numaris.length > 0) miMonthlyQs.set("sucursal_numaris", cgFilters.sucursal_numaris.join(","));
+  const miMonthlyVendorFilter = selectedMiVendors.length > 0 ? selectedMiVendors : cgFilters.vendor_name;
+  if (miMonthlyVendorFilter.length > 0) miMonthlyQs.set("vendor_name", miMonthlyVendorFilter.join(","));
+  miMonthlyQs.set("chartPeriod", miChartPeriod);
+
+  const { data: miMonthly, isLoading: isLoadingMiMonthly } = useQuery<{ month: string; real: number; presupuesto: number }[]>({
+    queryKey: ["/api/compras-gastos/categoria-monthly", "Material Instalación", cgFilters, selectedMiVendors, miChartPeriod],
+    queryFn: async () => {
+      const res = await fetch(`/api/compras-gastos/categoria-monthly?${miMonthlyQs.toString()}`, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch material instalación monthly");
       return res.json();
     },
     enabled: activeTab === "compras",
@@ -2323,6 +2380,265 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
               ) : (
                 <ResponsiveContainer width="100%" height={240}>
                   <BarChart data={equiposGpsMonthly || []} margin={{ top: 20, right: 10, left: 0, bottom: 5 }} barCategoryGap="20%">
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e5edf9" vertical={false} />
+                    <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#6b7280', fontFamily: 'Inter' }} axisLine={{ stroke: '#e5edf9' }} tickLine={false} />
+                    <YAxis tick={{ fontSize: 11, fill: '#6b7280', fontFamily: 'Inter' }} axisLine={false} tickLine={false} tickFormatter={(v) => v >= 1000000 ? `$${(v / 1000000).toFixed(1)}M` : v >= 1000 ? `$${(v / 1000).toFixed(0)}k` : `$${v}`} />
+                    <Tooltip
+                      formatter={(value: number) => formatCurrency(value)}
+                      contentStyle={{ borderRadius: '8px', border: '1px solid #e5edf9', boxShadow: '0 4px 12px rgba(0,0,0,0.08)', fontFamily: 'Inter', fontSize: 12 }}
+                      cursor={{ fill: 'rgba(50,116,186,0.06)' }}
+                    />
+                    <Legend verticalAlign="bottom" align="center" iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12, fontFamily: 'Inter', paddingTop: 8, color: '#374151' }} />
+                    <Bar dataKey="real" name="Real" fill="#00244f" radius={[4, 4, 0, 0]} animationDuration={800}>
+                      <LabelList dataKey="real" position="top" formatter={(v: number) => `$${v >= 1000000 ? `${(v / 1000000).toFixed(1)}M` : v >= 1000 ? `${(v / 1000).toFixed(0)}k` : v}`} style={{ fontSize: 11, fill: '#00244f', fontFamily: 'Inter', fontWeight: 600 }} />
+                    </Bar>
+                    <Bar dataKey="presupuesto" name="Presupuesto" fill="#6b7280" radius={[4, 4, 0, 0]} animationDuration={800}>
+                      <LabelList dataKey="presupuesto" position="top" formatter={(v: number) => `$${v >= 1000000 ? `${(v / 1000000).toFixed(1)}M` : v >= 1000 ? `${(v / 1000).toFixed(0)}k` : v}`} style={{ fontSize: 11, fill: '#6b7280', fontFamily: 'Inter', fontWeight: 600 }} />
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              )}
+            </CardContent>
+          </Card>
+        </>
+      )}
+
+      {activeTab === "compras" && (
+        <>
+          <div className="grid grid-cols-1 md:grid-cols-[3fr_2fr] gap-6">
+            <Card data-testid="table-mi-vendor">
+              <CardContent className="p-4">
+                <p className="text-xl font-bold text-[#00244f] mb-2">Compras - Material Instalación</p>
+                {isLoadingMiDetail ? (
+                  <div className="space-y-2">
+                    <Skeleton className="h-6 w-full" />
+                    <Skeleton className="h-5 w-full" />
+                    <Skeleton className="h-5 w-full" />
+                  </div>
+                ) : (
+                  <div className="max-h-96 overflow-y-auto thin-scrollbar">
+                    <table className="w-full text-xs" data-testid="table-mi-vendor-data">
+                      <thead className="sticky top-0 bg-card z-10 border-b">
+                        <tr>
+                          {[
+                            { key: 'vendor' as MiVendorSortKey, label: 'Proveedor', align: 'text-left pr-3' },
+                            { key: 'real' as MiVendorSortKey, label: 'Real', align: 'text-right px-1.5' },
+                            { key: 'presupuesto' as MiVendorSortKey, label: 'Presupuesto', align: 'text-right px-1.5' },
+                            { key: 'cumpl' as MiVendorSortKey, label: 'Cumpl.', align: 'text-right pl-1.5' },
+                          ].map(col => (
+                            <th
+                              key={col.key}
+                              className={`py-2 ${col.align} font-semibold text-[#00244f] cursor-pointer select-none whitespace-nowrap`}
+                              onClick={() => setMiVendorSort(prev => prev.key === col.key ? { key: col.key, dir: prev.dir === 'asc' ? 'desc' : 'asc' } : { key: col.key, dir: 'desc' })}
+                            >
+                              {col.label}
+                              {miVendorSort.key === col.key && (
+                                <span className="ml-0.5 text-[10px]">{miVendorSort.dir === 'asc' ? '▲' : '▼'}</span>
+                              )}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody className="tabular-nums">
+                        {(() => {
+                          const rows = (miDetail?.byVendor || []).map(r => ({
+                            ...r,
+                            cumpl: r.presupuesto > 0 ? (r.real / r.presupuesto) * 100 : null as number | null,
+                          }));
+                          const dir = miVendorSort.dir === 'asc' ? 1 : -1;
+                          const sorted = [...rows].sort((a, b) => {
+                            if (miVendorSort.key === 'vendor') return dir * a.vendor.localeCompare(b.vendor);
+                            if (miVendorSort.key === 'cumpl') return dir * ((a.cumpl ?? -1) - (b.cumpl ?? -1));
+                            return dir * ((a[miVendorSort.key] ?? 0) - (b[miVendorSort.key] ?? 0));
+                          });
+                          return sorted.map((row, idx) => (
+                            <tr
+                              key={idx}
+                              className={`border-b last:border-0 cursor-pointer transition-colors ${selectedMiVendors.includes(row.vendor) ? 'bg-[#e5edf9]' : 'hover:bg-[#f3f6fc]'}`}
+                              onClick={(e) => {
+                                if (e.ctrlKey || e.metaKey) {
+                                  setSelectedMiVendors(prev => prev.includes(row.vendor) ? prev.filter(v => v !== row.vendor) : [...prev, row.vendor]);
+                                } else {
+                                  setSelectedMiVendors(prev => prev.length === 1 && prev[0] === row.vendor ? [] : [row.vendor]);
+                                }
+                              }}
+                              data-testid={`row-mi-vendor-${idx}`}
+                            >
+                              <td className="py-1.5 pr-3 font-medium truncate max-w-[180px]">{row.vendor}</td>
+                              <td className="py-1.5 px-1.5 text-right tabular-nums">{formatCurrency(row.real)}</td>
+                              <td className="py-1.5 px-1.5 text-right tabular-nums text-muted-foreground">{row.presupuesto > 0 ? formatCurrency(row.presupuesto) : "—"}</td>
+                              <td className="py-1.5 pl-1.5 text-right">
+                                {row.cumpl !== null ? (() => {
+                                  const colors = row.cumpl <= 80 ? { text: 'text-emerald-600', bg: 'bg-emerald-100', bar: 'bg-emerald-500' } : row.cumpl <= 100 ? { text: 'text-amber-600', bg: 'bg-amber-100', bar: 'bg-amber-500' } : { text: 'text-red-600', bg: 'bg-red-100', bar: 'bg-red-500' };
+                                  return (
+                                    <div className="flex items-center justify-end gap-1.5">
+                                      <div className={`w-16 h-1.5 rounded-full overflow-hidden ${colors.bg}`}>
+                                        <div className={`h-full rounded-full ${colors.bar}`} style={{ width: `${Math.min(row.cumpl, 100)}%` }} />
+                                      </div>
+                                      <span className={`text-[11px] font-semibold w-12 text-right ${colors.text}`}>{row.cumpl.toFixed(1)}%</span>
+                                    </div>
+                                  );
+                                })() : <span className="text-muted-foreground/40">—</span>}
+                              </td>
+                            </tr>
+                          ));
+                        })()}
+                      </tbody>
+                      {miDetail?.byVendor && miDetail.byVendor.length > 0 && (() => {
+                        const totalReal = miDetail.byVendor.reduce((s, r) => s + r.real, 0);
+                        const totalPres = miDetail.byVendor.reduce((s, r) => s + r.presupuesto, 0);
+                        const totalCumpl = totalPres > 0 ? (totalReal / totalPres) * 100 : null;
+                        const totalColors = totalCumpl !== null ? (totalCumpl <= 80 ? { text: 'text-emerald-600', bg: 'bg-emerald-100', bar: 'bg-emerald-500' } : totalCumpl <= 100 ? { text: 'text-amber-600', bg: 'bg-amber-100', bar: 'bg-amber-500' } : { text: 'text-red-600', bg: 'bg-red-100', bar: 'bg-red-500' }) : null;
+                        return (
+                          <tfoot className="sticky bottom-0 bg-card border-t-2" data-testid="row-mi-vendor-totals">
+                            <tr className="font-bold">
+                              <td className="py-2 pr-3 text-[#00244f]">Total</td>
+                              <td className="py-2 px-1.5 text-right tabular-nums">{formatCurrency(totalReal)}</td>
+                              <td className="py-2 px-1.5 text-right tabular-nums text-muted-foreground">{totalPres > 0 ? formatCurrency(totalPres) : "—"}</td>
+                              <td className="py-2 pl-1.5 text-right">
+                                {totalCumpl !== null && totalColors ? (
+                                  <div className="flex items-center justify-end gap-1.5">
+                                    <div className={`w-16 h-1.5 rounded-full overflow-hidden ${totalColors.bg}`}>
+                                      <div className={`h-full rounded-full ${totalColors.bar}`} style={{ width: `${Math.min(totalCumpl, 100)}%` }} />
+                                    </div>
+                                    <span className={`text-[11px] font-semibold w-12 text-right ${totalColors.text}`}>{totalCumpl.toFixed(1)}%</span>
+                                  </div>
+                                ) : <span className="text-muted-foreground/40">—</span>}
+                              </td>
+                            </tr>
+                          </tfoot>
+                        );
+                      })()}
+                    </table>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            <Card data-testid="table-mi-items">
+              <CardContent className="p-4">
+                <div className="flex items-center gap-2 mb-2 flex-wrap">
+                  <p className="text-xl font-bold text-[#00244f]">Items - Material Instalación</p>
+                  {selectedMiVendors.map(v => (
+                    <span key={v} className="inline-flex items-center gap-1 bg-[#e5edf9] text-[#00244f] text-xs font-medium px-2 py-0.5 rounded-md" data-testid={`badge-mi-vendor-filter-${v}`}>
+                      {v}
+                      <button onClick={() => setSelectedMiVendors(prev => prev.filter(x => x !== v))} className="ml-0.5 hover:text-red-500 transition-colors" data-testid={`button-clear-mi-vendor-${v}`}><X className="h-3 w-3" /></button>
+                    </span>
+                  ))}
+                  {selectedMiVendors.length > 1 && (
+                    <button onClick={() => setSelectedMiVendors([])} className="text-xs text-muted-foreground hover:text-red-500 transition-colors" data-testid="button-clear-all-mi-vendors">Limpiar</button>
+                  )}
+                </div>
+                {isLoadingMiItems ? (
+                  <div className="space-y-2">
+                    <Skeleton className="h-6 w-full" />
+                    <Skeleton className="h-5 w-full" />
+                    <Skeleton className="h-5 w-full" />
+                  </div>
+                ) : (
+                  <div className="max-h-96 overflow-y-auto thin-scrollbar">
+                    <table className="w-full text-xs" data-testid="table-mi-items-data">
+                      <thead className="sticky top-0 bg-card z-10 border-b">
+                        <tr>
+                          {[
+                            { key: 'item' as MiItemSortKey, label: 'Item', align: 'text-left pr-3' },
+                            { key: 'quantity' as MiItemSortKey, label: 'Cantidad', align: 'text-right px-1.5' },
+                            { key: 'real' as MiItemSortKey, label: 'Real', align: 'text-right pl-1.5' },
+                          ].map(col => (
+                            <th
+                              key={col.key}
+                              className={`py-2 ${col.align} font-semibold text-[#00244f] cursor-pointer select-none whitespace-nowrap`}
+                              onClick={() => setMiItemSort(prev => prev.key === col.key ? { key: col.key, dir: prev.dir === 'asc' ? 'desc' : 'asc' } : { key: col.key, dir: 'desc' })}
+                            >
+                              {col.label}
+                              {miItemSort.key === col.key && (
+                                <span className="ml-0.5 text-[10px]">{miItemSort.dir === 'asc' ? '▲' : '▼'}</span>
+                              )}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody className="tabular-nums">
+                        {(() => {
+                          const items = miItemsData?.byItem || [];
+                          const dir = miItemSort.dir === 'asc' ? 1 : -1;
+                          const sorted = [...items].sort((a, b) => {
+                            if (miItemSort.key === 'item') return dir * a.item.localeCompare(b.item);
+                            return dir * (a[miItemSort.key] - b[miItemSort.key]);
+                          });
+                          return sorted.map((row, idx) => (
+                            <tr key={idx} className="border-b last:border-0" data-testid={`row-mi-item-${idx}`}>
+                              <td className="py-1.5 pr-3 font-medium truncate max-w-[180px]">{row.item}</td>
+                              <td className="py-1.5 px-1.5 text-right tabular-nums">{row.quantity.toLocaleString("es-MX")}</td>
+                              <td className="py-1.5 pl-1.5 text-right tabular-nums">{formatCurrency(row.real)}</td>
+                            </tr>
+                          ));
+                        })()}
+                        {(!miItemsData?.byItem || miItemsData.byItem.length === 0) && (
+                          <tr>
+                            <td colSpan={3} className="py-4 text-center text-muted-foreground">Sin datos para el periodo seleccionado</td>
+                          </tr>
+                        )}
+                      </tbody>
+                      {miItemsData?.byItem && miItemsData.byItem.length > 0 && (() => {
+                        const totalQty = miItemsData.byItem.reduce((s, r) => s + r.quantity, 0);
+                        const totalReal = miItemsData.byItem.reduce((s, r) => s + r.real, 0);
+                        return (
+                          <tfoot className="sticky bottom-0 bg-card border-t-2" data-testid="row-mi-item-totals">
+                            <tr className="font-bold">
+                              <td className="py-2 pr-3 text-[#00244f]">Total</td>
+                              <td className="py-2 px-1.5 text-right tabular-nums">{totalQty.toLocaleString("es-MX")}</td>
+                              <td className="py-2 pl-1.5 text-right tabular-nums">{formatCurrency(totalReal)}</td>
+                            </tr>
+                          </tfoot>
+                        );
+                      })()}
+                    </table>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+
+          <Card data-testid="chart-mi-monthly">
+            <CardContent className="p-4">
+              <div className="flex items-center gap-2 mb-3 flex-wrap">
+                <p className="text-xl font-bold text-[#00244f]">Real vs Presupuesto - Material Instalación</p>
+                <div className="inline-flex rounded-md border border-[#e5edf9] overflow-visible ml-auto" data-testid="toggle-mi-chart-period">
+                  <button
+                    onClick={() => setMiChartPeriod("13m")}
+                    className={`px-3 py-1 text-xs font-medium transition-colors ${miChartPeriod === "13m" ? "bg-[#00244f] text-white" : "text-[#00244f] hover:bg-[#e5edf9]"}`}
+                    style={{ borderRadius: '5px 0 0 5px' }}
+                    data-testid="button-mi-chart-13m"
+                  >
+                    Últimos 13 meses
+                  </button>
+                  <button
+                    onClick={() => setMiChartPeriod("year")}
+                    className={`px-3 py-1 text-xs font-medium transition-colors ${miChartPeriod === "year" ? "bg-[#00244f] text-white" : "text-[#00244f] hover:bg-[#e5edf9]"}`}
+                    style={{ borderRadius: '0 5px 5px 0' }}
+                    data-testid="button-mi-chart-year"
+                  >
+                    Este Año ({new Date().getFullYear()})
+                  </button>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 mb-2 flex-wrap">
+                {selectedMiVendors.map(v => (
+                  <span key={v} className="inline-flex items-center gap-1 bg-[#e5edf9] text-[#00244f] text-xs font-medium px-2 py-0.5 rounded-md" data-testid={`badge-mi-chart-vendor-${v}`}>
+                    {v}
+                    <button onClick={() => setSelectedMiVendors(prev => prev.filter(x => x !== v))} className="ml-0.5 hover:text-red-500 transition-colors"><X className="h-3 w-3" /></button>
+                  </span>
+                ))}
+                {selectedMiVendors.length > 1 && (
+                  <button onClick={() => setSelectedMiVendors([])} className="text-xs text-muted-foreground hover:text-red-500 transition-colors">Limpiar</button>
+                )}
+              </div>
+              {isLoadingMiMonthly ? (
+                <Skeleton className="h-[240px] w-full" />
+              ) : (
+                <ResponsiveContainer width="100%" height={240}>
+                  <BarChart data={miMonthly || []} margin={{ top: 20, right: 10, left: 0, bottom: 5 }} barCategoryGap="20%">
                     <CartesianGrid strokeDasharray="3 3" stroke="#e5edf9" vertical={false} />
                     <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#6b7280', fontFamily: 'Inter' }} axisLine={{ stroke: '#e5edf9' }} tickLine={false} />
                     <YAxis tick={{ fontSize: 11, fill: '#6b7280', fontFamily: 'Inter' }} axisLine={false} tickLine={false} tickFormatter={(v) => v >= 1000000 ? `$${(v / 1000000).toFixed(1)}M` : v >= 1000 ? `$${(v / 1000).toFixed(0)}k` : `$${v}`} />
