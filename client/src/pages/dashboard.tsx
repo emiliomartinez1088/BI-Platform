@@ -2012,7 +2012,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
           <div className="grid grid-cols-1 md:grid-cols-[3fr_2fr] gap-6">
             <Card data-testid="table-equipos-vendor">
               <CardContent className="p-4">
-                <p className="text-xl font-bold text-[#013668] mb-2">Equipos GPS - Proveedor</p>
+                <p className="text-xl font-bold text-[#00244f] mb-2">Equipos GPS - Proveedor</p>
                 {isLoadingEquiposDetail ? (
                   <div className="space-y-2">
                     <Skeleton className="h-6 w-full" />
@@ -2082,7 +2082,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                         return (
                           <tfoot className="sticky bottom-0 bg-card border-t-2" data-testid="row-gps-vendor-totals">
                             <tr className="font-bold">
-                              <td className="py-2 pr-3 text-[#013668]">Total</td>
+                              <td className="py-2 pr-3 text-[#00244f]">Total</td>
                               <td className="py-2 px-1.5 text-right tabular-nums">{formatCurrency(totalReal)}</td>
                               <td className="py-2 px-1.5 text-right tabular-nums text-muted-foreground">{totalPres > 0 ? formatCurrency(totalPres) : "—"}</td>
                               <td className="py-2 pl-1.5 text-right">
@@ -2102,7 +2102,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
 
             <Card data-testid="table-equipos-items">
               <CardContent className="p-4">
-                <p className="text-xl font-bold text-[#013668] mb-2">Equipos GPS - Items</p>
+                <p className="text-xl font-bold text-[#00244f] mb-2">Equipos GPS - Items</p>
                 {isLoadingEquiposDetail ? (
                   <div className="space-y-2">
                     <Skeleton className="h-6 w-full" />
@@ -2161,7 +2161,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                         return (
                           <tfoot className="sticky bottom-0 bg-card border-t-2" data-testid="row-gps-item-totals">
                             <tr className="font-bold">
-                              <td className="py-2 pr-3 text-[#013668]">Total</td>
+                              <td className="py-2 pr-3 text-[#00244f]">Total</td>
                               <td className="py-2 px-1.5 text-right tabular-nums">{totalQty.toLocaleString("es-MX")}</td>
                               <td className="py-2 pl-1.5 text-right tabular-nums">{formatCurrency(totalReal)}</td>
                             </tr>
