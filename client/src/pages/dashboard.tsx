@@ -8,7 +8,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { MultiSelect } from "@/components/ui/multi-select";
 import { useQuery } from "@tanstack/react-query";
 import { AppHeader } from "@/components/app-header";
-import { ArrowLeft, LayoutDashboard, DollarSign, Package, Calendar, TrendingUp, Target, Building2, UserPlus, ShieldCheck, RotateCcw, ArrowUp, ArrowDown, ShoppingCart, Receipt, MapPin, Wrench, Box, Truck, Satellite, Monitor, Users, CircleDot, Server, Briefcase, type LucideIcon } from "lucide-react";
+import { ArrowLeft, LayoutDashboard, DollarSign, Package, Calendar, TrendingUp, Target, Building2, UserPlus, ShieldCheck, RotateCcw, ArrowUp, ArrowDown, ShoppingCart, Receipt, MapPin, Wrench, Box, Truck, Satellite, Monitor, Users, CircleDot, Server, Briefcase, X, type LucideIcon } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LabelList } from "recharts";
 
 interface FilterOptions {
@@ -1582,6 +1582,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   type GpsItemSortKey = 'item' | 'quantity' | 'real';
   const [gpsVendorSort, setGpsVendorSort] = useState<{ key: GpsVendorSortKey; dir: 'asc' | 'desc' }>({ key: 'real', dir: 'desc' });
   const [gpsItemSort, setGpsItemSort] = useState<{ key: GpsItemSortKey; dir: 'asc' | 'desc' }>({ key: 'real', dir: 'desc' });
+  const [selectedGpsVendor, setSelectedGpsVendor] = useState<string | null>(null);
 
   const customRange = getMonthDateRange(customStartMonth, customStartYear, customEndMonth, customEndYear);
   const dateRange = period === "custom"
@@ -1662,12 +1663,27 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
     enabled: activeTab === "compras",
   });
 
+  const equiposGpsFilteredQs = new URLSearchParams(equiposGpsQueryString.toString());
+  if (selectedGpsVendor) equiposGpsFilteredQs.set("vendor_name", selectedGpsVendor);
+  const { data: equiposGpsFiltered, isLoading: isLoadingEquiposFiltered } = useQuery<{ byVendor: { vendor: string; real: number; presupuesto: number }[]; byItem: { item: string; quantity: number; real: number }[] }>({
+    queryKey: ["/api/compras-gastos/equipos-gps-detail", period, cgFilters, customStartMonth, customStartYear, customEndMonth, customEndYear, selectedGpsVendor],
+    queryFn: async () => {
+      const res = await fetch(`/api/compras-gastos/equipos-gps-detail?${equiposGpsFilteredQs.toString()}`, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch equipos GPS filtered");
+      return res.json();
+    },
+    enabled: activeTab === "compras" && !!selectedGpsVendor,
+  });
+  const gpsItemsData = selectedGpsVendor ? equiposGpsFiltered : equiposGpsDetail;
+  const isLoadingGpsItems = selectedGpsVendor ? isLoadingEquiposFiltered : isLoadingEquiposDetail;
+
   const equiposGpsMonthlyQs = new URLSearchParams();
   if (cgFilters.sucursal_numaris.length > 0) equiposGpsMonthlyQs.set("sucursal_numaris", cgFilters.sucursal_numaris.join(","));
-  if (cgFilters.vendor_name.length > 0) equiposGpsMonthlyQs.set("vendor_name", cgFilters.vendor_name.join(","));
+  const gpsMonthlyVendorFilter = selectedGpsVendor ? [selectedGpsVendor] : cgFilters.vendor_name;
+  if (gpsMonthlyVendorFilter.length > 0) equiposGpsMonthlyQs.set("vendor_name", gpsMonthlyVendorFilter.join(","));
 
   const { data: equiposGpsMonthly, isLoading: isLoadingEquiposMonthly } = useQuery<{ month: string; real: number; presupuesto: number }[]>({
-    queryKey: ["/api/compras-gastos/equipos-gps-monthly", cgFilters],
+    queryKey: ["/api/compras-gastos/equipos-gps-monthly", cgFilters, selectedGpsVendor],
     queryFn: async () => {
       const res = await fetch(`/api/compras-gastos/equipos-gps-monthly?${equiposGpsMonthlyQs.toString()}`, { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch equipos GPS monthly");
@@ -2057,7 +2073,12 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                             return dir * ((a[gpsVendorSort.key] ?? 0) - (b[gpsVendorSort.key] ?? 0));
                           });
                           return sorted.map((row, idx) => (
-                            <tr key={idx} className="border-b last:border-0" data-testid={`row-gps-vendor-${idx}`}>
+                            <tr
+                              key={idx}
+                              className={`border-b last:border-0 cursor-pointer transition-colors ${selectedGpsVendor === row.vendor ? 'bg-[#e5edf9]' : 'hover:bg-[#f3f6fc]'}`}
+                              onClick={() => setSelectedGpsVendor(prev => prev === row.vendor ? null : row.vendor)}
+                              data-testid={`row-gps-vendor-${idx}`}
+                            >
                               <td className="py-1.5 pr-3 font-medium truncate max-w-[180px]">{row.vendor}</td>
                               <td className="py-1.5 px-1.5 text-right tabular-nums">{formatCurrency(row.real)}</td>
                               <td className="py-1.5 px-1.5 text-right tabular-nums text-muted-foreground">{row.presupuesto > 0 ? formatCurrency(row.presupuesto) : "—"}</td>
@@ -2102,8 +2123,16 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
 
             <Card data-testid="table-equipos-items">
               <CardContent className="p-4">
-                <p className="text-xl font-bold text-[#00244f] mb-2">Items - Equipos GPS</p>
-                {isLoadingEquiposDetail ? (
+                <div className="flex items-center gap-2 mb-2 flex-wrap">
+                  <p className="text-xl font-bold text-[#00244f]">Items - Equipos GPS</p>
+                  {selectedGpsVendor && (
+                    <span className="inline-flex items-center gap-1 bg-[#e5edf9] text-[#00244f] text-xs font-medium px-2 py-0.5 rounded-md" data-testid="badge-gps-vendor-filter">
+                      {selectedGpsVendor}
+                      <button onClick={() => setSelectedGpsVendor(null)} className="ml-0.5 hover:text-red-500 transition-colors" data-testid="button-clear-gps-vendor"><X className="h-3 w-3" /></button>
+                    </span>
+                  )}
+                </div>
+                {isLoadingGpsItems ? (
                   <div className="space-y-2">
                     <Skeleton className="h-6 w-full" />
                     <Skeleton className="h-5 w-full" />
@@ -2135,7 +2164,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                       </thead>
                       <tbody>
                         {(() => {
-                          const itemRows = equiposGpsDetail?.byItem || [];
+                          const itemRows = gpsItemsData?.byItem || [];
                           const sorted = [...itemRows].sort((a, b) => {
                             const dir = gpsItemSort.dir === 'asc' ? 1 : -1;
                             if (gpsItemSort.key === 'item') return dir * a.item.localeCompare(b.item);
@@ -2149,15 +2178,15 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                             </tr>
                           ));
                         })()}
-                        {(!equiposGpsDetail?.byItem || equiposGpsDetail.byItem.length === 0) && (
+                        {(!gpsItemsData?.byItem || gpsItemsData.byItem.length === 0) && (
                           <tr>
                             <td colSpan={3} className="py-4 text-center text-muted-foreground">Sin datos para el periodo seleccionado</td>
                           </tr>
                         )}
                       </tbody>
-                      {equiposGpsDetail?.byItem && equiposGpsDetail.byItem.length > 0 && (() => {
-                        const totalQty = equiposGpsDetail.byItem.reduce((s, r) => s + r.quantity, 0);
-                        const totalReal = equiposGpsDetail.byItem.reduce((s, r) => s + r.real, 0);
+                      {gpsItemsData?.byItem && gpsItemsData.byItem.length > 0 && (() => {
+                        const totalQty = gpsItemsData.byItem.reduce((s, r) => s + r.quantity, 0);
+                        const totalReal = gpsItemsData.byItem.reduce((s, r) => s + r.real, 0);
                         return (
                           <tfoot className="sticky bottom-0 bg-card border-t-2" data-testid="row-gps-item-totals">
                             <tr className="font-bold">
@@ -2177,7 +2206,15 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
 
           <Card data-testid="chart-equipos-gps">
             <CardContent className="p-4">
-              <p className="text-xl font-bold text-[#00244f] mb-3">Real vs Presupuesto - Equipos GPS</p>
+              <div className="flex items-center gap-2 mb-3 flex-wrap">
+                <p className="text-xl font-bold text-[#00244f]">Real vs Presupuesto - Equipos GPS</p>
+                {selectedGpsVendor && (
+                  <span className="inline-flex items-center gap-1 bg-[#e5edf9] text-[#00244f] text-xs font-medium px-2 py-0.5 rounded-md" data-testid="badge-gps-chart-vendor-filter">
+                    {selectedGpsVendor}
+                    <button onClick={() => setSelectedGpsVendor(null)} className="ml-0.5 hover:text-red-500 transition-colors" data-testid="button-clear-gps-chart-vendor"><X className="h-3 w-3" /></button>
+                  </span>
+                )}
+              </div>
               {isLoadingEquiposMonthly ? (
                 <Skeleton className="h-[240px] w-full" />
               ) : (
