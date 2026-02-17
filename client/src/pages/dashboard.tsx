@@ -1641,6 +1641,36 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
     },
   });
 
+  const equiposGpsQueryString = new URLSearchParams();
+  if (dateRange.startDate) equiposGpsQueryString.set("startDate", dateRange.startDate);
+  if (dateRange.endDate) equiposGpsQueryString.set("endDate", dateRange.endDate);
+  if (cgFilters.sucursal_numaris.length > 0) equiposGpsQueryString.set("sucursal_numaris", cgFilters.sucursal_numaris.join(","));
+  if (cgFilters.vendor_name.length > 0) equiposGpsQueryString.set("vendor_name", cgFilters.vendor_name.join(","));
+
+  const { data: equiposGpsDetail, isLoading: isLoadingEquiposDetail } = useQuery<{ byVendor: { vendor: string; real: number; presupuesto: number }[]; byItem: { item: string; quantity: number; real: number }[] }>({
+    queryKey: ["/api/compras-gastos/equipos-gps-detail", period, cgFilters, customStartMonth, customStartYear, customEndMonth, customEndYear],
+    queryFn: async () => {
+      const res = await fetch(`/api/compras-gastos/equipos-gps-detail?${equiposGpsQueryString.toString()}`, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch equipos GPS detail");
+      return res.json();
+    },
+    enabled: activeTab === "compras",
+  });
+
+  const equiposGpsMonthlyQs = new URLSearchParams();
+  if (cgFilters.sucursal_numaris.length > 0) equiposGpsMonthlyQs.set("sucursal_numaris", cgFilters.sucursal_numaris.join(","));
+  if (cgFilters.vendor_name.length > 0) equiposGpsMonthlyQs.set("vendor_name", cgFilters.vendor_name.join(","));
+
+  const { data: equiposGpsMonthly, isLoading: isLoadingEquiposMonthly } = useQuery<{ month: string; real: number; presupuesto: number }[]>({
+    queryKey: ["/api/compras-gastos/equipos-gps-monthly", cgFilters],
+    queryFn: async () => {
+      const res = await fetch(`/api/compras-gastos/equipos-gps-monthly?${equiposGpsMonthlyQs.toString()}`, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch equipos GPS monthly");
+      return res.json();
+    },
+    enabled: activeTab === "compras",
+  });
+
   const tabLabel = activeTab === "compras" ? "Compras" : "Gastos";
   const TabIcon = activeTab === "compras" ? ShoppingCart : Receipt;
   const pageTitle = activeTab === "compras"
@@ -1971,6 +2001,131 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
           </Card>
         );
       })()}
+
+      {activeTab === "compras" && (
+        <>
+          <div>
+            <h2 className="text-2xl font-bold text-[#00244f] mb-4" data-testid="text-equipos-gps-title">Equipos GPS</h2>
+            {isLoadingEquiposDetail ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <Skeleton className="h-64 w-full" />
+                <Skeleton className="h-64 w-full" />
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <Card data-testid="table-equipos-vendor">
+                  <CardContent className="p-2 overflow-x-auto">
+                    <table className="w-full">
+                      <thead>
+                        <tr className="border-b-2 border-[#e5edf9]">
+                          <th className="text-left px-4 py-2 text-[#00244f]/60 text-sm font-semibold">Proveedor</th>
+                          <th className="text-center px-4 py-2 text-[#00244f]/60 text-sm font-semibold">Real</th>
+                          <th className="text-center px-4 py-2 text-[#00244f]/60 text-sm font-semibold">Presupuesto</th>
+                          <th className="text-center px-4 py-2 text-[#00244f]/60 text-sm font-semibold">% Cumpl.</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {(equiposGpsDetail?.byVendor || []).map((row) => {
+                          const cumpl = row.presupuesto > 0 ? (row.real / row.presupuesto) * 100 : null;
+                          const cumplColor = cumpl !== null
+                            ? cumpl <= 100 ? "text-green-600" : cumpl <= 115 ? "text-yellow-600" : "text-red-500"
+                            : "";
+                          return (
+                            <tr key={row.vendor} className="border-b border-[#e5edf9]">
+                              <td className="px-4 py-2 text-[#00244f] text-sm font-medium">{row.vendor}</td>
+                              <td className="px-4 py-2 text-center text-[#00244f] text-sm">{formatCurrency(row.real)}</td>
+                              <td className="px-4 py-2 text-center text-[#00244f] text-sm">{row.presupuesto > 0 ? formatCurrency(row.presupuesto) : "—"}</td>
+                              <td className={`px-4 py-2 text-center text-sm font-semibold ${cumplColor}`}>
+                                {cumpl !== null ? `${cumpl.toFixed(1)}%` : "—"}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                        {(() => {
+                          const totalReal = (equiposGpsDetail?.byVendor || []).reduce((s, r) => s + r.real, 0);
+                          const totalPres = (equiposGpsDetail?.byVendor || []).reduce((s, r) => s + r.presupuesto, 0);
+                          const totalCumpl = totalPres > 0 ? (totalReal / totalPres) * 100 : null;
+                          const totalColor = totalCumpl !== null
+                            ? totalCumpl <= 100 ? "text-green-600" : totalCumpl <= 115 ? "text-yellow-600" : "text-red-500"
+                            : "";
+                          return (
+                            <tr className="border-t-2 border-[#00244f]">
+                              <td className="px-4 py-2 text-[#00244f] text-sm font-bold">Total</td>
+                              <td className="px-4 py-2 text-center text-[#00244f] text-sm font-bold">{formatCurrency(totalReal)}</td>
+                              <td className="px-4 py-2 text-center text-[#00244f] text-sm font-bold">{totalPres > 0 ? formatCurrency(totalPres) : "—"}</td>
+                              <td className={`px-4 py-2 text-center text-sm font-bold ${totalColor}`}>
+                                {totalCumpl !== null ? `${totalCumpl.toFixed(1)}%` : "—"}
+                              </td>
+                            </tr>
+                          );
+                        })()}
+                      </tbody>
+                    </table>
+                  </CardContent>
+                </Card>
+
+                <Card data-testid="table-equipos-items">
+                  <CardContent className="p-2 overflow-x-auto">
+                    <table className="w-full">
+                      <thead>
+                        <tr className="border-b-2 border-[#e5edf9]">
+                          <th className="text-left px-4 py-2 text-[#00244f]/60 text-sm font-semibold">Item</th>
+                          <th className="text-center px-4 py-2 text-[#00244f]/60 text-sm font-semibold">Cantidad</th>
+                          <th className="text-center px-4 py-2 text-[#00244f]/60 text-sm font-semibold">Real</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {(equiposGpsDetail?.byItem || []).map((row) => (
+                          <tr key={row.item} className="border-b border-[#e5edf9]">
+                            <td className="px-4 py-2 text-[#00244f] text-sm font-medium">{row.item}</td>
+                            <td className="px-4 py-2 text-center text-[#00244f] text-sm">{row.quantity.toLocaleString("es-MX")}</td>
+                            <td className="px-4 py-2 text-center text-[#00244f] text-sm">{formatCurrency(row.real)}</td>
+                          </tr>
+                        ))}
+                        {(() => {
+                          const totalQty = (equiposGpsDetail?.byItem || []).reduce((s, r) => s + r.quantity, 0);
+                          const totalReal = (equiposGpsDetail?.byItem || []).reduce((s, r) => s + r.real, 0);
+                          return (
+                            <tr className="border-t-2 border-[#00244f]">
+                              <td className="px-4 py-2 text-[#00244f] text-sm font-bold">Total</td>
+                              <td className="px-4 py-2 text-center text-[#00244f] text-sm font-bold">{totalQty.toLocaleString("es-MX")}</td>
+                              <td className="px-4 py-2 text-center text-[#00244f] text-sm font-bold">{formatCurrency(totalReal)}</td>
+                            </tr>
+                          );
+                        })()}
+                      </tbody>
+                    </table>
+                  </CardContent>
+                </Card>
+              </div>
+            )}
+          </div>
+
+          <Card data-testid="chart-equipos-gps">
+            <CardContent className="p-4">
+              <h3 className="text-lg font-bold text-[#00244f] mb-4">Equipos GPS — Real vs Presupuesto (Últimos 13 meses)</h3>
+              {isLoadingEquiposMonthly ? (
+                <Skeleton className="h-72 w-full" />
+              ) : (
+                <ResponsiveContainer width="100%" height={300}>
+                  <BarChart data={equiposGpsMonthly || []} margin={{ top: 10, right: 10, left: 10, bottom: 5 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e5edf9" />
+                    <XAxis dataKey="month" tick={{ fontSize: 11, fill: "#00244f" }} />
+                    <YAxis tick={{ fontSize: 11, fill: "#00244f" }} tickFormatter={(v: number) => `$${(v / 1000).toFixed(0)}k`} />
+                    <Tooltip
+                      formatter={(value: number) => formatCurrency(value)}
+                      contentStyle={{ borderRadius: '8px', border: '1px solid #e5edf9', boxShadow: '0 4px 12px rgba(0,0,0,0.08)', fontFamily: 'Inter', fontSize: 12 }}
+                    />
+                    <Legend wrapperStyle={{ fontSize: 12 }} />
+                    <Bar dataKey="real" name="Real" fill="#3274BA" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="presupuesto" name="Presupuesto" fill="#93bae6" radius={[4, 4, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              )}
+            </CardContent>
+          </Card>
+        </>
+      )}
     </div>
   );
 

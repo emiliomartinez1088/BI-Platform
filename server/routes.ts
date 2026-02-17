@@ -1796,5 +1796,156 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/compras-gastos/equipos-gps-detail", isAuthenticated, async (req: any, res) => {
+    try {
+      const { startDate, endDate } = req.query;
+      const dashboardFilter = "1";
+      const categoriaFilter = "Equipos GPS";
+      const start = startDate ? new Date(startDate as string) : null;
+      const end = endDate ? new Date(endDate as string) : null;
+
+      const [data, budgetData] = await Promise.all([fetchSheetData(), fetchBudgetData()]);
+
+      let filteredData = data.filter((row: any) => {
+        if (String(row.dashboard) !== dashboardFilter) return false;
+        if ((row.categoria || "").trim() !== categoriaFilter) return false;
+        if (start || end) {
+          const rowDate = parseSheetDate(row.fecha_emision);
+          if (!rowDate) return false;
+          if (start && rowDate < start) return false;
+          if (end && rowDate > end) return false;
+        }
+        return true;
+      });
+
+      filteredData = applyComprasGastosFilters(filteredData, req.query);
+
+      const vendorMap: Record<string, number> = {};
+      for (const row of filteredData) {
+        const vendor = (row.vendor_name || "").trim();
+        if (!vendor) continue;
+        if (!vendorMap[vendor]) vendorMap[vendor] = 0;
+        vendorMap[vendor] += parseSubtotal(row.subtotal);
+      }
+
+      let filteredBudget = budgetData.filter((row: any) => {
+        if (String(row.dashboard) !== dashboardFilter) return false;
+        if ((row.categoria || "").trim() !== categoriaFilter) return false;
+        if (start || end) {
+          const rowDate = parseSheetDate(row.fecha);
+          if (!rowDate) return false;
+          if (start && rowDate < start) return false;
+          if (end && rowDate > end) return false;
+        }
+        return true;
+      });
+      const sucursalF = req.query.sucursal_numaris ? (req.query.sucursal_numaris as string).split(",") : [];
+      const vendorF = req.query.vendor_name ? (req.query.vendor_name as string).split(",") : [];
+      if (sucursalF.length > 0) filteredBudget = filteredBudget.filter((r: any) => sucursalF.includes((r.sucursal_numaris || "").trim()));
+      if (vendorF.length > 0) filteredBudget = filteredBudget.filter((r: any) => vendorF.includes((r.vendor_name || "").trim()));
+
+      const budgetVendorMap: Record<string, number> = {};
+      for (const row of filteredBudget) {
+        const vendor = (row.vendor_name || "").trim();
+        if (!vendor) continue;
+        if (!budgetVendorMap[vendor]) budgetVendorMap[vendor] = 0;
+        budgetVendorMap[vendor] += parseBudgetAmount(row.presupuesto);
+      }
+
+      const allVendors = new Set([...Object.keys(vendorMap), ...Object.keys(budgetVendorMap)]);
+      const byVendor = Array.from(allVendors).map(vendor => ({
+        vendor,
+        real: vendorMap[vendor] || 0,
+        presupuesto: budgetVendorMap[vendor] || 0,
+      })).sort((a, b) => b.real - a.real);
+
+      const itemMap: Record<string, { quantity: number; real: number }> = {};
+      for (const row of filteredData) {
+        const item = (row.item_name || "").trim();
+        if (!item) continue;
+        if (!itemMap[item]) itemMap[item] = { quantity: 0, real: 0 };
+        const qty = parseFloat(String(row.quantity || "0").replace(/[^\d.\-]/g, ""));
+        itemMap[item].quantity += isNaN(qty) ? 0 : qty;
+        itemMap[item].real += parseSubtotal(row.subtotal);
+      }
+
+      const byItem = Object.entries(itemMap).map(([item, data]) => ({
+        item,
+        quantity: data.quantity,
+        real: data.real,
+      })).sort((a, b) => b.real - a.real);
+
+      res.json({ byVendor, byItem });
+    } catch (error) {
+      console.error("Error fetching equipos GPS detail:", error);
+      res.status(500).json({ message: "Failed to fetch equipos GPS detail" });
+    }
+  });
+
+  app.get("/api/compras-gastos/equipos-gps-monthly", isAuthenticated, async (req: any, res) => {
+    try {
+      const [data, budgetData] = await Promise.all([fetchSheetData(), fetchBudgetData()]);
+      const dashboardFilter = "1";
+      const categoriaFilter = "Equipos GPS";
+
+      const sucursalFilter = req.query.sucursal_numaris ? (req.query.sucursal_numaris as string).split(",") : [];
+      const vendorFilter = req.query.vendor_name ? (req.query.vendor_name as string).split(",") : [];
+
+      const now = new Date();
+      const months: { year: number; month: number; label: string }[] = [];
+      for (let i = 12; i >= 0; i--) {
+        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        months.push({
+          year: d.getFullYear(),
+          month: d.getMonth(),
+          label: `${d.toLocaleString("es-MX", { month: "short" })} ${d.getFullYear().toString().slice(-2)}`,
+        });
+      }
+
+      let realData = data.filter((row: any) => {
+        if (String(row.dashboard) !== dashboardFilter) return false;
+        if ((row.categoria || "").trim() !== categoriaFilter) return false;
+        return true;
+      });
+      if (sucursalFilter.length > 0) realData = realData.filter((r: any) => sucursalFilter.includes((r.sucursal_numaris || "").trim()));
+      if (vendorFilter.length > 0) realData = realData.filter((r: any) => vendorFilter.includes((r.vendor_name || "").trim()));
+
+      let budgetFiltered = budgetData.filter((row: any) => {
+        if (String(row.dashboard) !== dashboardFilter) return false;
+        if ((row.categoria || "").trim() !== categoriaFilter) return false;
+        return true;
+      });
+      if (sucursalFilter.length > 0) budgetFiltered = budgetFiltered.filter((r: any) => sucursalFilter.includes((r.sucursal_numaris || "").trim()));
+      if (vendorFilter.length > 0) budgetFiltered = budgetFiltered.filter((r: any) => vendorFilter.includes((r.vendor_name || r.proveedor || "").trim()));
+
+      const result = months.map(m => {
+        const realSum = realData.reduce((sum: number, row: any) => {
+          const rowDate = parseSheetDate(row.fecha_emision);
+          if (!rowDate) return sum;
+          if (rowDate.getFullYear() === m.year && rowDate.getMonth() === m.month) {
+            return sum + parseSubtotal(row.subtotal);
+          }
+          return sum;
+        }, 0);
+
+        const budgetSum = budgetFiltered.reduce((sum: number, row: any) => {
+          const rowDate = parseSheetDate(row.fecha);
+          if (!rowDate) return sum;
+          if (rowDate.getFullYear() === m.year && rowDate.getMonth() === m.month) {
+            return sum + parseBudgetAmount(row.presupuesto);
+          }
+          return sum;
+        }, 0);
+
+        return { month: m.label, real: realSum, presupuesto: budgetSum };
+      });
+
+      res.json(result);
+    } catch (error) {
+      console.error("Error fetching equipos GPS monthly:", error);
+      res.status(500).json({ message: "Failed to fetch equipos GPS monthly" });
+    }
+  });
+
   return httpServer;
 }
