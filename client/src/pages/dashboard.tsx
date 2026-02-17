@@ -8,7 +8,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { MultiSelect } from "@/components/ui/multi-select";
 import { useQuery } from "@tanstack/react-query";
 import { AppHeader } from "@/components/app-header";
-import { ArrowLeft, LayoutDashboard, DollarSign, Package, Calendar, TrendingUp, Target, Building2, UserPlus, ShieldCheck, RotateCcw, ArrowUp, ArrowDown, ShoppingCart, Receipt, MapPin, Wrench, Box, Truck, Satellite, type LucideIcon } from "lucide-react";
+import { ArrowLeft, LayoutDashboard, DollarSign, Package, Calendar, TrendingUp, Target, Building2, UserPlus, ShieldCheck, RotateCcw, ArrowUp, ArrowDown, ShoppingCart, Receipt, MapPin, Wrench, Box, Truck, Satellite, Monitor, Users, CircleDot, Server, Briefcase, type LucideIcon } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LabelList } from "recharts";
 
 interface FilterOptions {
@@ -1528,12 +1528,20 @@ interface ComprasGastosCategoria {
   presupuesto: number;
 }
 
-const CATEGORIA_ORDER: { key: string; label: string; icon: LucideIcon }[] = [
+const CATEGORIA_ORDER_COMPRAS: { key: string; label: string; icon: LucideIcon }[] = [
   { key: "Equipos GPS", label: "Equipos GPS", icon: MapPin },
   { key: "Material Instalación", label: "Material Instalación", icon: Wrench },
   { key: "Material", label: "Material", icon: Box },
   { key: "Paqueteria", label: "Paquetería", icon: Truck },
   { key: "Rastreo Satelital y Telematica", label: "Rastreo Satelital y Telemática", icon: Satellite },
+];
+
+const CATEGORIA_ORDER_GASTOS: { key: string; label: string; icon: LucideIcon }[] = [
+  { key: "Equipo de Computo y Mobiliario de Oficina", label: "Equipo de Cómputo y Mobiliario de Oficina", icon: Monitor },
+  { key: "Gastos de Recursos Humanos", label: "Gastos de Recursos Humanos", icon: Users },
+  { key: "Gastos de Logistica", label: "Gastos de Logística", icon: Truck },
+  { key: "Gastos de Sistemas", label: "Gastos de Sistemas", icon: Server },
+  { key: "Gastos de Oficina", label: "Gastos de Oficina", icon: Briefcase },
 ];
 
 const comprasGastosPages = [
@@ -1772,9 +1780,10 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
 
           <MultiSelect
             options={(() => {
+              const currentOrder = activeTab === "compras" ? CATEGORIA_ORDER_COMPRAS : CATEGORIA_ORDER_GASTOS;
               const available = new Set(cgFilterOptions?.categoria || []);
-              const ordered = CATEGORIA_ORDER.map(c => c.key).filter(k => available.has(k));
-              const remaining = [...available].filter(k => !CATEGORIA_ORDER.some(c => c.key === k));
+              const ordered = currentOrder.map(c => c.key).filter(k => available.has(k));
+              const remaining = [...available].filter(k => !currentOrder.some(c => c.key === k));
               return [...ordered, ...remaining];
             })()}
             selected={cgFilters.categoria}
@@ -1855,7 +1864,8 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
         for (const c of categoriaData || []) {
           catMap.set(c.categoria, { real: c.real, presupuesto: c.presupuesto });
         }
-        const orderedRows = CATEGORIA_ORDER.map(cat => {
+        const currentCategoriaOrder = activeTab === "compras" ? CATEGORIA_ORDER_COMPRAS : CATEGORIA_ORDER_GASTOS;
+        const orderedRows = currentCategoriaOrder.map(cat => {
           const data = catMap.get(cat.key) ?? { real: 0, presupuesto: 0 };
           const cumplimiento = data.presupuesto > 0 ? (data.real / data.presupuesto) * 100 : null;
           return {
@@ -1974,7 +1984,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
             return (
               <Button
                 key={page.id}
-                onClick={() => setActiveTab(page.id)}
+                onClick={() => { setActiveTab(page.id); setCgFilters(defaultComprasGastosFilters); }}
                 data-testid={`nav-${page.id}`}
                 variant="ghost"
                 className={`w-full justify-start gap-3 text-[#1d1d1d] ${isActive ? "bg-muted font-semibold" : ""}`}
@@ -1994,7 +2004,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
             return (
               <Button
                 key={page.id}
-                onClick={() => setActiveTab(page.id)}
+                onClick={() => { setActiveTab(page.id); setCgFilters(defaultComprasGastosFilters); }}
                 data-testid={`nav-mobile-${page.id}`}
                 variant="ghost"
                 size="sm"
