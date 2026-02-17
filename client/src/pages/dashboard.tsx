@@ -1771,7 +1771,12 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
           />
 
           <MultiSelect
-            options={cgFilterOptions?.categoria || []}
+            options={(() => {
+              const available = new Set(cgFilterOptions?.categoria || []);
+              const ordered = CATEGORIA_ORDER.map(c => c.key).filter(k => available.has(k));
+              const remaining = [...available].filter(k => !CATEGORIA_ORDER.some(c => c.key === k));
+              return [...ordered, ...remaining];
+            })()}
             selected={cgFilters.categoria}
             onChange={(values) => handleCgFilterChange("categoria", values)}
             placeholder="Categoría"
