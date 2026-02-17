@@ -2043,7 +2043,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                   ];
                   return (
                     <Card data-testid="table-equipos-vendor">
-                      <CardContent className="p-1.5 overflow-x-auto">
+                      <CardContent className="p-1.5 max-h-[360px] overflow-y-auto">
                         <table className="w-full min-w-[420px]">
                           <thead>
                             <tr className="border-b-2 border-[#e5edf9]">
@@ -2105,7 +2105,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                   ];
                   return (
                     <Card data-testid="table-equipos-items">
-                      <CardContent className="p-1.5 overflow-x-auto">
+                      <CardContent className="p-1.5 max-h-[360px] overflow-y-auto">
                         <table className="w-full min-w-[320px]">
                           <thead>
                             <tr className="border-b-2 border-[#e5edf9]">
