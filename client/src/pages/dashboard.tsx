@@ -1807,6 +1807,61 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
     enabled: activeTab === "compras",
   });
 
+  const [selectedPaqVendors, setSelectedPaqVendors] = useState<string[]>([]);
+  const [paqChartPeriod, setPaqChartPeriod] = useState<"13m" | "year">("13m");
+  type PaqVendorSortKey = 'vendor' | 'real' | 'presupuesto' | 'cumpl';
+  type PaqItemSortKey = 'item' | 'quantity' | 'real';
+  const [paqVendorSort, setPaqVendorSort] = useState<{ key: PaqVendorSortKey; dir: 'asc' | 'desc' }>({ key: 'real', dir: 'desc' });
+  const [paqItemSort, setPaqItemSort] = useState<{ key: PaqItemSortKey; dir: 'asc' | 'desc' }>({ key: 'real', dir: 'desc' });
+
+  const paqQueryString = new URLSearchParams();
+  paqQueryString.set("cat", "Paqueteria");
+  if (dateRange.startDate) paqQueryString.set("startDate", dateRange.startDate);
+  if (dateRange.endDate) paqQueryString.set("endDate", dateRange.endDate);
+  if (cgFilters.sucursal_numaris.length > 0) paqQueryString.set("sucursal_numaris", cgFilters.sucursal_numaris.join(","));
+  if (cgFilters.vendor_name.length > 0) paqQueryString.set("vendor_name", cgFilters.vendor_name.join(","));
+
+  const { data: paqDetail, isLoading: isLoadingPaqDetail } = useQuery<{ byVendor: { vendor: string; real: number; presupuesto: number }[]; byItem: { item: string; quantity: number; real: number }[] }>({
+    queryKey: ["/api/compras-gastos/categoria-detail", "Paqueteria", period, cgFilters, customStartMonth, customStartYear, customEndMonth, customEndYear],
+    queryFn: async () => {
+      const res = await fetch(`/api/compras-gastos/categoria-detail?${paqQueryString.toString()}`, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch paqueteria detail");
+      return res.json();
+    },
+    enabled: activeTab === "compras",
+  });
+
+  const paqFilteredQs = new URLSearchParams(paqQueryString.toString());
+  if (selectedPaqVendors.length > 0) paqFilteredQs.set("vendor_name", selectedPaqVendors.join(","));
+  const { data: paqFiltered, isLoading: isLoadingPaqFiltered } = useQuery<{ byVendor: { vendor: string; real: number; presupuesto: number }[]; byItem: { item: string; quantity: number; real: number }[] }>({
+    queryKey: ["/api/compras-gastos/categoria-detail", "Paqueteria", period, cgFilters, customStartMonth, customStartYear, customEndMonth, customEndYear, selectedPaqVendors],
+    queryFn: async () => {
+      const res = await fetch(`/api/compras-gastos/categoria-detail?${paqFilteredQs.toString()}`, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch paqueteria filtered");
+      return res.json();
+    },
+    enabled: activeTab === "compras" && selectedPaqVendors.length > 0,
+  });
+  const paqItemsData = selectedPaqVendors.length > 0 ? paqFiltered : paqDetail;
+  const isLoadingPaqItems = selectedPaqVendors.length > 0 ? isLoadingPaqFiltered : isLoadingPaqDetail;
+
+  const paqMonthlyQs = new URLSearchParams();
+  paqMonthlyQs.set("cat", "Paqueteria");
+  if (cgFilters.sucursal_numaris.length > 0) paqMonthlyQs.set("sucursal_numaris", cgFilters.sucursal_numaris.join(","));
+  const paqMonthlyVendorFilter = selectedPaqVendors.length > 0 ? selectedPaqVendors : cgFilters.vendor_name;
+  if (paqMonthlyVendorFilter.length > 0) paqMonthlyQs.set("vendor_name", paqMonthlyVendorFilter.join(","));
+  paqMonthlyQs.set("chartPeriod", paqChartPeriod);
+
+  const { data: paqMonthly, isLoading: isLoadingPaqMonthly } = useQuery<{ month: string; real: number; presupuesto: number }[]>({
+    queryKey: ["/api/compras-gastos/categoria-monthly", "Paqueteria", cgFilters, selectedPaqVendors, paqChartPeriod],
+    queryFn: async () => {
+      const res = await fetch(`/api/compras-gastos/categoria-monthly?${paqMonthlyQs.toString()}`, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch paqueteria monthly");
+      return res.json();
+    },
+    enabled: activeTab === "compras",
+  });
+
   const comprasMonthlyQs = new URLSearchParams();
   comprasMonthlyQs.set("tab", activeTab);
   if (cgFilters.sucursal_numaris.length > 0) comprasMonthlyQs.set("sucursal_numaris", cgFilters.sucursal_numaris.join(","));
@@ -2939,6 +2994,258 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
               ) : (
                 <ResponsiveContainer width="100%" height={240}>
                   <BarChart data={matMonthly || []} margin={{ top: 20, right: 10, left: 0, bottom: 5 }} barCategoryGap="20%">
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e5edf9" vertical={false} />
+                    <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#6b7280', fontFamily: 'Inter' }} axisLine={{ stroke: '#e5edf9' }} tickLine={false} />
+                    <YAxis tick={{ fontSize: 11, fill: '#6b7280', fontFamily: 'Inter' }} axisLine={false} tickLine={false} tickFormatter={(v) => v >= 1000000 ? `$${(v / 1000000).toFixed(1)}M` : v >= 1000 ? `$${(v / 1000).toFixed(0)}k` : `$${v}`} />
+                    <Tooltip
+                      formatter={(value: number) => formatCurrency(value)}
+                      contentStyle={{ borderRadius: '8px', border: '1px solid #e5edf9', boxShadow: '0 4px 12px rgba(0,0,0,0.08)', fontFamily: 'Inter', fontSize: 12 }}
+                      cursor={{ fill: 'rgba(50,116,186,0.06)' }}
+                    />
+                    <Legend verticalAlign="bottom" align="center" iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12, fontFamily: 'Inter', paddingTop: 8, color: '#374151' }} />
+                    <Bar dataKey="real" name="Real" fill="#00244f" radius={[4, 4, 0, 0]} animationDuration={800}>
+                      <LabelList dataKey="real" position="top" formatter={(v: number) => `$${v >= 1000000 ? `${(v / 1000000).toFixed(1)}M` : v >= 1000 ? `${(v / 1000).toFixed(0)}k` : v}`} style={{ fontSize: 11, fill: '#00244f', fontFamily: 'Inter', fontWeight: 600 }} />
+                    </Bar>
+                    <Bar dataKey="presupuesto" name="Presupuesto" fill="#6b7280" radius={[4, 4, 0, 0]} animationDuration={800}>
+                      <LabelList dataKey="presupuesto" position="top" formatter={(v: number) => `$${v >= 1000000 ? `${(v / 1000000).toFixed(1)}M` : v >= 1000 ? `${(v / 1000).toFixed(0)}k` : v}`} style={{ fontSize: 11, fill: '#6b7280', fontFamily: 'Inter', fontWeight: 600 }} />
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              )}
+            </CardContent>
+          </Card>
+        </>
+      )}
+
+      {activeTab === "compras" && (
+        <>
+          <div className="grid grid-cols-1 md:grid-cols-[3fr_2fr] gap-6">
+            <Card data-testid="table-paq-vendor">
+              <CardContent className="p-4">
+                <p className="text-xl font-bold text-[#00244f] mb-2">Compras - Paquetería</p>
+                {isLoadingPaqDetail ? (
+                  <div className="space-y-2">
+                    <Skeleton className="h-6 w-full" />
+                    <Skeleton className="h-5 w-full" />
+                    <Skeleton className="h-5 w-full" />
+                  </div>
+                ) : (
+                  <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '384px' }}>
+                    <table className="w-full text-xs">
+                      <thead className="sticky top-0 bg-card z-10">
+                        <tr className="border-b">
+                          {([
+                            { key: 'vendor' as PaqVendorSortKey, label: 'Proveedor', align: 'text-left pr-3' },
+                            { key: 'real' as PaqVendorSortKey, label: 'Real', align: 'text-right px-1.5' },
+                            { key: 'presupuesto' as PaqVendorSortKey, label: 'Presupuesto', align: 'text-right px-1.5' },
+                            { key: 'cumpl' as PaqVendorSortKey, label: '% Cumpl.', align: 'text-right pl-1.5' },
+                          ]).map(col => (
+                            <th
+                              key={col.key}
+                              className={`${col.align} py-1.5 font-semibold text-muted-foreground cursor-pointer select-none hover:text-foreground transition-colors`}
+                              onClick={() => setPaqVendorSort(prev => ({ key: col.key, dir: prev.key === col.key && prev.dir === 'desc' ? 'asc' : 'desc' }))}
+                              data-testid={`th-paq-vendor-${col.key}`}
+                            >
+                              <span className="inline-flex items-center gap-1">
+                                {col.label}
+                                {paqVendorSort.key === col.key && (paqVendorSort.dir === 'desc' ? <ArrowDown className="h-3 w-3" /> : <ArrowUp className="h-3 w-3" />)}
+                              </span>
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {(() => {
+                          const vendorRows = (paqDetail?.byVendor || []).map(r => ({
+                            ...r,
+                            cumpl: r.presupuesto > 0 ? (r.real / r.presupuesto) * 100 : null as number | null,
+                          }));
+                          const sorted = [...vendorRows].sort((a, b) => {
+                            const dir = paqVendorSort.dir === 'asc' ? 1 : -1;
+                            if (paqVendorSort.key === 'vendor') return dir * a.vendor.localeCompare(b.vendor);
+                            if (paqVendorSort.key === 'cumpl') return dir * ((a.cumpl ?? -1) - (b.cumpl ?? -1));
+                            return dir * ((a[paqVendorSort.key] ?? 0) - (b[paqVendorSort.key] ?? 0));
+                          });
+                          return sorted.map((row, idx) => (
+                            <tr
+                              key={idx}
+                              className={`border-b last:border-0 cursor-pointer transition-colors ${selectedPaqVendors.includes(row.vendor) ? 'bg-[#e5edf9]' : 'hover:bg-[#f3f6fc]'}`}
+                              onClick={(e) => {
+                                if (e.ctrlKey || e.metaKey) {
+                                  setSelectedPaqVendors(prev => prev.includes(row.vendor) ? prev.filter(v => v !== row.vendor) : [...prev, row.vendor]);
+                                } else {
+                                  setSelectedPaqVendors(prev => prev.length === 1 && prev[0] === row.vendor ? [] : [row.vendor]);
+                                }
+                              }}
+                              data-testid={`row-paq-vendor-${idx}`}
+                            >
+                              <td className="py-1.5 pr-3 font-medium truncate max-w-[180px]">{row.vendor}</td>
+                              <td className="py-1.5 px-1.5 text-right tabular-nums">{formatCurrency(row.real)}</td>
+                              <td className="py-1.5 px-1.5 text-right tabular-nums text-muted-foreground">{row.presupuesto > 0 ? formatCurrency(row.presupuesto) : "—"}</td>
+                              <td className="py-1.5 pl-1.5 text-right">
+                                <span className={`font-bold tabular-nums ${row.cumpl == null ? 'text-muted-foreground' : row.cumpl <= 100 ? 'text-green-600' : row.cumpl <= 115 ? 'text-yellow-600' : 'text-red-500'}`}>
+                                  {row.cumpl == null ? '—' : `${row.cumpl.toFixed(1)}%`}
+                                </span>
+                              </td>
+                            </tr>
+                          ));
+                        })()}
+                        {(!paqDetail?.byVendor || paqDetail.byVendor.length === 0) && (
+                          <tr>
+                            <td colSpan={4} className="py-4 text-center text-muted-foreground">Sin datos para el periodo seleccionado</td>
+                          </tr>
+                        )}
+                      </tbody>
+                      {paqDetail?.byVendor && paqDetail.byVendor.length > 0 && (() => {
+                        const totalReal = paqDetail.byVendor.reduce((s, r) => s + r.real, 0);
+                        const totalPres = paqDetail.byVendor.reduce((s, r) => s + r.presupuesto, 0);
+                        const totalCumpl = totalPres > 0 ? (totalReal / totalPres) * 100 : null;
+                        return (
+                          <tfoot className="sticky bottom-0 bg-card border-t-2" data-testid="row-paq-vendor-totals">
+                            <tr className="font-bold">
+                              <td className="py-2 pr-3 text-[#00244f]">Total</td>
+                              <td className="py-2 px-1.5 text-right tabular-nums">{formatCurrency(totalReal)}</td>
+                              <td className="py-2 px-1.5 text-right tabular-nums text-muted-foreground">{totalPres > 0 ? formatCurrency(totalPres) : "—"}</td>
+                              <td className="py-2 pl-1.5 text-right">
+                                <span className={`tabular-nums ${totalCumpl == null ? 'text-muted-foreground' : totalCumpl <= 100 ? 'text-green-600' : totalCumpl <= 115 ? 'text-yellow-600' : 'text-red-500'}`}>
+                                  {totalCumpl == null ? '—' : `${totalCumpl.toFixed(1)}%`}
+                                </span>
+                              </td>
+                            </tr>
+                          </tfoot>
+                        );
+                      })()}
+                    </table>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            <Card data-testid="table-paq-items">
+              <CardContent className="p-4">
+                <div className="flex items-center gap-2 mb-2 flex-wrap">
+                  <p className="text-xl font-bold text-[#00244f]">Items - Paquetería</p>
+                  {selectedPaqVendors.map(v => (
+                    <span key={v} className="inline-flex items-center gap-1 bg-[#e5edf9] text-[#00244f] text-xs font-medium px-2 py-0.5 rounded-md" data-testid={`badge-paq-vendor-filter-${v}`}>
+                      {v}
+                      <button onClick={() => setSelectedPaqVendors(prev => prev.filter(x => x !== v))} className="ml-0.5 hover:text-red-500 transition-colors" data-testid={`button-clear-paq-vendor-${v}`}><X className="h-3 w-3" /></button>
+                    </span>
+                  ))}
+                  {selectedPaqVendors.length > 1 && (
+                    <button onClick={() => setSelectedPaqVendors([])} className="text-xs text-muted-foreground hover:text-red-500 transition-colors" data-testid="button-clear-all-paq-vendors">Limpiar</button>
+                  )}
+                </div>
+                {isLoadingPaqItems ? (
+                  <div className="space-y-2">
+                    <Skeleton className="h-6 w-full" />
+                    <Skeleton className="h-5 w-full" />
+                    <Skeleton className="h-5 w-full" />
+                  </div>
+                ) : (
+                  <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '384px' }}>
+                    <table className="w-full text-xs">
+                      <thead className="sticky top-0 bg-card z-10">
+                        <tr className="border-b">
+                          {([
+                            { key: 'item' as PaqItemSortKey, label: 'Item', align: 'text-left pr-3' },
+                            { key: 'quantity' as PaqItemSortKey, label: 'Cantidad', align: 'text-right px-1.5' },
+                            { key: 'real' as PaqItemSortKey, label: 'Real', align: 'text-right pl-1.5' },
+                          ]).map(col => (
+                            <th
+                              key={col.key}
+                              className={`${col.align} py-1.5 font-semibold text-muted-foreground cursor-pointer select-none hover:text-foreground transition-colors`}
+                              onClick={() => setPaqItemSort(prev => ({ key: col.key, dir: prev.key === col.key && prev.dir === 'desc' ? 'asc' : 'desc' }))}
+                              data-testid={`th-paq-item-${col.key}`}
+                            >
+                              <span className="inline-flex items-center gap-1">
+                                {col.label}
+                                {paqItemSort.key === col.key && (paqItemSort.dir === 'desc' ? <ArrowDown className="h-3 w-3" /> : <ArrowUp className="h-3 w-3" />)}
+                              </span>
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {(() => {
+                          const itemRows = paqItemsData?.byItem || [];
+                          const sorted = [...itemRows].sort((a, b) => {
+                            const dir = paqItemSort.dir === 'asc' ? 1 : -1;
+                            if (paqItemSort.key === 'item') return dir * a.item.localeCompare(b.item);
+                            return dir * (a[paqItemSort.key] - b[paqItemSort.key]);
+                          });
+                          return sorted.map((row, idx) => (
+                            <tr key={idx} className="border-b last:border-0" data-testid={`row-paq-item-${idx}`}>
+                              <td className="py-1.5 pr-3 font-medium truncate max-w-[180px]">{row.item}</td>
+                              <td className="py-1.5 px-1.5 text-right tabular-nums">{row.quantity.toLocaleString("es-MX")}</td>
+                              <td className="py-1.5 pl-1.5 text-right tabular-nums">{formatCurrency(row.real)}</td>
+                            </tr>
+                          ));
+                        })()}
+                        {(!paqItemsData?.byItem || paqItemsData.byItem.length === 0) && (
+                          <tr>
+                            <td colSpan={3} className="py-4 text-center text-muted-foreground">Sin datos para el periodo seleccionado</td>
+                          </tr>
+                        )}
+                      </tbody>
+                      {paqItemsData?.byItem && paqItemsData.byItem.length > 0 && (() => {
+                        const totalQty = paqItemsData.byItem.reduce((s, r) => s + r.quantity, 0);
+                        const totalReal = paqItemsData.byItem.reduce((s, r) => s + r.real, 0);
+                        return (
+                          <tfoot className="sticky bottom-0 bg-card border-t-2" data-testid="row-paq-item-totals">
+                            <tr className="font-bold">
+                              <td className="py-2 pr-3 text-[#00244f]">Total</td>
+                              <td className="py-2 px-1.5 text-right tabular-nums">{totalQty.toLocaleString("es-MX")}</td>
+                              <td className="py-2 pl-1.5 text-right tabular-nums">{formatCurrency(totalReal)}</td>
+                            </tr>
+                          </tfoot>
+                        );
+                      })()}
+                    </table>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+
+          <Card data-testid="chart-paq-monthly">
+            <CardContent className="p-4">
+              <div className="flex items-center gap-2 mb-3 flex-wrap">
+                <p className="text-xl font-bold text-[#00244f]">Real vs Presupuesto - Paquetería</p>
+                <div className="inline-flex rounded-md border border-[#e5edf9] overflow-visible ml-auto" data-testid="toggle-paq-chart-period">
+                  <button
+                    onClick={() => setPaqChartPeriod("13m")}
+                    className={`px-3 py-1 text-xs font-medium transition-colors ${paqChartPeriod === "13m" ? "bg-[#00244f] text-white" : "text-[#00244f] hover:bg-[#e5edf9]"}`}
+                    style={{ borderRadius: '5px 0 0 5px' }}
+                    data-testid="button-paq-chart-13m"
+                  >
+                    Últimos 13 meses
+                  </button>
+                  <button
+                    onClick={() => setPaqChartPeriod("year")}
+                    className={`px-3 py-1 text-xs font-medium transition-colors ${paqChartPeriod === "year" ? "bg-[#00244f] text-white" : "text-[#00244f] hover:bg-[#e5edf9]"}`}
+                    style={{ borderRadius: '0 5px 5px 0' }}
+                    data-testid="button-paq-chart-year"
+                  >
+                    Este Año ({new Date().getFullYear()})
+                  </button>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 mb-2 flex-wrap">
+                {selectedPaqVendors.map(v => (
+                  <span key={v} className="inline-flex items-center gap-1 bg-[#e5edf9] text-[#00244f] text-xs font-medium px-2 py-0.5 rounded-md" data-testid={`badge-paq-chart-vendor-${v}`}>
+                    {v}
+                    <button onClick={() => setSelectedPaqVendors(prev => prev.filter(x => x !== v))} className="ml-0.5 hover:text-red-500 transition-colors"><X className="h-3 w-3" /></button>
+                  </span>
+                ))}
+                {selectedPaqVendors.length > 1 && (
+                  <button onClick={() => setSelectedPaqVendors([])} className="text-xs text-muted-foreground hover:text-red-500 transition-colors">Limpiar</button>
+                )}
+              </div>
+              {isLoadingPaqMonthly ? (
+                <Skeleton className="h-[240px] w-full" />
+              ) : (
+                <ResponsiveContainer width="100%" height={240}>
+                  <BarChart data={paqMonthly || []} margin={{ top: 20, right: 10, left: 0, bottom: 5 }} barCategoryGap="20%">
                     <CartesianGrid strokeDasharray="3 3" stroke="#e5edf9" vertical={false} />
                     <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#6b7280', fontFamily: 'Inter' }} axisLine={{ stroke: '#e5edf9' }} tickLine={false} />
                     <YAxis tick={{ fontSize: 11, fill: '#6b7280', fontFamily: 'Inter' }} axisLine={false} tickLine={false} tickFormatter={(v) => v >= 1000000 ? `$${(v / 1000000).toFixed(1)}M` : v >= 1000 ? `$${(v / 1000).toFixed(0)}k` : `$${v}`} />
