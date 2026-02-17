@@ -1752,6 +1752,61 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
     enabled: activeTab === "compras",
   });
 
+  const [selectedMatVendors, setSelectedMatVendors] = useState<string[]>([]);
+  const [matChartPeriod, setMatChartPeriod] = useState<"13m" | "year">("13m");
+  type MatVendorSortKey = 'vendor' | 'real' | 'presupuesto' | 'cumpl';
+  type MatItemSortKey = 'item' | 'quantity' | 'real';
+  const [matVendorSort, setMatVendorSort] = useState<{ key: MatVendorSortKey; dir: 'asc' | 'desc' }>({ key: 'real', dir: 'desc' });
+  const [matItemSort, setMatItemSort] = useState<{ key: MatItemSortKey; dir: 'asc' | 'desc' }>({ key: 'real', dir: 'desc' });
+
+  const matQueryString = new URLSearchParams();
+  matQueryString.set("cat", "Material");
+  if (dateRange.startDate) matQueryString.set("startDate", dateRange.startDate);
+  if (dateRange.endDate) matQueryString.set("endDate", dateRange.endDate);
+  if (cgFilters.sucursal_numaris.length > 0) matQueryString.set("sucursal_numaris", cgFilters.sucursal_numaris.join(","));
+  if (cgFilters.vendor_name.length > 0) matQueryString.set("vendor_name", cgFilters.vendor_name.join(","));
+
+  const { data: matDetail, isLoading: isLoadingMatDetail } = useQuery<{ byVendor: { vendor: string; real: number; presupuesto: number }[]; byItem: { item: string; quantity: number; real: number }[] }>({
+    queryKey: ["/api/compras-gastos/categoria-detail", "Material", period, cgFilters, customStartMonth, customStartYear, customEndMonth, customEndYear],
+    queryFn: async () => {
+      const res = await fetch(`/api/compras-gastos/categoria-detail?${matQueryString.toString()}`, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch material detail");
+      return res.json();
+    },
+    enabled: activeTab === "compras",
+  });
+
+  const matFilteredQs = new URLSearchParams(matQueryString.toString());
+  if (selectedMatVendors.length > 0) matFilteredQs.set("vendor_name", selectedMatVendors.join(","));
+  const { data: matFiltered, isLoading: isLoadingMatFiltered } = useQuery<{ byVendor: { vendor: string; real: number; presupuesto: number }[]; byItem: { item: string; quantity: number; real: number }[] }>({
+    queryKey: ["/api/compras-gastos/categoria-detail", "Material", period, cgFilters, customStartMonth, customStartYear, customEndMonth, customEndYear, selectedMatVendors],
+    queryFn: async () => {
+      const res = await fetch(`/api/compras-gastos/categoria-detail?${matFilteredQs.toString()}`, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch material filtered");
+      return res.json();
+    },
+    enabled: activeTab === "compras" && selectedMatVendors.length > 0,
+  });
+  const matItemsData = selectedMatVendors.length > 0 ? matFiltered : matDetail;
+  const isLoadingMatItems = selectedMatVendors.length > 0 ? isLoadingMatFiltered : isLoadingMatDetail;
+
+  const matMonthlyQs = new URLSearchParams();
+  matMonthlyQs.set("cat", "Material");
+  if (cgFilters.sucursal_numaris.length > 0) matMonthlyQs.set("sucursal_numaris", cgFilters.sucursal_numaris.join(","));
+  const matMonthlyVendorFilter = selectedMatVendors.length > 0 ? selectedMatVendors : cgFilters.vendor_name;
+  if (matMonthlyVendorFilter.length > 0) matMonthlyQs.set("vendor_name", matMonthlyVendorFilter.join(","));
+  matMonthlyQs.set("chartPeriod", matChartPeriod);
+
+  const { data: matMonthly, isLoading: isLoadingMatMonthly } = useQuery<{ month: string; real: number; presupuesto: number }[]>({
+    queryKey: ["/api/compras-gastos/categoria-monthly", "Material", cgFilters, selectedMatVendors, matChartPeriod],
+    queryFn: async () => {
+      const res = await fetch(`/api/compras-gastos/categoria-monthly?${matMonthlyQs.toString()}`, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch material monthly");
+      return res.json();
+    },
+    enabled: activeTab === "compras",
+  });
+
   const comprasMonthlyQs = new URLSearchParams();
   comprasMonthlyQs.set("tab", activeTab);
   if (cgFilters.sucursal_numaris.length > 0) comprasMonthlyQs.set("sucursal_numaris", cgFilters.sucursal_numaris.join(","));
@@ -2632,6 +2687,258 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
               ) : (
                 <ResponsiveContainer width="100%" height={240}>
                   <BarChart data={miMonthly || []} margin={{ top: 20, right: 10, left: 0, bottom: 5 }} barCategoryGap="20%">
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e5edf9" vertical={false} />
+                    <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#6b7280', fontFamily: 'Inter' }} axisLine={{ stroke: '#e5edf9' }} tickLine={false} />
+                    <YAxis tick={{ fontSize: 11, fill: '#6b7280', fontFamily: 'Inter' }} axisLine={false} tickLine={false} tickFormatter={(v) => v >= 1000000 ? `$${(v / 1000000).toFixed(1)}M` : v >= 1000 ? `$${(v / 1000).toFixed(0)}k` : `$${v}`} />
+                    <Tooltip
+                      formatter={(value: number) => formatCurrency(value)}
+                      contentStyle={{ borderRadius: '8px', border: '1px solid #e5edf9', boxShadow: '0 4px 12px rgba(0,0,0,0.08)', fontFamily: 'Inter', fontSize: 12 }}
+                      cursor={{ fill: 'rgba(50,116,186,0.06)' }}
+                    />
+                    <Legend verticalAlign="bottom" align="center" iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12, fontFamily: 'Inter', paddingTop: 8, color: '#374151' }} />
+                    <Bar dataKey="real" name="Real" fill="#00244f" radius={[4, 4, 0, 0]} animationDuration={800}>
+                      <LabelList dataKey="real" position="top" formatter={(v: number) => `$${v >= 1000000 ? `${(v / 1000000).toFixed(1)}M` : v >= 1000 ? `${(v / 1000).toFixed(0)}k` : v}`} style={{ fontSize: 11, fill: '#00244f', fontFamily: 'Inter', fontWeight: 600 }} />
+                    </Bar>
+                    <Bar dataKey="presupuesto" name="Presupuesto" fill="#6b7280" radius={[4, 4, 0, 0]} animationDuration={800}>
+                      <LabelList dataKey="presupuesto" position="top" formatter={(v: number) => `$${v >= 1000000 ? `${(v / 1000000).toFixed(1)}M` : v >= 1000 ? `${(v / 1000).toFixed(0)}k` : v}`} style={{ fontSize: 11, fill: '#6b7280', fontFamily: 'Inter', fontWeight: 600 }} />
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              )}
+            </CardContent>
+          </Card>
+        </>
+      )}
+
+      {activeTab === "compras" && (
+        <>
+          <div className="grid grid-cols-1 md:grid-cols-[3fr_2fr] gap-6">
+            <Card data-testid="table-mat-vendor">
+              <CardContent className="p-4">
+                <p className="text-xl font-bold text-[#00244f] mb-2">Compras - Material</p>
+                {isLoadingMatDetail ? (
+                  <div className="space-y-2">
+                    <Skeleton className="h-6 w-full" />
+                    <Skeleton className="h-5 w-full" />
+                    <Skeleton className="h-5 w-full" />
+                  </div>
+                ) : (
+                  <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '384px' }}>
+                    <table className="w-full text-xs">
+                      <thead className="sticky top-0 bg-card z-10">
+                        <tr className="border-b">
+                          {([
+                            { key: 'vendor' as MatVendorSortKey, label: 'Proveedor', align: 'text-left pr-3' },
+                            { key: 'real' as MatVendorSortKey, label: 'Real', align: 'text-right px-1.5' },
+                            { key: 'presupuesto' as MatVendorSortKey, label: 'Presupuesto', align: 'text-right px-1.5' },
+                            { key: 'cumpl' as MatVendorSortKey, label: '% Cumpl.', align: 'text-right pl-1.5' },
+                          ]).map(col => (
+                            <th
+                              key={col.key}
+                              className={`${col.align} py-1.5 font-semibold text-muted-foreground cursor-pointer select-none hover:text-foreground transition-colors`}
+                              onClick={() => setMatVendorSort(prev => ({ key: col.key, dir: prev.key === col.key && prev.dir === 'desc' ? 'asc' : 'desc' }))}
+                              data-testid={`th-mat-vendor-${col.key}`}
+                            >
+                              <span className="inline-flex items-center gap-1">
+                                {col.label}
+                                {matVendorSort.key === col.key && (matVendorSort.dir === 'desc' ? <ArrowDown className="h-3 w-3" /> : <ArrowUp className="h-3 w-3" />)}
+                              </span>
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {(() => {
+                          const vendorRows = (matDetail?.byVendor || []).map(r => ({
+                            ...r,
+                            cumpl: r.presupuesto > 0 ? (r.real / r.presupuesto) * 100 : null as number | null,
+                          }));
+                          const sorted = [...vendorRows].sort((a, b) => {
+                            const dir = matVendorSort.dir === 'asc' ? 1 : -1;
+                            if (matVendorSort.key === 'vendor') return dir * a.vendor.localeCompare(b.vendor);
+                            if (matVendorSort.key === 'cumpl') return dir * ((a.cumpl ?? -1) - (b.cumpl ?? -1));
+                            return dir * ((a[matVendorSort.key] ?? 0) - (b[matVendorSort.key] ?? 0));
+                          });
+                          return sorted.map((row, idx) => (
+                            <tr
+                              key={idx}
+                              className={`border-b last:border-0 cursor-pointer transition-colors ${selectedMatVendors.includes(row.vendor) ? 'bg-[#e5edf9]' : 'hover:bg-[#f3f6fc]'}`}
+                              onClick={(e) => {
+                                if (e.ctrlKey || e.metaKey) {
+                                  setSelectedMatVendors(prev => prev.includes(row.vendor) ? prev.filter(v => v !== row.vendor) : [...prev, row.vendor]);
+                                } else {
+                                  setSelectedMatVendors(prev => prev.length === 1 && prev[0] === row.vendor ? [] : [row.vendor]);
+                                }
+                              }}
+                              data-testid={`row-mat-vendor-${idx}`}
+                            >
+                              <td className="py-1.5 pr-3 font-medium truncate max-w-[180px]">{row.vendor}</td>
+                              <td className="py-1.5 px-1.5 text-right tabular-nums">{formatCurrency(row.real)}</td>
+                              <td className="py-1.5 px-1.5 text-right tabular-nums text-muted-foreground">{row.presupuesto > 0 ? formatCurrency(row.presupuesto) : "—"}</td>
+                              <td className="py-1.5 pl-1.5 text-right">
+                                <span className={`font-bold tabular-nums ${row.cumpl == null ? 'text-muted-foreground' : row.cumpl <= 100 ? 'text-green-600' : row.cumpl <= 115 ? 'text-yellow-600' : 'text-red-500'}`}>
+                                  {row.cumpl == null ? '—' : `${row.cumpl.toFixed(1)}%`}
+                                </span>
+                              </td>
+                            </tr>
+                          ));
+                        })()}
+                        {(!matDetail?.byVendor || matDetail.byVendor.length === 0) && (
+                          <tr>
+                            <td colSpan={4} className="py-4 text-center text-muted-foreground">Sin datos para el periodo seleccionado</td>
+                          </tr>
+                        )}
+                      </tbody>
+                      {matDetail?.byVendor && matDetail.byVendor.length > 0 && (() => {
+                        const totalReal = matDetail.byVendor.reduce((s, r) => s + r.real, 0);
+                        const totalPres = matDetail.byVendor.reduce((s, r) => s + r.presupuesto, 0);
+                        const totalCumpl = totalPres > 0 ? (totalReal / totalPres) * 100 : null;
+                        return (
+                          <tfoot className="sticky bottom-0 bg-card border-t-2" data-testid="row-mat-vendor-totals">
+                            <tr className="font-bold">
+                              <td className="py-2 pr-3 text-[#00244f]">Total</td>
+                              <td className="py-2 px-1.5 text-right tabular-nums">{formatCurrency(totalReal)}</td>
+                              <td className="py-2 px-1.5 text-right tabular-nums text-muted-foreground">{totalPres > 0 ? formatCurrency(totalPres) : "—"}</td>
+                              <td className="py-2 pl-1.5 text-right">
+                                <span className={`tabular-nums ${totalCumpl == null ? 'text-muted-foreground' : totalCumpl <= 100 ? 'text-green-600' : totalCumpl <= 115 ? 'text-yellow-600' : 'text-red-500'}`}>
+                                  {totalCumpl == null ? '—' : `${totalCumpl.toFixed(1)}%`}
+                                </span>
+                              </td>
+                            </tr>
+                          </tfoot>
+                        );
+                      })()}
+                    </table>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            <Card data-testid="table-mat-items">
+              <CardContent className="p-4">
+                <div className="flex items-center gap-2 mb-2 flex-wrap">
+                  <p className="text-xl font-bold text-[#00244f]">Items - Material</p>
+                  {selectedMatVendors.map(v => (
+                    <span key={v} className="inline-flex items-center gap-1 bg-[#e5edf9] text-[#00244f] text-xs font-medium px-2 py-0.5 rounded-md" data-testid={`badge-mat-vendor-filter-${v}`}>
+                      {v}
+                      <button onClick={() => setSelectedMatVendors(prev => prev.filter(x => x !== v))} className="ml-0.5 hover:text-red-500 transition-colors" data-testid={`button-clear-mat-vendor-${v}`}><X className="h-3 w-3" /></button>
+                    </span>
+                  ))}
+                  {selectedMatVendors.length > 1 && (
+                    <button onClick={() => setSelectedMatVendors([])} className="text-xs text-muted-foreground hover:text-red-500 transition-colors" data-testid="button-clear-all-mat-vendors">Limpiar</button>
+                  )}
+                </div>
+                {isLoadingMatItems ? (
+                  <div className="space-y-2">
+                    <Skeleton className="h-6 w-full" />
+                    <Skeleton className="h-5 w-full" />
+                    <Skeleton className="h-5 w-full" />
+                  </div>
+                ) : (
+                  <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '384px' }}>
+                    <table className="w-full text-xs">
+                      <thead className="sticky top-0 bg-card z-10">
+                        <tr className="border-b">
+                          {([
+                            { key: 'item' as MatItemSortKey, label: 'Item', align: 'text-left pr-3' },
+                            { key: 'quantity' as MatItemSortKey, label: 'Cantidad', align: 'text-right px-1.5' },
+                            { key: 'real' as MatItemSortKey, label: 'Real', align: 'text-right pl-1.5' },
+                          ]).map(col => (
+                            <th
+                              key={col.key}
+                              className={`${col.align} py-1.5 font-semibold text-muted-foreground cursor-pointer select-none hover:text-foreground transition-colors`}
+                              onClick={() => setMatItemSort(prev => ({ key: col.key, dir: prev.key === col.key && prev.dir === 'desc' ? 'asc' : 'desc' }))}
+                              data-testid={`th-mat-item-${col.key}`}
+                            >
+                              <span className="inline-flex items-center gap-1">
+                                {col.label}
+                                {matItemSort.key === col.key && (matItemSort.dir === 'desc' ? <ArrowDown className="h-3 w-3" /> : <ArrowUp className="h-3 w-3" />)}
+                              </span>
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {(() => {
+                          const itemRows = matItemsData?.byItem || [];
+                          const sorted = [...itemRows].sort((a, b) => {
+                            const dir = matItemSort.dir === 'asc' ? 1 : -1;
+                            if (matItemSort.key === 'item') return dir * a.item.localeCompare(b.item);
+                            return dir * (a[matItemSort.key] - b[matItemSort.key]);
+                          });
+                          return sorted.map((row, idx) => (
+                            <tr key={idx} className="border-b last:border-0" data-testid={`row-mat-item-${idx}`}>
+                              <td className="py-1.5 pr-3 font-medium truncate max-w-[180px]">{row.item}</td>
+                              <td className="py-1.5 px-1.5 text-right tabular-nums">{row.quantity.toLocaleString("es-MX")}</td>
+                              <td className="py-1.5 pl-1.5 text-right tabular-nums">{formatCurrency(row.real)}</td>
+                            </tr>
+                          ));
+                        })()}
+                        {(!matItemsData?.byItem || matItemsData.byItem.length === 0) && (
+                          <tr>
+                            <td colSpan={3} className="py-4 text-center text-muted-foreground">Sin datos para el periodo seleccionado</td>
+                          </tr>
+                        )}
+                      </tbody>
+                      {matItemsData?.byItem && matItemsData.byItem.length > 0 && (() => {
+                        const totalQty = matItemsData.byItem.reduce((s, r) => s + r.quantity, 0);
+                        const totalReal = matItemsData.byItem.reduce((s, r) => s + r.real, 0);
+                        return (
+                          <tfoot className="sticky bottom-0 bg-card border-t-2" data-testid="row-mat-item-totals">
+                            <tr className="font-bold">
+                              <td className="py-2 pr-3 text-[#00244f]">Total</td>
+                              <td className="py-2 px-1.5 text-right tabular-nums">{totalQty.toLocaleString("es-MX")}</td>
+                              <td className="py-2 pl-1.5 text-right tabular-nums">{formatCurrency(totalReal)}</td>
+                            </tr>
+                          </tfoot>
+                        );
+                      })()}
+                    </table>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+
+          <Card data-testid="chart-mat-monthly">
+            <CardContent className="p-4">
+              <div className="flex items-center gap-2 mb-3 flex-wrap">
+                <p className="text-xl font-bold text-[#00244f]">Real vs Presupuesto - Material</p>
+                <div className="inline-flex rounded-md border border-[#e5edf9] overflow-visible ml-auto" data-testid="toggle-mat-chart-period">
+                  <button
+                    onClick={() => setMatChartPeriod("13m")}
+                    className={`px-3 py-1 text-xs font-medium transition-colors ${matChartPeriod === "13m" ? "bg-[#00244f] text-white" : "text-[#00244f] hover:bg-[#e5edf9]"}`}
+                    style={{ borderRadius: '5px 0 0 5px' }}
+                    data-testid="button-mat-chart-13m"
+                  >
+                    Últimos 13 meses
+                  </button>
+                  <button
+                    onClick={() => setMatChartPeriod("year")}
+                    className={`px-3 py-1 text-xs font-medium transition-colors ${matChartPeriod === "year" ? "bg-[#00244f] text-white" : "text-[#00244f] hover:bg-[#e5edf9]"}`}
+                    style={{ borderRadius: '0 5px 5px 0' }}
+                    data-testid="button-mat-chart-year"
+                  >
+                    Este Año ({new Date().getFullYear()})
+                  </button>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 mb-2 flex-wrap">
+                {selectedMatVendors.map(v => (
+                  <span key={v} className="inline-flex items-center gap-1 bg-[#e5edf9] text-[#00244f] text-xs font-medium px-2 py-0.5 rounded-md" data-testid={`badge-mat-chart-vendor-${v}`}>
+                    {v}
+                    <button onClick={() => setSelectedMatVendors(prev => prev.filter(x => x !== v))} className="ml-0.5 hover:text-red-500 transition-colors"><X className="h-3 w-3" /></button>
+                  </span>
+                ))}
+                {selectedMatVendors.length > 1 && (
+                  <button onClick={() => setSelectedMatVendors([])} className="text-xs text-muted-foreground hover:text-red-500 transition-colors">Limpiar</button>
+                )}
+              </div>
+              {isLoadingMatMonthly ? (
+                <Skeleton className="h-[240px] w-full" />
+              ) : (
+                <ResponsiveContainer width="100%" height={240}>
+                  <BarChart data={matMonthly || []} margin={{ top: 20, right: 10, left: 0, bottom: 5 }} barCategoryGap="20%">
                     <CartesianGrid strokeDasharray="3 3" stroke="#e5edf9" vertical={false} />
                     <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#6b7280', fontFamily: 'Inter' }} axisLine={{ stroke: '#e5edf9' }} tickLine={false} />
                     <YAxis tick={{ fontSize: 11, fill: '#6b7280', fontFamily: 'Inter' }} axisLine={false} tickLine={false} tickFormatter={(v) => v >= 1000000 ? `$${(v / 1000000).toFixed(1)}M` : v >= 1000 ? `$${(v / 1000).toFixed(0)}k` : `$${v}`} />
