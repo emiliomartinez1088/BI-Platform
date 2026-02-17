@@ -2012,7 +2012,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
           <div className="grid grid-cols-1 md:grid-cols-[3fr_2fr] gap-6">
             <Card data-testid="table-equipos-vendor">
               <CardContent className="p-4">
-                <p className="text-xl font-bold text-[#00244f] mb-2">Equipos GPS - Proveedor</p>
+                <p className="text-xl font-bold text-[#00244f] mb-2">Compras - Equipos GPS</p>
                 {isLoadingEquiposDetail ? (
                   <div className="space-y-2">
                     <Skeleton className="h-6 w-full" />
@@ -2102,7 +2102,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
 
             <Card data-testid="table-equipos-items">
               <CardContent className="p-4">
-                <p className="text-xl font-bold text-[#00244f] mb-2">Equipos GPS - Items</p>
+                <p className="text-xl font-bold text-[#00244f] mb-2">Items - Equipos GPS</p>
                 {isLoadingEquiposDetail ? (
                   <div className="space-y-2">
                     <Skeleton className="h-6 w-full" />
