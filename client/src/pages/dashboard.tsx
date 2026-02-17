@@ -2192,11 +2192,11 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                       cursor={{ fill: 'rgba(50,116,186,0.06)' }}
                     />
                     <Legend verticalAlign="bottom" align="center" iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12, fontFamily: 'Inter', paddingTop: 8, color: '#374151' }} />
-                    <Bar dataKey="real" name="Real" fill="#0059b2" radius={[4, 4, 0, 0]} animationDuration={800}>
-                      <LabelList dataKey="real" position="top" formatter={(v: number) => `$${v >= 1000000 ? `${(v / 1000000).toFixed(1)}M` : v >= 1000 ? `${(v / 1000).toFixed(0)}k` : v}`} style={{ fontSize: 11, fill: '#0059b2', fontFamily: 'Inter', fontWeight: 600 }} />
+                    <Bar dataKey="real" name="Real" fill="#00244f" radius={[4, 4, 0, 0]} animationDuration={800}>
+                      <LabelList dataKey="real" position="top" formatter={(v: number) => `$${v >= 1000000 ? `${(v / 1000000).toFixed(1)}M` : v >= 1000 ? `${(v / 1000).toFixed(0)}k` : v}`} style={{ fontSize: 11, fill: '#00244f', fontFamily: 'Inter', fontWeight: 600 }} />
                     </Bar>
-                    <Bar dataKey="presupuesto" name="Presupuesto" fill="#013668" radius={[4, 4, 0, 0]} animationDuration={800}>
-                      <LabelList dataKey="presupuesto" position="top" formatter={(v: number) => `$${v >= 1000000 ? `${(v / 1000000).toFixed(1)}M` : v >= 1000 ? `${(v / 1000).toFixed(0)}k` : v}`} style={{ fontSize: 11, fill: '#013668', fontFamily: 'Inter', fontWeight: 600 }} />
+                    <Bar dataKey="presupuesto" name="Presupuesto" fill="#6b7280" radius={[4, 4, 0, 0]} animationDuration={800}>
+                      <LabelList dataKey="presupuesto" position="top" formatter={(v: number) => `$${v >= 1000000 ? `${(v / 1000000).toFixed(1)}M` : v >= 1000 ? `${(v / 1000).toFixed(0)}k` : v}`} style={{ fontSize: 11, fill: '#6b7280', fontFamily: 'Inter', fontWeight: 600 }} />
                     </Bar>
                   </BarChart>
                 </ResponsiveContainer>
