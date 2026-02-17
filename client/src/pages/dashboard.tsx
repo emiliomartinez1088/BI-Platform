@@ -1643,7 +1643,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <h1
-          className="text-3xl lg:text-4xl tracking-tight text-white"
+          className="text-3xl lg:text-4xl tracking-tight text-[#00244f]"
           style={{ fontFamily: "'Inter', sans-serif" }}
           data-testid="text-dashboard-title"
         >
@@ -1657,7 +1657,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
               variant="ghost"
               size="sm"
               onClick={() => setPeriod(opt.id as ComprasGastosPeriod)}
-              className={period === opt.id ? "bg-white text-[#00244f] !border-white hover:bg-white/90 hover:text-[#00244f]" : "text-white !border-white/80 hover:bg-white/10 hover:text-white"}
+              className={period === opt.id ? "bg-[#00244f] text-white !border-[#00244f] hover:bg-[#00244f]/90 hover:text-white" : "text-[#00244f] !border-[#00244f]/30 hover:bg-[#00244f]/10 hover:text-[#00244f]"}
               data-testid={`period-${opt.id}`}
             >
               {opt.label}
@@ -1669,7 +1669,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
               <Button
                 variant="ghost"
                 size="sm"
-                className={`gap-1.5 ${period === "custom" ? "bg-white text-[#00244f] !border-white hover:bg-white/90 hover:text-[#00244f]" : "text-white !border-white/80 hover:bg-white/10 hover:text-white"}`}
+                className={`gap-1.5 ${period === "custom" ? "bg-[#00244f] text-white !border-[#00244f] hover:bg-[#00244f]/90 hover:text-white" : "text-[#00244f] !border-[#00244f]/30 hover:bg-[#00244f]/10 hover:text-[#00244f]"}`}
                 data-testid="period-custom"
               >
                 <Calendar className="h-3.5 w-3.5" />
@@ -1756,7 +1756,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
             onChange={(values) => handleCgFilterChange("sucursal_numaris", values)}
             placeholder="Sucursal"
             searchPlaceholder="Buscar sucursal..."
-            className="text-white !border-white/80 hover:bg-white/10 hover:text-white [&_span]:text-white [&_.lucide-chevrons-up-down]:text-white/80"
+            className="text-[#00244f] !border-[#00244f]/30 hover:bg-[#00244f]/10 hover:text-[#00244f] [&_span]:text-[#00244f]/70 [&_.lucide-chevrons-up-down]:text-[#00244f]/60"
             data-testid="filter-cg-sucursal"
           />
 
@@ -1766,7 +1766,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
             onChange={(values) => handleCgFilterChange("vendor_name", values)}
             placeholder="Proveedor"
             searchPlaceholder="Buscar proveedor..."
-            className="text-white !border-white/80 hover:bg-white/10 hover:text-white [&_span]:text-white [&_.lucide-chevrons-up-down]:text-white/80"
+            className="text-[#00244f] !border-[#00244f]/30 hover:bg-[#00244f]/10 hover:text-[#00244f] [&_span]:text-[#00244f]/70 [&_.lucide-chevrons-up-down]:text-[#00244f]/60"
             data-testid="filter-cg-vendor"
           />
 
@@ -1776,7 +1776,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
             onChange={(values) => handleCgFilterChange("categoria", values)}
             placeholder="Categoría"
             searchPlaceholder="Buscar categoría..."
-            className="text-white !border-white/80 hover:bg-white/10 hover:text-white [&_span]:text-white [&_.lucide-chevrons-up-down]:text-white/80"
+            className="text-[#00244f] !border-[#00244f]/30 hover:bg-[#00244f]/10 hover:text-[#00244f] [&_span]:text-[#00244f]/70 [&_.lucide-chevrons-up-down]:text-[#00244f]/60"
             data-testid="filter-cg-categoria"
           />
         </div>
@@ -1786,7 +1786,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
           size="sm"
           onClick={clearCgFilters}
           disabled={!hasCgActiveFilters}
-          className="gap-1.5 text-white/70 hover:text-white shrink-0"
+          className="gap-1.5 text-[#00244f]/60 hover:text-[#00244f] shrink-0"
           data-testid="button-clear-cg-filters"
         >
           <RotateCcw className="h-3.5 w-3.5" />
@@ -1994,7 +1994,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
           })}
         </div>
       </div>
-      <div className="flex-1 p-6 overflow-auto min-w-0 bg-[#00244f]">
+      <div className="flex-1 p-6 overflow-auto min-w-0 bg-[#f5f5f7]">
         {renderPageContent()}
       </div>
     </div>
