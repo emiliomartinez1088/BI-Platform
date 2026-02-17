@@ -2416,37 +2416,38 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                     <Skeleton className="h-5 w-full" />
                   </div>
                 ) : (
-                  <div className="max-h-96 overflow-y-auto thin-scrollbar">
-                    <table className="w-full text-xs" data-testid="table-mi-vendor-data">
-                      <thead className="sticky top-0 bg-card z-10 border-b">
-                        <tr>
-                          {[
+                  <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '384px' }}>
+                    <table className="w-full text-xs">
+                      <thead className="sticky top-0 bg-card z-10">
+                        <tr className="border-b">
+                          {([
                             { key: 'vendor' as MiVendorSortKey, label: 'Proveedor', align: 'text-left pr-3' },
                             { key: 'real' as MiVendorSortKey, label: 'Real', align: 'text-right px-1.5' },
                             { key: 'presupuesto' as MiVendorSortKey, label: 'Presupuesto', align: 'text-right px-1.5' },
-                            { key: 'cumpl' as MiVendorSortKey, label: 'Cumpl.', align: 'text-right pl-1.5' },
-                          ].map(col => (
+                            { key: 'cumpl' as MiVendorSortKey, label: '% Cumpl.', align: 'text-right pl-1.5' },
+                          ]).map(col => (
                             <th
                               key={col.key}
-                              className={`py-2 ${col.align} font-semibold text-[#00244f] cursor-pointer select-none whitespace-nowrap`}
-                              onClick={() => setMiVendorSort(prev => prev.key === col.key ? { key: col.key, dir: prev.dir === 'asc' ? 'desc' : 'asc' } : { key: col.key, dir: 'desc' })}
+                              className={`${col.align} py-1.5 font-semibold text-muted-foreground cursor-pointer select-none hover:text-foreground transition-colors`}
+                              onClick={() => setMiVendorSort(prev => ({ key: col.key, dir: prev.key === col.key && prev.dir === 'desc' ? 'asc' : 'desc' }))}
+                              data-testid={`th-mi-vendor-${col.key}`}
                             >
-                              {col.label}
-                              {miVendorSort.key === col.key && (
-                                <span className="ml-0.5 text-[10px]">{miVendorSort.dir === 'asc' ? '▲' : '▼'}</span>
-                              )}
+                              <span className="inline-flex items-center gap-1">
+                                {col.label}
+                                {miVendorSort.key === col.key && (miVendorSort.dir === 'desc' ? <ArrowDown className="h-3 w-3" /> : <ArrowUp className="h-3 w-3" />)}
+                              </span>
                             </th>
                           ))}
                         </tr>
                       </thead>
-                      <tbody className="tabular-nums">
+                      <tbody>
                         {(() => {
-                          const rows = (miDetail?.byVendor || []).map(r => ({
+                          const vendorRows = (miDetail?.byVendor || []).map(r => ({
                             ...r,
                             cumpl: r.presupuesto > 0 ? (r.real / r.presupuesto) * 100 : null as number | null,
                           }));
-                          const dir = miVendorSort.dir === 'asc' ? 1 : -1;
-                          const sorted = [...rows].sort((a, b) => {
+                          const sorted = [...vendorRows].sort((a, b) => {
+                            const dir = miVendorSort.dir === 'asc' ? 1 : -1;
                             if (miVendorSort.key === 'vendor') return dir * a.vendor.localeCompare(b.vendor);
                             if (miVendorSort.key === 'cumpl') return dir * ((a.cumpl ?? -1) - (b.cumpl ?? -1));
                             return dir * ((a[miVendorSort.key] ?? 0) - (b[miVendorSort.key] ?? 0));
@@ -2468,27 +2469,23 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                               <td className="py-1.5 px-1.5 text-right tabular-nums">{formatCurrency(row.real)}</td>
                               <td className="py-1.5 px-1.5 text-right tabular-nums text-muted-foreground">{row.presupuesto > 0 ? formatCurrency(row.presupuesto) : "—"}</td>
                               <td className="py-1.5 pl-1.5 text-right">
-                                {row.cumpl !== null ? (() => {
-                                  const colors = row.cumpl <= 80 ? { text: 'text-emerald-600', bg: 'bg-emerald-100', bar: 'bg-emerald-500' } : row.cumpl <= 100 ? { text: 'text-amber-600', bg: 'bg-amber-100', bar: 'bg-amber-500' } : { text: 'text-red-600', bg: 'bg-red-100', bar: 'bg-red-500' };
-                                  return (
-                                    <div className="flex items-center justify-end gap-1.5">
-                                      <div className={`w-16 h-1.5 rounded-full overflow-hidden ${colors.bg}`}>
-                                        <div className={`h-full rounded-full ${colors.bar}`} style={{ width: `${Math.min(row.cumpl, 100)}%` }} />
-                                      </div>
-                                      <span className={`text-[11px] font-semibold w-12 text-right ${colors.text}`}>{row.cumpl.toFixed(1)}%</span>
-                                    </div>
-                                  );
-                                })() : <span className="text-muted-foreground/40">—</span>}
+                                <span className={`font-bold tabular-nums ${row.cumpl == null ? 'text-muted-foreground' : row.cumpl <= 100 ? 'text-green-600' : row.cumpl <= 115 ? 'text-yellow-600' : 'text-red-500'}`}>
+                                  {row.cumpl == null ? '—' : `${row.cumpl.toFixed(1)}%`}
+                                </span>
                               </td>
                             </tr>
                           ));
                         })()}
+                        {(!miDetail?.byVendor || miDetail.byVendor.length === 0) && (
+                          <tr>
+                            <td colSpan={4} className="py-4 text-center text-muted-foreground">Sin datos para el periodo seleccionado</td>
+                          </tr>
+                        )}
                       </tbody>
                       {miDetail?.byVendor && miDetail.byVendor.length > 0 && (() => {
                         const totalReal = miDetail.byVendor.reduce((s, r) => s + r.real, 0);
                         const totalPres = miDetail.byVendor.reduce((s, r) => s + r.presupuesto, 0);
                         const totalCumpl = totalPres > 0 ? (totalReal / totalPres) * 100 : null;
-                        const totalColors = totalCumpl !== null ? (totalCumpl <= 80 ? { text: 'text-emerald-600', bg: 'bg-emerald-100', bar: 'bg-emerald-500' } : totalCumpl <= 100 ? { text: 'text-amber-600', bg: 'bg-amber-100', bar: 'bg-amber-500' } : { text: 'text-red-600', bg: 'bg-red-100', bar: 'bg-red-500' }) : null;
                         return (
                           <tfoot className="sticky bottom-0 bg-card border-t-2" data-testid="row-mi-vendor-totals">
                             <tr className="font-bold">
@@ -2496,14 +2493,9 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                               <td className="py-2 px-1.5 text-right tabular-nums">{formatCurrency(totalReal)}</td>
                               <td className="py-2 px-1.5 text-right tabular-nums text-muted-foreground">{totalPres > 0 ? formatCurrency(totalPres) : "—"}</td>
                               <td className="py-2 pl-1.5 text-right">
-                                {totalCumpl !== null && totalColors ? (
-                                  <div className="flex items-center justify-end gap-1.5">
-                                    <div className={`w-16 h-1.5 rounded-full overflow-hidden ${totalColors.bg}`}>
-                                      <div className={`h-full rounded-full ${totalColors.bar}`} style={{ width: `${Math.min(totalCumpl, 100)}%` }} />
-                                    </div>
-                                    <span className={`text-[11px] font-semibold w-12 text-right ${totalColors.text}`}>{totalCumpl.toFixed(1)}%</span>
-                                  </div>
-                                ) : <span className="text-muted-foreground/40">—</span>}
+                                <span className={`tabular-nums ${totalCumpl == null ? 'text-muted-foreground' : totalCumpl <= 100 ? 'text-green-600' : totalCumpl <= 115 ? 'text-yellow-600' : 'text-red-500'}`}>
+                                  {totalCumpl == null ? '—' : `${totalCumpl.toFixed(1)}%`}
+                                </span>
                               </td>
                             </tr>
                           </tfoot>
@@ -2536,33 +2528,34 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                     <Skeleton className="h-5 w-full" />
                   </div>
                 ) : (
-                  <div className="max-h-96 overflow-y-auto thin-scrollbar">
-                    <table className="w-full text-xs" data-testid="table-mi-items-data">
-                      <thead className="sticky top-0 bg-card z-10 border-b">
-                        <tr>
-                          {[
+                  <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '384px' }}>
+                    <table className="w-full text-xs">
+                      <thead className="sticky top-0 bg-card z-10">
+                        <tr className="border-b">
+                          {([
                             { key: 'item' as MiItemSortKey, label: 'Item', align: 'text-left pr-3' },
                             { key: 'quantity' as MiItemSortKey, label: 'Cantidad', align: 'text-right px-1.5' },
                             { key: 'real' as MiItemSortKey, label: 'Real', align: 'text-right pl-1.5' },
-                          ].map(col => (
+                          ]).map(col => (
                             <th
                               key={col.key}
-                              className={`py-2 ${col.align} font-semibold text-[#00244f] cursor-pointer select-none whitespace-nowrap`}
-                              onClick={() => setMiItemSort(prev => prev.key === col.key ? { key: col.key, dir: prev.dir === 'asc' ? 'desc' : 'asc' } : { key: col.key, dir: 'desc' })}
+                              className={`${col.align} py-1.5 font-semibold text-muted-foreground cursor-pointer select-none hover:text-foreground transition-colors`}
+                              onClick={() => setMiItemSort(prev => ({ key: col.key, dir: prev.key === col.key && prev.dir === 'desc' ? 'asc' : 'desc' }))}
+                              data-testid={`th-mi-item-${col.key}`}
                             >
-                              {col.label}
-                              {miItemSort.key === col.key && (
-                                <span className="ml-0.5 text-[10px]">{miItemSort.dir === 'asc' ? '▲' : '▼'}</span>
-                              )}
+                              <span className="inline-flex items-center gap-1">
+                                {col.label}
+                                {miItemSort.key === col.key && (miItemSort.dir === 'desc' ? <ArrowDown className="h-3 w-3" /> : <ArrowUp className="h-3 w-3" />)}
+                              </span>
                             </th>
                           ))}
                         </tr>
                       </thead>
-                      <tbody className="tabular-nums">
+                      <tbody>
                         {(() => {
-                          const items = miItemsData?.byItem || [];
-                          const dir = miItemSort.dir === 'asc' ? 1 : -1;
-                          const sorted = [...items].sort((a, b) => {
+                          const itemRows = miItemsData?.byItem || [];
+                          const sorted = [...itemRows].sort((a, b) => {
+                            const dir = miItemSort.dir === 'asc' ? 1 : -1;
                             if (miItemSort.key === 'item') return dir * a.item.localeCompare(b.item);
                             return dir * (a[miItemSort.key] - b[miItemSort.key]);
                           });
