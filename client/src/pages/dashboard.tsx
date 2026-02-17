@@ -2017,7 +2017,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                 <Skeleton className="h-64 w-full" />
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-[3fr_2fr] gap-4">
                 {(() => {
                   const vendorRows = (equiposGpsDetail?.byVendor || []).map(r => ({
                     ...r,
@@ -2035,7 +2035,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                   const totalColor = totalCumpl !== null ? totalCumpl <= 100 ? "text-green-600" : totalCumpl <= 115 ? "text-yellow-600" : "text-red-500" : "";
                   const toggleVendorSort = (key: GpsVendorSortKey) => setGpsVendorSort(prev => prev.key === key ? { key, dir: prev.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: 'desc' });
                   const vCols: { key: GpsVendorSortKey; label: string; align: string }[] = [
-                    { key: 'vendor', label: 'Proveedor', align: 'text-left' },
+                    { key: 'vendor', label: 'Proveedor', align: 'text-center' },
                     { key: 'real', label: 'Real', align: 'text-center' },
                     { key: 'presupuesto', label: 'Presupuesto', align: 'text-center' },
                     { key: 'cumpl', label: '% Cumpl.', align: 'text-center' },
@@ -2064,7 +2064,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                                 const cumplColor = row.cumpl !== null ? row.cumpl <= 100 ? "text-green-600" : row.cumpl <= 115 ? "text-yellow-600" : "text-red-500" : "";
                                 return (
                                   <tr key={row.vendor} className="border-b border-[#e5edf9]">
-                                    <td className="px-2 py-1 text-[#00244f] text-xs font-medium truncate max-w-[180px]" title={row.vendor}>{row.vendor}</td>
+                                    <td className="px-2 py-1 text-center text-[#00244f] text-xs font-medium truncate max-w-[180px]" title={row.vendor}>{row.vendor}</td>
                                     <td className="px-2 py-1 text-center text-[#00244f] text-xs">{formatCurrency(row.real)}</td>
                                     <td className="px-2 py-1 text-center text-[#00244f] text-xs">{row.presupuesto > 0 ? formatCurrency(row.presupuesto) : "—"}</td>
                                     <td className={`px-2 py-1 text-center text-xs font-semibold ${cumplColor}`}>{row.cumpl !== null ? `${row.cumpl.toFixed(1)}%` : "—"}</td>
@@ -2077,7 +2077,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                         <table className="w-full">
                           <tfoot>
                             <tr className="border-t-2 border-[#00244f]">
-                              <td className="px-2 py-1 text-[#00244f] text-xs font-bold">Total</td>
+                              <td className="px-2 py-1 text-center text-[#00244f] text-xs font-bold">Total</td>
                               <td className="px-2 py-1 text-center text-[#00244f] text-xs font-bold">{formatCurrency(totalReal)}</td>
                               <td className="px-2 py-1 text-center text-[#00244f] text-xs font-bold">{totalPres > 0 ? formatCurrency(totalPres) : "—"}</td>
                               <td className={`px-2 py-1 text-center text-xs font-bold ${totalColor}`}>{totalCumpl !== null ? `${totalCumpl.toFixed(1)}%` : "—"}</td>
@@ -2100,7 +2100,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                   const totalReal = itemRows.reduce((s, r) => s + r.real, 0);
                   const toggleItemSort = (key: GpsItemSortKey) => setGpsItemSort(prev => prev.key === key ? { key, dir: prev.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: 'desc' });
                   const iCols: { key: GpsItemSortKey; label: string; align: string }[] = [
-                    { key: 'item', label: 'Item', align: 'text-left' },
+                    { key: 'item', label: 'Item', align: 'text-center' },
                     { key: 'quantity', label: 'Cantidad', align: 'text-center' },
                     { key: 'real', label: 'Real', align: 'text-center' },
                   ];
@@ -2126,7 +2126,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                             <tbody>
                               {sorted.map((row) => (
                                 <tr key={row.item} className="border-b border-[#e5edf9]">
-                                  <td className="px-2 py-1 text-[#00244f] text-xs font-medium truncate max-w-[180px]" title={row.item}>{row.item}</td>
+                                  <td className="px-2 py-1 text-center text-[#00244f] text-xs font-medium truncate max-w-[180px]" title={row.item}>{row.item}</td>
                                   <td className="px-2 py-1 text-center text-[#00244f] text-xs">{row.quantity.toLocaleString("es-MX")}</td>
                                   <td className="px-2 py-1 text-center text-[#00244f] text-xs">{formatCurrency(row.real)}</td>
                                 </tr>
@@ -2137,7 +2137,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                         <table className="w-full">
                           <tfoot>
                             <tr className="border-t-2 border-[#00244f]">
-                              <td className="px-2 py-1 text-[#00244f] text-xs font-bold">Total</td>
+                              <td className="px-2 py-1 text-center text-[#00244f] text-xs font-bold">Total</td>
                               <td className="px-2 py-1 text-center text-[#00244f] text-xs font-bold">{totalQty.toLocaleString("es-MX")}</td>
                               <td className="px-2 py-1 text-center text-[#00244f] text-xs font-bold">{formatCurrency(totalReal)}</td>
                             </tr>
