@@ -2042,8 +2042,8 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                   ];
                   return (
                     <Card data-testid="table-equipos-vendor">
-                      <CardContent className="p-1.5 max-h-[360px] overflow-y-auto [scrollbar-width:thin] [scrollbar-color:rgba(0,36,79,0.15)_transparent]">
-                        <table className="w-full min-w-[420px]">
+                      <CardContent className="p-1.5">
+                        <table className="w-full">
                           <thead>
                             <tr className="border-b-2 border-[#e5edf9]">
                               {vCols.map(col => (
@@ -2056,25 +2056,33 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                               ))}
                             </tr>
                           </thead>
-                          <tbody>
-                            {sorted.map((row) => {
-                              const cumplColor = row.cumpl !== null ? row.cumpl <= 100 ? "text-green-600" : row.cumpl <= 115 ? "text-yellow-600" : "text-red-500" : "";
-                              return (
-                                <tr key={row.vendor} className="border-b border-[#e5edf9]">
-                                  <td className="px-2 py-1 text-[#00244f] text-xs font-medium truncate max-w-[180px]" title={row.vendor}>{row.vendor}</td>
-                                  <td className="px-2 py-1 text-center text-[#00244f] text-xs">{formatCurrency(row.real)}</td>
-                                  <td className="px-2 py-1 text-center text-[#00244f] text-xs">{row.presupuesto > 0 ? formatCurrency(row.presupuesto) : "—"}</td>
-                                  <td className={`px-2 py-1 text-center text-xs font-semibold ${cumplColor}`}>{row.cumpl !== null ? `${row.cumpl.toFixed(1)}%` : "—"}</td>
-                                </tr>
-                              );
-                            })}
+                        </table>
+                        <div className="max-h-[280px] overflow-y-auto [scrollbar-width:thin] [scrollbar-color:rgba(0,36,79,0.15)_transparent]">
+                          <table className="w-full">
+                            <tbody>
+                              {sorted.map((row) => {
+                                const cumplColor = row.cumpl !== null ? row.cumpl <= 100 ? "text-green-600" : row.cumpl <= 115 ? "text-yellow-600" : "text-red-500" : "";
+                                return (
+                                  <tr key={row.vendor} className="border-b border-[#e5edf9]">
+                                    <td className="px-2 py-1 text-[#00244f] text-xs font-medium truncate max-w-[180px]" title={row.vendor}>{row.vendor}</td>
+                                    <td className="px-2 py-1 text-center text-[#00244f] text-xs">{formatCurrency(row.real)}</td>
+                                    <td className="px-2 py-1 text-center text-[#00244f] text-xs">{row.presupuesto > 0 ? formatCurrency(row.presupuesto) : "—"}</td>
+                                    <td className={`px-2 py-1 text-center text-xs font-semibold ${cumplColor}`}>{row.cumpl !== null ? `${row.cumpl.toFixed(1)}%` : "—"}</td>
+                                  </tr>
+                                );
+                              })}
+                            </tbody>
+                          </table>
+                        </div>
+                        <table className="w-full">
+                          <tfoot>
                             <tr className="border-t-2 border-[#00244f]">
                               <td className="px-2 py-1 text-[#00244f] text-xs font-bold">Total</td>
                               <td className="px-2 py-1 text-center text-[#00244f] text-xs font-bold">{formatCurrency(totalReal)}</td>
                               <td className="px-2 py-1 text-center text-[#00244f] text-xs font-bold">{totalPres > 0 ? formatCurrency(totalPres) : "—"}</td>
                               <td className={`px-2 py-1 text-center text-xs font-bold ${totalColor}`}>{totalCumpl !== null ? `${totalCumpl.toFixed(1)}%` : "—"}</td>
                             </tr>
-                          </tbody>
+                          </tfoot>
                         </table>
                       </CardContent>
                     </Card>
@@ -2098,8 +2106,8 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                   ];
                   return (
                     <Card data-testid="table-equipos-items">
-                      <CardContent className="p-1.5 max-h-[360px] overflow-y-auto [scrollbar-width:thin] [scrollbar-color:rgba(0,36,79,0.15)_transparent]">
-                        <table className="w-full min-w-[320px]">
+                      <CardContent className="p-1.5">
+                        <table className="w-full">
                           <thead>
                             <tr className="border-b-2 border-[#e5edf9]">
                               {iCols.map(col => (
@@ -2112,20 +2120,28 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                               ))}
                             </tr>
                           </thead>
-                          <tbody>
-                            {sorted.map((row) => (
-                              <tr key={row.item} className="border-b border-[#e5edf9]">
-                                <td className="px-2 py-1 text-[#00244f] text-xs font-medium truncate max-w-[180px]" title={row.item}>{row.item}</td>
-                                <td className="px-2 py-1 text-center text-[#00244f] text-xs">{row.quantity.toLocaleString("es-MX")}</td>
-                                <td className="px-2 py-1 text-center text-[#00244f] text-xs">{formatCurrency(row.real)}</td>
-                              </tr>
-                            ))}
+                        </table>
+                        <div className="max-h-[280px] overflow-y-auto [scrollbar-width:thin] [scrollbar-color:rgba(0,36,79,0.15)_transparent]">
+                          <table className="w-full">
+                            <tbody>
+                              {sorted.map((row) => (
+                                <tr key={row.item} className="border-b border-[#e5edf9]">
+                                  <td className="px-2 py-1 text-[#00244f] text-xs font-medium truncate max-w-[180px]" title={row.item}>{row.item}</td>
+                                  <td className="px-2 py-1 text-center text-[#00244f] text-xs">{row.quantity.toLocaleString("es-MX")}</td>
+                                  <td className="px-2 py-1 text-center text-[#00244f] text-xs">{formatCurrency(row.real)}</td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                        <table className="w-full">
+                          <tfoot>
                             <tr className="border-t-2 border-[#00244f]">
                               <td className="px-2 py-1 text-[#00244f] text-xs font-bold">Total</td>
                               <td className="px-2 py-1 text-center text-[#00244f] text-xs font-bold">{totalQty.toLocaleString("es-MX")}</td>
                               <td className="px-2 py-1 text-center text-[#00244f] text-xs font-bold">{formatCurrency(totalReal)}</td>
                             </tr>
-                          </tbody>
+                          </tfoot>
                         </table>
                       </CardContent>
                     </Card>
