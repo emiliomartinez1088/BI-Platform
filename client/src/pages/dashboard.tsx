@@ -2177,22 +2177,27 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
 
           <Card data-testid="chart-equipos-gps">
             <CardContent className="p-4">
-              <h3 className="text-lg font-bold text-[#00244f] mb-4">Equipos GPS — Real vs Presupuesto (Últimos 13 meses)</h3>
+              <p className="text-xl font-bold text-[#00244f] mb-3">Real vs Presupuesto - Equipos GPS</p>
               {isLoadingEquiposMonthly ? (
-                <Skeleton className="h-72 w-full" />
+                <Skeleton className="h-[240px] w-full" />
               ) : (
-                <ResponsiveContainer width="100%" height={300}>
-                  <BarChart data={equiposGpsMonthly || []} margin={{ top: 10, right: 10, left: 10, bottom: 5 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e5edf9" />
-                    <XAxis dataKey="month" tick={{ fontSize: 11, fill: "#00244f" }} />
-                    <YAxis tick={{ fontSize: 11, fill: "#00244f" }} tickFormatter={(v: number) => `$${(v / 1000).toFixed(0)}k`} />
+                <ResponsiveContainer width="100%" height={240}>
+                  <BarChart data={equiposGpsMonthly || []} margin={{ top: 20, right: 10, left: 0, bottom: 5 }} barCategoryGap="20%">
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e5edf9" vertical={false} />
+                    <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#6b7280', fontFamily: 'Inter' }} axisLine={{ stroke: '#e5edf9' }} tickLine={false} />
+                    <YAxis tick={{ fontSize: 11, fill: '#6b7280', fontFamily: 'Inter' }} axisLine={false} tickLine={false} tickFormatter={(v) => v >= 1000000 ? `$${(v / 1000000).toFixed(1)}M` : v >= 1000 ? `$${(v / 1000).toFixed(0)}k` : `$${v}`} />
                     <Tooltip
                       formatter={(value: number) => formatCurrency(value)}
                       contentStyle={{ borderRadius: '8px', border: '1px solid #e5edf9', boxShadow: '0 4px 12px rgba(0,0,0,0.08)', fontFamily: 'Inter', fontSize: 12 }}
+                      cursor={{ fill: 'rgba(50,116,186,0.06)' }}
                     />
-                    <Legend wrapperStyle={{ fontSize: 12 }} />
-                    <Bar dataKey="real" name="Real" fill="#3274BA" radius={[4, 4, 0, 0]} />
-                    <Bar dataKey="presupuesto" name="Presupuesto" fill="#93bae6" radius={[4, 4, 0, 0]} />
+                    <Legend verticalAlign="bottom" align="center" iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12, fontFamily: 'Inter', paddingTop: 8, color: '#374151' }} />
+                    <Bar dataKey="real" name="Real" fill="#0059b2" radius={[4, 4, 0, 0]} animationDuration={800}>
+                      <LabelList dataKey="real" position="top" formatter={(v: number) => `$${v >= 1000000 ? `${(v / 1000000).toFixed(1)}M` : v >= 1000 ? `${(v / 1000).toFixed(0)}k` : v}`} style={{ fontSize: 11, fill: '#0059b2', fontFamily: 'Inter', fontWeight: 600 }} />
+                    </Bar>
+                    <Bar dataKey="presupuesto" name="Presupuesto" fill="#013668" radius={[4, 4, 0, 0]} animationDuration={800}>
+                      <LabelList dataKey="presupuesto" position="top" formatter={(v: number) => `$${v >= 1000000 ? `${(v / 1000000).toFixed(1)}M` : v >= 1000 ? `${(v / 1000).toFixed(0)}k` : v}`} style={{ fontSize: 11, fill: '#013668', fontFamily: 'Inter', fontWeight: 600 }} />
+                    </Bar>
                   </BarChart>
                 </ResponsiveContainer>
               )}
