@@ -1815,14 +1815,14 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   const [rstItemSort, setRstItemSort] = useState<{ key: RstItemSortKey; dir: 'asc' | 'desc' }>({ key: 'real', dir: 'desc' });
 
   const rstQueryString = new URLSearchParams();
-  rstQueryString.set("cat", "Rastreo Satelital y Telemática");
+  rstQueryString.set("cat", "Rastreo Satelital y Telematica");
   if (dateRange.startDate) rstQueryString.set("startDate", dateRange.startDate);
   if (dateRange.endDate) rstQueryString.set("endDate", dateRange.endDate);
   if (cgFilters.sucursal_numaris.length > 0) rstQueryString.set("sucursal_numaris", cgFilters.sucursal_numaris.join(","));
   if (cgFilters.vendor_name.length > 0) rstQueryString.set("vendor_name", cgFilters.vendor_name.join(","));
 
   const { data: rstDetail, isLoading: isLoadingRstDetail } = useQuery<{ byVendor: { vendor: string; real: number; presupuesto: number }[]; byItem: { item: string; quantity: number; real: number }[] }>({
-    queryKey: ["/api/compras-gastos/categoria-detail", "Rastreo Satelital y Telemática", period, cgFilters, customStartMonth, customStartYear, customEndMonth, customEndYear],
+    queryKey: ["/api/compras-gastos/categoria-detail", "Rastreo Satelital y Telematica", period, cgFilters, customStartMonth, customStartYear, customEndMonth, customEndYear],
     queryFn: async () => {
       const res = await fetch(`/api/compras-gastos/categoria-detail?${rstQueryString.toString()}`, { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch rastreo satelital detail");
@@ -1834,7 +1834,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   const rstFilteredQs = new URLSearchParams(rstQueryString.toString());
   if (selectedRstVendors.length > 0) rstFilteredQs.set("vendor_name", selectedRstVendors.join(","));
   const { data: rstFiltered, isLoading: isLoadingRstFiltered } = useQuery<{ byVendor: { vendor: string; real: number; presupuesto: number }[]; byItem: { item: string; quantity: number; real: number }[] }>({
-    queryKey: ["/api/compras-gastos/categoria-detail", "Rastreo Satelital y Telemática", period, cgFilters, customStartMonth, customStartYear, customEndMonth, customEndYear, selectedRstVendors],
+    queryKey: ["/api/compras-gastos/categoria-detail", "Rastreo Satelital y Telematica", period, cgFilters, customStartMonth, customStartYear, customEndMonth, customEndYear, selectedRstVendors],
     queryFn: async () => {
       const res = await fetch(`/api/compras-gastos/categoria-detail?${rstFilteredQs.toString()}`, { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch rastreo satelital filtered");
@@ -1846,14 +1846,14 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   const isLoadingRstItems = selectedRstVendors.length > 0 ? isLoadingRstFiltered : isLoadingRstDetail;
 
   const rstMonthlyQs = new URLSearchParams();
-  rstMonthlyQs.set("cat", "Rastreo Satelital y Telemática");
+  rstMonthlyQs.set("cat", "Rastreo Satelital y Telematica");
   if (cgFilters.sucursal_numaris.length > 0) rstMonthlyQs.set("sucursal_numaris", cgFilters.sucursal_numaris.join(","));
   const rstMonthlyVendorFilter = selectedRstVendors.length > 0 ? selectedRstVendors : cgFilters.vendor_name;
   if (rstMonthlyVendorFilter.length > 0) rstMonthlyQs.set("vendor_name", rstMonthlyVendorFilter.join(","));
   rstMonthlyQs.set("chartPeriod", rstChartPeriod);
 
   const { data: rstMonthly, isLoading: isLoadingRstMonthly } = useQuery<{ month: string; real: number; presupuesto: number }[]>({
-    queryKey: ["/api/compras-gastos/categoria-monthly", "Rastreo Satelital y Telemática", cgFilters, selectedRstVendors, rstChartPeriod],
+    queryKey: ["/api/compras-gastos/categoria-monthly", "Rastreo Satelital y Telematica", cgFilters, selectedRstVendors, rstChartPeriod],
     queryFn: async () => {
       const res = await fetch(`/api/compras-gastos/categoria-monthly?${rstMonthlyQs.toString()}`, { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch rastreo satelital monthly");
