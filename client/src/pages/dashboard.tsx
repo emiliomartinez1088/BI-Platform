@@ -1935,7 +1935,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                     </tr>
                   );
                 })}
-                <tr className="border-t-2 border-[#3274BA]">
+                <tr className="border-t-2 border-[#00244f]">
                   <td className="px-4 py-2.5">
                     <div className="flex items-center gap-3">
                       <div className="w-7" />
