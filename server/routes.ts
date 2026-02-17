@@ -1955,7 +1955,7 @@ export async function registerRoutes(
         const totalReal = vendors.reduce((s, v) => s + v.real, 0);
         const totalPresupuesto = vendors.reduce((s, v) => s + v.presupuesto, 0);
         return { cuenta, vendors, totalReal, totalPresupuesto };
-      }).sort((a, b) => b.totalReal - a.totalReal);
+      }).sort((a, b) => a.cuenta.localeCompare(b.cuenta));
 
       res.json({ byCuenta });
     } catch (error) {
