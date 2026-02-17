@@ -1582,7 +1582,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   type GpsItemSortKey = 'item' | 'quantity' | 'real';
   const [gpsVendorSort, setGpsVendorSort] = useState<{ key: GpsVendorSortKey; dir: 'asc' | 'desc' }>({ key: 'real', dir: 'desc' });
   const [gpsItemSort, setGpsItemSort] = useState<{ key: GpsItemSortKey; dir: 'asc' | 'desc' }>({ key: 'real', dir: 'desc' });
-  const [selectedGpsVendor, setSelectedGpsVendor] = useState<string | null>(null);
+  const [selectedGpsVendors, setSelectedGpsVendors] = useState<string[]>([]);
 
   const customRange = getMonthDateRange(customStartMonth, customStartYear, customEndMonth, customEndYear);
   const dateRange = period === "custom"
@@ -1664,26 +1664,26 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   });
 
   const equiposGpsFilteredQs = new URLSearchParams(equiposGpsQueryString.toString());
-  if (selectedGpsVendor) equiposGpsFilteredQs.set("vendor_name", selectedGpsVendor);
+  if (selectedGpsVendors.length > 0) equiposGpsFilteredQs.set("vendor_name", selectedGpsVendors.join(","));
   const { data: equiposGpsFiltered, isLoading: isLoadingEquiposFiltered } = useQuery<{ byVendor: { vendor: string; real: number; presupuesto: number }[]; byItem: { item: string; quantity: number; real: number }[] }>({
-    queryKey: ["/api/compras-gastos/equipos-gps-detail", period, cgFilters, customStartMonth, customStartYear, customEndMonth, customEndYear, selectedGpsVendor],
+    queryKey: ["/api/compras-gastos/equipos-gps-detail", period, cgFilters, customStartMonth, customStartYear, customEndMonth, customEndYear, selectedGpsVendors],
     queryFn: async () => {
       const res = await fetch(`/api/compras-gastos/equipos-gps-detail?${equiposGpsFilteredQs.toString()}`, { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch equipos GPS filtered");
       return res.json();
     },
-    enabled: activeTab === "compras" && !!selectedGpsVendor,
+    enabled: activeTab === "compras" && selectedGpsVendors.length > 0,
   });
-  const gpsItemsData = selectedGpsVendor ? equiposGpsFiltered : equiposGpsDetail;
-  const isLoadingGpsItems = selectedGpsVendor ? isLoadingEquiposFiltered : isLoadingEquiposDetail;
+  const gpsItemsData = selectedGpsVendors.length > 0 ? equiposGpsFiltered : equiposGpsDetail;
+  const isLoadingGpsItems = selectedGpsVendors.length > 0 ? isLoadingEquiposFiltered : isLoadingEquiposDetail;
 
   const equiposGpsMonthlyQs = new URLSearchParams();
   if (cgFilters.sucursal_numaris.length > 0) equiposGpsMonthlyQs.set("sucursal_numaris", cgFilters.sucursal_numaris.join(","));
-  const gpsMonthlyVendorFilter = selectedGpsVendor ? [selectedGpsVendor] : cgFilters.vendor_name;
+  const gpsMonthlyVendorFilter = selectedGpsVendors.length > 0 ? selectedGpsVendors : cgFilters.vendor_name;
   if (gpsMonthlyVendorFilter.length > 0) equiposGpsMonthlyQs.set("vendor_name", gpsMonthlyVendorFilter.join(","));
 
   const { data: equiposGpsMonthly, isLoading: isLoadingEquiposMonthly } = useQuery<{ month: string; real: number; presupuesto: number }[]>({
-    queryKey: ["/api/compras-gastos/equipos-gps-monthly", cgFilters, selectedGpsVendor],
+    queryKey: ["/api/compras-gastos/equipos-gps-monthly", cgFilters, selectedGpsVendors],
     queryFn: async () => {
       const res = await fetch(`/api/compras-gastos/equipos-gps-monthly?${equiposGpsMonthlyQs.toString()}`, { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch equipos GPS monthly");
@@ -2075,8 +2075,14 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                           return sorted.map((row, idx) => (
                             <tr
                               key={idx}
-                              className={`border-b last:border-0 cursor-pointer transition-colors ${selectedGpsVendor === row.vendor ? 'bg-[#e5edf9]' : 'hover:bg-[#f3f6fc]'}`}
-                              onClick={() => setSelectedGpsVendor(prev => prev === row.vendor ? null : row.vendor)}
+                              className={`border-b last:border-0 cursor-pointer transition-colors ${selectedGpsVendors.includes(row.vendor) ? 'bg-[#e5edf9]' : 'hover:bg-[#f3f6fc]'}`}
+                              onClick={(e) => {
+                                if (e.ctrlKey || e.metaKey) {
+                                  setSelectedGpsVendors(prev => prev.includes(row.vendor) ? prev.filter(v => v !== row.vendor) : [...prev, row.vendor]);
+                                } else {
+                                  setSelectedGpsVendors(prev => prev.length === 1 && prev[0] === row.vendor ? [] : [row.vendor]);
+                                }
+                              }}
                               data-testid={`row-gps-vendor-${idx}`}
                             >
                               <td className="py-1.5 pr-3 font-medium truncate max-w-[180px]">{row.vendor}</td>
@@ -2125,11 +2131,14 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
               <CardContent className="p-4">
                 <div className="flex items-center gap-2 mb-2 flex-wrap">
                   <p className="text-xl font-bold text-[#00244f]">Items - Equipos GPS</p>
-                  {selectedGpsVendor && (
-                    <span className="inline-flex items-center gap-1 bg-[#e5edf9] text-[#00244f] text-xs font-medium px-2 py-0.5 rounded-md" data-testid="badge-gps-vendor-filter">
-                      {selectedGpsVendor}
-                      <button onClick={() => setSelectedGpsVendor(null)} className="ml-0.5 hover:text-red-500 transition-colors" data-testid="button-clear-gps-vendor"><X className="h-3 w-3" /></button>
+                  {selectedGpsVendors.map(v => (
+                    <span key={v} className="inline-flex items-center gap-1 bg-[#e5edf9] text-[#00244f] text-xs font-medium px-2 py-0.5 rounded-md" data-testid={`badge-gps-vendor-filter-${v}`}>
+                      {v}
+                      <button onClick={() => setSelectedGpsVendors(prev => prev.filter(x => x !== v))} className="ml-0.5 hover:text-red-500 transition-colors" data-testid={`button-clear-gps-vendor-${v}`}><X className="h-3 w-3" /></button>
                     </span>
+                  ))}
+                  {selectedGpsVendors.length > 1 && (
+                    <button onClick={() => setSelectedGpsVendors([])} className="text-xs text-muted-foreground hover:text-red-500 transition-colors" data-testid="button-clear-all-gps-vendors">Limpiar</button>
                   )}
                 </div>
                 {isLoadingGpsItems ? (
@@ -2208,11 +2217,14 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
             <CardContent className="p-4">
               <div className="flex items-center gap-2 mb-3 flex-wrap">
                 <p className="text-xl font-bold text-[#00244f]">Real vs Presupuesto - Equipos GPS</p>
-                {selectedGpsVendor && (
-                  <span className="inline-flex items-center gap-1 bg-[#e5edf9] text-[#00244f] text-xs font-medium px-2 py-0.5 rounded-md" data-testid="badge-gps-chart-vendor-filter">
-                    {selectedGpsVendor}
-                    <button onClick={() => setSelectedGpsVendor(null)} className="ml-0.5 hover:text-red-500 transition-colors" data-testid="button-clear-gps-chart-vendor"><X className="h-3 w-3" /></button>
+                {selectedGpsVendors.map(v => (
+                  <span key={v} className="inline-flex items-center gap-1 bg-[#e5edf9] text-[#00244f] text-xs font-medium px-2 py-0.5 rounded-md" data-testid={`badge-gps-chart-vendor-${v}`}>
+                    {v}
+                    <button onClick={() => setSelectedGpsVendors(prev => prev.filter(x => x !== v))} className="ml-0.5 hover:text-red-500 transition-colors"><X className="h-3 w-3" /></button>
                   </span>
+                ))}
+                {selectedGpsVendors.length > 1 && (
+                  <button onClick={() => setSelectedGpsVendors([])} className="text-xs text-muted-foreground hover:text-red-500 transition-colors">Limpiar</button>
                 )}
               </div>
               {isLoadingEquiposMonthly ? (
