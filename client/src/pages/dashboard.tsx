@@ -1816,28 +1816,34 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
         }
         return (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4" data-testid="kpi-container">
-            <div className="bg-white rounded-md p-5" data-testid="kpi-real">
-              <p className="text-xl font-bold text-[#00244f]/60 mb-2">Real</p>
-              <p className="text-3xl font-bold text-[#00244f]">
-                {formatCurrency(real)}
-              </p>
-            </div>
-            <div className="bg-white rounded-md p-5" data-testid="kpi-presupuesto">
-              <p className="text-xl font-bold text-[#00244f]/60 mb-2">Presupuesto</p>
-              <p className="text-3xl font-bold text-[#00244f]">
-                {presupuesto > 0 ? formatCurrency(presupuesto) : "—"}
-              </p>
-            </div>
-            <div className="bg-white rounded-md p-5" data-testid="kpi-cumplimiento">
-              <p className="text-xl font-bold text-[#00244f]/60 mb-2">% Cumplimiento</p>
-              {cumplimiento !== null ? (
-                <p className={`text-3xl font-bold ${getKpiCumplimientoClass(cumplimiento)}`}>
-                  {cumplimiento.toFixed(1)}%
+            <Card data-testid="kpi-real">
+              <CardContent className="p-5">
+                <p className="text-xl font-bold text-[#00244f]/60 mb-2">Real</p>
+                <p className="text-3xl font-bold text-[#00244f]">
+                  {formatCurrency(real)}
                 </p>
-              ) : (
-                <p className="text-3xl font-bold text-[#00244f]">—</p>
-              )}
-            </div>
+              </CardContent>
+            </Card>
+            <Card data-testid="kpi-presupuesto">
+              <CardContent className="p-5">
+                <p className="text-xl font-bold text-[#00244f]/60 mb-2">Presupuesto</p>
+                <p className="text-3xl font-bold text-[#00244f]">
+                  {presupuesto > 0 ? formatCurrency(presupuesto) : "—"}
+                </p>
+              </CardContent>
+            </Card>
+            <Card data-testid="kpi-cumplimiento">
+              <CardContent className="p-5">
+                <p className="text-xl font-bold text-[#00244f]/60 mb-2">% Cumplimiento</p>
+                {cumplimiento !== null ? (
+                  <p className={`text-3xl font-bold ${getKpiCumplimientoClass(cumplimiento)}`}>
+                    {cumplimiento.toFixed(1)}%
+                  </p>
+                ) : (
+                  <p className="text-3xl font-bold text-[#00244f]">—</p>
+                )}
+              </CardContent>
+            </Card>
           </div>
         );
       })()}
@@ -1872,7 +1878,8 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
         }
 
         return (
-          <div className="overflow-x-auto rounded-md bg-white p-2" data-testid="table-categorias">
+          <Card data-testid="table-categorias">
+          <CardContent className="p-2 overflow-x-auto">
             <table className="w-full">
               <thead>
                 <tr className="border-b-2 border-[#e5edf9]">
@@ -1950,7 +1957,8 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                 </tr>
               </tbody>
             </table>
-          </div>
+          </CardContent>
+          </Card>
         );
       })()}
     </div>
