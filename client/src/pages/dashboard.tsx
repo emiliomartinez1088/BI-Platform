@@ -2029,7 +2029,6 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                     if (gpsVendorSort.key === 'cumpl') return dir * ((a.cumpl ?? -1) - (b.cumpl ?? -1));
                     return dir * ((a[gpsVendorSort.key] ?? 0) - (b[gpsVendorSort.key] ?? 0));
                   });
-                  const displayed = sorted.slice(0, 11);
                   const totalReal = vendorRows.reduce((s, r) => s + r.real, 0);
                   const totalPres = vendorRows.reduce((s, r) => s + r.presupuesto, 0);
                   const totalCumpl = totalPres > 0 ? (totalReal / totalPres) * 100 : null;
@@ -2058,7 +2057,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                             </tr>
                           </thead>
                           <tbody>
-                            {displayed.map((row) => {
+                            {sorted.map((row) => {
                               const cumplColor = row.cumpl !== null ? row.cumpl <= 100 ? "text-green-600" : row.cumpl <= 115 ? "text-yellow-600" : "text-red-500" : "";
                               return (
                                 <tr key={row.vendor} className="border-b border-[#e5edf9]">
@@ -2069,11 +2068,6 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                                 </tr>
                               );
                             })}
-                            {vendorRows.length > 11 && (
-                              <tr className="border-b border-[#e5edf9]">
-                                <td colSpan={4} className="px-2 py-1 text-center text-[#00244f]/50 text-xs italic">+{vendorRows.length - 11} más</td>
-                              </tr>
-                            )}
                             <tr className="border-t-2 border-[#00244f]">
                               <td className="px-2 py-1 text-[#00244f] text-xs font-bold">Total</td>
                               <td className="px-2 py-1 text-center text-[#00244f] text-xs font-bold">{formatCurrency(totalReal)}</td>
@@ -2094,7 +2088,6 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                     if (gpsItemSort.key === 'item') return dir * a.item.localeCompare(b.item);
                     return dir * (a[gpsItemSort.key] - b[gpsItemSort.key]);
                   });
-                  const displayed = sorted.slice(0, 11);
                   const totalQty = itemRows.reduce((s, r) => s + r.quantity, 0);
                   const totalReal = itemRows.reduce((s, r) => s + r.real, 0);
                   const toggleItemSort = (key: GpsItemSortKey) => setGpsItemSort(prev => prev.key === key ? { key, dir: prev.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: 'desc' });
@@ -2120,18 +2113,13 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                             </tr>
                           </thead>
                           <tbody>
-                            {displayed.map((row) => (
+                            {sorted.map((row) => (
                               <tr key={row.item} className="border-b border-[#e5edf9]">
                                 <td className="px-2 py-1 text-[#00244f] text-xs font-medium truncate max-w-[180px]" title={row.item}>{row.item}</td>
                                 <td className="px-2 py-1 text-center text-[#00244f] text-xs">{row.quantity.toLocaleString("es-MX")}</td>
                                 <td className="px-2 py-1 text-center text-[#00244f] text-xs">{formatCurrency(row.real)}</td>
                               </tr>
                             ))}
-                            {itemRows.length > 11 && (
-                              <tr className="border-b border-[#e5edf9]">
-                                <td colSpan={3} className="px-2 py-1 text-center text-[#00244f]/50 text-xs italic">+{itemRows.length - 11} más</td>
-                              </tr>
-                            )}
                             <tr className="border-t-2 border-[#00244f]">
                               <td className="px-2 py-1 text-[#00244f] text-xs font-bold">Total</td>
                               <td className="px-2 py-1 text-center text-[#00244f] text-xs font-bold">{totalQty.toLocaleString("es-MX")}</td>
