@@ -2009,146 +2009,170 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
 
       {activeTab === "compras" && (
         <>
-          <div>
-            <h2 className="text-2xl font-bold text-[#00244f] mb-4" data-testid="text-equipos-gps-title">Equipos GPS</h2>
-            {isLoadingEquiposDetail ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Skeleton className="h-64 w-full" />
-                <Skeleton className="h-64 w-full" />
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-[3fr_2fr] gap-4">
-                {(() => {
-                  const vendorRows = (equiposGpsDetail?.byVendor || []).map(r => ({
-                    ...r,
-                    cumpl: r.presupuesto > 0 ? (r.real / r.presupuesto) * 100 : null as number | null,
-                  }));
-                  const sorted = [...vendorRows].sort((a, b) => {
-                    const dir = gpsVendorSort.dir === 'asc' ? 1 : -1;
-                    if (gpsVendorSort.key === 'vendor') return dir * a.vendor.localeCompare(b.vendor);
-                    if (gpsVendorSort.key === 'cumpl') return dir * ((a.cumpl ?? -1) - (b.cumpl ?? -1));
-                    return dir * ((a[gpsVendorSort.key] ?? 0) - (b[gpsVendorSort.key] ?? 0));
-                  });
-                  const totalReal = vendorRows.reduce((s, r) => s + r.real, 0);
-                  const totalPres = vendorRows.reduce((s, r) => s + r.presupuesto, 0);
-                  const totalCumpl = totalPres > 0 ? (totalReal / totalPres) * 100 : null;
-                  const totalColor = totalCumpl !== null ? totalCumpl <= 100 ? "text-green-600" : totalCumpl <= 115 ? "text-yellow-600" : "text-red-500" : "";
-                  const toggleVendorSort = (key: GpsVendorSortKey) => setGpsVendorSort(prev => prev.key === key ? { key, dir: prev.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: 'desc' });
-                  const vCols: { key: GpsVendorSortKey; label: string; align: string }[] = [
-                    { key: 'vendor', label: 'Proveedor', align: 'text-center' },
-                    { key: 'real', label: 'Real', align: 'text-center' },
-                    { key: 'presupuesto', label: 'Presupuesto', align: 'text-center' },
-                    { key: 'cumpl', label: '% Cumpl.', align: 'text-center' },
-                  ];
-                  return (
-                    <Card data-testid="table-equipos-vendor">
-                      <CardContent className="p-1.5">
-                        <table className="w-full">
-                          <thead>
-                            <tr className="border-b-2 border-[#e5edf9]">
-                              {vCols.map(col => (
-                                <th key={col.key} className={`${col.align} px-2 py-1 text-[#00244f]/60 text-xs font-semibold cursor-pointer select-none whitespace-nowrap`} onClick={() => toggleVendorSort(col.key)} data-testid={`sort-vendor-${col.key}`}>
-                                  <span className="inline-flex items-center gap-1">
-                                    {col.label}
-                                    {gpsVendorSort.key === col.key && (gpsVendorSort.dir === 'desc' ? <ArrowDown className="h-2.5 w-2.5" /> : <ArrowUp className="h-2.5 w-2.5" />)}
-                                  </span>
-                                </th>
-                              ))}
+          <div className="grid grid-cols-1 md:grid-cols-[3fr_2fr] gap-6">
+            <Card data-testid="table-equipos-vendor">
+              <CardContent className="p-4">
+                <p className="text-xl font-bold text-[#013668] mb-2">Equipos GPS - Proveedor</p>
+                {isLoadingEquiposDetail ? (
+                  <div className="space-y-2">
+                    <Skeleton className="h-6 w-full" />
+                    <Skeleton className="h-5 w-full" />
+                    <Skeleton className="h-5 w-full" />
+                  </div>
+                ) : (
+                  <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '384px' }}>
+                    <table className="w-full text-xs">
+                      <thead className="sticky top-0 bg-card z-10">
+                        <tr className="border-b">
+                          {([
+                            { key: 'vendor' as GpsVendorSortKey, label: 'Proveedor', align: 'text-left pr-3' },
+                            { key: 'real' as GpsVendorSortKey, label: 'Real', align: 'text-right px-1.5' },
+                            { key: 'presupuesto' as GpsVendorSortKey, label: 'Presupuesto', align: 'text-right px-1.5' },
+                            { key: 'cumpl' as GpsVendorSortKey, label: '% Cumpl.', align: 'text-right pl-1.5' },
+                          ]).map(col => (
+                            <th
+                              key={col.key}
+                              className={`${col.align} py-1.5 font-semibold text-muted-foreground cursor-pointer select-none hover:text-foreground transition-colors`}
+                              onClick={() => setGpsVendorSort(prev => ({ key: col.key, dir: prev.key === col.key && prev.dir === 'desc' ? 'asc' : 'desc' }))}
+                              data-testid={`th-gps-vendor-${col.key}`}
+                            >
+                              <span className="inline-flex items-center gap-1">
+                                {col.label}
+                                {gpsVendorSort.key === col.key && (gpsVendorSort.dir === 'desc' ? <ArrowDown className="h-3 w-3" /> : <ArrowUp className="h-3 w-3" />)}
+                              </span>
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {(() => {
+                          const vendorRows = (equiposGpsDetail?.byVendor || []).map(r => ({
+                            ...r,
+                            cumpl: r.presupuesto > 0 ? (r.real / r.presupuesto) * 100 : null as number | null,
+                          }));
+                          const sorted = [...vendorRows].sort((a, b) => {
+                            const dir = gpsVendorSort.dir === 'asc' ? 1 : -1;
+                            if (gpsVendorSort.key === 'vendor') return dir * a.vendor.localeCompare(b.vendor);
+                            if (gpsVendorSort.key === 'cumpl') return dir * ((a.cumpl ?? -1) - (b.cumpl ?? -1));
+                            return dir * ((a[gpsVendorSort.key] ?? 0) - (b[gpsVendorSort.key] ?? 0));
+                          });
+                          return sorted.map((row, idx) => (
+                            <tr key={idx} className="border-b last:border-0" data-testid={`row-gps-vendor-${idx}`}>
+                              <td className="py-1.5 pr-3 font-medium truncate max-w-[180px]">{row.vendor}</td>
+                              <td className="py-1.5 px-1.5 text-right tabular-nums">{formatCurrency(row.real)}</td>
+                              <td className="py-1.5 px-1.5 text-right tabular-nums text-muted-foreground">{row.presupuesto > 0 ? formatCurrency(row.presupuesto) : "—"}</td>
+                              <td className="py-1.5 pl-1.5 text-right">
+                                <span className={`font-bold tabular-nums ${row.cumpl == null ? 'text-muted-foreground' : row.cumpl <= 100 ? 'text-green-600' : row.cumpl <= 115 ? 'text-yellow-600' : 'text-red-500'}`}>
+                                  {row.cumpl == null ? '—' : `${row.cumpl.toFixed(1)}%`}
+                                </span>
+                              </td>
                             </tr>
-                          </thead>
-                        </table>
-                        <div className="max-h-[280px] overflow-y-auto [scrollbar-width:thin] [scrollbar-color:rgba(0,36,79,0.15)_transparent]">
-                          <table className="w-full">
-                            <tbody>
-                              {sorted.map((row) => {
-                                const cumplColor = row.cumpl !== null ? row.cumpl <= 100 ? "text-green-600" : row.cumpl <= 115 ? "text-yellow-600" : "text-red-500" : "";
-                                return (
-                                  <tr key={row.vendor} className="border-b border-[#e5edf9]">
-                                    <td className="px-2 py-1 text-center text-[#00244f] text-xs font-medium truncate max-w-[180px]" title={row.vendor}>{row.vendor}</td>
-                                    <td className="px-2 py-1 text-center text-[#00244f] text-xs">{formatCurrency(row.real)}</td>
-                                    <td className="px-2 py-1 text-center text-[#00244f] text-xs">{row.presupuesto > 0 ? formatCurrency(row.presupuesto) : "—"}</td>
-                                    <td className={`px-2 py-1 text-center text-xs font-semibold ${cumplColor}`}>{row.cumpl !== null ? `${row.cumpl.toFixed(1)}%` : "—"}</td>
-                                  </tr>
-                                );
-                              })}
-                            </tbody>
-                          </table>
-                        </div>
-                        <table className="w-full">
-                          <tfoot>
-                            <tr className="border-t-2 border-[#00244f]">
-                              <td className="px-2 py-1 text-center text-[#00244f] text-xs font-bold">Total</td>
-                              <td className="px-2 py-1 text-center text-[#00244f] text-xs font-bold">{formatCurrency(totalReal)}</td>
-                              <td className="px-2 py-1 text-center text-[#00244f] text-xs font-bold">{totalPres > 0 ? formatCurrency(totalPres) : "—"}</td>
-                              <td className={`px-2 py-1 text-center text-xs font-bold ${totalColor}`}>{totalCumpl !== null ? `${totalCumpl.toFixed(1)}%` : "—"}</td>
+                          ));
+                        })()}
+                        {(!equiposGpsDetail?.byVendor || equiposGpsDetail.byVendor.length === 0) && (
+                          <tr>
+                            <td colSpan={4} className="py-4 text-center text-muted-foreground">Sin datos para el periodo seleccionado</td>
+                          </tr>
+                        )}
+                      </tbody>
+                      {equiposGpsDetail?.byVendor && equiposGpsDetail.byVendor.length > 0 && (() => {
+                        const totalReal = equiposGpsDetail.byVendor.reduce((s, r) => s + r.real, 0);
+                        const totalPres = equiposGpsDetail.byVendor.reduce((s, r) => s + r.presupuesto, 0);
+                        const totalCumpl = totalPres > 0 ? (totalReal / totalPres) * 100 : null;
+                        return (
+                          <tfoot className="sticky bottom-0 bg-card border-t-2" data-testid="row-gps-vendor-totals">
+                            <tr className="font-bold">
+                              <td className="py-2 pr-3 text-[#013668]">Total</td>
+                              <td className="py-2 px-1.5 text-right tabular-nums">{formatCurrency(totalReal)}</td>
+                              <td className="py-2 px-1.5 text-right tabular-nums text-muted-foreground">{totalPres > 0 ? formatCurrency(totalPres) : "—"}</td>
+                              <td className="py-2 pl-1.5 text-right">
+                                <span className={`tabular-nums ${totalCumpl == null ? 'text-muted-foreground' : totalCumpl <= 100 ? 'text-green-600' : totalCumpl <= 115 ? 'text-yellow-600' : 'text-red-500'}`}>
+                                  {totalCumpl == null ? '—' : `${totalCumpl.toFixed(1)}%`}
+                                </span>
+                              </td>
                             </tr>
                           </tfoot>
-                        </table>
-                      </CardContent>
-                    </Card>
-                  );
-                })()}
+                        );
+                      })()}
+                    </table>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
 
-                {(() => {
-                  const itemRows = equiposGpsDetail?.byItem || [];
-                  const sorted = [...itemRows].sort((a, b) => {
-                    const dir = gpsItemSort.dir === 'asc' ? 1 : -1;
-                    if (gpsItemSort.key === 'item') return dir * a.item.localeCompare(b.item);
-                    return dir * (a[gpsItemSort.key] - b[gpsItemSort.key]);
-                  });
-                  const totalQty = itemRows.reduce((s, r) => s + r.quantity, 0);
-                  const totalReal = itemRows.reduce((s, r) => s + r.real, 0);
-                  const toggleItemSort = (key: GpsItemSortKey) => setGpsItemSort(prev => prev.key === key ? { key, dir: prev.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: 'desc' });
-                  const iCols: { key: GpsItemSortKey; label: string; align: string }[] = [
-                    { key: 'item', label: 'Item', align: 'text-center' },
-                    { key: 'quantity', label: 'Cantidad', align: 'text-center' },
-                    { key: 'real', label: 'Real', align: 'text-center' },
-                  ];
-                  return (
-                    <Card data-testid="table-equipos-items">
-                      <CardContent className="p-1.5">
-                        <table className="w-full">
-                          <thead>
-                            <tr className="border-b-2 border-[#e5edf9]">
-                              {iCols.map(col => (
-                                <th key={col.key} className={`${col.align} px-2 py-1 text-[#00244f]/60 text-xs font-semibold cursor-pointer select-none whitespace-nowrap`} onClick={() => toggleItemSort(col.key)} data-testid={`sort-item-${col.key}`}>
-                                  <span className="inline-flex items-center gap-1">
-                                    {col.label}
-                                    {gpsItemSort.key === col.key && (gpsItemSort.dir === 'desc' ? <ArrowDown className="h-2.5 w-2.5" /> : <ArrowUp className="h-2.5 w-2.5" />)}
-                                  </span>
-                                </th>
-                              ))}
+            <Card data-testid="table-equipos-items">
+              <CardContent className="p-4">
+                <p className="text-xl font-bold text-[#013668] mb-2">Equipos GPS - Items</p>
+                {isLoadingEquiposDetail ? (
+                  <div className="space-y-2">
+                    <Skeleton className="h-6 w-full" />
+                    <Skeleton className="h-5 w-full" />
+                    <Skeleton className="h-5 w-full" />
+                  </div>
+                ) : (
+                  <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '384px' }}>
+                    <table className="w-full text-xs">
+                      <thead className="sticky top-0 bg-card z-10">
+                        <tr className="border-b">
+                          {([
+                            { key: 'item' as GpsItemSortKey, label: 'Item', align: 'text-left pr-3' },
+                            { key: 'quantity' as GpsItemSortKey, label: 'Cantidad', align: 'text-right px-1.5' },
+                            { key: 'real' as GpsItemSortKey, label: 'Real', align: 'text-right pl-1.5' },
+                          ]).map(col => (
+                            <th
+                              key={col.key}
+                              className={`${col.align} py-1.5 font-semibold text-muted-foreground cursor-pointer select-none hover:text-foreground transition-colors`}
+                              onClick={() => setGpsItemSort(prev => ({ key: col.key, dir: prev.key === col.key && prev.dir === 'desc' ? 'asc' : 'desc' }))}
+                              data-testid={`th-gps-item-${col.key}`}
+                            >
+                              <span className="inline-flex items-center gap-1">
+                                {col.label}
+                                {gpsItemSort.key === col.key && (gpsItemSort.dir === 'desc' ? <ArrowDown className="h-3 w-3" /> : <ArrowUp className="h-3 w-3" />)}
+                              </span>
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {(() => {
+                          const itemRows = equiposGpsDetail?.byItem || [];
+                          const sorted = [...itemRows].sort((a, b) => {
+                            const dir = gpsItemSort.dir === 'asc' ? 1 : -1;
+                            if (gpsItemSort.key === 'item') return dir * a.item.localeCompare(b.item);
+                            return dir * (a[gpsItemSort.key] - b[gpsItemSort.key]);
+                          });
+                          return sorted.map((row, idx) => (
+                            <tr key={idx} className="border-b last:border-0" data-testid={`row-gps-item-${idx}`}>
+                              <td className="py-1.5 pr-3 font-medium truncate max-w-[180px]">{row.item}</td>
+                              <td className="py-1.5 px-1.5 text-right tabular-nums">{row.quantity.toLocaleString("es-MX")}</td>
+                              <td className="py-1.5 pl-1.5 text-right tabular-nums">{formatCurrency(row.real)}</td>
                             </tr>
-                          </thead>
-                        </table>
-                        <div className="max-h-[280px] overflow-y-auto [scrollbar-width:thin] [scrollbar-color:rgba(0,36,79,0.15)_transparent]">
-                          <table className="w-full">
-                            <tbody>
-                              {sorted.map((row) => (
-                                <tr key={row.item} className="border-b border-[#e5edf9]">
-                                  <td className="px-2 py-1 text-center text-[#00244f] text-xs font-medium truncate max-w-[180px]" title={row.item}>{row.item}</td>
-                                  <td className="px-2 py-1 text-center text-[#00244f] text-xs">{row.quantity.toLocaleString("es-MX")}</td>
-                                  <td className="px-2 py-1 text-center text-[#00244f] text-xs">{formatCurrency(row.real)}</td>
-                                </tr>
-                              ))}
-                            </tbody>
-                          </table>
-                        </div>
-                        <table className="w-full">
-                          <tfoot>
-                            <tr className="border-t-2 border-[#00244f]">
-                              <td className="px-2 py-1 text-center text-[#00244f] text-xs font-bold">Total</td>
-                              <td className="px-2 py-1 text-center text-[#00244f] text-xs font-bold">{totalQty.toLocaleString("es-MX")}</td>
-                              <td className="px-2 py-1 text-center text-[#00244f] text-xs font-bold">{formatCurrency(totalReal)}</td>
+                          ));
+                        })()}
+                        {(!equiposGpsDetail?.byItem || equiposGpsDetail.byItem.length === 0) && (
+                          <tr>
+                            <td colSpan={3} className="py-4 text-center text-muted-foreground">Sin datos para el periodo seleccionado</td>
+                          </tr>
+                        )}
+                      </tbody>
+                      {equiposGpsDetail?.byItem && equiposGpsDetail.byItem.length > 0 && (() => {
+                        const totalQty = equiposGpsDetail.byItem.reduce((s, r) => s + r.quantity, 0);
+                        const totalReal = equiposGpsDetail.byItem.reduce((s, r) => s + r.real, 0);
+                        return (
+                          <tfoot className="sticky bottom-0 bg-card border-t-2" data-testid="row-gps-item-totals">
+                            <tr className="font-bold">
+                              <td className="py-2 pr-3 text-[#013668]">Total</td>
+                              <td className="py-2 px-1.5 text-right tabular-nums">{totalQty.toLocaleString("es-MX")}</td>
+                              <td className="py-2 pl-1.5 text-right tabular-nums">{formatCurrency(totalReal)}</td>
                             </tr>
                           </tfoot>
-                        </table>
-                      </CardContent>
-                    </Card>
-                  );
-                })()}
-              </div>
-            )}
+                        );
+                      })()}
+                    </table>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
           </div>
 
           <Card data-testid="chart-equipos-gps">
