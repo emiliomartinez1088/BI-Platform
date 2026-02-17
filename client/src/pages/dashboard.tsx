@@ -1583,6 +1583,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   const [gpsVendorSort, setGpsVendorSort] = useState<{ key: GpsVendorSortKey; dir: 'asc' | 'desc' }>({ key: 'real', dir: 'desc' });
   const [gpsItemSort, setGpsItemSort] = useState<{ key: GpsItemSortKey; dir: 'asc' | 'desc' }>({ key: 'real', dir: 'desc' });
   const [selectedGpsVendors, setSelectedGpsVendors] = useState<string[]>([]);
+  const [gpsChartPeriod, setGpsChartPeriod] = useState<"13m" | "year">("13m");
 
   const customRange = getMonthDateRange(customStartMonth, customStartYear, customEndMonth, customEndYear);
   const dateRange = period === "custom"
@@ -1681,9 +1682,10 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   if (cgFilters.sucursal_numaris.length > 0) equiposGpsMonthlyQs.set("sucursal_numaris", cgFilters.sucursal_numaris.join(","));
   const gpsMonthlyVendorFilter = selectedGpsVendors.length > 0 ? selectedGpsVendors : cgFilters.vendor_name;
   if (gpsMonthlyVendorFilter.length > 0) equiposGpsMonthlyQs.set("vendor_name", gpsMonthlyVendorFilter.join(","));
+  equiposGpsMonthlyQs.set("chartPeriod", gpsChartPeriod);
 
   const { data: equiposGpsMonthly, isLoading: isLoadingEquiposMonthly } = useQuery<{ month: string; real: number; presupuesto: number }[]>({
-    queryKey: ["/api/compras-gastos/equipos-gps-monthly", cgFilters, selectedGpsVendors],
+    queryKey: ["/api/compras-gastos/equipos-gps-monthly", cgFilters, selectedGpsVendors, gpsChartPeriod],
     queryFn: async () => {
       const res = await fetch(`/api/compras-gastos/equipos-gps-monthly?${equiposGpsMonthlyQs.toString()}`, { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch equipos GPS monthly");
@@ -2217,6 +2219,26 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
             <CardContent className="p-4">
               <div className="flex items-center gap-2 mb-3 flex-wrap">
                 <p className="text-xl font-bold text-[#00244f]">Real vs Presupuesto - Equipos GPS</p>
+                <div className="inline-flex rounded-md border border-[#e5edf9] overflow-visible ml-auto" data-testid="toggle-gps-chart-period">
+                  <button
+                    onClick={() => setGpsChartPeriod("13m")}
+                    className={`px-3 py-1 text-xs font-medium transition-colors ${gpsChartPeriod === "13m" ? "bg-[#00244f] text-white" : "text-[#00244f] hover:bg-[#e5edf9]"}`}
+                    style={{ borderRadius: '5px 0 0 5px' }}
+                    data-testid="button-gps-chart-13m"
+                  >
+                    Últimos 13 meses
+                  </button>
+                  <button
+                    onClick={() => setGpsChartPeriod("year")}
+                    className={`px-3 py-1 text-xs font-medium transition-colors ${gpsChartPeriod === "year" ? "bg-[#00244f] text-white" : "text-[#00244f] hover:bg-[#e5edf9]"}`}
+                    style={{ borderRadius: '0 5px 5px 0' }}
+                    data-testid="button-gps-chart-year"
+                  >
+                    Este Año ({new Date().getFullYear()})
+                  </button>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 mb-2 flex-wrap">
                 {selectedGpsVendors.map(v => (
                   <span key={v} className="inline-flex items-center gap-1 bg-[#e5edf9] text-[#00244f] text-xs font-medium px-2 py-0.5 rounded-md" data-testid={`badge-gps-chart-vendor-${v}`}>
                     {v}

@@ -1892,14 +1892,26 @@ export async function registerRoutes(
       const vendorFilter = req.query.vendor_name ? (req.query.vendor_name as string).split(",") : [];
 
       const now = new Date();
+      const chartPeriod = req.query.chartPeriod as string || "13m";
       const months: { year: number; month: number; label: string }[] = [];
-      for (let i = 12; i >= 0; i--) {
-        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-        months.push({
-          year: d.getFullYear(),
-          month: d.getMonth(),
-          label: `${d.toLocaleString("es-MX", { month: "short" })} ${d.getFullYear().toString().slice(-2)}`,
-        });
+      if (chartPeriod === "year") {
+        for (let m = 0; m < 12; m++) {
+          const d = new Date(now.getFullYear(), m, 1);
+          months.push({
+            year: d.getFullYear(),
+            month: d.getMonth(),
+            label: `${d.toLocaleString("es-MX", { month: "short" })} ${d.getFullYear().toString().slice(-2)}`,
+          });
+        }
+      } else {
+        for (let i = 12; i >= 0; i--) {
+          const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+          months.push({
+            year: d.getFullYear(),
+            month: d.getMonth(),
+            label: `${d.toLocaleString("es-MX", { month: "short" })} ${d.getFullYear().toString().slice(-2)}`,
+          });
+        }
       }
 
       let realData = data.filter((row: any) => {
