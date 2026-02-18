@@ -1914,6 +1914,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   const [rstChartPeriod, setRstChartPeriod] = useState<"13m" | "year">("13m");
   const [rstExpandedCuentas, setRstExpandedCuentas] = useState<Set<string>>(new Set());
   const rstInitialExpanded = useRef(false);
+  const [selectedRstVendors, setSelectedRstVendors] = useState<string[]>([]);
 
   const rstQueryString = new URLSearchParams();
   rstQueryString.set("cat", "Rastreo Satelital y Telematica");
@@ -1943,11 +1944,12 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   const rstMonthlyQs = new URLSearchParams();
   rstMonthlyQs.set("cat", "Rastreo Satelital y Telematica");
   if (cgFilters.sucursal_numaris.length > 0) rstMonthlyQs.set("sucursal_numaris", cgFilters.sucursal_numaris.join(","));
-  if (cgFilters.vendor_name.length > 0) rstMonthlyQs.set("vendor_name", cgFilters.vendor_name.join("|"));
+  const rstMonthlyVendorFilter = selectedRstVendors.length > 0 ? selectedRstVendors : cgFilters.vendor_name;
+  if (rstMonthlyVendorFilter.length > 0) rstMonthlyQs.set("vendor_name", rstMonthlyVendorFilter.join("|"));
   rstMonthlyQs.set("chartPeriod", rstChartPeriod);
 
   const { data: rstMonthly, isLoading: isLoadingRstMonthly } = useQuery<{ month: string; real: number; presupuesto: number }[]>({
-    queryKey: ["/api/compras-gastos/categoria-monthly", "Rastreo Satelital y Telematica", cgFilters, rstChartPeriod],
+    queryKey: ["/api/compras-gastos/categoria-monthly", "Rastreo Satelital y Telematica", cgFilters, selectedRstVendors, rstChartPeriod],
     queryFn: async () => {
       const res = await fetch(`/api/compras-gastos/categoria-monthly?${rstMonthlyQs.toString()}`, { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch rastreo satelital monthly");
@@ -3507,8 +3509,20 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                               </tr>
                               {isExpanded && cta.vendors.map((v, vIdx) => {
                                 const vCumpl = v.presupuesto > 0 ? (v.real / v.presupuesto) * 100 : null;
+                                const isVendorSelected = selectedRstVendors.includes(v.vendor);
                                 return (
-                                  <tr key={`vendor-${cIdx}-${vIdx}`} className="border-b last:border-0" data-testid={`row-rst-vendor-${cIdx}-${vIdx}`}>
+                                  <tr
+                                    key={`vendor-${cIdx}-${vIdx}`}
+                                    className={`border-b last:border-0 cursor-pointer transition-colors ${isVendorSelected ? 'bg-[#e5edf9]' : 'hover:bg-[#f3f6fc]'}`}
+                                    onClick={(e) => {
+                                      if (e.ctrlKey || e.metaKey) {
+                                        setSelectedRstVendors(prev => prev.includes(v.vendor) ? prev.filter(x => x !== v.vendor) : [...prev, v.vendor]);
+                                      } else {
+                                        setSelectedRstVendors(prev => prev.length === 1 && prev[0] === v.vendor ? [] : [v.vendor]);
+                                      }
+                                    }}
+                                    data-testid={`row-rst-vendor-${cIdx}-${vIdx}`}
+                                  >
                                     <td className="py-1.5 pr-3 font-medium truncate max-w-[260px] pl-6">{v.vendor}</td>
                                     <td className="py-1.5 px-1.5 text-right tabular-nums">{formatCurrency(v.real)}</td>
                                     <td className="py-1.5 px-1.5 text-right tabular-nums text-muted-foreground">{v.presupuesto > 0 ? formatCurrency(v.presupuesto) : "—"}</td>
@@ -3554,6 +3568,19 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
             <CardContent className="p-4">
               <div className="flex items-center gap-2 mb-3 flex-wrap">
                 <p className="text-xl font-bold text-[#00244f]">Real vs Presupuesto - Rastreo Satelital y Telemática</p>
+                {selectedRstVendors.length > 0 && (
+                  <div className="flex items-center gap-1 flex-wrap">
+                    {selectedRstVendors.map(v => (
+                      <span key={v} className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-[#e5edf9] text-[#00244f] text-xs font-medium" data-testid={`badge-rst-vendor-${v}`}>
+                        {v}
+                        <button onClick={() => setSelectedRstVendors(prev => prev.filter(x => x !== v))} className="ml-0.5 hover:text-red-500 transition-colors" data-testid={`button-clear-rst-vendor-${v}`}><X className="h-3 w-3" /></button>
+                      </span>
+                    ))}
+                    {selectedRstVendors.length > 1 && (
+                      <button onClick={() => setSelectedRstVendors([])} className="text-xs text-muted-foreground hover:text-red-500 transition-colors" data-testid="button-clear-all-rst-vendors">Limpiar</button>
+                    )}
+                  </div>
+                )}
                 <div className="inline-flex rounded-md border border-[#e5edf9] overflow-visible ml-auto" data-testid="toggle-rst-chart-period">
                   <button
                     onClick={() => setRstChartPeriod("13m")}
