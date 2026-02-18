@@ -2025,7 +2025,6 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
       if (!res.ok) throw new Error("Failed to fetch compras monthly");
       return res.json();
     },
-    enabled: activeTab === "compras",
   });
 
   const tabLabel = activeTab === "compras" ? "Compras" : "Gastos";
