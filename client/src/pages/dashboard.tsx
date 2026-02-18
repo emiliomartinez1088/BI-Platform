@@ -1627,7 +1627,18 @@ const defaultComprasGastosFilters: ComprasGastosFilters = {
 
 function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   const now = new Date();
-  const [activeTab, setActiveTab] = useState<ComprasGastosTab>("compras");
+  const initialTab = (() => {
+    const params = new URLSearchParams(window.location.search);
+    const t = params.get("tab");
+    return t === "gastos" ? "gastos" : "compras";
+  })();
+  const [activeTab, setActiveTab] = useState<ComprasGastosTab>(initialTab);
+  const handleSetActiveTab = (tab: ComprasGastosTab) => {
+    setActiveTab(tab);
+    const url = new URL(window.location.href);
+    url.searchParams.set("tab", tab);
+    window.history.replaceState({}, "", url.toString());
+  };
   const [period, setPeriod] = useState<ComprasGastosPeriod>("this_month");
   const [customStartMonth, setCustomStartMonth] = useState<number>(now.getMonth());
   const [customStartYear, setCustomStartYear] = useState<number>(now.getFullYear());
@@ -4702,7 +4713,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
             return (
               <Button
                 key={page.id}
-                onClick={() => { setActiveTab(page.id); setCgFilters(defaultComprasGastosFilters); }}
+                onClick={() => { handleSetActiveTab(page.id); setCgFilters(defaultComprasGastosFilters); }}
                 data-testid={`nav-${page.id}`}
                 variant="ghost"
                 className={`w-full justify-start gap-3 text-[#1d1d1d] ${isActive ? "bg-muted font-semibold" : ""}`}
@@ -4722,7 +4733,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
             return (
               <Button
                 key={page.id}
-                onClick={() => { setActiveTab(page.id); setCgFilters(defaultComprasGastosFilters); }}
+                onClick={() => { handleSetActiveTab(page.id); setCgFilters(defaultComprasGastosFilters); }}
                 data-testid={`nav-mobile-${page.id}`}
                 variant="ghost"
                 size="sm"
