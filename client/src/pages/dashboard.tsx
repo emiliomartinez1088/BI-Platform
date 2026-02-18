@@ -1606,6 +1606,8 @@ interface ComprasGastosFilters {
   categoria: string[];
 }
 
+const FIXED_SUCURSALES = ["Cuernavaca", "Guadalajara", "SFleet", "Traffilog"];
+
 const defaultComprasGastosFilters: ComprasGastosFilters = {
   sucursal_numaris: [],
   vendor_name: [],
@@ -1680,7 +1682,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
     if (allCgFilterOptions && !cgFiltersInitialized.current) {
       cgFiltersInitialized.current = true;
       setCgFilters({
-        sucursal_numaris: allCgFilterOptions.sucursal_numaris || [],
+        sucursal_numaris: [...FIXED_SUCURSALES],
         vendor_name: allCgFilterOptions.vendor_name || [],
         categoria: allCgFilterOptions.categoria || [],
       });
@@ -1692,6 +1694,9 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   };
 
   const isCgAllSelected = (key: keyof ComprasGastosFilters) => {
+    if (key === 'sucursal_numaris') {
+      return cgFilters.sucursal_numaris.length === FIXED_SUCURSALES.length && FIXED_SUCURSALES.every(v => cgFilters.sucursal_numaris.includes(v));
+    }
     const baseline = allCgFilterOptions?.[key] || [];
     return cgFilters[key].length === baseline.length && baseline.every(v => cgFilters[key].includes(v));
   };
@@ -1705,7 +1710,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   const clearCgFilters = () => {
     if (allCgFilterOptions) {
       setCgFilters({
-        sucursal_numaris: allCgFilterOptions.sucursal_numaris || [],
+        sucursal_numaris: [...FIXED_SUCURSALES],
         vendor_name: allCgFilterOptions.vendor_name || [],
         categoria: allCgFilterOptions.categoria || [],
       });
@@ -2117,8 +2122,8 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
       <div className="flex flex-col md:flex-row gap-3">
         <div className="grid grid-cols-2 md:grid-cols-3 gap-3 flex-1">
           <MultiSelect
-            options={cgFilterOptions?.sucursal_numaris || []}
-            allOptions={allCgFilterOptions?.sucursal_numaris || []}
+            options={FIXED_SUCURSALES}
+            allOptions={FIXED_SUCURSALES}
             selected={cgFilters.sucursal_numaris}
             onChange={(values) => handleCgFilterChange("sucursal_numaris", values)}
             placeholder="Sucursal"
