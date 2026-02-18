@@ -1798,8 +1798,8 @@ export async function registerRoutes(
 
   app.get("/api/compras-gastos/categoria-detail", isAuthenticated, async (req: any, res) => {
     try {
-      const { startDate, endDate, cat } = req.query;
-      const dashboardFilter = "1";
+      const { startDate, endDate, cat, tab } = req.query;
+      const dashboardFilter = tab === "gastos" ? "2" : "1";
       const categoriaFilter = (cat as string) || "Equipos GPS";
       const start = startDate ? new Date(startDate as string) : null;
       const end = endDate ? new Date(endDate as string) : null;

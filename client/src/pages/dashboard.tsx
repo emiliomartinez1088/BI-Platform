@@ -1960,7 +1960,6 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
 
   const [ecmoChartPeriod, setEcmoChartPeriod] = useState<"13m" | "year">("13m");
   const [ecmoExpandedCuentas, setEcmoExpandedCuentas] = useState<Set<string>>(new Set());
-  const ecmoInitialExpanded = useRef(false);
   const [selectedEcmoVendors, setSelectedEcmoVendors] = useState<string[]>([]);
 
   const ecmoQueryString = new URLSearchParams();
@@ -1983,8 +1982,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   });
 
   useEffect(() => {
-    if (ecmoGrouped?.byCuenta && !ecmoInitialExpanded.current) {
-      ecmoInitialExpanded.current = true;
+    if (ecmoGrouped?.byCuenta) {
       setEcmoExpandedCuentas(new Set(ecmoGrouped.byCuenta.map(c => c.cuenta)));
     }
   }, [ecmoGrouped]);
@@ -2006,6 +2004,49 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
     },
     enabled: activeTab === "gastos",
   });
+
+  type EcmoItemSortKey = 'item' | 'quantity' | 'real';
+  const [ecmoItemSort, setEcmoItemSort] = useState<{ key: EcmoItemSortKey; dir: 'asc' | 'desc' }>({ key: 'real', dir: 'desc' });
+
+  const ecmoDetailQs = new URLSearchParams();
+  ecmoDetailQs.set("cat", "Equipo de Computo y Mobiliario de Oficina");
+  ecmoDetailQs.set("tab", "gastos");
+  if (dateRange.startDate) ecmoDetailQs.set("startDate", dateRange.startDate);
+  if (dateRange.endDate) ecmoDetailQs.set("endDate", dateRange.endDate);
+  if (cgFilters.sucursal_numaris.length > 0) ecmoDetailQs.set("sucursal_numaris", cgFilters.sucursal_numaris.join(","));
+  if (cgFilters.vendor_name.length > 0) ecmoDetailQs.set("vendor_name", cgFilters.vendor_name.join("|"));
+
+  const { data: ecmoDetail, isLoading: isLoadingEcmoDetail } = useQuery<{ byVendor: { vendor: string; real: number; presupuesto: number }[]; byItem: { item: string; quantity: number; real: number }[] }>({
+    queryKey: ["/api/compras-gastos/categoria-detail", "Equipo de Computo y Mobiliario de Oficina", "gastos", period, cgFilters, customStartMonth, customStartYear, customEndMonth, customEndYear],
+    queryFn: async () => {
+      const res = await fetch(`/api/compras-gastos/categoria-detail?${ecmoDetailQs.toString()}`, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch ecmo detail");
+      return res.json();
+    },
+    enabled: activeTab === "gastos",
+  });
+
+  const ecmoFilteredQs = new URLSearchParams();
+  ecmoFilteredQs.set("cat", "Equipo de Computo y Mobiliario de Oficina");
+  ecmoFilteredQs.set("tab", "gastos");
+  if (dateRange.startDate) ecmoFilteredQs.set("startDate", dateRange.startDate);
+  if (dateRange.endDate) ecmoFilteredQs.set("endDate", dateRange.endDate);
+  if (cgFilters.sucursal_numaris.length > 0) ecmoFilteredQs.set("sucursal_numaris", cgFilters.sucursal_numaris.join(","));
+  if (selectedEcmoVendors.length > 0) ecmoFilteredQs.set("vendor_name", selectedEcmoVendors.join("|"));
+  else if (cgFilters.vendor_name.length > 0) ecmoFilteredQs.set("vendor_name", cgFilters.vendor_name.join("|"));
+
+  const { data: ecmoFiltered, isLoading: isLoadingEcmoFiltered } = useQuery<{ byVendor: { vendor: string; real: number; presupuesto: number }[]; byItem: { item: string; quantity: number; real: number }[] }>({
+    queryKey: ["/api/compras-gastos/categoria-detail", "Equipo de Computo y Mobiliario de Oficina", "gastos", period, cgFilters, customStartMonth, customStartYear, customEndMonth, customEndYear, selectedEcmoVendors],
+    queryFn: async () => {
+      const res = await fetch(`/api/compras-gastos/categoria-detail?${ecmoFilteredQs.toString()}`, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch ecmo filtered");
+      return res.json();
+    },
+    enabled: activeTab === "gastos" && selectedEcmoVendors.length > 0,
+  });
+
+  const ecmoItemsData = selectedEcmoVendors.length > 0 ? ecmoFiltered : ecmoDetail;
+  const isLoadingEcmoItems = selectedEcmoVendors.length > 0 ? isLoadingEcmoFiltered : isLoadingEcmoDetail;
 
   const [selectedPaqVendors, setSelectedPaqVendors] = useState<string[]>([]);
   const [paqChartPeriod, setPaqChartPeriod] = useState<"13m" | "year">("13m");
@@ -3679,144 +3720,231 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
 
       {activeTab === "gastos" && (
         <>
-          <Card data-testid="table-ecmo-grouped">
-            <CardContent className="p-4">
-              <div className="flex items-center gap-2 mb-2 flex-wrap">
-                <p className="text-xl font-bold text-[#00244f]">Gastos - Equipo de Cómputo y Mobiliario de Oficina</p>
-                {ecmoGrouped?.byCuenta && ecmoGrouped.byCuenta.length > 0 && (
-                  <div className="inline-flex items-center gap-1 ml-auto">
-                    <button
-                      onClick={() => setEcmoExpandedCuentas(new Set(ecmoGrouped.byCuenta.map(c => c.cuenta)))}
-                      className="p-1 rounded-md text-[#00244f]/60 hover:text-[#00244f] hover:bg-[#e5edf9] transition-colors"
-                      title="Expandir todas"
-                      data-testid="button-ecmo-expand-all"
-                    >
-                      <ChevronsUpDown className="h-4 w-4" />
-                    </button>
-                    <button
-                      onClick={() => setEcmoExpandedCuentas(new Set())}
-                      className="p-1 rounded-md text-[#00244f]/60 hover:text-[#00244f] hover:bg-[#e5edf9] transition-colors"
-                      title="Contraer todas"
-                      data-testid="button-ecmo-collapse-all"
-                    >
-                      <ChevronsDownUp className="h-4 w-4" />
-                    </button>
+          <div className="grid grid-cols-1 md:grid-cols-[3fr_2fr] gap-6">
+            <Card data-testid="table-ecmo-grouped">
+              <CardContent className="p-4">
+                <div className="flex items-center gap-2 mb-2 flex-wrap">
+                  <p className="text-xl font-bold text-[#00244f]">Gastos - Equipo de Cómputo y Mobiliario de Oficina</p>
+                  {ecmoGrouped?.byCuenta && ecmoGrouped.byCuenta.length > 0 && (
+                    <div className="inline-flex items-center gap-1 ml-auto">
+                      <button
+                        onClick={() => setEcmoExpandedCuentas(new Set(ecmoGrouped.byCuenta.map(c => c.cuenta)))}
+                        className="p-1 rounded-md text-[#00244f]/60 hover:text-[#00244f] hover:bg-[#e5edf9] transition-colors"
+                        title="Expandir todas"
+                        data-testid="button-ecmo-expand-all"
+                      >
+                        <ChevronsUpDown className="h-4 w-4" />
+                      </button>
+                      <button
+                        onClick={() => setEcmoExpandedCuentas(new Set())}
+                        className="p-1 rounded-md text-[#00244f]/60 hover:text-[#00244f] hover:bg-[#e5edf9] transition-colors"
+                        title="Contraer todas"
+                        data-testid="button-ecmo-collapse-all"
+                      >
+                        <ChevronsDownUp className="h-4 w-4" />
+                      </button>
+                    </div>
+                  )}
+                </div>
+                {isLoadingEcmoGrouped ? (
+                  <div className="space-y-2">
+                    <Skeleton className="h-6 w-full" />
+                    <Skeleton className="h-5 w-full" />
+                    <Skeleton className="h-5 w-full" />
+                    <Skeleton className="h-5 w-full" />
+                  </div>
+                ) : (
+                  <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '384px' }}>
+                    <table className="w-full text-xs">
+                      <thead className="sticky top-0 bg-card z-10">
+                        <tr className="border-b">
+                          <th className="text-left pr-3 py-1.5 font-semibold text-muted-foreground">Cuenta / Proveedor</th>
+                          <th className="text-right px-1.5 py-1.5 font-semibold text-muted-foreground">Real</th>
+                          <th className="text-right px-1.5 py-1.5 font-semibold text-muted-foreground">Presupuesto</th>
+                          <th className="text-right pl-1.5 py-1.5 font-semibold text-muted-foreground">% Cumpl.</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {(() => {
+                          const cuentas = ecmoGrouped?.byCuenta || [];
+                          if (cuentas.length === 0) {
+                            return (
+                              <tr>
+                                <td colSpan={4} className="py-4 text-center text-muted-foreground">Sin datos para el periodo seleccionado</td>
+                              </tr>
+                            );
+                          }
+                          return cuentas.map((cta, cIdx) => {
+                            const isExpanded = ecmoExpandedCuentas.has(cta.cuenta);
+                            const ctaCumpl = cta.totalPresupuesto > 0 ? (cta.totalReal / cta.totalPresupuesto) * 100 : null;
+                            return (
+                              <Fragment key={`ecmo-cuenta-${cIdx}`}>
+                                <tr
+                                  className="border-b cursor-pointer hover:bg-[#f3f6fc] transition-colors bg-[#f8fafd]"
+                                  onClick={() => setEcmoExpandedCuentas(prev => {
+                                    const next = new Set(prev);
+                                    if (next.has(cta.cuenta)) next.delete(cta.cuenta);
+                                    else next.add(cta.cuenta);
+                                    return next;
+                                  })}
+                                  data-testid={`row-ecmo-cuenta-${cIdx}`}
+                                >
+                                  <td className="py-2 pr-3 font-bold text-[#00244f]">
+                                    <span className="inline-flex items-center gap-1">
+                                      {isExpanded ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
+                                      {cta.cuenta}
+                                    </span>
+                                  </td>
+                                  <td className="py-2 px-1.5 text-right tabular-nums font-bold">{formatCurrency(cta.totalReal)}</td>
+                                  <td className="py-2 px-1.5 text-right tabular-nums font-bold text-muted-foreground">{cta.totalPresupuesto > 0 ? formatCurrency(cta.totalPresupuesto) : "—"}</td>
+                                  <td className="py-2 pl-1.5 text-right">
+                                    <span className={`font-bold tabular-nums ${ctaCumpl == null ? 'text-muted-foreground' : ctaCumpl <= 100 ? 'text-green-600' : ctaCumpl <= 115 ? 'text-yellow-600' : 'text-red-500'}`}>
+                                      {ctaCumpl == null ? '—' : `${ctaCumpl.toFixed(1)}%`}
+                                    </span>
+                                  </td>
+                                </tr>
+                                {isExpanded && cta.vendors.map((v, vIdx) => {
+                                  const vCumpl = v.presupuesto > 0 ? (v.real / v.presupuesto) * 100 : null;
+                                  const isVendorSelected = selectedEcmoVendors.includes(v.vendor);
+                                  return (
+                                    <tr
+                                      key={`ecmo-vendor-${cIdx}-${vIdx}`}
+                                      className={`border-b last:border-0 cursor-pointer transition-colors ${isVendorSelected ? 'bg-[#e5edf9]' : 'hover:bg-[#f3f6fc]'}`}
+                                      onClick={(e) => {
+                                        if (e.ctrlKey || e.metaKey) {
+                                          setSelectedEcmoVendors(prev => prev.includes(v.vendor) ? prev.filter(x => x !== v.vendor) : [...prev, v.vendor]);
+                                        } else {
+                                          setSelectedEcmoVendors(prev => prev.length === 1 && prev[0] === v.vendor ? [] : [v.vendor]);
+                                        }
+                                      }}
+                                      data-testid={`row-ecmo-vendor-${cIdx}-${vIdx}`}
+                                    >
+                                      <td className="py-1.5 pr-3 font-medium truncate max-w-[260px] pl-6">{v.vendor}</td>
+                                      <td className="py-1.5 px-1.5 text-right tabular-nums">{formatCurrency(v.real)}</td>
+                                      <td className="py-1.5 px-1.5 text-right tabular-nums text-muted-foreground">{v.presupuesto > 0 ? formatCurrency(v.presupuesto) : "—"}</td>
+                                      <td className="py-1.5 pl-1.5 text-right">
+                                        <span className={`font-bold tabular-nums ${vCumpl == null ? 'text-muted-foreground' : vCumpl <= 100 ? 'text-green-600' : vCumpl <= 115 ? 'text-yellow-600' : 'text-red-500'}`}>
+                                          {vCumpl == null ? '—' : `${vCumpl.toFixed(1)}%`}
+                                        </span>
+                                      </td>
+                                    </tr>
+                                  );
+                                })}
+                              </Fragment>
+                            );
+                          });
+                        })()}
+                      </tbody>
+                      {ecmoGrouped?.byCuenta && ecmoGrouped.byCuenta.length > 0 && (() => {
+                        const totalReal = ecmoGrouped.byCuenta.reduce((s, c) => s + c.totalReal, 0);
+                        const totalPres = ecmoGrouped.byCuenta.reduce((s, c) => s + c.totalPresupuesto, 0);
+                        const totalCumpl = totalPres > 0 ? (totalReal / totalPres) * 100 : null;
+                        return (
+                          <tfoot className="sticky bottom-0 bg-card border-t-2" data-testid="row-ecmo-grouped-totals">
+                            <tr className="font-bold">
+                              <td className="py-2 pr-3 text-[#00244f]">Total General</td>
+                              <td className="py-2 px-1.5 text-right tabular-nums">{formatCurrency(totalReal)}</td>
+                              <td className="py-2 px-1.5 text-right tabular-nums text-muted-foreground">{totalPres > 0 ? formatCurrency(totalPres) : "—"}</td>
+                              <td className="py-2 pl-1.5 text-right">
+                                <span className={`tabular-nums ${totalCumpl == null ? 'text-muted-foreground' : totalCumpl <= 100 ? 'text-green-600' : totalCumpl <= 115 ? 'text-yellow-600' : 'text-red-500'}`}>
+                                  {totalCumpl == null ? '—' : `${totalCumpl.toFixed(1)}%`}
+                                </span>
+                              </td>
+                            </tr>
+                          </tfoot>
+                        );
+                      })()}
+                    </table>
                   </div>
                 )}
-              </div>
-              {isLoadingEcmoGrouped ? (
-                <div className="space-y-2">
-                  <Skeleton className="h-6 w-full" />
-                  <Skeleton className="h-5 w-full" />
-                  <Skeleton className="h-5 w-full" />
-                  <Skeleton className="h-5 w-full" />
+              </CardContent>
+            </Card>
+
+            <Card data-testid="table-ecmo-items">
+              <CardContent className="p-4">
+                <div className="flex items-center gap-2 mb-2 flex-wrap">
+                  <p className="text-xl font-bold text-[#00244f]">Items - Equipo de Cómputo</p>
+                  {selectedEcmoVendors.map(v => (
+                    <span key={v} className="inline-flex items-center gap-1 bg-[#e5edf9] text-[#00244f] text-xs font-medium px-2 py-0.5 rounded-md" data-testid={`badge-ecmo-item-vendor-${v}`}>
+                      {v}
+                      <button onClick={() => setSelectedEcmoVendors(prev => prev.filter(x => x !== v))} className="ml-0.5 hover:text-red-500 transition-colors" data-testid={`button-clear-ecmo-item-vendor-${v}`}><X className="h-3 w-3" /></button>
+                    </span>
+                  ))}
+                  {selectedEcmoVendors.length > 1 && (
+                    <button onClick={() => setSelectedEcmoVendors([])} className="text-xs text-muted-foreground hover:text-red-500 transition-colors" data-testid="button-clear-all-ecmo-item-vendors">Limpiar</button>
+                  )}
                 </div>
-              ) : (
-                <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '480px' }}>
-                  <table className="w-full text-xs">
-                    <thead className="sticky top-0 bg-card z-10">
-                      <tr className="border-b">
-                        <th className="text-left pr-3 py-1.5 font-semibold text-muted-foreground">Cuenta / Proveedor</th>
-                        <th className="text-right px-1.5 py-1.5 font-semibold text-muted-foreground">Real</th>
-                        <th className="text-right px-1.5 py-1.5 font-semibold text-muted-foreground">Presupuesto</th>
-                        <th className="text-right pl-1.5 py-1.5 font-semibold text-muted-foreground">% Cumpl.</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {(() => {
-                        const cuentas = ecmoGrouped?.byCuenta || [];
-                        if (cuentas.length === 0) {
-                          return (
-                            <tr>
-                              <td colSpan={4} className="py-4 text-center text-muted-foreground">Sin datos para el periodo seleccionado</td>
-                            </tr>
-                          );
-                        }
-                        return cuentas.map((cta, cIdx) => {
-                          const isExpanded = ecmoExpandedCuentas.has(cta.cuenta);
-                          const ctaCumpl = cta.totalPresupuesto > 0 ? (cta.totalReal / cta.totalPresupuesto) * 100 : null;
-                          return (
-                            <Fragment key={`ecmo-cuenta-${cIdx}`}>
-                              <tr
-                                className="border-b cursor-pointer hover:bg-[#f3f6fc] transition-colors bg-[#f8fafd]"
-                                onClick={() => setEcmoExpandedCuentas(prev => {
-                                  const next = new Set(prev);
-                                  if (next.has(cta.cuenta)) next.delete(cta.cuenta);
-                                  else next.add(cta.cuenta);
-                                  return next;
-                                })}
-                                data-testid={`row-ecmo-cuenta-${cIdx}`}
-                              >
-                                <td className="py-2 pr-3 font-bold text-[#00244f]">
-                                  <span className="inline-flex items-center gap-1">
-                                    {isExpanded ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
-                                    {cta.cuenta}
-                                  </span>
-                                </td>
-                                <td className="py-2 px-1.5 text-right tabular-nums font-bold">{formatCurrency(cta.totalReal)}</td>
-                                <td className="py-2 px-1.5 text-right tabular-nums font-bold text-muted-foreground">{cta.totalPresupuesto > 0 ? formatCurrency(cta.totalPresupuesto) : "—"}</td>
-                                <td className="py-2 pl-1.5 text-right">
-                                  <span className={`font-bold tabular-nums ${ctaCumpl == null ? 'text-muted-foreground' : ctaCumpl <= 100 ? 'text-green-600' : ctaCumpl <= 115 ? 'text-yellow-600' : 'text-red-500'}`}>
-                                    {ctaCumpl == null ? '—' : `${ctaCumpl.toFixed(1)}%`}
-                                  </span>
-                                </td>
-                              </tr>
-                              {isExpanded && cta.vendors.map((v, vIdx) => {
-                                const vCumpl = v.presupuesto > 0 ? (v.real / v.presupuesto) * 100 : null;
-                                const isVendorSelected = selectedEcmoVendors.includes(v.vendor);
-                                return (
-                                  <tr
-                                    key={`ecmo-vendor-${cIdx}-${vIdx}`}
-                                    className={`border-b last:border-0 cursor-pointer transition-colors ${isVendorSelected ? 'bg-[#e5edf9]' : 'hover:bg-[#f3f6fc]'}`}
-                                    onClick={(e) => {
-                                      if (e.ctrlKey || e.metaKey) {
-                                        setSelectedEcmoVendors(prev => prev.includes(v.vendor) ? prev.filter(x => x !== v.vendor) : [...prev, v.vendor]);
-                                      } else {
-                                        setSelectedEcmoVendors(prev => prev.length === 1 && prev[0] === v.vendor ? [] : [v.vendor]);
-                                      }
-                                    }}
-                                    data-testid={`row-ecmo-vendor-${cIdx}-${vIdx}`}
-                                  >
-                                    <td className="py-1.5 pr-3 font-medium truncate max-w-[260px] pl-6">{v.vendor}</td>
-                                    <td className="py-1.5 px-1.5 text-right tabular-nums">{formatCurrency(v.real)}</td>
-                                    <td className="py-1.5 px-1.5 text-right tabular-nums text-muted-foreground">{v.presupuesto > 0 ? formatCurrency(v.presupuesto) : "—"}</td>
-                                    <td className="py-1.5 pl-1.5 text-right">
-                                      <span className={`font-bold tabular-nums ${vCumpl == null ? 'text-muted-foreground' : vCumpl <= 100 ? 'text-green-600' : vCumpl <= 115 ? 'text-yellow-600' : 'text-red-500'}`}>
-                                        {vCumpl == null ? '—' : `${vCumpl.toFixed(1)}%`}
-                                      </span>
-                                    </td>
-                                  </tr>
-                                );
-                              })}
-                            </Fragment>
-                          );
-                        });
-                      })()}
-                    </tbody>
-                    {ecmoGrouped?.byCuenta && ecmoGrouped.byCuenta.length > 0 && (() => {
-                      const totalReal = ecmoGrouped.byCuenta.reduce((s, c) => s + c.totalReal, 0);
-                      const totalPres = ecmoGrouped.byCuenta.reduce((s, c) => s + c.totalPresupuesto, 0);
-                      const totalCumpl = totalPres > 0 ? (totalReal / totalPres) * 100 : null;
-                      return (
-                        <tfoot className="sticky bottom-0 bg-card border-t-2" data-testid="row-ecmo-grouped-totals">
-                          <tr className="font-bold">
-                            <td className="py-2 pr-3 text-[#00244f]">Total General</td>
-                            <td className="py-2 px-1.5 text-right tabular-nums">{formatCurrency(totalReal)}</td>
-                            <td className="py-2 px-1.5 text-right tabular-nums text-muted-foreground">{totalPres > 0 ? formatCurrency(totalPres) : "—"}</td>
-                            <td className="py-2 pl-1.5 text-right">
-                              <span className={`tabular-nums ${totalCumpl == null ? 'text-muted-foreground' : totalCumpl <= 100 ? 'text-green-600' : totalCumpl <= 115 ? 'text-yellow-600' : 'text-red-500'}`}>
-                                {totalCumpl == null ? '—' : `${totalCumpl.toFixed(1)}%`}
+                {isLoadingEcmoItems ? (
+                  <div className="space-y-2">
+                    <Skeleton className="h-6 w-full" />
+                    <Skeleton className="h-5 w-full" />
+                    <Skeleton className="h-5 w-full" />
+                  </div>
+                ) : (
+                  <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '384px' }}>
+                    <table className="w-full text-xs">
+                      <thead className="sticky top-0 bg-card z-10">
+                        <tr className="border-b">
+                          {([
+                            { key: 'item' as EcmoItemSortKey, label: 'Item', align: 'text-left pr-3' },
+                            { key: 'quantity' as EcmoItemSortKey, label: 'Cantidad', align: 'text-right px-1.5' },
+                            { key: 'real' as EcmoItemSortKey, label: 'Real', align: 'text-right pl-1.5' },
+                          ]).map(col => (
+                            <th
+                              key={col.key}
+                              className={`${col.align} py-1.5 font-semibold text-muted-foreground cursor-pointer select-none hover:text-foreground transition-colors`}
+                              onClick={() => setEcmoItemSort(prev => ({ key: col.key, dir: prev.key === col.key && prev.dir === 'desc' ? 'asc' : 'desc' }))}
+                              data-testid={`th-ecmo-item-${col.key}`}
+                            >
+                              <span className="inline-flex items-center gap-1">
+                                {col.label}
+                                {ecmoItemSort.key === col.key && (ecmoItemSort.dir === 'desc' ? <ArrowDown className="h-3 w-3" /> : <ArrowUp className="h-3 w-3" />)}
                               </span>
-                            </td>
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {(() => {
+                          const itemRows = ecmoItemsData?.byItem || [];
+                          const sorted = [...itemRows].sort((a, b) => {
+                            const dir = ecmoItemSort.dir === 'asc' ? 1 : -1;
+                            if (ecmoItemSort.key === 'item') return dir * a.item.localeCompare(b.item);
+                            return dir * (a[ecmoItemSort.key] - b[ecmoItemSort.key]);
+                          });
+                          return sorted.map((row, idx) => (
+                            <tr key={idx} className="border-b last:border-0" data-testid={`row-ecmo-item-${idx}`}>
+                              <td className="py-1.5 pr-3 font-medium truncate max-w-[180px]">{row.item}</td>
+                              <td className="py-1.5 px-1.5 text-right tabular-nums">{row.quantity.toLocaleString("es-MX")}</td>
+                              <td className="py-1.5 pl-1.5 text-right tabular-nums">{formatCurrency(row.real)}</td>
+                            </tr>
+                          ));
+                        })()}
+                        {(!ecmoItemsData?.byItem || ecmoItemsData.byItem.length === 0) && (
+                          <tr>
+                            <td colSpan={3} className="py-4 text-center text-muted-foreground">Sin datos para el periodo seleccionado</td>
                           </tr>
-                        </tfoot>
-                      );
-                    })()}
-                  </table>
-                </div>
-              )}
-            </CardContent>
-          </Card>
+                        )}
+                      </tbody>
+                      {ecmoItemsData?.byItem && ecmoItemsData.byItem.length > 0 && (() => {
+                        const totalQty = ecmoItemsData.byItem.reduce((s, r) => s + r.quantity, 0);
+                        const totalReal = ecmoItemsData.byItem.reduce((s, r) => s + r.real, 0);
+                        return (
+                          <tfoot className="sticky bottom-0 bg-card border-t-2" data-testid="row-ecmo-item-totals">
+                            <tr className="font-bold">
+                              <td className="py-2 pr-3 text-[#00244f]">Total</td>
+                              <td className="py-2 px-1.5 text-right tabular-nums">{totalQty.toLocaleString("es-MX")}</td>
+                              <td className="py-2 pl-1.5 text-right tabular-nums">{formatCurrency(totalReal)}</td>
+                            </tr>
+                          </tfoot>
+                        );
+                      })()}
+                    </table>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </div>
 
           <Card data-testid="chart-ecmo-monthly">
             <CardContent className="p-4">
