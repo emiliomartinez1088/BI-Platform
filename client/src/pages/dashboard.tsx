@@ -1607,6 +1607,7 @@ interface ComprasGastosFilters {
 }
 
 const FIXED_SUCURSALES = ["Cuernavaca", "Guadalajara", "SFleet", "Traffilog"];
+const FIXED_CATEGORIAS = ["Equipos GPS", "Material Instalación", "Material", "Paquetería", "Rastreo Satelital y Telemática"];
 
 const defaultComprasGastosFilters: ComprasGastosFilters = {
   sucursal_numaris: [],
@@ -1684,7 +1685,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
       setCgFilters({
         sucursal_numaris: [...FIXED_SUCURSALES],
         vendor_name: allCgFilterOptions.vendor_name || [],
-        categoria: allCgFilterOptions.categoria || [],
+        categoria: [...FIXED_CATEGORIAS],
       });
     }
   }, [allCgFilterOptions]);
@@ -1696,6 +1697,9 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   const isCgAllSelected = (key: keyof ComprasGastosFilters) => {
     if (key === 'sucursal_numaris') {
       return cgFilters.sucursal_numaris.length === FIXED_SUCURSALES.length && FIXED_SUCURSALES.every(v => cgFilters.sucursal_numaris.includes(v));
+    }
+    if (key === 'categoria') {
+      return cgFilters.categoria.length === FIXED_CATEGORIAS.length && FIXED_CATEGORIAS.every(v => cgFilters.categoria.includes(v));
     }
     const baseline = allCgFilterOptions?.[key] || [];
     return cgFilters[key].length === baseline.length && baseline.every(v => cgFilters[key].includes(v));
@@ -1712,7 +1716,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
       setCgFilters({
         sucursal_numaris: [...FIXED_SUCURSALES],
         vendor_name: allCgFilterOptions.vendor_name || [],
-        categoria: allCgFilterOptions.categoria || [],
+        categoria: [...FIXED_CATEGORIAS],
       });
     }
   };
@@ -2144,14 +2148,8 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
           />
 
           <MultiSelect
-            options={(() => {
-              const currentOrder = activeTab === "compras" ? CATEGORIA_ORDER_COMPRAS : CATEGORIA_ORDER_GASTOS;
-              const available = new Set(cgFilterOptions?.categoria || []);
-              const ordered = currentOrder.map(c => c.key).filter(k => available.has(k));
-              const remaining = [...available].filter(k => !currentOrder.some(c => c.key === k));
-              return [...ordered, ...remaining];
-            })()}
-            allOptions={allCgFilterOptions?.categoria || []}
+            options={FIXED_CATEGORIAS}
+            allOptions={FIXED_CATEGORIAS}
             selected={cgFilters.categoria}
             onChange={(values) => handleCgFilterChange("categoria", values)}
             placeholder="Categoría"
