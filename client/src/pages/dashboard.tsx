@@ -1654,6 +1654,18 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   if (cgFilters.categoria.length > 0) filterQueryParams.set("categoria", cgFilters.categoria.join(","));
   const filterQueryString = filterQueryParams.toString();
 
+  const cgFiltersInitialized = useRef(false);
+
+  const { data: allCgFilterOptions } = useQuery<ComprasGastosFilterOptions>({
+    queryKey: ["/api/compras-gastos/filter-options-baseline"],
+    queryFn: async () => {
+      const res = await fetch("/api/compras-gastos/filter-options", { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch filter options");
+      return res.json();
+    },
+    staleTime: 5 * 60 * 1000,
+  });
+
   const { data: cgFilterOptions } = useQuery<ComprasGastosFilterOptions>({
     queryKey: ["/api/compras-gastos/filter-options", cgFilters, activeTab, dateRange],
     queryFn: async () => {
@@ -1664,14 +1676,40 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
     },
   });
 
+  useEffect(() => {
+    if (allCgFilterOptions && !cgFiltersInitialized.current) {
+      cgFiltersInitialized.current = true;
+      setCgFilters({
+        sucursal_numaris: allCgFilterOptions.sucursal_numaris || [],
+        vendor_name: allCgFilterOptions.vendor_name || [],
+        categoria: allCgFilterOptions.categoria || [],
+      });
+    }
+  }, [allCgFilterOptions]);
+
   const handleCgFilterChange = (key: keyof ComprasGastosFilters, values: string[]) => {
     setCgFilters(prev => ({ ...prev, [key]: values }));
   };
 
-  const hasCgActiveFilters = Object.values(cgFilters).some(arr => arr.length > 0);
+  const isCgAllSelected = (key: keyof ComprasGastosFilters) => {
+    const baseline = allCgFilterOptions?.[key] || [];
+    return cgFilters[key].length === baseline.length && baseline.every(v => cgFilters[key].includes(v));
+  };
+
+  const hasCgActiveFilters = allCgFilterOptions ? (
+    !isCgAllSelected('sucursal_numaris') ||
+    !isCgAllSelected('vendor_name') ||
+    !isCgAllSelected('categoria')
+  ) : false;
 
   const clearCgFilters = () => {
-    setCgFilters(defaultComprasGastosFilters);
+    if (allCgFilterOptions) {
+      setCgFilters({
+        sucursal_numaris: allCgFilterOptions.sucursal_numaris || [],
+        vendor_name: allCgFilterOptions.vendor_name || [],
+        categoria: allCgFilterOptions.categoria || [],
+      });
+    }
   };
 
   const { data: totals, isLoading } = useQuery<ComprasGastosTotals>({
@@ -2080,6 +2118,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
         <div className="grid grid-cols-2 md:grid-cols-3 gap-3 flex-1">
           <MultiSelect
             options={cgFilterOptions?.sucursal_numaris || []}
+            allOptions={allCgFilterOptions?.sucursal_numaris || []}
             selected={cgFilters.sucursal_numaris}
             onChange={(values) => handleCgFilterChange("sucursal_numaris", values)}
             placeholder="Sucursal"
@@ -2090,6 +2129,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
 
           <MultiSelect
             options={cgFilterOptions?.vendor_name || []}
+            allOptions={allCgFilterOptions?.vendor_name || []}
             selected={cgFilters.vendor_name}
             onChange={(values) => handleCgFilterChange("vendor_name", values)}
             placeholder="Proveedor"
@@ -2106,6 +2146,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
               const remaining = [...available].filter(k => !currentOrder.some(c => c.key === k));
               return [...ordered, ...remaining];
             })()}
+            allOptions={allCgFilterOptions?.categoria || []}
             selected={cgFilters.categoria}
             onChange={(values) => handleCgFilterChange("categoria", values)}
             placeholder="Categoría"
