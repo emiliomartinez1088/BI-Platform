@@ -80,12 +80,7 @@ export function MultiSelect({
             {selected.length === 0 ? (
               <span>{placeholder}</span>
             ) : selected.length === (allOptions || options).length && (allOptions || options).length > 0 && (allOptions || options).every(v => selected.includes(v)) ? (
-              <Badge 
-                variant="outline" 
-                className="text-xs px-1.5 py-0 bg-muted/50 border-muted-foreground/20 text-muted-foreground font-normal"
-              >
-                Todas seleccionadas
-              </Badge>
+              <span>{placeholder}</span>
             ) : selected.length <= 2 ? (
               selected.map((item) => (
                 <Badge
