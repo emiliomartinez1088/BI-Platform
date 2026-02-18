@@ -2107,6 +2107,8 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
 
   const [glChartPeriod, setGlChartPeriod] = useState<"13m" | "year">("13m");
   const [selectedGlVendors, setSelectedGlVendors] = useState<string[]>([]);
+  type GlItemSortKey = 'item' | 'quantity' | 'real';
+  const [glItemSort, setGlItemSort] = useState<{ key: GlItemSortKey; dir: 'asc' | 'desc' }>({ key: 'real', dir: 'desc' });
 
   const glQueryString = new URLSearchParams();
   glQueryString.set("cat", "Gastos de Logistica");
@@ -2116,7 +2118,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   if (cgFilters.sucursal_numaris.length > 0) glQueryString.set("sucursal_numaris", cgFilters.sucursal_numaris.join(","));
   if (cgFilters.vendor_name.length > 0) glQueryString.set("vendor_name", cgFilters.vendor_name.join("|"));
 
-  const { data: glDetail, isLoading: isLoadingGlDetail } = useQuery<{ byVendor: { vendor: string; real: number; presupuesto: number }[]; byItem: any[] }>({
+  const { data: glDetail, isLoading: isLoadingGlDetail } = useQuery<{ byVendor: { vendor: string; real: number; presupuesto: number }[]; byItem: { item: string; quantity: number; real: number }[] }>({
     queryKey: ["/api/compras-gastos/categoria-detail", "Gastos de Logistica", "gastos", period, cgFilters, customStartMonth, customStartYear, customEndMonth, customEndYear],
     queryFn: async () => {
       const res = await fetch(`/api/compras-gastos/categoria-detail?${glQueryString.toString()}`, { credentials: "include" });
@@ -2125,6 +2127,28 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
     },
     enabled: activeTab === "gastos",
   });
+
+  const glFilteredQs = new URLSearchParams();
+  glFilteredQs.set("cat", "Gastos de Logistica");
+  glFilteredQs.set("tab", "gastos");
+  if (dateRange.startDate) glFilteredQs.set("startDate", dateRange.startDate);
+  if (dateRange.endDate) glFilteredQs.set("endDate", dateRange.endDate);
+  if (cgFilters.sucursal_numaris.length > 0) glFilteredQs.set("sucursal_numaris", cgFilters.sucursal_numaris.join(","));
+  if (selectedGlVendors.length > 0) glFilteredQs.set("vendor_name", selectedGlVendors.join("|"));
+  else if (cgFilters.vendor_name.length > 0) glFilteredQs.set("vendor_name", cgFilters.vendor_name.join("|"));
+
+  const { data: glFiltered, isLoading: isLoadingGlFiltered } = useQuery<{ byVendor: { vendor: string; real: number; presupuesto: number }[]; byItem: { item: string; quantity: number; real: number }[] }>({
+    queryKey: ["/api/compras-gastos/categoria-detail", "Gastos de Logistica", "gastos", period, cgFilters, customStartMonth, customStartYear, customEndMonth, customEndYear, selectedGlVendors],
+    queryFn: async () => {
+      const res = await fetch(`/api/compras-gastos/categoria-detail?${glFilteredQs.toString()}`, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch gl filtered");
+      return res.json();
+    },
+    enabled: activeTab === "gastos" && selectedGlVendors.length > 0,
+  });
+
+  const glItemsData = selectedGlVendors.length > 0 ? glFiltered : glDetail;
+  const isLoadingGlItems = selectedGlVendors.length > 0 ? isLoadingGlFiltered : isLoadingGlDetail;
 
   const glMonthlyQs = new URLSearchParams();
   glMonthlyQs.set("cat", "Gastos de Logistica");
@@ -4397,60 +4421,147 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
             </CardContent>
           </Card>
 
-          <Card data-testid="table-gl-vendors">
-            <CardContent className="p-4">
-              <p className="text-xl font-bold text-[#00244f] mb-2">Gastos de Logística</p>
-              {isLoadingGlDetail ? (
-                <div className="space-y-2"><Skeleton className="h-6 w-full" /><Skeleton className="h-5 w-full" /><Skeleton className="h-5 w-full" /><Skeleton className="h-5 w-full" /></div>
-              ) : (
-                <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '480px' }}>
-                  <table className="w-full text-xs">
-                    <thead className="sticky top-0 bg-card z-10">
-                      <tr className="border-b">
-                        <th className="text-left pr-3 py-1.5 font-semibold text-muted-foreground">Proveedor</th>
-                        <th className="text-right px-1.5 py-1.5 font-semibold text-muted-foreground">Real</th>
-                        <th className="text-right px-1.5 py-1.5 font-semibold text-muted-foreground">Presupuesto</th>
-                        <th className="text-right pl-1.5 py-1.5 font-semibold text-muted-foreground">% Cumpl.</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {(() => {
-                        const vendors = glDetail?.byVendor || [];
-                        if (vendors.length === 0) return (<tr><td colSpan={4} className="py-4 text-center text-muted-foreground">Sin datos para el periodo seleccionado</td></tr>);
-                        return vendors.map((v, vIdx) => {
-                          const vCumpl = v.presupuesto > 0 ? (v.real / v.presupuesto) * 100 : null;
-                          const isVendorSelected = selectedGlVendors.includes(v.vendor);
-                          return (
-                            <tr key={`gl-v-${vIdx}`} className={`border-b last:border-0 cursor-pointer transition-colors ${isVendorSelected ? 'bg-[#e5edf9]' : 'hover:bg-[#f3f6fc]'}`} onClick={(e) => { if (e.ctrlKey || e.metaKey) { setSelectedGlVendors(prev => prev.includes(v.vendor) ? prev.filter(x => x !== v.vendor) : [...prev, v.vendor]); } else { setSelectedGlVendors(prev => prev.length === 1 && prev[0] === v.vendor ? [] : [v.vendor]); } }} data-testid={`row-gl-vendor-${vIdx}`}>
-                              <td className="py-1.5 pr-3 font-medium truncate max-w-[260px]">{v.vendor}</td>
-                              <td className="py-1.5 px-1.5 text-right tabular-nums">{formatCurrency(v.real)}</td>
-                              <td className="py-1.5 px-1.5 text-right tabular-nums text-muted-foreground">{v.presupuesto > 0 ? formatCurrency(v.presupuesto) : "—"}</td>
-                              <td className="py-1.5 pl-1.5 text-right"><span className={`font-bold tabular-nums ${vCumpl == null ? 'text-muted-foreground' : vCumpl <= 100 ? 'text-green-600' : vCumpl <= 115 ? 'text-yellow-600' : 'text-red-500'}`}>{vCumpl == null ? '—' : `${vCumpl.toFixed(1)}%`}</span></td>
+          <div className="grid grid-cols-1 md:grid-cols-[3fr_2fr] gap-6">
+            <Card data-testid="table-gl-vendors">
+              <CardContent className="p-4">
+                <p className="text-xl font-bold text-[#00244f] mb-2">Gastos de Logística</p>
+                {isLoadingGlDetail ? (
+                  <div className="space-y-2"><Skeleton className="h-6 w-full" /><Skeleton className="h-5 w-full" /><Skeleton className="h-5 w-full" /><Skeleton className="h-5 w-full" /></div>
+                ) : (
+                  <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '480px' }}>
+                    <table className="w-full text-xs">
+                      <thead className="sticky top-0 bg-card z-10">
+                        <tr className="border-b">
+                          <th className="text-left pr-3 py-1.5 font-semibold text-muted-foreground">Proveedor</th>
+                          <th className="text-right px-1.5 py-1.5 font-semibold text-muted-foreground">Real</th>
+                          <th className="text-right px-1.5 py-1.5 font-semibold text-muted-foreground">Presupuesto</th>
+                          <th className="text-right pl-1.5 py-1.5 font-semibold text-muted-foreground">% Cumpl.</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {(() => {
+                          const vendors = glDetail?.byVendor || [];
+                          if (vendors.length === 0) return (<tr><td colSpan={4} className="py-4 text-center text-muted-foreground">Sin datos para el periodo seleccionado</td></tr>);
+                          return vendors.map((v, vIdx) => {
+                            const vCumpl = v.presupuesto > 0 ? (v.real / v.presupuesto) * 100 : null;
+                            const isVendorSelected = selectedGlVendors.includes(v.vendor);
+                            return (
+                              <tr key={`gl-v-${vIdx}`} className={`border-b last:border-0 cursor-pointer transition-colors ${isVendorSelected ? 'bg-[#e5edf9]' : 'hover:bg-[#f3f6fc]'}`} onClick={(e) => { if (e.ctrlKey || e.metaKey) { setSelectedGlVendors(prev => prev.includes(v.vendor) ? prev.filter(x => x !== v.vendor) : [...prev, v.vendor]); } else { setSelectedGlVendors(prev => prev.length === 1 && prev[0] === v.vendor ? [] : [v.vendor]); } }} data-testid={`row-gl-vendor-${vIdx}`}>
+                                <td className="py-1.5 pr-3 font-medium truncate max-w-[260px]">{v.vendor}</td>
+                                <td className="py-1.5 px-1.5 text-right tabular-nums">{formatCurrency(v.real)}</td>
+                                <td className="py-1.5 px-1.5 text-right tabular-nums text-muted-foreground">{v.presupuesto > 0 ? formatCurrency(v.presupuesto) : "—"}</td>
+                                <td className="py-1.5 pl-1.5 text-right"><span className={`font-bold tabular-nums ${vCumpl == null ? 'text-muted-foreground' : vCumpl <= 100 ? 'text-green-600' : vCumpl <= 115 ? 'text-yellow-600' : 'text-red-500'}`}>{vCumpl == null ? '—' : `${vCumpl.toFixed(1)}%`}</span></td>
+                              </tr>
+                            );
+                          });
+                        })()}
+                      </tbody>
+                      {glDetail?.byVendor && glDetail.byVendor.length > 0 && (() => {
+                        const totalReal = glDetail.byVendor.reduce((s, v) => s + v.real, 0);
+                        const totalPres = glDetail.byVendor.reduce((s, v) => s + v.presupuesto, 0);
+                        const totalCumpl = totalPres > 0 ? (totalReal / totalPres) * 100 : null;
+                        return (
+                          <tfoot className="sticky bottom-0 bg-card border-t-2" data-testid="row-gl-vendor-totals">
+                            <tr className="font-bold">
+                              <td className="py-2 pr-3 text-[#00244f]">Total General</td>
+                              <td className="py-2 px-1.5 text-right tabular-nums">{formatCurrency(totalReal)}</td>
+                              <td className="py-2 px-1.5 text-right tabular-nums text-muted-foreground">{totalPres > 0 ? formatCurrency(totalPres) : "—"}</td>
+                              <td className="py-2 pl-1.5 text-right"><span className={`tabular-nums ${totalCumpl == null ? 'text-muted-foreground' : totalCumpl <= 100 ? 'text-green-600' : totalCumpl <= 115 ? 'text-yellow-600' : 'text-red-500'}`}>{totalCumpl == null ? '—' : `${totalCumpl.toFixed(1)}%`}</span></td>
                             </tr>
-                          );
-                        });
+                          </tfoot>
+                        );
                       })()}
-                    </tbody>
-                    {glDetail?.byVendor && glDetail.byVendor.length > 0 && (() => {
-                      const totalReal = glDetail.byVendor.reduce((s, v) => s + v.real, 0);
-                      const totalPres = glDetail.byVendor.reduce((s, v) => s + v.presupuesto, 0);
-                      const totalCumpl = totalPres > 0 ? (totalReal / totalPres) * 100 : null;
-                      return (
-                        <tfoot className="sticky bottom-0 bg-card border-t-2" data-testid="row-gl-vendor-totals">
-                          <tr className="font-bold">
-                            <td className="py-2 pr-3 text-[#00244f]">Total General</td>
-                            <td className="py-2 px-1.5 text-right tabular-nums">{formatCurrency(totalReal)}</td>
-                            <td className="py-2 px-1.5 text-right tabular-nums text-muted-foreground">{totalPres > 0 ? formatCurrency(totalPres) : "—"}</td>
-                            <td className="py-2 pl-1.5 text-right"><span className={`tabular-nums ${totalCumpl == null ? 'text-muted-foreground' : totalCumpl <= 100 ? 'text-green-600' : totalCumpl <= 115 ? 'text-yellow-600' : 'text-red-500'}`}>{totalCumpl == null ? '—' : `${totalCumpl.toFixed(1)}%`}</span></td>
-                          </tr>
-                        </tfoot>
-                      );
-                    })()}
-                  </table>
+                    </table>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            <Card data-testid="table-gl-items">
+              <CardContent className="p-4">
+                <div className="flex items-center gap-2 mb-2 flex-wrap">
+                  <p className="text-xl font-bold text-[#00244f]">Items - Logística</p>
+                  {selectedGlVendors.map(v => (
+                    <span key={v} className="inline-flex items-center gap-1 bg-[#e5edf9] text-[#00244f] text-xs font-medium px-2 py-0.5 rounded-md" data-testid={`badge-gl-item-vendor-${v}`}>
+                      {v}
+                      <button onClick={() => setSelectedGlVendors(prev => prev.filter(x => x !== v))} className="ml-0.5 hover:text-red-500 transition-colors" data-testid={`button-clear-gl-item-vendor-${v}`}><X className="h-3 w-3" /></button>
+                    </span>
+                  ))}
+                  {selectedGlVendors.length > 1 && (
+                    <button onClick={() => setSelectedGlVendors([])} className="text-xs text-muted-foreground hover:text-red-500 transition-colors" data-testid="button-clear-all-gl-item-vendors">Limpiar</button>
+                  )}
                 </div>
-              )}
-            </CardContent>
-          </Card>
+                {isLoadingGlItems ? (
+                  <div className="space-y-2">
+                    <Skeleton className="h-6 w-full" />
+                    <Skeleton className="h-5 w-full" />
+                    <Skeleton className="h-5 w-full" />
+                  </div>
+                ) : (
+                  <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '384px' }}>
+                    <table className="w-full text-xs">
+                      <thead className="sticky top-0 bg-card z-10">
+                        <tr className="border-b">
+                          {([
+                            { key: 'item' as GlItemSortKey, label: 'Item', align: 'text-left pr-3' },
+                            { key: 'quantity' as GlItemSortKey, label: 'Cantidad', align: 'text-right px-1.5' },
+                            { key: 'real' as GlItemSortKey, label: 'Real', align: 'text-right pl-1.5' },
+                          ]).map(col => (
+                            <th
+                              key={col.key}
+                              className={`${col.align} py-1.5 font-semibold text-muted-foreground cursor-pointer select-none hover:text-foreground transition-colors`}
+                              onClick={() => setGlItemSort(prev => ({ key: col.key, dir: prev.key === col.key && prev.dir === 'desc' ? 'asc' : 'desc' }))}
+                              data-testid={`th-gl-item-${col.key}`}
+                            >
+                              <span className="inline-flex items-center gap-1">
+                                {col.label}
+                                {glItemSort.key === col.key && (glItemSort.dir === 'desc' ? <ArrowDown className="h-3 w-3" /> : <ArrowUp className="h-3 w-3" />)}
+                              </span>
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {(() => {
+                          const itemRows = glItemsData?.byItem || [];
+                          const sorted = [...itemRows].sort((a, b) => {
+                            const dir = glItemSort.dir === 'asc' ? 1 : -1;
+                            if (glItemSort.key === 'item') return dir * a.item.localeCompare(b.item);
+                            return dir * (a[glItemSort.key] - b[glItemSort.key]);
+                          });
+                          return sorted.map((row, idx) => (
+                            <tr key={idx} className="border-b last:border-0" data-testid={`row-gl-item-${idx}`}>
+                              <td className="py-1.5 pr-3 font-medium truncate max-w-[180px]">{row.item}</td>
+                              <td className="py-1.5 px-1.5 text-right tabular-nums">{row.quantity.toLocaleString("es-MX")}</td>
+                              <td className="py-1.5 pl-1.5 text-right tabular-nums">{formatCurrency(row.real)}</td>
+                            </tr>
+                          ));
+                        })()}
+                        {(!glItemsData?.byItem || glItemsData.byItem.length === 0) && (
+                          <tr>
+                            <td colSpan={3} className="py-4 text-center text-muted-foreground">Sin datos para el periodo seleccionado</td>
+                          </tr>
+                        )}
+                      </tbody>
+                      {glItemsData?.byItem && glItemsData.byItem.length > 0 && (() => {
+                        const totalQty = glItemsData.byItem.reduce((s, r) => s + r.quantity, 0);
+                        const totalReal = glItemsData.byItem.reduce((s, r) => s + r.real, 0);
+                        return (
+                          <tfoot className="sticky bottom-0 bg-card border-t-2" data-testid="row-gl-item-totals">
+                            <tr className="font-bold">
+                              <td className="py-2 pr-3 text-[#00244f]">Total</td>
+                              <td className="py-2 px-1.5 text-right tabular-nums">{totalQty.toLocaleString("es-MX")}</td>
+                              <td className="py-2 pl-1.5 text-right tabular-nums">{formatCurrency(totalReal)}</td>
+                            </tr>
+                          </tfoot>
+                        );
+                      })()}
+                    </table>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </div>
 
           <Card data-testid="chart-gl-monthly">
             <CardContent className="p-4">
