@@ -2365,56 +2365,54 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
         );
       })()}
 
-      {activeTab === "compras" && (
-        <Card data-testid="chart-compras-monthly">
-          <CardContent className="p-4">
-            <div className="flex items-center gap-2 mb-3 flex-wrap">
-              <p className="text-xl font-bold text-[#00244f]">Real vs Presupuesto</p>
-              <div className="inline-flex rounded-md border border-[#e5edf9] overflow-visible ml-auto" data-testid="toggle-compras-chart-period">
-                <button
-                  onClick={() => setComprasChartPeriod("13m")}
-                  className={`px-3 py-1 text-xs font-medium transition-colors ${comprasChartPeriod === "13m" ? "bg-[#00244f] text-white" : "text-[#00244f] hover:bg-[#e5edf9]"}`}
-                  style={{ borderRadius: '5px 0 0 5px' }}
-                  data-testid="button-compras-chart-13m"
-                >
-                  Últimos 13 meses
-                </button>
-                <button
-                  onClick={() => setComprasChartPeriod("year")}
-                  className={`px-3 py-1 text-xs font-medium transition-colors ${comprasChartPeriod === "year" ? "bg-[#00244f] text-white" : "text-[#00244f] hover:bg-[#e5edf9]"}`}
-                  style={{ borderRadius: '0 5px 5px 0' }}
-                  data-testid="button-compras-chart-year"
-                >
-                  Este Año ({new Date().getFullYear()})
-                </button>
-              </div>
+      <Card data-testid={`chart-${activeTab}-monthly`}>
+        <CardContent className="p-4">
+          <div className="flex items-center gap-2 mb-3 flex-wrap">
+            <p className="text-xl font-bold text-[#00244f]">Real vs Presupuesto</p>
+            <div className="inline-flex rounded-md border border-[#e5edf9] overflow-visible ml-auto" data-testid="toggle-compras-chart-period">
+              <button
+                onClick={() => setComprasChartPeriod("13m")}
+                className={`px-3 py-1 text-xs font-medium transition-colors ${comprasChartPeriod === "13m" ? "bg-[#00244f] text-white" : "text-[#00244f] hover:bg-[#e5edf9]"}`}
+                style={{ borderRadius: '5px 0 0 5px' }}
+                data-testid="button-compras-chart-13m"
+              >
+                Últimos 13 meses
+              </button>
+              <button
+                onClick={() => setComprasChartPeriod("year")}
+                className={`px-3 py-1 text-xs font-medium transition-colors ${comprasChartPeriod === "year" ? "bg-[#00244f] text-white" : "text-[#00244f] hover:bg-[#e5edf9]"}`}
+                style={{ borderRadius: '0 5px 5px 0' }}
+                data-testid="button-compras-chart-year"
+              >
+                Este Año ({new Date().getFullYear()})
+              </button>
             </div>
-            {isLoadingComprasMonthly ? (
-              <Skeleton className="h-[240px] w-full" />
-            ) : (
-              <ResponsiveContainer width="100%" height={240}>
-                <BarChart data={comprasMonthly || []} margin={{ top: 20, right: 10, left: 0, bottom: 5 }} barCategoryGap="20%">
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e5edf9" vertical={false} />
-                  <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#6b7280', fontFamily: 'Inter' }} axisLine={{ stroke: '#e5edf9' }} tickLine={false} />
-                  <YAxis tick={{ fontSize: 11, fill: '#6b7280', fontFamily: 'Inter' }} axisLine={false} tickLine={false} tickFormatter={(v) => v >= 1000000 ? `$${(v / 1000000).toFixed(1)}M` : v >= 1000 ? `$${(v / 1000).toFixed(0)}k` : `$${v}`} />
-                  <Tooltip
-                    formatter={(value: number) => formatCurrency(value)}
-                    contentStyle={{ borderRadius: '8px', border: '1px solid #e5edf9', boxShadow: '0 4px 12px rgba(0,0,0,0.08)', fontFamily: 'Inter', fontSize: 12 }}
-                    cursor={{ fill: 'rgba(50,116,186,0.06)' }}
-                  />
-                  <Legend verticalAlign="bottom" align="center" iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12, fontFamily: 'Inter', paddingTop: 8, color: '#374151' }} />
-                  <Bar dataKey="real" name="Real" fill="#00244f" radius={[4, 4, 0, 0]} animationDuration={800}>
-                    <LabelList dataKey="real" position="top" formatter={(v: number) => `$${v >= 1000000 ? `${(v / 1000000).toFixed(1)}M` : v >= 1000 ? `${(v / 1000).toFixed(0)}k` : v}`} style={{ fontSize: 11, fill: '#00244f', fontFamily: 'Inter', fontWeight: 600 }} />
-                  </Bar>
-                  <Bar dataKey="presupuesto" name="Presupuesto" fill="#6b7280" radius={[4, 4, 0, 0]} animationDuration={800}>
-                    <LabelList dataKey="presupuesto" position="top" formatter={(v: number) => `$${v >= 1000000 ? `${(v / 1000000).toFixed(1)}M` : v >= 1000 ? `${(v / 1000).toFixed(0)}k` : v}`} style={{ fontSize: 11, fill: '#6b7280', fontFamily: 'Inter', fontWeight: 600 }} />
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
-            )}
-          </CardContent>
-        </Card>
-      )}
+          </div>
+          {isLoadingComprasMonthly ? (
+            <Skeleton className="h-[240px] w-full" />
+          ) : (
+            <ResponsiveContainer width="100%" height={240}>
+              <BarChart data={comprasMonthly || []} margin={{ top: 20, right: 10, left: 0, bottom: 5 }} barCategoryGap="20%">
+                <CartesianGrid strokeDasharray="3 3" stroke="#e5edf9" vertical={false} />
+                <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#6b7280', fontFamily: 'Inter' }} axisLine={{ stroke: '#e5edf9' }} tickLine={false} />
+                <YAxis tick={{ fontSize: 11, fill: '#6b7280', fontFamily: 'Inter' }} axisLine={false} tickLine={false} tickFormatter={(v) => v >= 1000000 ? `$${(v / 1000000).toFixed(1)}M` : v >= 1000 ? `$${(v / 1000).toFixed(0)}k` : `$${v}`} />
+                <Tooltip
+                  formatter={(value: number) => formatCurrency(value)}
+                  contentStyle={{ borderRadius: '8px', border: '1px solid #e5edf9', boxShadow: '0 4px 12px rgba(0,0,0,0.08)', fontFamily: 'Inter', fontSize: 12 }}
+                  cursor={{ fill: 'rgba(50,116,186,0.06)' }}
+                />
+                <Legend verticalAlign="bottom" align="center" iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12, fontFamily: 'Inter', paddingTop: 8, color: '#374151' }} />
+                <Bar dataKey="real" name="Real" fill="#00244f" radius={[4, 4, 0, 0]} animationDuration={800}>
+                  <LabelList dataKey="real" position="top" formatter={(v: number) => `$${v >= 1000000 ? `${(v / 1000000).toFixed(1)}M` : v >= 1000 ? `${(v / 1000).toFixed(0)}k` : v}`} style={{ fontSize: 11, fill: '#00244f', fontFamily: 'Inter', fontWeight: 600 }} />
+                </Bar>
+                <Bar dataKey="presupuesto" name="Presupuesto" fill="#6b7280" radius={[4, 4, 0, 0]} animationDuration={800}>
+                  <LabelList dataKey="presupuesto" position="top" formatter={(v: number) => `$${v >= 1000000 ? `${(v / 1000000).toFixed(1)}M` : v >= 1000 ? `${(v / 1000).toFixed(0)}k` : v}`} style={{ fontSize: 11, fill: '#6b7280', fontFamily: 'Inter', fontWeight: 600 }} />
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          )}
+        </CardContent>
+      </Card>
 
       {activeTab === "compras" && (
         <>
