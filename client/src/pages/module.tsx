@@ -25,6 +25,7 @@ import {
 import ventasEstadisticaPreview from "@assets/image_1770740897884.png";
 import ventasSetupPreview from "@assets/image_1770744194106.png";
 import capitalHumanoVacantesPreview from "@assets/image_1771257396004.png";
+import comprasGastosPreview from "@assets/image_1771378249096.png";
 
 interface Dashboard {
   id: string;
@@ -40,6 +41,7 @@ const dashboardPreviewImages: Record<string, string> = {
   "revenue": ventasEstadisticaPreview,
   "ventas-setup": ventasSetupPreview,
   "vacantes-headcount": capitalHumanoVacantesPreview,
+  "compras-gastos": comprasGastosPreview,
 };
 
 const moduleInfo: Record<string, { title: string; icon: ReactNode; accentColor: string }> = {
