@@ -1559,7 +1559,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
 }
 
 type ComprasGastosTab = "compras" | "gastos";
-type ComprasGastosPeriod = "this_month" | "last_month" | "custom";
+type ComprasGastosPeriod = "this_month" | "last_month" | "year_2026" | "custom";
 
 interface ComprasGastosTotals {
   subtotalSum: number;
@@ -1647,6 +1647,8 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   const customRange = getMonthDateRange(customStartMonth, customStartYear, customEndMonth, customEndYear);
   const dateRange = period === "custom"
     ? customRange
+    : period === "year_2026"
+    ? { startDate: "2026-01-01", endDate: "2026-12-31" }
     : getDateRange(period);
 
   const queryParams = new URLSearchParams();
@@ -2048,6 +2050,15 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
               {opt.label}
             </Button>
           ))}
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setPeriod("year_2026")}
+            className={period === "year_2026" ? "bg-[#00244f] text-white !border-[#00244f] hover:bg-[#00244f]/90 hover:text-white" : "text-[#00244f] !border-[#00244f]/30 hover:bg-[#00244f]/10 hover:text-[#00244f]"}
+            data-testid="period-year-2026"
+          >
+            Año 2026
+          </Button>
 
           <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
             <PopoverTrigger asChild>
