@@ -1600,7 +1600,7 @@ export async function registerRoutes(
 
   function filterBudgetByRange(budgetRows: any[], dashboardFilter: string, start: Date | null, end: Date | null, query?: any): any[] {
     const sucursalFilter = query?.sucursal_numaris ? (query.sucursal_numaris as string).split(",") : [];
-    const vendorFilter = query?.vendor_name ? (query.vendor_name as string).split(",") : [];
+    const vendorFilter = query?.vendor_name ? (query.vendor_name as string).split("|") : [];
     const categoriaFilter = query?.categoria ? (query.categoria as string).split(",") : [];
     return budgetRows.filter((row: any) => {
       if (String(row.dashboard) !== dashboardFilter) return false;
@@ -1649,7 +1649,7 @@ export async function registerRoutes(
       });
 
       const sucursalFilter = sucursal_numaris ? (sucursal_numaris as string).split(",") : [];
-      const vendorFilter = vendor_name ? (vendor_name as string).split(",") : [];
+      const vendorFilter = vendor_name ? (vendor_name as string).split("|") : [];
       const categoriaFilter = categoria ? (categoria as string).split(",") : [];
 
       const applyOtherFilters = (excludeField: string) => {
@@ -1692,7 +1692,7 @@ export async function registerRoutes(
 
   function applyComprasGastosFilters(data: any[], query: any) {
     const sucursalFilter = query.sucursal_numaris ? (query.sucursal_numaris as string).split(",") : [];
-    const vendorFilter = query.vendor_name ? (query.vendor_name as string).split(",") : [];
+    const vendorFilter = query.vendor_name ? (query.vendor_name as string).split("|") : [];
     const categoriaFilter = query.categoria ? (query.categoria as string).split(",") : [];
     return data.filter((row: any) => {
       if (sucursalFilter.length > 0 && !sucursalFilter.includes((row.sucursal_numaris || "").trim())) return false;
@@ -1840,7 +1840,7 @@ export async function registerRoutes(
         return true;
       });
       const sucursalF = req.query.sucursal_numaris ? (req.query.sucursal_numaris as string).split(",") : [];
-      const vendorF = req.query.vendor_name ? (req.query.vendor_name as string).split(",") : [];
+      const vendorF = req.query.vendor_name ? (req.query.vendor_name as string).split("|") : [];
       if (sucursalF.length > 0) filteredBudget = filteredBudget.filter((r: any) => sucursalF.includes((r.sucursal_numaris || "").trim()));
       if (vendorF.length > 0) filteredBudget = filteredBudget.filter((r: any) => vendorF.includes((r.vendor_name || "").trim()));
 
@@ -1928,7 +1928,7 @@ export async function registerRoutes(
         return true;
       });
       const sucursalF = req.query.sucursal_numaris ? (req.query.sucursal_numaris as string).split(",") : [];
-      const vendorF = req.query.vendor_name ? (req.query.vendor_name as string).split(",") : [];
+      const vendorF = req.query.vendor_name ? (req.query.vendor_name as string).split("|") : [];
       if (sucursalF.length > 0) filteredBudget = filteredBudget.filter((r: any) => sucursalF.includes((r.sucursal_numaris || "").trim()));
       if (vendorF.length > 0) filteredBudget = filteredBudget.filter((r: any) => vendorF.includes((r.vendor_name || "").trim()));
 
@@ -1971,7 +1971,7 @@ export async function registerRoutes(
       const dashboardFilter = tab === "gastos" ? "2" : "1";
 
       const sucursalFilter = req.query.sucursal_numaris ? (req.query.sucursal_numaris as string).split(",") : [];
-      const vendorFilter = req.query.vendor_name ? (req.query.vendor_name as string).split(",") : [];
+      const vendorFilter = req.query.vendor_name ? (req.query.vendor_name as string).split("|") : [];
       const categoriaFilter = req.query.categoria ? (req.query.categoria as string).split(",") : [];
 
       const now = new Date();
@@ -2043,7 +2043,7 @@ export async function registerRoutes(
       const categoriaFilter = (req.query.cat as string) || "Equipos GPS";
 
       const sucursalFilter = req.query.sucursal_numaris ? (req.query.sucursal_numaris as string).split(",") : [];
-      const vendorFilter = req.query.vendor_name ? (req.query.vendor_name as string).split(",") : [];
+      const vendorFilter = req.query.vendor_name ? (req.query.vendor_name as string).split("|") : [];
 
       const now = new Date();
       const chartPeriod = req.query.chartPeriod as string || "13m";

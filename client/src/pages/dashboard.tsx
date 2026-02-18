@@ -1656,7 +1656,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   if (dateRange.endDate) queryParams.set("endDate", dateRange.endDate);
   queryParams.set("tab", activeTab);
   if (cgFilters.sucursal_numaris.length > 0) queryParams.set("sucursal_numaris", cgFilters.sucursal_numaris.join(","));
-  if (cgFilters.vendor_name.length > 0) queryParams.set("vendor_name", cgFilters.vendor_name.join(","));
+  if (cgFilters.vendor_name.length > 0) queryParams.set("vendor_name", cgFilters.vendor_name.join("|"));
   if (cgFilters.categoria.length > 0) queryParams.set("categoria", cgFilters.categoria.join(","));
   const queryString = queryParams.toString();
 
@@ -1665,7 +1665,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   if (dateRange.endDate) filterQueryParams.set("endDate", dateRange.endDate);
   filterQueryParams.set("tab", activeTab);
   if (cgFilters.sucursal_numaris.length > 0) filterQueryParams.set("sucursal_numaris", cgFilters.sucursal_numaris.join(","));
-  if (cgFilters.vendor_name.length > 0) filterQueryParams.set("vendor_name", cgFilters.vendor_name.join(","));
+  if (cgFilters.vendor_name.length > 0) filterQueryParams.set("vendor_name", cgFilters.vendor_name.join("|"));
   if (cgFilters.categoria.length > 0) filterQueryParams.set("categoria", cgFilters.categoria.join(","));
   const filterQueryString = filterQueryParams.toString();
 
@@ -1758,7 +1758,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   if (dateRange.startDate) equiposGpsQueryString.set("startDate", dateRange.startDate);
   if (dateRange.endDate) equiposGpsQueryString.set("endDate", dateRange.endDate);
   if (cgFilters.sucursal_numaris.length > 0) equiposGpsQueryString.set("sucursal_numaris", cgFilters.sucursal_numaris.join(","));
-  if (cgFilters.vendor_name.length > 0) equiposGpsQueryString.set("vendor_name", cgFilters.vendor_name.join(","));
+  if (cgFilters.vendor_name.length > 0) equiposGpsQueryString.set("vendor_name", cgFilters.vendor_name.join("|"));
 
   const { data: equiposGpsDetail, isLoading: isLoadingEquiposDetail } = useQuery<{ byVendor: { vendor: string; real: number; presupuesto: number }[]; byItem: { item: string; quantity: number; real: number }[] }>({
     queryKey: ["/api/compras-gastos/categoria-detail", "Equipos GPS", period, cgFilters, customStartMonth, customStartYear, customEndMonth, customEndYear],
@@ -1771,7 +1771,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   });
 
   const equiposGpsFilteredQs = new URLSearchParams(equiposGpsQueryString.toString());
-  if (selectedGpsVendors.length > 0) equiposGpsFilteredQs.set("vendor_name", selectedGpsVendors.join(","));
+  if (selectedGpsVendors.length > 0) equiposGpsFilteredQs.set("vendor_name", selectedGpsVendors.join("|"));
   const { data: equiposGpsFiltered, isLoading: isLoadingEquiposFiltered } = useQuery<{ byVendor: { vendor: string; real: number; presupuesto: number }[]; byItem: { item: string; quantity: number; real: number }[] }>({
     queryKey: ["/api/compras-gastos/categoria-detail", "Equipos GPS", period, cgFilters, customStartMonth, customStartYear, customEndMonth, customEndYear, selectedGpsVendors],
     queryFn: async () => {
@@ -1788,7 +1788,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   equiposGpsMonthlyQs.set("cat", "Equipos GPS");
   if (cgFilters.sucursal_numaris.length > 0) equiposGpsMonthlyQs.set("sucursal_numaris", cgFilters.sucursal_numaris.join(","));
   const gpsMonthlyVendorFilter = selectedGpsVendors.length > 0 ? selectedGpsVendors : cgFilters.vendor_name;
-  if (gpsMonthlyVendorFilter.length > 0) equiposGpsMonthlyQs.set("vendor_name", gpsMonthlyVendorFilter.join(","));
+  if (gpsMonthlyVendorFilter.length > 0) equiposGpsMonthlyQs.set("vendor_name", gpsMonthlyVendorFilter.join("|"));
   equiposGpsMonthlyQs.set("chartPeriod", gpsChartPeriod);
 
   const { data: equiposGpsMonthly, isLoading: isLoadingEquiposMonthly } = useQuery<{ month: string; real: number; presupuesto: number }[]>({
@@ -1813,7 +1813,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   if (dateRange.startDate) miQueryString.set("startDate", dateRange.startDate);
   if (dateRange.endDate) miQueryString.set("endDate", dateRange.endDate);
   if (cgFilters.sucursal_numaris.length > 0) miQueryString.set("sucursal_numaris", cgFilters.sucursal_numaris.join(","));
-  if (cgFilters.vendor_name.length > 0) miQueryString.set("vendor_name", cgFilters.vendor_name.join(","));
+  if (cgFilters.vendor_name.length > 0) miQueryString.set("vendor_name", cgFilters.vendor_name.join("|"));
 
   const { data: miDetail, isLoading: isLoadingMiDetail } = useQuery<{ byVendor: { vendor: string; real: number; presupuesto: number }[]; byItem: { item: string; quantity: number; real: number }[] }>({
     queryKey: ["/api/compras-gastos/categoria-detail", "Material Instalación", period, cgFilters, customStartMonth, customStartYear, customEndMonth, customEndYear],
@@ -1826,7 +1826,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   });
 
   const miFilteredQs = new URLSearchParams(miQueryString.toString());
-  if (selectedMiVendors.length > 0) miFilteredQs.set("vendor_name", selectedMiVendors.join(","));
+  if (selectedMiVendors.length > 0) miFilteredQs.set("vendor_name", selectedMiVendors.join("|"));
   const { data: miFiltered, isLoading: isLoadingMiFiltered } = useQuery<{ byVendor: { vendor: string; real: number; presupuesto: number }[]; byItem: { item: string; quantity: number; real: number }[] }>({
     queryKey: ["/api/compras-gastos/categoria-detail", "Material Instalación", period, cgFilters, customStartMonth, customStartYear, customEndMonth, customEndYear, selectedMiVendors],
     queryFn: async () => {
@@ -1843,7 +1843,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   miMonthlyQs.set("cat", "Material Instalación");
   if (cgFilters.sucursal_numaris.length > 0) miMonthlyQs.set("sucursal_numaris", cgFilters.sucursal_numaris.join(","));
   const miMonthlyVendorFilter = selectedMiVendors.length > 0 ? selectedMiVendors : cgFilters.vendor_name;
-  if (miMonthlyVendorFilter.length > 0) miMonthlyQs.set("vendor_name", miMonthlyVendorFilter.join(","));
+  if (miMonthlyVendorFilter.length > 0) miMonthlyQs.set("vendor_name", miMonthlyVendorFilter.join("|"));
   miMonthlyQs.set("chartPeriod", miChartPeriod);
 
   const { data: miMonthly, isLoading: isLoadingMiMonthly } = useQuery<{ month: string; real: number; presupuesto: number }[]>({
@@ -1868,7 +1868,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   if (dateRange.startDate) matQueryString.set("startDate", dateRange.startDate);
   if (dateRange.endDate) matQueryString.set("endDate", dateRange.endDate);
   if (cgFilters.sucursal_numaris.length > 0) matQueryString.set("sucursal_numaris", cgFilters.sucursal_numaris.join(","));
-  if (cgFilters.vendor_name.length > 0) matQueryString.set("vendor_name", cgFilters.vendor_name.join(","));
+  if (cgFilters.vendor_name.length > 0) matQueryString.set("vendor_name", cgFilters.vendor_name.join("|"));
 
   const { data: matDetail, isLoading: isLoadingMatDetail } = useQuery<{ byVendor: { vendor: string; real: number; presupuesto: number }[]; byItem: { item: string; quantity: number; real: number }[] }>({
     queryKey: ["/api/compras-gastos/categoria-detail", "Material", period, cgFilters, customStartMonth, customStartYear, customEndMonth, customEndYear],
@@ -1881,7 +1881,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   });
 
   const matFilteredQs = new URLSearchParams(matQueryString.toString());
-  if (selectedMatVendors.length > 0) matFilteredQs.set("vendor_name", selectedMatVendors.join(","));
+  if (selectedMatVendors.length > 0) matFilteredQs.set("vendor_name", selectedMatVendors.join("|"));
   const { data: matFiltered, isLoading: isLoadingMatFiltered } = useQuery<{ byVendor: { vendor: string; real: number; presupuesto: number }[]; byItem: { item: string; quantity: number; real: number }[] }>({
     queryKey: ["/api/compras-gastos/categoria-detail", "Material", period, cgFilters, customStartMonth, customStartYear, customEndMonth, customEndYear, selectedMatVendors],
     queryFn: async () => {
@@ -1898,7 +1898,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   matMonthlyQs.set("cat", "Material");
   if (cgFilters.sucursal_numaris.length > 0) matMonthlyQs.set("sucursal_numaris", cgFilters.sucursal_numaris.join(","));
   const matMonthlyVendorFilter = selectedMatVendors.length > 0 ? selectedMatVendors : cgFilters.vendor_name;
-  if (matMonthlyVendorFilter.length > 0) matMonthlyQs.set("vendor_name", matMonthlyVendorFilter.join(","));
+  if (matMonthlyVendorFilter.length > 0) matMonthlyQs.set("vendor_name", matMonthlyVendorFilter.join("|"));
   matMonthlyQs.set("chartPeriod", matChartPeriod);
 
   const { data: matMonthly, isLoading: isLoadingMatMonthly } = useQuery<{ month: string; real: number; presupuesto: number }[]>({
@@ -1920,7 +1920,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   if (dateRange.startDate) rstQueryString.set("startDate", dateRange.startDate);
   if (dateRange.endDate) rstQueryString.set("endDate", dateRange.endDate);
   if (cgFilters.sucursal_numaris.length > 0) rstQueryString.set("sucursal_numaris", cgFilters.sucursal_numaris.join(","));
-  if (cgFilters.vendor_name.length > 0) rstQueryString.set("vendor_name", cgFilters.vendor_name.join(","));
+  if (cgFilters.vendor_name.length > 0) rstQueryString.set("vendor_name", cgFilters.vendor_name.join("|"));
 
   type RstGroupedData = { byCuenta: { cuenta: string; vendors: { vendor: string; real: number; presupuesto: number }[]; totalReal: number; totalPresupuesto: number }[] };
   const { data: rstGrouped, isLoading: isLoadingRstGrouped } = useQuery<RstGroupedData>({
@@ -1943,7 +1943,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   const rstMonthlyQs = new URLSearchParams();
   rstMonthlyQs.set("cat", "Rastreo Satelital y Telematica");
   if (cgFilters.sucursal_numaris.length > 0) rstMonthlyQs.set("sucursal_numaris", cgFilters.sucursal_numaris.join(","));
-  if (cgFilters.vendor_name.length > 0) rstMonthlyQs.set("vendor_name", cgFilters.vendor_name.join(","));
+  if (cgFilters.vendor_name.length > 0) rstMonthlyQs.set("vendor_name", cgFilters.vendor_name.join("|"));
   rstMonthlyQs.set("chartPeriod", rstChartPeriod);
 
   const { data: rstMonthly, isLoading: isLoadingRstMonthly } = useQuery<{ month: string; real: number; presupuesto: number }[]>({
@@ -1968,7 +1968,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   if (dateRange.startDate) paqQueryString.set("startDate", dateRange.startDate);
   if (dateRange.endDate) paqQueryString.set("endDate", dateRange.endDate);
   if (cgFilters.sucursal_numaris.length > 0) paqQueryString.set("sucursal_numaris", cgFilters.sucursal_numaris.join(","));
-  if (cgFilters.vendor_name.length > 0) paqQueryString.set("vendor_name", cgFilters.vendor_name.join(","));
+  if (cgFilters.vendor_name.length > 0) paqQueryString.set("vendor_name", cgFilters.vendor_name.join("|"));
 
   const { data: paqDetail, isLoading: isLoadingPaqDetail } = useQuery<{ byVendor: { vendor: string; real: number; presupuesto: number }[]; byItem: { item: string; quantity: number; real: number }[] }>({
     queryKey: ["/api/compras-gastos/categoria-detail", "Paqueteria", period, cgFilters, customStartMonth, customStartYear, customEndMonth, customEndYear],
@@ -1981,7 +1981,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   });
 
   const paqFilteredQs = new URLSearchParams(paqQueryString.toString());
-  if (selectedPaqVendors.length > 0) paqFilteredQs.set("vendor_name", selectedPaqVendors.join(","));
+  if (selectedPaqVendors.length > 0) paqFilteredQs.set("vendor_name", selectedPaqVendors.join("|"));
   const { data: paqFiltered, isLoading: isLoadingPaqFiltered } = useQuery<{ byVendor: { vendor: string; real: number; presupuesto: number }[]; byItem: { item: string; quantity: number; real: number }[] }>({
     queryKey: ["/api/compras-gastos/categoria-detail", "Paqueteria", period, cgFilters, customStartMonth, customStartYear, customEndMonth, customEndYear, selectedPaqVendors],
     queryFn: async () => {
@@ -1998,7 +1998,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   paqMonthlyQs.set("cat", "Paqueteria");
   if (cgFilters.sucursal_numaris.length > 0) paqMonthlyQs.set("sucursal_numaris", cgFilters.sucursal_numaris.join(","));
   const paqMonthlyVendorFilter = selectedPaqVendors.length > 0 ? selectedPaqVendors : cgFilters.vendor_name;
-  if (paqMonthlyVendorFilter.length > 0) paqMonthlyQs.set("vendor_name", paqMonthlyVendorFilter.join(","));
+  if (paqMonthlyVendorFilter.length > 0) paqMonthlyQs.set("vendor_name", paqMonthlyVendorFilter.join("|"));
   paqMonthlyQs.set("chartPeriod", paqChartPeriod);
 
   const { data: paqMonthly, isLoading: isLoadingPaqMonthly } = useQuery<{ month: string; real: number; presupuesto: number }[]>({
@@ -2014,7 +2014,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   const comprasMonthlyQs = new URLSearchParams();
   comprasMonthlyQs.set("tab", activeTab);
   if (cgFilters.sucursal_numaris.length > 0) comprasMonthlyQs.set("sucursal_numaris", cgFilters.sucursal_numaris.join(","));
-  if (cgFilters.vendor_name.length > 0) comprasMonthlyQs.set("vendor_name", cgFilters.vendor_name.join(","));
+  if (cgFilters.vendor_name.length > 0) comprasMonthlyQs.set("vendor_name", cgFilters.vendor_name.join("|"));
   if (cgFilters.categoria.length > 0) comprasMonthlyQs.set("categoria", cgFilters.categoria.join(","));
   comprasMonthlyQs.set("chartPeriod", comprasChartPeriod);
 
