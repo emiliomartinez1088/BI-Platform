@@ -1,4 +1,4 @@
-import { useState, Fragment } from "react";
+import { useState, useEffect, useRef, Fragment } from "react";
 import { Link, useRoute } from "wouter";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -327,6 +327,18 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   if (filters.responsable.length > 0) filterQueryParams.set("responsable", filters.responsable.join(","));
   const filterQueryString = filterQueryParams.toString();
 
+  const filtersInitialized = useRef(false);
+
+  const { data: allFilterOptions } = useQuery<FilterOptions>({
+    queryKey: ["/api/revenue/filter-options-baseline"],
+    queryFn: async () => {
+      const res = await fetch("/api/revenue/filter-options", { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch filter options");
+      return res.json();
+    },
+    staleTime: 5 * 60 * 1000,
+  });
+
   const { data: filterOptions } = useQuery<FilterOptions>({
     queryKey: ["/api/revenue/filter-options", filters, dateRange],
     queryFn: async () => {
@@ -336,6 +348,18 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
       return res.json();
     },
   });
+
+  useEffect(() => {
+    if (allFilterOptions && !filtersInitialized.current) {
+      filtersInitialized.current = true;
+      setFilters({
+        empresa_numaris: allFilterOptions.empresa_numaris || [],
+        unidad_negocio: allFilterOptions.unidad_negocio || [],
+        sector: allFilterOptions.sector || [],
+        responsable: allFilterOptions.responsable || [],
+      });
+    }
+  }, [allFilterOptions]);
 
   const queryParams = new URLSearchParams();
   if (dateRange.startDate) queryParams.set("startDate", dateRange.startDate);
@@ -417,10 +441,27 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
     setFilters(prev => ({ ...prev, [key]: values }));
   };
 
-  const hasActiveFilters = Object.values(filters).some(arr => arr.length > 0);
+  const isAllSelected = (key: keyof Filters) => {
+    const baseline = allFilterOptions?.[key] || [];
+    return filters[key].length === baseline.length && baseline.every(v => filters[key].includes(v));
+  };
+
+  const hasActiveFilters = allFilterOptions ? (
+    !isAllSelected('empresa_numaris') ||
+    !isAllSelected('unidad_negocio') ||
+    !isAllSelected('sector') ||
+    !isAllSelected('responsable')
+  ) : false;
 
   const clearAllFilters = () => {
-    setFilters(defaultFilters);
+    if (allFilterOptions) {
+      setFilters({
+        empresa_numaris: allFilterOptions.empresa_numaris || [],
+        unidad_negocio: allFilterOptions.unidad_negocio || [],
+        sector: allFilterOptions.sector || [],
+        responsable: allFilterOptions.responsable || [],
+      });
+    }
   };
 
   const renderPageContent = () => {
@@ -539,6 +580,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3 flex-1">
                 <MultiSelect
                   options={filterOptions?.empresa_numaris || []}
+                  allOptions={allFilterOptions?.empresa_numaris || []}
                   selected={filters.empresa_numaris}
                   onChange={(values) => handleFilterChange("empresa_numaris", values)}
                   placeholder="Empresa Numaris"
@@ -548,6 +590,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
 
                 <MultiSelect
                   options={filterOptions?.unidad_negocio || []}
+                  allOptions={allFilterOptions?.unidad_negocio || []}
                   selected={filters.unidad_negocio}
                   onChange={(values) => handleFilterChange("unidad_negocio", values)}
                   placeholder="Unidad de Negocio"
@@ -557,6 +600,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
 
                 <MultiSelect
                   options={filterOptions?.sector || []}
+                  allOptions={allFilterOptions?.sector || []}
                   selected={filters.sector}
                   onChange={(values) => handleFilterChange("sector", values)}
                   placeholder="Sector"
@@ -567,6 +611,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
 
                 <MultiSelect
                   options={filterOptions?.responsable || []}
+                  allOptions={allFilterOptions?.responsable || []}
                   selected={filters.responsable}
                   onChange={(values) => handleFilterChange("responsable", values)}
                   placeholder="Responsable"
