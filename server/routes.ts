@@ -1884,8 +1884,8 @@ export async function registerRoutes(
 
   app.get("/api/compras-gastos/categoria-grouped", isAuthenticated, async (req: any, res) => {
     try {
-      const { startDate, endDate, cat } = req.query;
-      const dashboardFilter = "1";
+      const { startDate, endDate, cat, tab } = req.query;
+      const dashboardFilter = tab === "gastos" ? "2" : "1";
       const categoriaFilter = (cat as string) || "Equipos GPS";
       const start = startDate ? new Date(startDate as string) : null;
       const end = endDate ? new Date(endDate as string) : null;
@@ -2039,7 +2039,8 @@ export async function registerRoutes(
   app.get("/api/compras-gastos/categoria-monthly", isAuthenticated, async (req: any, res) => {
     try {
       const [data, budgetData] = await Promise.all([fetchSheetData(), fetchBudgetData()]);
-      const dashboardFilter = "1";
+      const { tab: monthlyTab } = req.query;
+      const dashboardFilter = monthlyTab === "gastos" ? "2" : "1";
       const categoriaFilter = (req.query.cat as string) || "Equipos GPS";
 
       const sucursalFilter = req.query.sucursal_numaris ? (req.query.sucursal_numaris as string).split(",") : [];
