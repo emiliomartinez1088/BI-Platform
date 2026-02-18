@@ -2048,6 +2048,52 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   const ecmoItemsData = selectedEcmoVendors.length > 0 ? ecmoFiltered : ecmoDetail;
   const isLoadingEcmoItems = selectedEcmoVendors.length > 0 ? isLoadingEcmoFiltered : isLoadingEcmoDetail;
 
+  const [grhChartPeriod, setGrhChartPeriod] = useState<"13m" | "year">("13m");
+  const [grhExpandedCuentas, setGrhExpandedCuentas] = useState<Set<string>>(new Set());
+  const [selectedGrhVendors, setSelectedGrhVendors] = useState<string[]>([]);
+
+  const grhQueryString = new URLSearchParams();
+  grhQueryString.set("cat", "Gastos de Recursos Humanos");
+  grhQueryString.set("tab", "gastos");
+  if (dateRange.startDate) grhQueryString.set("startDate", dateRange.startDate);
+  if (dateRange.endDate) grhQueryString.set("endDate", dateRange.endDate);
+  if (cgFilters.sucursal_numaris.length > 0) grhQueryString.set("sucursal_numaris", cgFilters.sucursal_numaris.join(","));
+  if (cgFilters.vendor_name.length > 0) grhQueryString.set("vendor_name", cgFilters.vendor_name.join("|"));
+
+  const { data: grhGrouped, isLoading: isLoadingGrhGrouped } = useQuery<EcmoGroupedData>({
+    queryKey: ["/api/compras-gastos/categoria-grouped", "Gastos de Recursos Humanos", "gastos", period, cgFilters, customStartMonth, customStartYear, customEndMonth, customEndYear],
+    queryFn: async () => {
+      const res = await fetch(`/api/compras-gastos/categoria-grouped?${grhQueryString.toString()}`, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch grh grouped");
+      return res.json();
+    },
+    enabled: activeTab === "gastos",
+  });
+
+  useEffect(() => {
+    if (grhGrouped?.byCuenta) {
+      setGrhExpandedCuentas(new Set(grhGrouped.byCuenta.map(c => c.cuenta)));
+    }
+  }, [grhGrouped]);
+
+  const grhMonthlyQs = new URLSearchParams();
+  grhMonthlyQs.set("cat", "Gastos de Recursos Humanos");
+  grhMonthlyQs.set("tab", "gastos");
+  if (cgFilters.sucursal_numaris.length > 0) grhMonthlyQs.set("sucursal_numaris", cgFilters.sucursal_numaris.join(","));
+  const grhMonthlyVendorFilter = selectedGrhVendors.length > 0 ? selectedGrhVendors : cgFilters.vendor_name;
+  if (grhMonthlyVendorFilter.length > 0) grhMonthlyQs.set("vendor_name", grhMonthlyVendorFilter.join("|"));
+  grhMonthlyQs.set("chartPeriod", grhChartPeriod);
+
+  const { data: grhMonthly, isLoading: isLoadingGrhMonthly } = useQuery<{ month: string; real: number; presupuesto: number }[]>({
+    queryKey: ["/api/compras-gastos/categoria-monthly", "Gastos de Recursos Humanos", "gastos", cgFilters, selectedGrhVendors, grhChartPeriod],
+    queryFn: async () => {
+      const res = await fetch(`/api/compras-gastos/categoria-monthly?${grhMonthlyQs.toString()}`, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch grh monthly");
+      return res.json();
+    },
+    enabled: activeTab === "gastos",
+  });
+
   const [selectedPaqVendors, setSelectedPaqVendors] = useState<string[]>([]);
   const [paqChartPeriod, setPaqChartPeriod] = useState<"13m" | "year">("13m");
   type PaqVendorSortKey = 'vendor' | 'real' | 'presupuesto' | 'cumpl';
@@ -3987,6 +4033,207 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
               ) : (
                 <ResponsiveContainer width="100%" height={240}>
                   <BarChart data={ecmoMonthly || []} margin={{ top: 20, right: 10, left: 0, bottom: 5 }} barCategoryGap="20%">
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e5edf9" vertical={false} />
+                    <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#6b7280', fontFamily: 'Inter' }} axisLine={{ stroke: '#e5edf9' }} tickLine={false} />
+                    <YAxis tick={{ fontSize: 11, fill: '#6b7280', fontFamily: 'Inter' }} axisLine={false} tickLine={false} tickFormatter={(v) => v >= 1000000 ? `$${(v / 1000000).toFixed(1)}M` : v >= 1000 ? `$${(v / 1000).toFixed(0)}k` : `$${v}`} />
+                    <Tooltip
+                      formatter={(value: number) => formatCurrency(value)}
+                      contentStyle={{ borderRadius: '8px', border: '1px solid #e5edf9', boxShadow: '0 4px 12px rgba(0,0,0,0.08)', fontFamily: 'Inter', fontSize: 12 }}
+                      cursor={{ fill: 'rgba(50,116,186,0.06)' }}
+                    />
+                    <Legend verticalAlign="bottom" align="center" iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12, fontFamily: 'Inter', paddingTop: 8, color: '#374151' }} />
+                    <Bar dataKey="real" name="Real" fill="#00244f" radius={[4, 4, 0, 0]} animationDuration={800}>
+                      <LabelList dataKey="real" position="top" formatter={(v: number) => `$${v >= 1000000 ? `${(v / 1000000).toFixed(1)}M` : v >= 1000 ? `${(v / 1000).toFixed(0)}k` : v}`} style={{ fontSize: 11, fill: '#00244f', fontFamily: 'Inter', fontWeight: 600 }} />
+                    </Bar>
+                    <Bar dataKey="presupuesto" name="Presupuesto" fill="#6b7280" radius={[4, 4, 0, 0]} animationDuration={800}>
+                      <LabelList dataKey="presupuesto" position="top" formatter={(v: number) => `$${v >= 1000000 ? `${(v / 1000000).toFixed(1)}M` : v >= 1000 ? `${(v / 1000).toFixed(0)}k` : v}`} style={{ fontSize: 11, fill: '#6b7280', fontFamily: 'Inter', fontWeight: 600 }} />
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card data-testid="table-grh-grouped">
+            <CardContent className="p-4">
+              <div className="flex items-center gap-2 mb-2 flex-wrap">
+                <p className="text-xl font-bold text-[#00244f]">Gastos de Recursos Humanos</p>
+                {grhGrouped?.byCuenta && grhGrouped.byCuenta.length > 0 && (
+                  <div className="inline-flex items-center gap-1 ml-auto">
+                    <button
+                      onClick={() => setGrhExpandedCuentas(new Set(grhGrouped.byCuenta.map(c => c.cuenta)))}
+                      className="p-1 rounded-md text-[#00244f]/60 hover:text-[#00244f] hover:bg-[#e5edf9] transition-colors"
+                      title="Expandir todas"
+                      data-testid="button-grh-expand-all"
+                    >
+                      <ChevronsUpDown className="h-4 w-4" />
+                    </button>
+                    <button
+                      onClick={() => setGrhExpandedCuentas(new Set())}
+                      className="p-1 rounded-md text-[#00244f]/60 hover:text-[#00244f] hover:bg-[#e5edf9] transition-colors"
+                      title="Contraer todas"
+                      data-testid="button-grh-collapse-all"
+                    >
+                      <ChevronsDownUp className="h-4 w-4" />
+                    </button>
+                  </div>
+                )}
+              </div>
+              {isLoadingGrhGrouped ? (
+                <div className="space-y-2">
+                  <Skeleton className="h-6 w-full" />
+                  <Skeleton className="h-5 w-full" />
+                  <Skeleton className="h-5 w-full" />
+                  <Skeleton className="h-5 w-full" />
+                </div>
+              ) : (
+                <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '480px' }}>
+                  <table className="w-full text-xs">
+                    <thead className="sticky top-0 bg-card z-10">
+                      <tr className="border-b">
+                        <th className="text-left pr-3 py-1.5 font-semibold text-muted-foreground">Cuenta / Proveedor</th>
+                        <th className="text-right px-1.5 py-1.5 font-semibold text-muted-foreground">Real</th>
+                        <th className="text-right px-1.5 py-1.5 font-semibold text-muted-foreground">Presupuesto</th>
+                        <th className="text-right pl-1.5 py-1.5 font-semibold text-muted-foreground">% Cumpl.</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {(() => {
+                        const cuentas = grhGrouped?.byCuenta || [];
+                        if (cuentas.length === 0) {
+                          return (
+                            <tr>
+                              <td colSpan={4} className="py-4 text-center text-muted-foreground">Sin datos para el periodo seleccionado</td>
+                            </tr>
+                          );
+                        }
+                        return cuentas.map((cta, cIdx) => {
+                          const isExpanded = grhExpandedCuentas.has(cta.cuenta);
+                          const ctaCumpl = cta.totalPresupuesto > 0 ? (cta.totalReal / cta.totalPresupuesto) * 100 : null;
+                          return (
+                            <Fragment key={`grh-cuenta-${cIdx}`}>
+                              <tr
+                                className="border-b cursor-pointer hover:bg-[#f3f6fc] transition-colors bg-[#f8fafd]"
+                                onClick={() => setGrhExpandedCuentas(prev => {
+                                  const next = new Set(prev);
+                                  if (next.has(cta.cuenta)) next.delete(cta.cuenta);
+                                  else next.add(cta.cuenta);
+                                  return next;
+                                })}
+                                data-testid={`row-grh-cuenta-${cIdx}`}
+                              >
+                                <td className="py-2 pr-3 font-bold text-[#00244f]">
+                                  <span className="inline-flex items-center gap-1">
+                                    {isExpanded ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
+                                    {cta.cuenta}
+                                  </span>
+                                </td>
+                                <td className="py-2 px-1.5 text-right tabular-nums font-bold">{formatCurrency(cta.totalReal)}</td>
+                                <td className="py-2 px-1.5 text-right tabular-nums font-bold text-muted-foreground">{cta.totalPresupuesto > 0 ? formatCurrency(cta.totalPresupuesto) : "—"}</td>
+                                <td className="py-2 pl-1.5 text-right">
+                                  <span className={`font-bold tabular-nums ${ctaCumpl == null ? 'text-muted-foreground' : ctaCumpl <= 100 ? 'text-green-600' : ctaCumpl <= 115 ? 'text-yellow-600' : 'text-red-500'}`}>
+                                    {ctaCumpl == null ? '—' : `${ctaCumpl.toFixed(1)}%`}
+                                  </span>
+                                </td>
+                              </tr>
+                              {isExpanded && cta.vendors.map((v, vIdx) => {
+                                const vCumpl = v.presupuesto > 0 ? (v.real / v.presupuesto) * 100 : null;
+                                const isVendorSelected = selectedGrhVendors.includes(v.vendor);
+                                return (
+                                  <tr
+                                    key={`grh-vendor-${cIdx}-${vIdx}`}
+                                    className={`border-b last:border-0 cursor-pointer transition-colors ${isVendorSelected ? 'bg-[#e5edf9]' : 'hover:bg-[#f3f6fc]'}`}
+                                    onClick={(e) => {
+                                      if (e.ctrlKey || e.metaKey) {
+                                        setSelectedGrhVendors(prev => prev.includes(v.vendor) ? prev.filter(x => x !== v.vendor) : [...prev, v.vendor]);
+                                      } else {
+                                        setSelectedGrhVendors(prev => prev.length === 1 && prev[0] === v.vendor ? [] : [v.vendor]);
+                                      }
+                                    }}
+                                    data-testid={`row-grh-vendor-${cIdx}-${vIdx}`}
+                                  >
+                                    <td className="py-1.5 pr-3 font-medium truncate max-w-[260px] pl-6">{v.vendor}</td>
+                                    <td className="py-1.5 px-1.5 text-right tabular-nums">{formatCurrency(v.real)}</td>
+                                    <td className="py-1.5 px-1.5 text-right tabular-nums text-muted-foreground">{v.presupuesto > 0 ? formatCurrency(v.presupuesto) : "—"}</td>
+                                    <td className="py-1.5 pl-1.5 text-right">
+                                      <span className={`font-bold tabular-nums ${vCumpl == null ? 'text-muted-foreground' : vCumpl <= 100 ? 'text-green-600' : vCumpl <= 115 ? 'text-yellow-600' : 'text-red-500'}`}>
+                                        {vCumpl == null ? '—' : `${vCumpl.toFixed(1)}%`}
+                                      </span>
+                                    </td>
+                                  </tr>
+                                );
+                              })}
+                            </Fragment>
+                          );
+                        });
+                      })()}
+                    </tbody>
+                    {grhGrouped?.byCuenta && grhGrouped.byCuenta.length > 0 && (() => {
+                      const totalReal = grhGrouped.byCuenta.reduce((s, c) => s + c.totalReal, 0);
+                      const totalPres = grhGrouped.byCuenta.reduce((s, c) => s + c.totalPresupuesto, 0);
+                      const totalCumpl = totalPres > 0 ? (totalReal / totalPres) * 100 : null;
+                      return (
+                        <tfoot className="sticky bottom-0 bg-card border-t-2" data-testid="row-grh-grouped-totals">
+                          <tr className="font-bold">
+                            <td className="py-2 pr-3 text-[#00244f]">Total General</td>
+                            <td className="py-2 px-1.5 text-right tabular-nums">{formatCurrency(totalReal)}</td>
+                            <td className="py-2 px-1.5 text-right tabular-nums text-muted-foreground">{totalPres > 0 ? formatCurrency(totalPres) : "—"}</td>
+                            <td className="py-2 pl-1.5 text-right">
+                              <span className={`tabular-nums ${totalCumpl == null ? 'text-muted-foreground' : totalCumpl <= 100 ? 'text-green-600' : totalCumpl <= 115 ? 'text-yellow-600' : 'text-red-500'}`}>
+                                {totalCumpl == null ? '—' : `${totalCumpl.toFixed(1)}%`}
+                              </span>
+                            </td>
+                          </tr>
+                        </tfoot>
+                      );
+                    })()}
+                  </table>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card data-testid="chart-grh-monthly">
+            <CardContent className="p-4">
+              <div className="flex items-center gap-2 mb-3 flex-wrap">
+                <p className="text-xl font-bold text-[#00244f]">Real vs Presupuesto - Gastos de Recursos Humanos</p>
+                {selectedGrhVendors.length > 0 && (
+                  <div className="flex items-center gap-1 flex-wrap">
+                    {selectedGrhVendors.map(v => (
+                      <span key={v} className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-[#e5edf9] text-[#00244f] text-xs font-medium" data-testid={`badge-grh-vendor-${v}`}>
+                        {v}
+                        <button onClick={() => setSelectedGrhVendors(prev => prev.filter(x => x !== v))} className="ml-0.5 hover:text-red-500 transition-colors" data-testid={`button-clear-grh-vendor-${v}`}><X className="h-3 w-3" /></button>
+                      </span>
+                    ))}
+                    {selectedGrhVendors.length > 1 && (
+                      <button onClick={() => setSelectedGrhVendors([])} className="text-xs text-muted-foreground hover:text-red-500 transition-colors" data-testid="button-clear-all-grh-vendors">Limpiar</button>
+                    )}
+                  </div>
+                )}
+                <div className="inline-flex rounded-md border border-[#e5edf9] overflow-visible ml-auto" data-testid="toggle-grh-chart-period">
+                  <button
+                    onClick={() => setGrhChartPeriod("13m")}
+                    className={`px-3 py-1 text-xs font-medium transition-colors ${grhChartPeriod === "13m" ? "bg-[#00244f] text-white" : "text-[#00244f] hover:bg-[#e5edf9]"}`}
+                    style={{ borderRadius: '5px 0 0 5px' }}
+                    data-testid="button-grh-chart-13m"
+                  >
+                    Últimos 13 meses
+                  </button>
+                  <button
+                    onClick={() => setGrhChartPeriod("year")}
+                    className={`px-3 py-1 text-xs font-medium transition-colors ${grhChartPeriod === "year" ? "bg-[#00244f] text-white" : "text-[#00244f] hover:bg-[#e5edf9]"}`}
+                    style={{ borderRadius: '0 5px 5px 0' }}
+                    data-testid="button-grh-chart-year"
+                  >
+                    Este Año ({new Date().getFullYear()})
+                  </button>
+                </div>
+              </div>
+              {isLoadingGrhMonthly ? (
+                <Skeleton className="h-[240px] w-full" />
+              ) : (
+                <ResponsiveContainer width="100%" height={240}>
+                  <BarChart data={grhMonthly || []} margin={{ top: 20, right: 10, left: 0, bottom: 5 }} barCategoryGap="20%">
                     <CartesianGrid strokeDasharray="3 3" stroke="#e5edf9" vertical={false} />
                     <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#6b7280', fontFamily: 'Inter' }} axisLine={{ stroke: '#e5edf9' }} tickLine={false} />
                     <YAxis tick={{ fontSize: 11, fill: '#6b7280', fontFamily: 'Inter' }} axisLine={false} tickLine={false} tickFormatter={(v) => v >= 1000000 ? `$${(v / 1000000).toFixed(1)}M` : v >= 1000 ? `$${(v / 1000).toFixed(0)}k` : `$${v}`} />
