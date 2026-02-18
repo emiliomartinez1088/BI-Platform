@@ -1913,6 +1913,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
 
   const [rstChartPeriod, setRstChartPeriod] = useState<"13m" | "year">("13m");
   const [rstExpandedCuentas, setRstExpandedCuentas] = useState<Set<string>>(new Set());
+  const rstInitialExpanded = useRef(false);
 
   const rstQueryString = new URLSearchParams();
   rstQueryString.set("cat", "Rastreo Satelital y Telematica");
@@ -1931,6 +1932,13 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
     },
     enabled: activeTab === "compras",
   });
+
+  useEffect(() => {
+    if (rstGrouped?.byCuenta && !rstInitialExpanded.current) {
+      rstInitialExpanded.current = true;
+      setRstExpandedCuentas(new Set(rstGrouped.byCuenta.map(c => c.cuenta)));
+    }
+  }, [rstGrouped]);
 
   const rstMonthlyQs = new URLSearchParams();
   rstMonthlyQs.set("cat", "Rastreo Satelital y Telematica");
