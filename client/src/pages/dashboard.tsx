@@ -1607,7 +1607,17 @@ interface ComprasGastosFilters {
 }
 
 const FIXED_SUCURSALES = ["Cuernavaca", "Guadalajara", "SFleet", "Traffilog"];
-const FIXED_CATEGORIAS = ["Equipos GPS", "Material Instalación", "Material", "Paquetería", "Rastreo Satelital y Telemática"];
+const FIXED_CATEGORIAS_MAP: { key: string; label: string }[] = [
+  { key: "Equipos GPS", label: "Equipos GPS" },
+  { key: "Material Instalación", label: "Material Instalación" },
+  { key: "Material", label: "Material" },
+  { key: "Paqueteria", label: "Paquetería" },
+  { key: "Rastreo Satelital y Telematica", label: "Rastreo Satelital y Telemática" },
+];
+const FIXED_CATEGORIAS_KEYS = FIXED_CATEGORIAS_MAP.map(c => c.key);
+const FIXED_CATEGORIAS_LABELS = FIXED_CATEGORIAS_MAP.map(c => c.label);
+const categoriasKeyToLabel = Object.fromEntries(FIXED_CATEGORIAS_MAP.map(c => [c.key, c.label]));
+const categoriasLabelToKey = Object.fromEntries(FIXED_CATEGORIAS_MAP.map(c => [c.label, c.key]));
 
 const defaultComprasGastosFilters: ComprasGastosFilters = {
   sucursal_numaris: [],
@@ -1685,7 +1695,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
       setCgFilters({
         sucursal_numaris: [...FIXED_SUCURSALES],
         vendor_name: allCgFilterOptions.vendor_name || [],
-        categoria: [...FIXED_CATEGORIAS],
+        categoria: [...FIXED_CATEGORIAS_KEYS],
       });
     }
   }, [allCgFilterOptions]);
@@ -1699,7 +1709,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
       return cgFilters.sucursal_numaris.length === FIXED_SUCURSALES.length && FIXED_SUCURSALES.every(v => cgFilters.sucursal_numaris.includes(v));
     }
     if (key === 'categoria') {
-      return cgFilters.categoria.length === FIXED_CATEGORIAS.length && FIXED_CATEGORIAS.every(v => cgFilters.categoria.includes(v));
+      return cgFilters.categoria.length === FIXED_CATEGORIAS_KEYS.length && FIXED_CATEGORIAS_KEYS.every(v => cgFilters.categoria.includes(v));
     }
     const baseline = allCgFilterOptions?.[key] || [];
     return cgFilters[key].length === baseline.length && baseline.every(v => cgFilters[key].includes(v));
@@ -1716,7 +1726,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
       setCgFilters({
         sucursal_numaris: [...FIXED_SUCURSALES],
         vendor_name: allCgFilterOptions.vendor_name || [],
-        categoria: [...FIXED_CATEGORIAS],
+        categoria: [...FIXED_CATEGORIAS_KEYS],
       });
     }
   };
@@ -2148,10 +2158,10 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
           />
 
           <MultiSelect
-            options={FIXED_CATEGORIAS}
-            allOptions={FIXED_CATEGORIAS}
-            selected={cgFilters.categoria}
-            onChange={(values) => handleCgFilterChange("categoria", values)}
+            options={FIXED_CATEGORIAS_LABELS}
+            allOptions={FIXED_CATEGORIAS_LABELS}
+            selected={cgFilters.categoria.map(k => categoriasKeyToLabel[k] || k)}
+            onChange={(labels) => handleCgFilterChange("categoria", labels.map(l => categoriasLabelToKey[l] || l))}
             placeholder="Categoría"
             searchPlaceholder="Buscar categoría..."
             className="text-[#00244f] !border-[#00244f]/30 hover:bg-[#00244f]/10 hover:text-[#00244f] [&_span]:text-[#00244f]/70 [&_.lucide-chevrons-up-down]:text-[#00244f]/60"
