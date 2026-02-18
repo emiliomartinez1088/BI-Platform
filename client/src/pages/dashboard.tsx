@@ -2095,7 +2095,6 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   });
 
   const [glChartPeriod, setGlChartPeriod] = useState<"13m" | "year">("13m");
-  const [glExpandedCuentas, setGlExpandedCuentas] = useState<Set<string>>(new Set());
   const [selectedGlVendors, setSelectedGlVendors] = useState<string[]>([]);
 
   const glQueryString = new URLSearchParams();
@@ -2106,21 +2105,15 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   if (cgFilters.sucursal_numaris.length > 0) glQueryString.set("sucursal_numaris", cgFilters.sucursal_numaris.join(","));
   if (cgFilters.vendor_name.length > 0) glQueryString.set("vendor_name", cgFilters.vendor_name.join("|"));
 
-  const { data: glGrouped, isLoading: isLoadingGlGrouped } = useQuery<EcmoGroupedData>({
-    queryKey: ["/api/compras-gastos/categoria-grouped", "Gastos de Logistica", "gastos", period, cgFilters, customStartMonth, customStartYear, customEndMonth, customEndYear],
+  const { data: glDetail, isLoading: isLoadingGlDetail } = useQuery<{ byVendor: { vendor: string; real: number; presupuesto: number }[]; byItem: any[] }>({
+    queryKey: ["/api/compras-gastos/categoria-detail", "Gastos de Logistica", "gastos", period, cgFilters, customStartMonth, customStartYear, customEndMonth, customEndYear],
     queryFn: async () => {
-      const res = await fetch(`/api/compras-gastos/categoria-grouped?${glQueryString.toString()}`, { credentials: "include" });
-      if (!res.ok) throw new Error("Failed to fetch gl grouped");
+      const res = await fetch(`/api/compras-gastos/categoria-detail?${glQueryString.toString()}`, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch gl detail");
       return res.json();
     },
     enabled: activeTab === "gastos",
   });
-
-  useEffect(() => {
-    if (glGrouped?.byCuenta) {
-      setGlExpandedCuentas(new Set(glGrouped.byCuenta.map(c => c.cuenta)));
-    }
-  }, [glGrouped]);
 
   const glMonthlyQs = new URLSearchParams();
   glMonthlyQs.set("cat", "Gastos de Logistica");
@@ -4393,25 +4386,17 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
             </CardContent>
           </Card>
 
-          <Card data-testid="table-gl-grouped">
+          <Card data-testid="table-gl-vendors">
             <CardContent className="p-4">
-              <div className="flex items-center gap-2 mb-2 flex-wrap">
-                <p className="text-xl font-bold text-[#00244f]">Gastos de Logística</p>
-                {glGrouped?.byCuenta && glGrouped.byCuenta.length > 0 && (
-                  <div className="inline-flex items-center gap-1 ml-auto">
-                    <button onClick={() => setGlExpandedCuentas(new Set(glGrouped.byCuenta.map(c => c.cuenta)))} className="p-1 rounded-md text-[#00244f]/60 hover:text-[#00244f] hover:bg-[#e5edf9] transition-colors" title="Expandir todas" data-testid="button-gl-expand-all"><ChevronsUpDown className="h-4 w-4" /></button>
-                    <button onClick={() => setGlExpandedCuentas(new Set())} className="p-1 rounded-md text-[#00244f]/60 hover:text-[#00244f] hover:bg-[#e5edf9] transition-colors" title="Contraer todas" data-testid="button-gl-collapse-all"><ChevronsDownUp className="h-4 w-4" /></button>
-                  </div>
-                )}
-              </div>
-              {isLoadingGlGrouped ? (
+              <p className="text-xl font-bold text-[#00244f] mb-2">Gastos de Logística</p>
+              {isLoadingGlDetail ? (
                 <div className="space-y-2"><Skeleton className="h-6 w-full" /><Skeleton className="h-5 w-full" /><Skeleton className="h-5 w-full" /><Skeleton className="h-5 w-full" /></div>
               ) : (
                 <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '480px' }}>
                   <table className="w-full text-xs">
                     <thead className="sticky top-0 bg-card z-10">
                       <tr className="border-b">
-                        <th className="text-left pr-3 py-1.5 font-semibold text-muted-foreground">Cuenta / Proveedor</th>
+                        <th className="text-left pr-3 py-1.5 font-semibold text-muted-foreground">Proveedor</th>
                         <th className="text-right px-1.5 py-1.5 font-semibold text-muted-foreground">Real</th>
                         <th className="text-right px-1.5 py-1.5 font-semibold text-muted-foreground">Presupuesto</th>
                         <th className="text-right pl-1.5 py-1.5 font-semibold text-muted-foreground">% Cumpl.</th>
@@ -4419,42 +4404,28 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                     </thead>
                     <tbody>
                       {(() => {
-                        const cuentas = glGrouped?.byCuenta || [];
-                        if (cuentas.length === 0) return (<tr><td colSpan={4} className="py-4 text-center text-muted-foreground">Sin datos para el periodo seleccionado</td></tr>);
-                        return cuentas.map((cta, cIdx) => {
-                          const isExpanded = glExpandedCuentas.has(cta.cuenta);
-                          const ctaCumpl = cta.totalPresupuesto > 0 ? (cta.totalReal / cta.totalPresupuesto) * 100 : null;
+                        const vendors = glDetail?.byVendor || [];
+                        if (vendors.length === 0) return (<tr><td colSpan={4} className="py-4 text-center text-muted-foreground">Sin datos para el periodo seleccionado</td></tr>);
+                        return vendors.map((v, vIdx) => {
+                          const vCumpl = v.presupuesto > 0 ? (v.real / v.presupuesto) * 100 : null;
+                          const isVendorSelected = selectedGlVendors.includes(v.vendor);
                           return (
-                            <Fragment key={`gl-cuenta-${cIdx}`}>
-                              <tr className="border-b cursor-pointer hover:bg-[#f3f6fc] transition-colors bg-[#f8fafd]" onClick={() => setGlExpandedCuentas(prev => { const next = new Set(prev); if (next.has(cta.cuenta)) next.delete(cta.cuenta); else next.add(cta.cuenta); return next; })} data-testid={`row-gl-cuenta-${cIdx}`}>
-                                <td className="py-2 pr-3 font-bold text-[#00244f]"><span className="inline-flex items-center gap-1">{isExpanded ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}{cta.cuenta}</span></td>
-                                <td className="py-2 px-1.5 text-right tabular-nums font-bold">{formatCurrency(cta.totalReal)}</td>
-                                <td className="py-2 px-1.5 text-right tabular-nums font-bold text-muted-foreground">{cta.totalPresupuesto > 0 ? formatCurrency(cta.totalPresupuesto) : "—"}</td>
-                                <td className="py-2 pl-1.5 text-right"><span className={`font-bold tabular-nums ${ctaCumpl == null ? 'text-muted-foreground' : ctaCumpl <= 100 ? 'text-green-600' : ctaCumpl <= 115 ? 'text-yellow-600' : 'text-red-500'}`}>{ctaCumpl == null ? '—' : `${ctaCumpl.toFixed(1)}%`}</span></td>
-                              </tr>
-                              {isExpanded && cta.vendors.map((v, vIdx) => {
-                                const vCumpl = v.presupuesto > 0 ? (v.real / v.presupuesto) * 100 : null;
-                                const isVendorSelected = selectedGlVendors.includes(v.vendor);
-                                return (
-                                  <tr key={`gl-vendor-${cIdx}-${vIdx}`} className={`border-b last:border-0 cursor-pointer transition-colors ${isVendorSelected ? 'bg-[#e5edf9]' : 'hover:bg-[#f3f6fc]'}`} onClick={(e) => { if (e.ctrlKey || e.metaKey) { setSelectedGlVendors(prev => prev.includes(v.vendor) ? prev.filter(x => x !== v.vendor) : [...prev, v.vendor]); } else { setSelectedGlVendors(prev => prev.length === 1 && prev[0] === v.vendor ? [] : [v.vendor]); } }} data-testid={`row-gl-vendor-${cIdx}-${vIdx}`}>
-                                    <td className="py-1.5 pr-3 font-medium truncate max-w-[260px] pl-6">{v.vendor}</td>
-                                    <td className="py-1.5 px-1.5 text-right tabular-nums">{formatCurrency(v.real)}</td>
-                                    <td className="py-1.5 px-1.5 text-right tabular-nums text-muted-foreground">{v.presupuesto > 0 ? formatCurrency(v.presupuesto) : "—"}</td>
-                                    <td className="py-1.5 pl-1.5 text-right"><span className={`font-bold tabular-nums ${vCumpl == null ? 'text-muted-foreground' : vCumpl <= 100 ? 'text-green-600' : vCumpl <= 115 ? 'text-yellow-600' : 'text-red-500'}`}>{vCumpl == null ? '—' : `${vCumpl.toFixed(1)}%`}</span></td>
-                                  </tr>
-                                );
-                              })}
-                            </Fragment>
+                            <tr key={`gl-v-${vIdx}`} className={`border-b last:border-0 cursor-pointer transition-colors ${isVendorSelected ? 'bg-[#e5edf9]' : 'hover:bg-[#f3f6fc]'}`} onClick={(e) => { if (e.ctrlKey || e.metaKey) { setSelectedGlVendors(prev => prev.includes(v.vendor) ? prev.filter(x => x !== v.vendor) : [...prev, v.vendor]); } else { setSelectedGlVendors(prev => prev.length === 1 && prev[0] === v.vendor ? [] : [v.vendor]); } }} data-testid={`row-gl-vendor-${vIdx}`}>
+                              <td className="py-1.5 pr-3 font-medium truncate max-w-[260px]">{v.vendor}</td>
+                              <td className="py-1.5 px-1.5 text-right tabular-nums">{formatCurrency(v.real)}</td>
+                              <td className="py-1.5 px-1.5 text-right tabular-nums text-muted-foreground">{v.presupuesto > 0 ? formatCurrency(v.presupuesto) : "—"}</td>
+                              <td className="py-1.5 pl-1.5 text-right"><span className={`font-bold tabular-nums ${vCumpl == null ? 'text-muted-foreground' : vCumpl <= 100 ? 'text-green-600' : vCumpl <= 115 ? 'text-yellow-600' : 'text-red-500'}`}>{vCumpl == null ? '—' : `${vCumpl.toFixed(1)}%`}</span></td>
+                            </tr>
                           );
                         });
                       })()}
                     </tbody>
-                    {glGrouped?.byCuenta && glGrouped.byCuenta.length > 0 && (() => {
-                      const totalReal = glGrouped.byCuenta.reduce((s, c) => s + c.totalReal, 0);
-                      const totalPres = glGrouped.byCuenta.reduce((s, c) => s + c.totalPresupuesto, 0);
+                    {glDetail?.byVendor && glDetail.byVendor.length > 0 && (() => {
+                      const totalReal = glDetail.byVendor.reduce((s, v) => s + v.real, 0);
+                      const totalPres = glDetail.byVendor.reduce((s, v) => s + v.presupuesto, 0);
                       const totalCumpl = totalPres > 0 ? (totalReal / totalPres) * 100 : null;
                       return (
-                        <tfoot className="sticky bottom-0 bg-card border-t-2" data-testid="row-gl-grouped-totals">
+                        <tfoot className="sticky bottom-0 bg-card border-t-2" data-testid="row-gl-vendor-totals">
                           <tr className="font-bold">
                             <td className="py-2 pr-3 text-[#00244f]">Total General</td>
                             <td className="py-2 px-1.5 text-right tabular-nums">{formatCurrency(totalReal)}</td>
