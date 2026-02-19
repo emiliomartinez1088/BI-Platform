@@ -476,9 +476,10 @@ interface RevenueSetupDashboardProps {
 
 const EMPRESA_NUMARIS_OPTIONS = ["Tecnocontrol", "Easytrack", "SFleet", "Sin asignar"];
 const UNIDAD_NEGOCIO_OPTIONS = ["Nuevos Negocios", "Postventa"];
+const SECTOR_OPTIONS = ["Transporte Pesado", "Logística y Distribución", "Movilidad", "Servicios Financieros", "Integradores de Servicio", "Sin asignar"];
 
 const defaultFilters: Filters = {
-  sector: [],
+  sector: [...SECTOR_OPTIONS],
   unidad_negocio: [...UNIDAD_NEGOCIO_OPTIONS],
   responsable: [],
   empresa_numaris: [...EMPRESA_NUMARIS_OPTIONS],
@@ -545,7 +546,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
       setFilters({
         empresa_numaris: [...EMPRESA_NUMARIS_OPTIONS],
         unidad_negocio: [...UNIDAD_NEGOCIO_OPTIONS],
-        sector: allFilterOptions.sector || [],
+        sector: [...SECTOR_OPTIONS],
         responsable: allFilterOptions.responsable || [],
       });
     }
@@ -632,7 +633,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   };
 
   const isAllSelected = (key: keyof Filters) => {
-    const baseline = key === 'empresa_numaris' ? EMPRESA_NUMARIS_OPTIONS : key === 'unidad_negocio' ? UNIDAD_NEGOCIO_OPTIONS : (allFilterOptions?.[key] || []);
+    const baseline = key === 'empresa_numaris' ? EMPRESA_NUMARIS_OPTIONS : key === 'unidad_negocio' ? UNIDAD_NEGOCIO_OPTIONS : key === 'sector' ? SECTOR_OPTIONS : (allFilterOptions?.[key] || []);
     return filters[key].length === baseline.length && baseline.every(v => filters[key].includes(v));
   };
 
@@ -648,7 +649,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
       setFilters({
         empresa_numaris: [...EMPRESA_NUMARIS_OPTIONS],
         unidad_negocio: [...UNIDAD_NEGOCIO_OPTIONS],
-        sector: allFilterOptions.sector || [],
+        sector: [...SECTOR_OPTIONS],
         responsable: allFilterOptions.responsable || [],
       });
     }
@@ -728,8 +729,8 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                 />
 
                 <MultiSelect
-                  options={filterOptions?.sector || []}
-                  allOptions={allFilterOptions?.sector || []}
+                  options={SECTOR_OPTIONS}
+                  allOptions={SECTOR_OPTIONS}
                   selected={filters.sector}
                   onChange={(values) => handleFilterChange("sector", values)}
                   placeholder="Sector"
