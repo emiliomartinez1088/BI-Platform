@@ -474,7 +474,7 @@ interface RevenueSetupDashboardProps {
   dashboardName: string;
 }
 
-const EMPRESA_NUMARIS_OPTIONS = ["Tecnocontrol", "Easytrack", "SFleet", "Sin asignar"];
+const EMPRESA_NUMARIS_OPTIONS = ["Tecnocontrol", "Easytrack", "Sfleet"];
 const UNIDAD_NEGOCIO_OPTIONS = ["Nuevos Negocios", "Postventa"];
 const SECTOR_OPTIONS = ["Transporte Pesado", "Logística y Distribución", "Movilidad", "Servicios Financieros", "Integradores de Servicio", "Sin asignar"];
 
