@@ -534,6 +534,7 @@ export async function registerRoutes(
 
   const applySectorFilter = (query: any, sectors: string[]) => applyNullableFilter(query, 'sector', sectors);
   const applyEmpresaFilter = (query: any, empresas: string[]) => applyNullableFilter(query, 'empresa_numaris', empresas);
+  const applyResponsableFilter = (query: any, responsables: string[]) => applyNullableFilter(query, 'responsable', responsables);
 
   app.get("/api/revenue/totals", isAuthenticated, async (req: any, res) => {
     try {
@@ -575,7 +576,7 @@ export async function registerRoutes(
           query = query.in('unidad_negocio', unidadNegocios);
         }
         if (responsables.length > 0) {
-          query = query.in('responsable', responsables);
+          query = applyResponsableFilter(query, responsables);
         }
         query = applyEmpresaFilter(query, empresasNumaris);
 
@@ -617,7 +618,7 @@ export async function registerRoutes(
           query = query.in('unidad_negocio', unidadNegocios);
         }
         if (responsables.length > 0) {
-          query = query.in('responsable', responsables);
+          query = applyResponsableFilter(query, responsables);
         }
         query = applyEmpresaFilter(query, empresasNumaris);
 
@@ -710,7 +711,7 @@ export async function registerRoutes(
         if (endDate) query = query.lte('fecha_emision', endDate);
         query = applySectorFilter(query, sectors);
         if (unidadNegocios.length > 0) query = query.in('unidad_negocio', unidadNegocios);
-        if (responsables.length > 0) query = query.in('responsable', responsables);
+        if (responsables.length > 0) query = applyResponsableFilter(query, responsables);
         query = applyEmpresaFilter(query, empresasNumaris);
 
         const { data, error } = await query;
@@ -741,7 +742,7 @@ export async function registerRoutes(
         if (endDate) query = query.lte('fecha', endDate);
         query = applySectorFilter(query, sectors);
         if (unidadNegocios.length > 0) query = query.in('unidad_negocio', unidadNegocios);
-        if (responsables.length > 0) query = query.in('responsable', responsables);
+        if (responsables.length > 0) query = applyResponsableFilter(query, responsables);
         query = applyEmpresaFilter(query, empresasNumaris);
 
         const { data, error } = await query;
@@ -826,7 +827,7 @@ export async function registerRoutes(
         if (endDate) query = query.lte('fecha_emision', endDate);
         query = applySectorFilter(query, sectors);
         if (unidadNegocios.length > 0) query = query.in('unidad_negocio', unidadNegocios);
-        if (responsables.length > 0) query = query.in('responsable', responsables);
+        if (responsables.length > 0) query = applyResponsableFilter(query, responsables);
         query = applyEmpresaFilter(query, empresasNumaris);
 
         const { data, error } = await query;
@@ -857,7 +858,7 @@ export async function registerRoutes(
         if (endDate) query = query.lte('fecha', endDate);
         query = applySectorFilter(query, sectors);
         if (unidadNegocios.length > 0) query = query.in('unidad_negocio', unidadNegocios);
-        if (responsables.length > 0) query = query.in('responsable', responsables);
+        if (responsables.length > 0) query = applyResponsableFilter(query, responsables);
         query = applyEmpresaFilter(query, empresasNumaris);
 
         const { data, error } = await query;
@@ -942,7 +943,7 @@ export async function registerRoutes(
         if (endDate) query = query.lte('fecha_emision', endDate);
         query = applySectorFilter(query, sectors);
         if (unidadNegocios.length > 0) query = query.in('unidad_negocio', unidadNegocios);
-        if (responsables.length > 0) query = query.in('responsable', responsables);
+        if (responsables.length > 0) query = applyResponsableFilter(query, responsables);
         query = applyEmpresaFilter(query, empresasNumaris);
 
         const { data, error } = await query;
@@ -973,7 +974,7 @@ export async function registerRoutes(
         if (endDate) query = query.lte('fecha', endDate);
         query = applySectorFilter(query, sectors);
         if (unidadNegocios.length > 0) query = query.in('unidad_negocio', unidadNegocios);
-        if (responsables.length > 0) query = query.in('responsable', responsables);
+        if (responsables.length > 0) query = applyResponsableFilter(query, responsables);
         query = applyEmpresaFilter(query, empresasNumaris);
 
         const { data, error } = await query;
@@ -1058,7 +1059,7 @@ export async function registerRoutes(
         if (endDate) query = query.lte('fecha_emision', endDate);
         query = applySectorFilter(query, sectors);
         if (unidadNegocios.length > 0) query = query.in('unidad_negocio', unidadNegocios);
-        if (responsables.length > 0) query = query.in('responsable', responsables);
+        if (responsables.length > 0) query = applyResponsableFilter(query, responsables);
         query = applyEmpresaFilter(query, empresasNumaris);
 
         const { data, error } = await query;
@@ -1089,7 +1090,7 @@ export async function registerRoutes(
         if (endDate) query = query.lte('fecha', endDate);
         query = applySectorFilter(query, sectors);
         if (unidadNegocios.length > 0) query = query.in('unidad_negocio', unidadNegocios);
-        if (responsables.length > 0) query = query.in('responsable', responsables);
+        if (responsables.length > 0) query = applyResponsableFilter(query, responsables);
         query = applyEmpresaFilter(query, empresasNumaris);
 
         const { data, error } = await query;
@@ -1182,7 +1183,7 @@ export async function registerRoutes(
           query = applySectorFilter(query, sectors);
         }
         if (field !== 'responsable' && responsables.length > 0) {
-          query = query.in('responsable', responsables);
+          query = applyResponsableFilter(query, responsables);
         }
         return query;
       };
@@ -1243,7 +1244,7 @@ export async function registerRoutes(
         const uniqueValues = [...new Set([...numarisValues, ...cuotaValues])] as string[];
         options[field] = uniqueValues.sort();
 
-        if (field === 'sector' || field === 'empresa_numaris') {
+        if (field === 'sector' || field === 'empresa_numaris' || field === 'responsable') {
           const numarisHasEmpty = await checkHasNullOrEmpty('revenue_numaris', field, 'numaris');
           const cuotaHasEmpty = await checkHasNullOrEmpty('revenue_cuota', field, 'cuota');
           if (numarisHasEmpty || cuotaHasEmpty) {
@@ -1294,7 +1295,7 @@ export async function registerRoutes(
 
         query = applySectorFilter(query, sectors);
         if (unidadNegocios.length > 0) query = query.in('unidad_negocio', unidadNegocios);
-        if (responsables.length > 0) query = query.in('responsable', responsables);
+        if (responsables.length > 0) query = applyResponsableFilter(query, responsables);
         query = applyEmpresaFilter(query, empresasNumaris);
 
         const { data, error } = await query;
@@ -1325,7 +1326,7 @@ export async function registerRoutes(
 
         query = applySectorFilter(query, sectors);
         if (unidadNegocios.length > 0) query = query.in('unidad_negocio', unidadNegocios);
-        if (responsables.length > 0) query = query.in('responsable', responsables);
+        if (responsables.length > 0) query = applyResponsableFilter(query, responsables);
         query = applyEmpresaFilter(query, empresasNumaris);
 
         const { data, error } = await query;
