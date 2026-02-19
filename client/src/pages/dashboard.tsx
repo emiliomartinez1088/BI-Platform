@@ -703,8 +703,8 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
             <div className="flex flex-col md:flex-row gap-3">
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3 flex-1">
                 <MultiSelect
-                  options={filterOptions?.empresa_numaris || []}
-                  allOptions={allFilterOptions?.empresa_numaris || []}
+                  options={["Tecnocontrol", "Easytrack", "Sin asignar"]}
+                  allOptions={["Tecnocontrol", "Easytrack", "Sin asignar"]}
                   selected={filters.empresa_numaris}
                   onChange={(values) => handleFilterChange("empresa_numaris", values)}
                   placeholder="Empresa Numaris"
