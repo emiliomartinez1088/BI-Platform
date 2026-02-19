@@ -79,7 +79,7 @@ export function MultiSelect({
           <div className="flex flex-wrap gap-1 flex-1 text-left">
             {selected.length === 0 ? (
               <span>{placeholder}</span>
-            ) : selected.length === (allOptions || options).length && (allOptions || options).length > 0 && (allOptions || options).every(v => selected.includes(v)) ? (
+            ) : (allOptions || options).length > 0 && (allOptions || options).every(v => selected.includes(v)) ? (
               <span>{placeholder}</span>
             ) : selected.length <= 2 ? (
               selected.map((item) => (

@@ -1875,26 +1875,47 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   const comprasFiltersInitialized = useRef(false);
   const gastosFiltersInitialized = useRef(false);
 
+  const prevComprasVendors = useRef<string[] | null>(null);
+  const prevGastosVendors = useRef<string[] | null>(null);
+
   useEffect(() => {
-    if (comprasBaselineOptions && !comprasFiltersInitialized.current) {
+    if (!comprasBaselineOptions) return;
+    const newVendors = comprasBaselineOptions.vendor_name || [];
+    if (!comprasFiltersInitialized.current) {
       comprasFiltersInitialized.current = true;
       setComprasFilters({
         sucursal_numaris: [...FIXED_SUCURSALES],
-        vendor_name: comprasBaselineOptions.vendor_name || [],
+        vendor_name: [...newVendors],
         categoria: [...FIXED_CATEGORIAS_KEYS],
       });
+    } else if (prevComprasVendors.current) {
+      const prevAll = prevComprasVendors.current;
+      setComprasFilters(prev => {
+        const wasAllSelected = prevAll.length > 0 && prevAll.every(v => prev.vendor_name.includes(v));
+        return { ...prev, vendor_name: wasAllSelected ? [...newVendors] : prev.vendor_name.filter(v => newVendors.includes(v)) };
+      });
     }
+    prevComprasVendors.current = newVendors;
   }, [comprasBaselineOptions]);
 
   useEffect(() => {
-    if (gastosBaselineOptions && !gastosFiltersInitialized.current) {
+    if (!gastosBaselineOptions) return;
+    const newVendors = gastosBaselineOptions.vendor_name || [];
+    if (!gastosFiltersInitialized.current) {
       gastosFiltersInitialized.current = true;
       setGastosFilters({
         sucursal_numaris: [...FIXED_SUCURSALES_GASTOS],
-        vendor_name: gastosBaselineOptions.vendor_name || [],
+        vendor_name: [...newVendors],
         categoria: [...FIXED_CATEGORIAS_GASTOS_KEYS],
       });
+    } else if (prevGastosVendors.current) {
+      const prevAll = prevGastosVendors.current;
+      setGastosFilters(prev => {
+        const wasAllSelected = prevAll.length > 0 && prevAll.every(v => prev.vendor_name.includes(v));
+        return { ...prev, vendor_name: wasAllSelected ? [...newVendors] : prev.vendor_name.filter(v => newVendors.includes(v)) };
+      });
     }
+    prevGastosVendors.current = newVendors;
   }, [gastosBaselineOptions]);
 
   const handleCgFilterChange = (key: keyof ComprasGastosFilters, values: string[]) => {
