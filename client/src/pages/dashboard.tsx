@@ -425,15 +425,8 @@ function MonthGridSelector({
             </Button>
           </div>
 
-          <div className="mb-2 px-1 flex items-center justify-between">
+          <div className="mb-2 px-1">
             <span className="text-xs text-[#00244f]/60">Selecciona un mes o un rango de meses</span>
-            <button
-              onClick={handleClear}
-              className="text-xs text-[#00244f]/50 hover:text-[#00244f] underline"
-              data-testid={`${testIdPrefix}month-grid-clear`}
-            >
-              Cancelar
-            </button>
           </div>
 
           <div className="grid grid-cols-3 gap-1">
