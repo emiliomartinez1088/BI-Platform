@@ -192,7 +192,7 @@ function formatNumber(value: number): string {
   }).format(Math.round(value));
 }
 
-type PeriodType = "this_cuatrimestre" | "this_month" | "custom";
+type PeriodType = "this_cuatrimestre" | "ytd" | "this_month" | "custom";
 type DashboardPage = "numaris" | "nuevos-negocios" | "postventa";
 
 const months = [
@@ -233,6 +233,7 @@ function getPeriodOptions(): { id: PeriodType; label: string }[] {
   
   return [
     { id: "this_cuatrimestre" as PeriodType, label: cuatrimestre.label },
+    { id: "ytd" as PeriodType, label: `YTD ${thisYear}` },
     { id: "this_month" as PeriodType, label: `${thisMonth} ${thisYear}` },
   ];
 }
@@ -253,6 +254,14 @@ function getDateRange(period: PeriodType): { startDate?: string; endDate?: strin
       const cuatri = getCuatrimestreInfo(now);
       const start = new Date(year, cuatri.startMonth, 1);
       const end = new Date(year, cuatri.endMonth + 1, 0);
+      return {
+        startDate: start.toISOString().split('T')[0],
+        endDate: end.toISOString().split('T')[0],
+      };
+    }
+    case "ytd": {
+      const start = new Date(year, 0, 1);
+      const end = new Date(year, month + 1, 0);
       return {
         startDate: start.toISOString().split('T')[0],
         endDate: end.toISOString().split('T')[0],
