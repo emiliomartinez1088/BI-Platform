@@ -368,12 +368,14 @@ function MonthGridSelector({
       return "none";
     }
 
-    const startVal = customStartYear * 12 + customStartMonth;
-    const endVal = customEndYear * 12 + customEndMonth;
-    if (val === startVal && val === endVal) return "single";
-    if (val === startVal) return "start";
-    if (val === endVal) return "end";
-    if (val > startVal && val < endVal) return "in_range";
+    if (period === "custom") {
+      const startVal = customStartYear * 12 + customStartMonth;
+      const endVal = customEndYear * 12 + customEndMonth;
+      if (val === startVal && val === endVal) return "single";
+      if (val === startVal) return "start";
+      if (val === endVal) return "end";
+      if (val > startVal && val < endVal) return "in_range";
+    }
 
     return "none";
   };
@@ -423,20 +425,24 @@ function MonthGridSelector({
             </Button>
           </div>
 
-          {selectionState === "start_selected" && tempStart && (
-            <div className="mb-2 px-1 flex items-center justify-between">
-              <span className="text-xs text-[#00244f]/70">
-                <span className="font-medium text-[#00244f]">{monthShortLabels[tempStart.month]} {tempStart.year}</span> — mismo mes o selecciona fin de rango
-              </span>
-              <button
-                onClick={handleClear}
-                className="text-xs text-[#00244f]/50 hover:text-[#00244f] underline"
-                data-testid={`${testIdPrefix}month-grid-clear`}
-              >
-                Cancelar
-              </button>
-            </div>
-          )}
+          <div className="mb-2 px-1 flex items-center justify-between">
+            {selectionState === "start_selected" && tempStart ? (
+              <>
+                <span className="text-xs text-[#00244f]/70">
+                  <span className="font-medium text-[#00244f]">{monthShortLabels[tempStart.month]} {tempStart.year}</span> — mismo mes o selecciona fin de rango
+                </span>
+                <button
+                  onClick={handleClear}
+                  className="text-xs text-[#00244f]/50 hover:text-[#00244f] underline"
+                  data-testid={`${testIdPrefix}month-grid-clear`}
+                >
+                  Cancelar
+                </button>
+              </>
+            ) : (
+              <span className="text-xs text-[#00244f]/60">Selecciona un mes o un rango de meses</span>
+            )}
+          </div>
 
           <div className="grid grid-cols-3 gap-1">
             {monthShortLabels.map((label, idx) => {
