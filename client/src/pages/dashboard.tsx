@@ -1752,6 +1752,18 @@ const FIXED_CATEGORIAS_LABELS = FIXED_CATEGORIAS_MAP.map(c => c.label);
 const categoriasKeyToLabel = Object.fromEntries(FIXED_CATEGORIAS_MAP.map(c => [c.key, c.label]));
 const categoriasLabelToKey = Object.fromEntries(FIXED_CATEGORIAS_MAP.map(c => [c.label, c.key]));
 
+const FIXED_CATEGORIAS_GASTOS_MAP: { key: string; label: string }[] = [
+  { key: "Equipo de Computo y Mobiliario de Oficina", label: "Equipo de Cómputo y Mobiliario de Oficina" },
+  { key: "Gastos de Recursos Humanos", label: "Gastos de Recursos Humanos" },
+  { key: "Gastos de Logistica", label: "Gastos de Logística" },
+  { key: "Gastos de Sistemas", label: "Gastos de Sistemas" },
+  { key: "Gastos de Oficina", label: "Gastos de Oficina" },
+];
+const FIXED_CATEGORIAS_GASTOS_KEYS = FIXED_CATEGORIAS_GASTOS_MAP.map(c => c.key);
+const FIXED_CATEGORIAS_GASTOS_LABELS = FIXED_CATEGORIAS_GASTOS_MAP.map(c => c.label);
+const categoriasGastosKeyToLabel = Object.fromEntries(FIXED_CATEGORIAS_GASTOS_MAP.map(c => [c.key, c.label]));
+const categoriasGastosLabelToKey = Object.fromEntries(FIXED_CATEGORIAS_GASTOS_MAP.map(c => [c.label, c.key]));
+
 const defaultComprasGastosFilters: ComprasGastosFilters = {
   sucursal_numaris: [],
   vendor_name: [],
@@ -1880,7 +1892,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
       setGastosFilters({
         sucursal_numaris: [...FIXED_SUCURSALES_GASTOS],
         vendor_name: gastosBaselineOptions.vendor_name || [],
-        categoria: [],
+        categoria: [...FIXED_CATEGORIAS_GASTOS_KEYS],
       });
     }
   }, [gastosBaselineOptions]);
@@ -1894,8 +1906,8 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
       return cgFilters.sucursal_numaris.length === activeSucursales.length && activeSucursales.every(v => cgFilters.sucursal_numaris.includes(v));
     }
     if (key === 'categoria') {
-      if (activeTab === 'gastos') return cgFilters.categoria.length === 0;
-      return cgFilters.categoria.length === FIXED_CATEGORIAS_KEYS.length && FIXED_CATEGORIAS_KEYS.every(v => cgFilters.categoria.includes(v));
+      const activeCatKeys = activeTab === 'gastos' ? FIXED_CATEGORIAS_GASTOS_KEYS : FIXED_CATEGORIAS_KEYS;
+      return cgFilters.categoria.length === activeCatKeys.length && activeCatKeys.every(v => cgFilters.categoria.includes(v));
     }
     const baseline = allCgFilterOptions?.[key] || [];
     return cgFilters[key].length === baseline.length && baseline.every(v => cgFilters[key].includes(v));
@@ -1904,7 +1916,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   const hasCgActiveFilters = allCgFilterOptions ? (
     !isCgAllSelected('sucursal_numaris') ||
     !isCgAllSelected('vendor_name') ||
-    (activeTab === 'compras' && !isCgAllSelected('categoria'))
+    !isCgAllSelected('categoria')
   ) : false;
 
   const clearCgFilters = () => {
@@ -1912,7 +1924,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
       setCgFilters({
         sucursal_numaris: [...activeSucursales],
         vendor_name: allCgFilterOptions.vendor_name || [],
-        categoria: activeTab === 'gastos' ? [] : [...FIXED_CATEGORIAS_KEYS],
+        categoria: activeTab === 'gastos' ? [...FIXED_CATEGORIAS_GASTOS_KEYS] : [...FIXED_CATEGORIAS_KEYS],
       });
     }
   };
@@ -2565,7 +2577,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
       </div>
 
       <div className="flex flex-col md:flex-row gap-3">
-        <div className={`grid grid-cols-2 ${activeTab === 'compras' ? 'md:grid-cols-3' : ''} gap-3 flex-1`}>
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 flex-1">
           <MultiSelect
             options={activeSucursales}
             allOptions={activeSucursales}
@@ -2588,18 +2600,19 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
             data-testid="filter-cg-vendor"
           />
 
-          {activeTab === 'compras' && (
-            <MultiSelect
-              options={FIXED_CATEGORIAS_LABELS}
-              allOptions={FIXED_CATEGORIAS_LABELS}
-              selected={cgFilters.categoria.map(k => categoriasKeyToLabel[k] || k)}
-              onChange={(labels) => handleCgFilterChange("categoria", labels.map(l => categoriasLabelToKey[l] || l))}
-              placeholder="Categoría"
-              searchPlaceholder="Buscar categoría..."
-              className="text-[#00244f] !border-[#00244f]/30 hover:bg-[#00244f]/10 hover:text-[#00244f] [&_span]:text-[#00244f]/70 [&_.lucide-chevrons-up-down]:text-[#00244f]/60"
-              data-testid="filter-cg-categoria"
-            />
-          )}
+          <MultiSelect
+            options={activeTab === 'gastos' ? FIXED_CATEGORIAS_GASTOS_LABELS : FIXED_CATEGORIAS_LABELS}
+            allOptions={activeTab === 'gastos' ? FIXED_CATEGORIAS_GASTOS_LABELS : FIXED_CATEGORIAS_LABELS}
+            selected={cgFilters.categoria.map(k => (activeTab === 'gastos' ? categoriasGastosKeyToLabel : categoriasKeyToLabel)[k] || k)}
+            onChange={(labels) => {
+              const toKey = activeTab === 'gastos' ? categoriasGastosLabelToKey : categoriasLabelToKey;
+              handleCgFilterChange("categoria", labels.map(l => toKey[l] || l));
+            }}
+            placeholder="Categoría"
+            searchPlaceholder="Buscar categoría..."
+            className="text-[#00244f] !border-[#00244f]/30 hover:bg-[#00244f]/10 hover:text-[#00244f] [&_span]:text-[#00244f]/70 [&_.lucide-chevrons-up-down]:text-[#00244f]/60"
+            data-testid="filter-cg-categoria"
+          />
         </div>
 
         <Button
