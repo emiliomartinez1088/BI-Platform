@@ -368,14 +368,12 @@ function MonthGridSelector({
       return "none";
     }
 
-    if (period === "custom") {
-      const startVal = customStartYear * 12 + customStartMonth;
-      const endVal = customEndYear * 12 + customEndMonth;
-      if (val === startVal && val === endVal) return "single";
-      if (val === startVal) return "start";
-      if (val === endVal) return "end";
-      if (val > startVal && val < endVal) return "in_range";
-    }
+    const startVal = customStartYear * 12 + customStartMonth;
+    const endVal = customEndYear * 12 + customEndMonth;
+    if (val === startVal && val === endVal) return "single";
+    if (val === startVal) return "start";
+    if (val === endVal) return "end";
+    if (val > startVal && val < endVal) return "in_range";
 
     return "none";
   };
