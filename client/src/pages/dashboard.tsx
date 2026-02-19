@@ -1816,15 +1816,37 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   if (cgFilters.categoria.length > 0) filterQueryParams.set("categoria", cgFilters.categoria.join(","));
   const filterQueryString = filterQueryParams.toString();
 
-  const { data: allCgFilterOptions } = useQuery<ComprasGastosFilterOptions>({
-    queryKey: ["/api/compras-gastos/filter-options-baseline"],
+  const comprasBaselineParams = new URLSearchParams();
+  if (dateRange.startDate) comprasBaselineParams.set("startDate", dateRange.startDate);
+  if (dateRange.endDate) comprasBaselineParams.set("endDate", dateRange.endDate);
+  comprasBaselineParams.set("tab", "compras");
+
+  const gastosBaselineParams = new URLSearchParams();
+  if (dateRange.startDate) gastosBaselineParams.set("startDate", dateRange.startDate);
+  if (dateRange.endDate) gastosBaselineParams.set("endDate", dateRange.endDate);
+  gastosBaselineParams.set("tab", "gastos");
+
+  const { data: comprasBaselineOptions } = useQuery<ComprasGastosFilterOptions>({
+    queryKey: ["/api/compras-gastos/filter-options-baseline", "compras", dateRange],
     queryFn: async () => {
-      const res = await fetch("/api/compras-gastos/filter-options", { credentials: "include" });
+      const res = await fetch(`/api/compras-gastos/filter-options?${comprasBaselineParams.toString()}`, { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch filter options");
       return res.json();
     },
     staleTime: 5 * 60 * 1000,
   });
+
+  const { data: gastosBaselineOptions } = useQuery<ComprasGastosFilterOptions>({
+    queryKey: ["/api/compras-gastos/filter-options-baseline", "gastos", dateRange],
+    queryFn: async () => {
+      const res = await fetch(`/api/compras-gastos/filter-options?${gastosBaselineParams.toString()}`, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch filter options");
+      return res.json();
+    },
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const allCgFilterOptions = activeTab === 'gastos' ? gastosBaselineOptions : comprasBaselineOptions;
 
   const { data: cgFilterOptions } = useQuery<ComprasGastosFilterOptions>({
     queryKey: ["/api/compras-gastos/filter-options", cgFilters, activeTab, dateRange],
@@ -1842,26 +1864,26 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   const gastosFiltersInitialized = useRef(false);
 
   useEffect(() => {
-    if (allCgFilterOptions && !comprasFiltersInitialized.current) {
+    if (comprasBaselineOptions && !comprasFiltersInitialized.current) {
       comprasFiltersInitialized.current = true;
       setComprasFilters({
         sucursal_numaris: [...FIXED_SUCURSALES],
-        vendor_name: allCgFilterOptions.vendor_name || [],
+        vendor_name: comprasBaselineOptions.vendor_name || [],
         categoria: [...FIXED_CATEGORIAS_KEYS],
       });
     }
-  }, [allCgFilterOptions]);
+  }, [comprasBaselineOptions]);
 
   useEffect(() => {
-    if (allCgFilterOptions && !gastosFiltersInitialized.current) {
+    if (gastosBaselineOptions && !gastosFiltersInitialized.current) {
       gastosFiltersInitialized.current = true;
       setGastosFilters({
         sucursal_numaris: [...FIXED_SUCURSALES_GASTOS],
-        vendor_name: allCgFilterOptions.vendor_name || [],
+        vendor_name: gastosBaselineOptions.vendor_name || [],
         categoria: [],
       });
     }
-  }, [allCgFilterOptions]);
+  }, [gastosBaselineOptions]);
 
   const handleCgFilterChange = (key: keyof ComprasGastosFilters, values: string[]) => {
     setCgFilters(prev => ({ ...prev, [key]: values }));
