@@ -523,9 +523,9 @@ export async function registerRoutes(
     const hasSinAsignar = values.includes('Sin asignar');
     const namedValues = values.filter(s => s !== 'Sin asignar');
     if (hasSinAsignar && namedValues.length > 0) {
-      query = query.or(`${field}.in.(${namedValues.map(s => `"${s}"`).join(',')}),${field}.is.null,${field}.eq.`);
+      query = query.or(`${field}.in.(${namedValues.map(s => `"${s}"`).join(',')}),${field}.is.null,${field}.eq.""`);
     } else if (hasSinAsignar) {
-      query = query.or(`${field}.is.null,${field}.eq.`);
+      query = query.or(`${field}.is.null,${field}.eq.""`);
     } else {
       query = query.in(field, namedValues);
     }
