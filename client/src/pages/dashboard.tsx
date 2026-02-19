@@ -709,6 +709,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                   onChange={(values) => handleFilterChange("empresa_numaris", values)}
                   placeholder="Empresa Numaris"
                   searchPlaceholder="Buscar empresa..."
+                  className="text-[#013668] !border-[#013668]/30 hover:bg-[#013668]/10 hover:text-[#013668] [&_span]:text-[#013668]/70 [&_.lucide-chevrons-up-down]:text-[#013668]/60"
                   data-testid="filter-empresa-numaris"
                 />
 
@@ -719,6 +720,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                   onChange={(values) => handleFilterChange("unidad_negocio", values)}
                   placeholder="Unidad de Negocio"
                   searchPlaceholder="Buscar unidad..."
+                  className="text-[#013668] !border-[#013668]/30 hover:bg-[#013668]/10 hover:text-[#013668] [&_span]:text-[#013668]/70 [&_.lucide-chevrons-up-down]:text-[#013668]/60"
                   data-testid="filter-unidad-negocio"
                 />
 
@@ -730,6 +732,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                   placeholder="Sector"
                   searchPlaceholder="Buscar sector..."
                   popoverClassName="max-w-[300px]"
+                  className="text-[#013668] !border-[#013668]/30 hover:bg-[#013668]/10 hover:text-[#013668] [&_span]:text-[#013668]/70 [&_.lucide-chevrons-up-down]:text-[#013668]/60"
                   data-testid="filter-sector"
                 />
 
@@ -740,6 +743,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                   onChange={(values) => handleFilterChange("responsable", values)}
                   placeholder="Responsable"
                   searchPlaceholder="Buscar responsable..."
+                  className="text-[#013668] !border-[#013668]/30 hover:bg-[#013668]/10 hover:text-[#013668] [&_span]:text-[#013668]/70 [&_.lucide-chevrons-up-down]:text-[#013668]/60"
                   data-testid="filter-responsable"
                 />
               </div>
