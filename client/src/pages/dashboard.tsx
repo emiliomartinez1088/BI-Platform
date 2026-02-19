@@ -523,6 +523,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   const [subSectorMontoSort, setSubSectorMontoSort] = useState<{ key: SubSectorMontoSortKey; dir: SortDir }>({ key: 'montoFacturado', dir: 'desc' });
   const [categoriaSetupSort, setCategoriaSetupSort] = useState<{ key: CategoriaSetupSortKey; dir: SortDir }>({ key: 'categoria', dir: 'asc' });
   const [categoriaMontoSort, setCategoriaMontoSort] = useState<{ key: CategoriaMontoSortKey; dir: SortDir }>({ key: 'categoria', dir: 'asc' });
+  const [revenueChartPeriod, setRevenueChartPeriod] = useState<"13m" | "year">("13m");
   
   const customRange = getMonthDateRange(customStartMonth, customStartYear, customEndMonth, customEndYear);
   const dateRange = period === "custom" 
@@ -636,12 +637,13 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   if (filters.unidad_negocio.length > 0) monthlyFilterParams.set("unidad_negocio", filters.unidad_negocio.join(","));
   if (filters.responsable.length > 0) monthlyFilterParams.set("responsable", filters.responsable.join(","));
   if (filters.empresa_numaris.length > 0) monthlyFilterParams.set("empresa_numaris", filters.empresa_numaris.join(","));
+  monthlyFilterParams.set("chartPeriod", revenueChartPeriod);
   const monthlyQueryString = monthlyFilterParams.toString();
 
   const { data: monthlyData, isLoading: isLoadingMonthly } = useQuery<MonthlyData[]>({
-    queryKey: ["/api/revenue/monthly", filters],
+    queryKey: ["/api/revenue/monthly", filters, revenueChartPeriod],
     queryFn: async () => {
-      const url = monthlyQueryString ? `/api/revenue/monthly?${monthlyQueryString}` : "/api/revenue/monthly";
+      const url = `/api/revenue/monthly?${monthlyQueryString}`;
       const res = await fetch(url, { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch monthly data");
       return res.json();
@@ -1044,7 +1046,27 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
 
             <Card data-testid="card-chart-setup">
               <CardContent className="p-4">
-                <p className="text-xl font-bold text-[#013668] mb-3">Facturado vs Cuota - Setup</p>
+                <div className="flex items-center gap-2 mb-3 flex-wrap">
+                  <p className="text-xl font-bold text-[#013668]">Facturado vs Cuota - Setup</p>
+                  <div className="inline-flex rounded-md border border-[#e5edf9] overflow-visible ml-auto" data-testid="toggle-setup-chart-period">
+                    <button
+                      onClick={() => setRevenueChartPeriod("13m")}
+                      className={`px-3 py-1 text-xs font-medium transition-colors ${revenueChartPeriod === "13m" ? "bg-[#013668] text-white" : "text-[#013668] hover:bg-[#e5edf9]"}`}
+                      style={{ borderRadius: '5px 0 0 5px' }}
+                      data-testid="button-setup-chart-13m"
+                    >
+                      Últimos 13 meses
+                    </button>
+                    <button
+                      onClick={() => setRevenueChartPeriod("year")}
+                      className={`px-3 py-1 text-xs font-medium transition-colors ${revenueChartPeriod === "year" ? "bg-[#013668] text-white" : "text-[#013668] hover:bg-[#e5edf9]"}`}
+                      style={{ borderRadius: '0 5px 5px 0' }}
+                      data-testid="button-setup-chart-year"
+                    >
+                      Este Año ({new Date().getFullYear()})
+                    </button>
+                  </div>
+                </div>
                 {isLoadingMonthly ? (
                   <Skeleton className="h-[240px] w-full" />
                 ) : (
@@ -1073,7 +1095,27 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
 
             <Card data-testid="card-chart-monto">
               <CardContent className="p-4">
-                <p className="text-xl font-bold text-[#013668] mb-3">Facturado vs Cuota - Monto Total</p>
+                <div className="flex items-center gap-2 mb-3 flex-wrap">
+                  <p className="text-xl font-bold text-[#013668]">Facturado vs Cuota - Monto Total</p>
+                  <div className="inline-flex rounded-md border border-[#e5edf9] overflow-visible ml-auto" data-testid="toggle-monto-chart-period">
+                    <button
+                      onClick={() => setRevenueChartPeriod("13m")}
+                      className={`px-3 py-1 text-xs font-medium transition-colors ${revenueChartPeriod === "13m" ? "bg-[#013668] text-white" : "text-[#013668] hover:bg-[#e5edf9]"}`}
+                      style={{ borderRadius: '5px 0 0 5px' }}
+                      data-testid="button-monto-chart-13m"
+                    >
+                      Últimos 13 meses
+                    </button>
+                    <button
+                      onClick={() => setRevenueChartPeriod("year")}
+                      className={`px-3 py-1 text-xs font-medium transition-colors ${revenueChartPeriod === "year" ? "bg-[#013668] text-white" : "text-[#013668] hover:bg-[#e5edf9]"}`}
+                      style={{ borderRadius: '0 5px 5px 0' }}
+                      data-testid="button-monto-chart-year"
+                    >
+                      Este Año ({new Date().getFullYear()})
+                    </button>
+                  </div>
+                </div>
                 {isLoadingMonthly ? (
                   <Skeleton className="h-[240px] w-full" />
                 ) : (

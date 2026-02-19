@@ -1266,7 +1266,7 @@ export async function registerRoutes(
         return res.status(500).json({ message: "Supabase connection not configured" });
       }
 
-      const { sector, unidad_negocio, responsable, empresa_numaris } = req.query;
+      const { sector, unidad_negocio, responsable, empresa_numaris, chartPeriod } = req.query;
 
       const sectors = sector ? (sector as string).split(",") : [];
       const unidadNegocios = unidad_negocio ? (unidad_negocio as string).split(",") : [];
@@ -1274,7 +1274,10 @@ export async function registerRoutes(
       const empresasNumaris = empresa_numaris ? (empresa_numaris as string).split(",") : [];
 
       const now = new Date();
-      const startDate = new Date(now.getFullYear(), now.getMonth() - 12, 1);
+      const isYearMode = chartPeriod === "year";
+      const startDate = isYearMode
+        ? new Date(now.getFullYear(), 0, 1)
+        : new Date(now.getFullYear(), now.getMonth() - 12, 1);
       const startStr = `${startDate.getFullYear()}-${String(startDate.getMonth() + 1).padStart(2, '0')}-01`;
       const endDate = new Date(now.getFullYear(), now.getMonth() + 1, 0);
       const endStr = `${endDate.getFullYear()}-${String(endDate.getMonth() + 1).padStart(2, '0')}-${String(endDate.getDate()).padStart(2, '0')}`;
@@ -1346,7 +1349,10 @@ export async function registerRoutes(
       const monthNames = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
       const monthlyMap: Record<string, { month: string; setupFacturado: number; setupCuota: number; montoFacturado: number; montoCuota: number }> = {};
 
-      for (let i = 0; i < 13; i++) {
+      const totalMonths = isYearMode
+        ? now.getMonth() + 1
+        : 13;
+      for (let i = 0; i < totalMonths; i++) {
         const d = new Date(startDate.getFullYear(), startDate.getMonth() + i, 1);
         const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
         monthlyMap[key] = {
