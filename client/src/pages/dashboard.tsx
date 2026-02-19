@@ -300,6 +300,7 @@ function MonthGridSelector({
   setPeriod,
   activeClassName,
   inactiveClassName,
+  triggerVariant = "ghost",
   testIdPrefix = "",
 }: {
   popoverOpen: boolean;
@@ -316,6 +317,7 @@ function MonthGridSelector({
   setPeriod: (p: any) => void;
   activeClassName: string;
   inactiveClassName: string;
+  triggerVariant?: "ghost" | "outline";
   testIdPrefix?: string;
 }) {
   const [gridYear, setGridYear] = useState(customStartYear);
@@ -389,7 +391,7 @@ function MonthGridSelector({
     <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
       <PopoverTrigger asChild>
         <Button
-          variant="ghost"
+          variant={triggerVariant}
           size="sm"
           className={`gap-1.5 ${period === "custom" ? activeClassName : inactiveClassName}`}
           data-testid={`${testIdPrefix}period-custom`}
@@ -692,6 +694,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                   setPeriod={setPeriod}
                   activeClassName="bg-[#013668] text-white border-[#013668] hover:bg-[#013668]/90 hover:text-white"
                   inactiveClassName=""
+                  triggerVariant="outline"
                   testIdPrefix="rev-"
                 />
               </div>
