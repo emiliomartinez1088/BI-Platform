@@ -1563,10 +1563,9 @@ export async function registerRoutes(
       relax_quotes: true,
     });
 
-    const filtered = records.filter((row: any) => row.vendor_name && row.vendor_name.trim() !== "");
-    cachedBudgetData = filtered;
+    cachedBudgetData = records;
     budgetCacheTimestamp = now;
-    return filtered;
+    return records;
   }
 
   function parseBudgetAmount(value: string): number {
@@ -1933,16 +1932,21 @@ export async function registerRoutes(
       if (vendorF.length > 0) filteredBudget = filteredBudget.filter((r: any) => vendorF.includes((r.vendor_name || "").trim()));
 
       const budgetGrouped: Record<string, Record<string, number>> = {};
+      const budgetCuentaOnly: Record<string, number> = {};
       for (const row of filteredBudget) {
         const cuenta = (row.cuenta || "Sin Cuenta").trim();
         const vendor = (row.vendor_name || "").trim();
-        if (!vendor) continue;
+        if (!vendor) {
+          if (!budgetCuentaOnly[cuenta]) budgetCuentaOnly[cuenta] = 0;
+          budgetCuentaOnly[cuenta] += parseBudgetAmount(row.presupuesto);
+          continue;
+        }
         if (!budgetGrouped[cuenta]) budgetGrouped[cuenta] = {};
         if (!budgetGrouped[cuenta][vendor]) budgetGrouped[cuenta][vendor] = 0;
         budgetGrouped[cuenta][vendor] += parseBudgetAmount(row.presupuesto);
       }
 
-      const allCuentas = new Set([...Object.keys(grouped), ...Object.keys(budgetGrouped)]);
+      const allCuentas = new Set([...Object.keys(grouped), ...Object.keys(budgetGrouped), ...Object.keys(budgetCuentaOnly)]);
       const byCuenta = Array.from(allCuentas).map(cuenta => {
         const realVendors = grouped[cuenta] || {};
         const budgetVendors = budgetGrouped[cuenta] || {};
@@ -1953,8 +1957,10 @@ export async function registerRoutes(
           presupuesto: budgetVendors[vendor] || 0,
         })).sort((a, b) => b.real - a.real);
         const totalReal = vendors.reduce((s, v) => s + v.real, 0);
-        const totalPresupuesto = vendors.reduce((s, v) => s + v.presupuesto, 0);
-        return { cuenta, vendors, totalReal, totalPresupuesto };
+        const vendorPresupuesto = vendors.reduce((s, v) => s + v.presupuesto, 0);
+        const cuentaOnlyPresupuesto = budgetCuentaOnly[cuenta] || 0;
+        const totalPresupuesto = vendorPresupuesto + cuentaOnlyPresupuesto;
+        return { cuenta, vendors, totalReal, totalPresupuesto, cuentaLevelBudget: cuentaOnlyPresupuesto > 0 };
       }).sort((a, b) => a.cuenta.localeCompare(b.cuenta));
 
       res.json({ byCuenta });
