@@ -192,7 +192,7 @@ function formatNumber(value: number): string {
   }).format(Math.round(value));
 }
 
-type PeriodType = "this_month" | "last_month" | "custom";
+type PeriodType = "this_cuatrimestre" | "this_month" | "custom";
 type DashboardPage = "numaris" | "nuevos-negocios" | "postventa";
 
 const months = [
@@ -213,17 +213,27 @@ const months = [
 const currentYear = new Date().getFullYear();
 const years = Array.from({ length: 5 }, (_, i) => currentYear - 2 + i);
 
+function getCuatrimestreInfo(date: Date): { number: number; startMonth: number; endMonth: number; label: string } {
+  const m = date.getMonth();
+  const shortMonths = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+  if (m <= 3) {
+    return { number: 1, startMonth: 0, endMonth: 3, label: `C1 (${shortMonths[0]}–${shortMonths[3]})` };
+  } else if (m <= 7) {
+    return { number: 2, startMonth: 4, endMonth: 7, label: `C2 (${shortMonths[4]}–${shortMonths[7]})` };
+  } else {
+    return { number: 3, startMonth: 8, endMonth: 11, label: `C3 (${shortMonths[8]}–${shortMonths[11]})` };
+  }
+}
+
 function getPeriodOptions(): { id: PeriodType; label: string }[] {
   const now = new Date();
   const thisMonth = months[now.getMonth()].label;
-  const lastMonthIndex = now.getMonth() === 0 ? 11 : now.getMonth() - 1;
-  const lastMonth = months[lastMonthIndex].label;
   const thisYear = now.getFullYear();
-  const lastMonthYear = now.getMonth() === 0 ? thisYear - 1 : thisYear;
+  const cuatrimestre = getCuatrimestreInfo(now);
   
   return [
+    { id: "this_cuatrimestre" as PeriodType, label: cuatrimestre.label },
     { id: "this_month" as PeriodType, label: `${thisMonth} ${thisYear}` },
-    { id: "last_month" as PeriodType, label: `${lastMonth} ${lastMonthYear}` },
   ];
 }
 
@@ -239,17 +249,18 @@ function getDateRange(period: PeriodType): { startDate?: string; endDate?: strin
   const month = now.getMonth();
 
   switch (period) {
-    case "this_month": {
-      const start = new Date(year, month, 1);
-      const end = new Date(year, month + 1, 0);
+    case "this_cuatrimestre": {
+      const cuatri = getCuatrimestreInfo(now);
+      const start = new Date(year, cuatri.startMonth, 1);
+      const end = new Date(year, cuatri.endMonth + 1, 0);
       return {
         startDate: start.toISOString().split('T')[0],
         endDate: end.toISOString().split('T')[0],
       };
     }
-    case "last_month": {
-      const start = new Date(year, month - 1, 1);
-      const end = new Date(year, month, 0);
+    case "this_month": {
+      const start = new Date(year, month, 1);
+      const end = new Date(year, month + 1, 0);
       return {
         startDate: start.toISOString().split('T')[0],
         endDate: end.toISOString().split('T')[0],
@@ -487,7 +498,7 @@ const defaultFilters: Filters = {
 
 function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   const now = new Date();
-  const [period, setPeriod] = useState<PeriodType>("this_month");
+  const [period, setPeriod] = useState<PeriodType>("this_cuatrimestre");
   const [activePage, setActivePage] = useState<DashboardPage>("numaris");
   const [filters, setFilters] = useState<Filters>(defaultFilters);
   const [customStartMonth, setCustomStartMonth] = useState<number>(now.getMonth());
