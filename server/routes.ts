@@ -1280,7 +1280,9 @@ export async function registerRoutes(
         ? new Date(now.getFullYear(), 0, 1)
         : new Date(now.getFullYear(), now.getMonth() - 12, 1);
       const startStr = `${startDate.getFullYear()}-${String(startDate.getMonth() + 1).padStart(2, '0')}-01`;
-      const endDate = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+      const endDate = isYearMode
+        ? new Date(now.getFullYear(), 11, 31)
+        : new Date(now.getFullYear(), now.getMonth() + 1, 0);
       const endStr = `${endDate.getFullYear()}-${String(endDate.getMonth() + 1).padStart(2, '0')}-${String(endDate.getDate()).padStart(2, '0')}`;
 
       const pageSize = 1000;
@@ -1385,7 +1387,7 @@ export async function registerRoutes(
         const monthlyMap: Record<string, { month: string; setupFacturado: number; setupCuota: number; montoFacturado: number; montoCuota: number }> = {};
 
         const totalMonths = isYearMode
-          ? now.getMonth() + 1
+          ? 12
           : 13;
         for (let i = 0; i < totalMonths; i++) {
           const d = new Date(startDate.getFullYear(), startDate.getMonth() + i, 1);
