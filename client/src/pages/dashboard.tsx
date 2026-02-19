@@ -1739,6 +1739,7 @@ interface ComprasGastosFilters {
 }
 
 const FIXED_SUCURSALES = ["Cuernavaca", "Guadalajara", "Sfleet", "Traffilog"];
+const FIXED_SUCURSALES_GASTOS = ["Cuernavaca", "Guadalajara", "Sfleet", "Servicios Compartidos", "Traffilog"];
 const FIXED_CATEGORIAS_MAP: { key: string; label: string }[] = [
   { key: "Equipos GPS", label: "Equipos GPS" },
   { key: "Material Instalación", label: "Material Instalación" },
@@ -1770,6 +1771,8 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
     const url = new URL(window.location.href);
     url.searchParams.set("tab", tab);
     window.history.replaceState({}, "", url.toString());
+    const newSucursales = tab === 'gastos' ? FIXED_SUCURSALES_GASTOS : FIXED_SUCURSALES;
+    setCgFilters(prev => ({ ...prev, sucursal_numaris: [...newSucursales] }));
   };
   const [period, setPeriod] = useState<ComprasGastosPeriod>("this_month");
   const [customStartMonth, setCustomStartMonth] = useState<number>(0);
@@ -1834,11 +1837,14 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
     },
   });
 
+  const activeSucursales = activeTab === 'gastos' ? FIXED_SUCURSALES_GASTOS : FIXED_SUCURSALES;
+
   useEffect(() => {
     if (allCgFilterOptions && !cgFiltersInitialized.current) {
       cgFiltersInitialized.current = true;
+      const initSucursales = activeTab === 'gastos' ? FIXED_SUCURSALES_GASTOS : FIXED_SUCURSALES;
       setCgFilters({
-        sucursal_numaris: [...FIXED_SUCURSALES],
+        sucursal_numaris: [...initSucursales],
         vendor_name: allCgFilterOptions.vendor_name || [],
         categoria: [...FIXED_CATEGORIAS_KEYS],
       });
@@ -1851,7 +1857,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
 
   const isCgAllSelected = (key: keyof ComprasGastosFilters) => {
     if (key === 'sucursal_numaris') {
-      return cgFilters.sucursal_numaris.length === FIXED_SUCURSALES.length && FIXED_SUCURSALES.every(v => cgFilters.sucursal_numaris.includes(v));
+      return cgFilters.sucursal_numaris.length === activeSucursales.length && activeSucursales.every(v => cgFilters.sucursal_numaris.includes(v));
     }
     if (key === 'categoria') {
       return cgFilters.categoria.length === FIXED_CATEGORIAS_KEYS.length && FIXED_CATEGORIAS_KEYS.every(v => cgFilters.categoria.includes(v));
@@ -1869,7 +1875,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   const clearCgFilters = () => {
     if (allCgFilterOptions) {
       setCgFilters({
-        sucursal_numaris: [...FIXED_SUCURSALES],
+        sucursal_numaris: [...activeSucursales],
         vendor_name: allCgFilterOptions.vendor_name || [],
         categoria: [...FIXED_CATEGORIAS_KEYS],
       });
@@ -2526,8 +2532,8 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
       <div className="flex flex-col md:flex-row gap-3">
         <div className="grid grid-cols-2 md:grid-cols-3 gap-3 flex-1">
           <MultiSelect
-            options={FIXED_SUCURSALES}
-            allOptions={FIXED_SUCURSALES}
+            options={activeSucursales}
+            allOptions={activeSucursales}
             selected={cgFilters.sucursal_numaris}
             onChange={(values) => handleCgFilterChange("sucursal_numaris", values)}
             placeholder="Sucursal"
