@@ -1772,9 +1772,9 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
     window.history.replaceState({}, "", url.toString());
   };
   const [period, setPeriod] = useState<ComprasGastosPeriod>("this_month");
-  const [customStartMonth, setCustomStartMonth] = useState<number>(now.getMonth());
+  const [customStartMonth, setCustomStartMonth] = useState<number>(0);
   const [customStartYear, setCustomStartYear] = useState<number>(now.getFullYear());
-  const [customEndMonth, setCustomEndMonth] = useState<number>(now.getMonth());
+  const [customEndMonth, setCustomEndMonth] = useState<number>(0);
   const [customEndYear, setCustomEndYear] = useState<number>(now.getFullYear());
   const [popoverOpen, setPopoverOpen] = useState(false);
   const [cgFilters, setCgFilters] = useState<ComprasGastosFilters>(defaultComprasGastosFilters);
