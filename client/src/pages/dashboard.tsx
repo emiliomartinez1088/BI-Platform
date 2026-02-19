@@ -1738,7 +1738,7 @@ interface ComprasGastosFilters {
   categoria: string[];
 }
 
-const FIXED_SUCURSALES = ["Cuernavaca", "Guadalajara", "SFleet", "Traffilog"];
+const FIXED_SUCURSALES = ["Cuernavaca", "Guadalajara", "Sfleet", "Traffilog"];
 const FIXED_CATEGORIAS_MAP: { key: string; label: string }[] = [
   { key: "Equipos GPS", label: "Equipos GPS" },
   { key: "Material Instalación", label: "Material Instalación" },
