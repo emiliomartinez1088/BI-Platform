@@ -475,10 +475,11 @@ interface RevenueSetupDashboardProps {
 }
 
 const EMPRESA_NUMARIS_OPTIONS = ["Tecnocontrol", "Easytrack", "SFleet", "Sin asignar"];
+const UNIDAD_NEGOCIO_OPTIONS = ["Nuevos Negocios", "Postventa"];
 
 const defaultFilters: Filters = {
   sector: [],
-  unidad_negocio: [],
+  unidad_negocio: [...UNIDAD_NEGOCIO_OPTIONS],
   responsable: [],
   empresa_numaris: [...EMPRESA_NUMARIS_OPTIONS],
 };
@@ -543,7 +544,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
       filtersInitialized.current = true;
       setFilters({
         empresa_numaris: [...EMPRESA_NUMARIS_OPTIONS],
-        unidad_negocio: allFilterOptions.unidad_negocio || [],
+        unidad_negocio: [...UNIDAD_NEGOCIO_OPTIONS],
         sector: allFilterOptions.sector || [],
         responsable: allFilterOptions.responsable || [],
       });
@@ -631,7 +632,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   };
 
   const isAllSelected = (key: keyof Filters) => {
-    const baseline = key === 'empresa_numaris' ? EMPRESA_NUMARIS_OPTIONS : (allFilterOptions?.[key] || []);
+    const baseline = key === 'empresa_numaris' ? EMPRESA_NUMARIS_OPTIONS : key === 'unidad_negocio' ? UNIDAD_NEGOCIO_OPTIONS : (allFilterOptions?.[key] || []);
     return filters[key].length === baseline.length && baseline.every(v => filters[key].includes(v));
   };
 
@@ -646,7 +647,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
     if (allFilterOptions) {
       setFilters({
         empresa_numaris: [...EMPRESA_NUMARIS_OPTIONS],
-        unidad_negocio: allFilterOptions.unidad_negocio || [],
+        unidad_negocio: [...UNIDAD_NEGOCIO_OPTIONS],
         sector: allFilterOptions.sector || [],
         responsable: allFilterOptions.responsable || [],
       });
@@ -716,8 +717,8 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                 />
 
                 <MultiSelect
-                  options={filterOptions?.unidad_negocio || []}
-                  allOptions={allFilterOptions?.unidad_negocio || []}
+                  options={UNIDAD_NEGOCIO_OPTIONS}
+                  allOptions={UNIDAD_NEGOCIO_OPTIONS}
                   selected={filters.unidad_negocio}
                   onChange={(values) => handleFilterChange("unidad_negocio", values)}
                   placeholder="Unidad de Negocio"
