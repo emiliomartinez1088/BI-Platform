@@ -474,11 +474,13 @@ interface RevenueSetupDashboardProps {
   dashboardName: string;
 }
 
+const EMPRESA_NUMARIS_OPTIONS = ["Tecnocontrol", "Easytrack", "Sin asignar"];
+
 const defaultFilters: Filters = {
   sector: [],
   unidad_negocio: [],
   responsable: [],
-  empresa_numaris: [],
+  empresa_numaris: [...EMPRESA_NUMARIS_OPTIONS],
 };
 
 function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
@@ -540,7 +542,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
     if (allFilterOptions && !filtersInitialized.current) {
       filtersInitialized.current = true;
       setFilters({
-        empresa_numaris: allFilterOptions.empresa_numaris || [],
+        empresa_numaris: [...EMPRESA_NUMARIS_OPTIONS],
         unidad_negocio: allFilterOptions.unidad_negocio || [],
         sector: allFilterOptions.sector || [],
         responsable: allFilterOptions.responsable || [],
@@ -629,7 +631,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   };
 
   const isAllSelected = (key: keyof Filters) => {
-    const baseline = allFilterOptions?.[key] || [];
+    const baseline = key === 'empresa_numaris' ? EMPRESA_NUMARIS_OPTIONS : (allFilterOptions?.[key] || []);
     return filters[key].length === baseline.length && baseline.every(v => filters[key].includes(v));
   };
 
@@ -643,7 +645,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   const clearAllFilters = () => {
     if (allFilterOptions) {
       setFilters({
-        empresa_numaris: allFilterOptions.empresa_numaris || [],
+        empresa_numaris: [...EMPRESA_NUMARIS_OPTIONS],
         unidad_negocio: allFilterOptions.unidad_negocio || [],
         sector: allFilterOptions.sector || [],
         responsable: allFilterOptions.responsable || [],
@@ -703,8 +705,8 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
             <div className="flex flex-col md:flex-row gap-3">
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3 flex-1">
                 <MultiSelect
-                  options={["Tecnocontrol", "Easytrack", "Sin asignar"]}
-                  allOptions={["Tecnocontrol", "Easytrack", "Sin asignar"]}
+                  options={EMPRESA_NUMARIS_OPTIONS}
+                  allOptions={EMPRESA_NUMARIS_OPTIONS}
                   selected={filters.empresa_numaris}
                   onChange={(values) => handleFilterChange("empresa_numaris", values)}
                   placeholder="Empresa Numaris"
