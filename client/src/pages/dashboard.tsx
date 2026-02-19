@@ -1771,8 +1771,6 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
     const url = new URL(window.location.href);
     url.searchParams.set("tab", tab);
     window.history.replaceState({}, "", url.toString());
-    const newSucursales = tab === 'gastos' ? FIXED_SUCURSALES_GASTOS : FIXED_SUCURSALES;
-    setCgFilters(prev => ({ ...prev, sucursal_numaris: [...newSucursales] }));
   };
   const [period, setPeriod] = useState<ComprasGastosPeriod>("this_month");
   const [customStartMonth, setCustomStartMonth] = useState<number>(0);
@@ -1780,7 +1778,10 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   const [customEndMonth, setCustomEndMonth] = useState<number>(0);
   const [customEndYear, setCustomEndYear] = useState<number>(now.getFullYear());
   const [popoverOpen, setPopoverOpen] = useState(false);
-  const [cgFilters, setCgFilters] = useState<ComprasGastosFilters>(defaultComprasGastosFilters);
+  const [comprasFilters, setComprasFilters] = useState<ComprasGastosFilters>(defaultComprasGastosFilters);
+  const [gastosFilters, setGastosFilters] = useState<ComprasGastosFilters>(defaultComprasGastosFilters);
+  const cgFilters = activeTab === 'compras' ? comprasFilters : gastosFilters;
+  const setCgFilters = activeTab === 'compras' ? setComprasFilters : setGastosFilters;
 
   type GpsVendorSortKey = 'vendor' | 'real' | 'presupuesto' | 'cumpl';
   type GpsItemSortKey = 'item' | 'quantity' | 'real';
@@ -1815,8 +1816,6 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   if (cgFilters.categoria.length > 0) filterQueryParams.set("categoria", cgFilters.categoria.join(","));
   const filterQueryString = filterQueryParams.toString();
 
-  const cgFiltersInitialized = useRef(false);
-
   const { data: allCgFilterOptions } = useQuery<ComprasGastosFilterOptions>({
     queryKey: ["/api/compras-gastos/filter-options-baseline"],
     queryFn: async () => {
@@ -1839,14 +1838,27 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
 
   const activeSucursales = activeTab === 'gastos' ? FIXED_SUCURSALES_GASTOS : FIXED_SUCURSALES;
 
+  const comprasFiltersInitialized = useRef(false);
+  const gastosFiltersInitialized = useRef(false);
+
   useEffect(() => {
-    if (allCgFilterOptions && !cgFiltersInitialized.current) {
-      cgFiltersInitialized.current = true;
-      const initSucursales = activeTab === 'gastos' ? FIXED_SUCURSALES_GASTOS : FIXED_SUCURSALES;
-      setCgFilters({
-        sucursal_numaris: [...initSucursales],
+    if (allCgFilterOptions && !comprasFiltersInitialized.current) {
+      comprasFiltersInitialized.current = true;
+      setComprasFilters({
+        sucursal_numaris: [...FIXED_SUCURSALES],
         vendor_name: allCgFilterOptions.vendor_name || [],
         categoria: [...FIXED_CATEGORIAS_KEYS],
+      });
+    }
+  }, [allCgFilterOptions]);
+
+  useEffect(() => {
+    if (allCgFilterOptions && !gastosFiltersInitialized.current) {
+      gastosFiltersInitialized.current = true;
+      setGastosFilters({
+        sucursal_numaris: [...FIXED_SUCURSALES_GASTOS],
+        vendor_name: allCgFilterOptions.vendor_name || [],
+        categoria: [],
       });
     }
   }, [allCgFilterOptions]);
@@ -1860,6 +1872,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
       return cgFilters.sucursal_numaris.length === activeSucursales.length && activeSucursales.every(v => cgFilters.sucursal_numaris.includes(v));
     }
     if (key === 'categoria') {
+      if (activeTab === 'gastos') return cgFilters.categoria.length === 0;
       return cgFilters.categoria.length === FIXED_CATEGORIAS_KEYS.length && FIXED_CATEGORIAS_KEYS.every(v => cgFilters.categoria.includes(v));
     }
     const baseline = allCgFilterOptions?.[key] || [];
@@ -1869,7 +1882,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   const hasCgActiveFilters = allCgFilterOptions ? (
     !isCgAllSelected('sucursal_numaris') ||
     !isCgAllSelected('vendor_name') ||
-    !isCgAllSelected('categoria')
+    (activeTab === 'compras' && !isCgAllSelected('categoria'))
   ) : false;
 
   const clearCgFilters = () => {
@@ -1877,7 +1890,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
       setCgFilters({
         sucursal_numaris: [...activeSucursales],
         vendor_name: allCgFilterOptions.vendor_name || [],
-        categoria: [...FIXED_CATEGORIAS_KEYS],
+        categoria: activeTab === 'gastos' ? [] : [...FIXED_CATEGORIAS_KEYS],
       });
     }
   };
@@ -2530,7 +2543,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
       </div>
 
       <div className="flex flex-col md:flex-row gap-3">
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 flex-1">
+        <div className={`grid grid-cols-2 ${activeTab === 'compras' ? 'md:grid-cols-3' : ''} gap-3 flex-1`}>
           <MultiSelect
             options={activeSucursales}
             allOptions={activeSucursales}
@@ -2553,16 +2566,18 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
             data-testid="filter-cg-vendor"
           />
 
-          <MultiSelect
-            options={FIXED_CATEGORIAS_LABELS}
-            allOptions={FIXED_CATEGORIAS_LABELS}
-            selected={cgFilters.categoria.map(k => categoriasKeyToLabel[k] || k)}
-            onChange={(labels) => handleCgFilterChange("categoria", labels.map(l => categoriasLabelToKey[l] || l))}
-            placeholder="Categoría"
-            searchPlaceholder="Buscar categoría..."
-            className="text-[#00244f] !border-[#00244f]/30 hover:bg-[#00244f]/10 hover:text-[#00244f] [&_span]:text-[#00244f]/70 [&_.lucide-chevrons-up-down]:text-[#00244f]/60"
-            data-testid="filter-cg-categoria"
-          />
+          {activeTab === 'compras' && (
+            <MultiSelect
+              options={FIXED_CATEGORIAS_LABELS}
+              allOptions={FIXED_CATEGORIAS_LABELS}
+              selected={cgFilters.categoria.map(k => categoriasKeyToLabel[k] || k)}
+              onChange={(labels) => handleCgFilterChange("categoria", labels.map(l => categoriasLabelToKey[l] || l))}
+              placeholder="Categoría"
+              searchPlaceholder="Buscar categoría..."
+              className="text-[#00244f] !border-[#00244f]/30 hover:bg-[#00244f]/10 hover:text-[#00244f] [&_span]:text-[#00244f]/70 [&_.lucide-chevrons-up-down]:text-[#00244f]/60"
+              data-testid="filter-cg-categoria"
+            />
+          )}
         </div>
 
         <Button
