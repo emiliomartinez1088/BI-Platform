@@ -1274,8 +1274,9 @@ export async function registerRoutes(
       const empresasNumaris = empresa_numaris ? (empresa_numaris as string).split(",") : [];
 
       const now = new Date();
+      const isCuatrimestreMode = chartPeriod === "cuatrimestre";
       const isYearMode = chartPeriod === "year";
-      const startDate = isYearMode
+      const startDate = (isCuatrimestreMode || isYearMode)
         ? new Date(now.getFullYear(), 0, 1)
         : new Date(now.getFullYear(), now.getMonth() - 12, 1);
       const startStr = `${startDate.getFullYear()}-${String(startDate.getMonth() + 1).padStart(2, '0')}-01`;
@@ -1347,51 +1348,86 @@ export async function registerRoutes(
       }
 
       const monthNames = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
-      const monthlyMap: Record<string, { month: string; setupFacturado: number; setupCuota: number; montoFacturado: number; montoCuota: number }> = {};
 
-      const totalMonths = isYearMode
-        ? now.getMonth() + 1
-        : 13;
-      for (let i = 0; i < totalMonths; i++) {
-        const d = new Date(startDate.getFullYear(), startDate.getMonth() + i, 1);
-        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-        monthlyMap[key] = {
-          month: `${monthNames[d.getMonth()]} ${d.getFullYear()}`,
-          setupFacturado: 0,
-          setupCuota: 0,
-          montoFacturado: 0,
-          montoCuota: 0,
+      if (isCuatrimestreMode) {
+        const cuatriMap: Record<string, { month: string; setupFacturado: number; setupCuota: number; montoFacturado: number; montoCuota: number }> = {
+          'C1': { month: `C1 (${monthNames[0]}–${monthNames[3]})`, setupFacturado: 0, setupCuota: 0, montoFacturado: 0, montoCuota: 0 },
+          'C2': { month: `C2 (${monthNames[4]}–${monthNames[7]})`, setupFacturado: 0, setupCuota: 0, montoFacturado: 0, montoCuota: 0 },
+          'C3': { month: `C3 (${monthNames[8]}–${monthNames[11]})`, setupFacturado: 0, setupCuota: 0, montoFacturado: 0, montoCuota: 0 },
         };
-      }
 
-      for (const row of numarisData) {
-        if (!row.fecha_emision) continue;
-        const date = new Date(row.fecha_emision);
-        const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
-        if (monthlyMap[key]) {
-          monthlyMap[key].setupFacturado += Number(row.total_quantity) || 0;
-          monthlyMap[key].montoFacturado += Number(row.sub_total) || 0;
+        const getCuatriKey = (m: number) => m <= 3 ? 'C1' : m <= 7 ? 'C2' : 'C3';
+
+        for (const row of numarisData) {
+          if (!row.fecha_emision) continue;
+          const date = new Date(row.fecha_emision);
+          const ck = getCuatriKey(date.getMonth());
+          cuatriMap[ck].setupFacturado += Number(row.total_quantity) || 0;
+          cuatriMap[ck].montoFacturado += Number(row.sub_total) || 0;
         }
-      }
 
-      for (const row of cuotasData) {
-        if (!row.fecha) continue;
-        const date = new Date(row.fecha);
-        const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
-        if (monthlyMap[key]) {
-          monthlyMap[key].setupCuota += Number(row.total_quantity) || 0;
-          monthlyMap[key].montoCuota += Number(row.sub_total) || 0;
+        for (const row of cuotasData) {
+          if (!row.fecha) continue;
+          const date = new Date(row.fecha);
+          const ck = getCuatriKey(date.getMonth());
+          cuatriMap[ck].setupCuota += Number(row.total_quantity) || 0;
+          cuatriMap[ck].montoCuota += Number(row.sub_total) || 0;
         }
+
+        const result = ['C1', 'C2', 'C3'].map(k => ({
+          ...cuatriMap[k],
+          montoFacturado: Math.round(cuatriMap[k].montoFacturado * 100) / 100,
+          montoCuota: Math.round(cuatriMap[k].montoCuota * 100) / 100,
+        }));
+
+        res.json(result);
+      } else {
+        const monthlyMap: Record<string, { month: string; setupFacturado: number; setupCuota: number; montoFacturado: number; montoCuota: number }> = {};
+
+        const totalMonths = isYearMode
+          ? now.getMonth() + 1
+          : 13;
+        for (let i = 0; i < totalMonths; i++) {
+          const d = new Date(startDate.getFullYear(), startDate.getMonth() + i, 1);
+          const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+          monthlyMap[key] = {
+            month: `${monthNames[d.getMonth()]} ${d.getFullYear()}`,
+            setupFacturado: 0,
+            setupCuota: 0,
+            montoFacturado: 0,
+            montoCuota: 0,
+          };
+        }
+
+        for (const row of numarisData) {
+          if (!row.fecha_emision) continue;
+          const date = new Date(row.fecha_emision);
+          const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+          if (monthlyMap[key]) {
+            monthlyMap[key].setupFacturado += Number(row.total_quantity) || 0;
+            monthlyMap[key].montoFacturado += Number(row.sub_total) || 0;
+          }
+        }
+
+        for (const row of cuotasData) {
+          if (!row.fecha) continue;
+          const date = new Date(row.fecha);
+          const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+          if (monthlyMap[key]) {
+            monthlyMap[key].setupCuota += Number(row.total_quantity) || 0;
+            monthlyMap[key].montoCuota += Number(row.sub_total) || 0;
+          }
+        }
+
+        const sortedKeys = Object.keys(monthlyMap).sort();
+        const result = sortedKeys.map(k => ({
+          ...monthlyMap[k],
+          montoFacturado: Math.round(monthlyMap[k].montoFacturado * 100) / 100,
+          montoCuota: Math.round(monthlyMap[k].montoCuota * 100) / 100,
+        }));
+
+        res.json(result);
       }
-
-      const sortedKeys = Object.keys(monthlyMap).sort();
-      const result = sortedKeys.map(k => ({
-        ...monthlyMap[k],
-        montoFacturado: Math.round(monthlyMap[k].montoFacturado * 100) / 100,
-        montoCuota: Math.round(monthlyMap[k].montoCuota * 100) / 100,
-      }));
-
-      res.json(result);
     } catch (error) {
       console.error("Error fetching monthly revenue:", error);
       res.status(500).json({ message: "Failed to fetch monthly revenue data" });
