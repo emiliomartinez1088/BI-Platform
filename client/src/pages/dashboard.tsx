@@ -690,7 +690,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                   setCustomEndYear={setCustomEndYear}
                   period={period}
                   setPeriod={setPeriod}
-                  activeClassName="bg-[#00244f] text-white border-[#00244f] hover:bg-[#00244f]/90 hover:text-white"
+                  activeClassName="bg-[#013668] text-white border-[#013668] hover:bg-[#013668]/90 hover:text-white"
                   inactiveClassName=""
                   testIdPrefix="rev-"
                 />
