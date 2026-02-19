@@ -8,7 +8,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { MultiSelect } from "@/components/ui/multi-select";
 import { useQuery } from "@tanstack/react-query";
 import { AppHeader } from "@/components/app-header";
-import { ArrowLeft, LayoutDashboard, DollarSign, Package, Calendar, TrendingUp, Target, Building2, UserPlus, ShieldCheck, RotateCcw, ArrowUp, ArrowDown, ShoppingCart, Receipt, MapPin, Wrench, Box, Truck, Satellite, Monitor, Users, CircleDot, Server, Briefcase, X, ChevronDown, ChevronRight, ChevronsDownUp, ChevronsUpDown, type LucideIcon } from "lucide-react";
+import { ArrowLeft, LayoutDashboard, DollarSign, Package, Calendar, TrendingUp, Target, Building2, UserPlus, ShieldCheck, RotateCcw, ArrowUp, ArrowDown, ShoppingCart, Receipt, MapPin, Wrench, Box, Truck, Satellite, Monitor, Users, CircleDot, Server, Briefcase, X, ChevronDown, ChevronLeft, ChevronRight, ChevronsDownUp, ChevronsUpDown, type LucideIcon } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LabelList } from "recharts";
 
 interface FilterOptions {
@@ -283,6 +283,202 @@ function formatMonthRange(startMonth: number, startYear: number, endMonth: numbe
   return `${startLabel} ${startYear} - ${endLabel} ${endYear}`;
 }
 
+const monthShortLabels = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+
+function MonthGridSelector({
+  popoverOpen,
+  setPopoverOpen,
+  customStartMonth,
+  customStartYear,
+  customEndMonth,
+  customEndYear,
+  setCustomStartMonth,
+  setCustomStartYear,
+  setCustomEndMonth,
+  setCustomEndYear,
+  period,
+  setPeriod,
+  activeClassName,
+  inactiveClassName,
+  testIdPrefix = "",
+}: {
+  popoverOpen: boolean;
+  setPopoverOpen: (open: boolean) => void;
+  customStartMonth: number;
+  customStartYear: number;
+  customEndMonth: number;
+  customEndYear: number;
+  setCustomStartMonth: (m: number) => void;
+  setCustomStartYear: (y: number) => void;
+  setCustomEndMonth: (m: number) => void;
+  setCustomEndYear: (y: number) => void;
+  period: string;
+  setPeriod: (p: any) => void;
+  activeClassName: string;
+  inactiveClassName: string;
+  testIdPrefix?: string;
+}) {
+  const [gridYear, setGridYear] = useState(customStartYear);
+  const [selectionState, setSelectionState] = useState<"idle" | "start_selected">("idle");
+  const [tempStart, setTempStart] = useState<{ month: number; year: number } | null>(null);
+
+  useEffect(() => {
+    if (popoverOpen) {
+      setGridYear(customStartYear);
+      setSelectionState("idle");
+      setTempStart(null);
+    }
+  }, [popoverOpen, customStartYear]);
+
+  const applySelection = (sm: number, sy: number, em: number, ey: number) => {
+    setCustomStartMonth(sm);
+    setCustomStartYear(sy);
+    setCustomEndMonth(em);
+    setCustomEndYear(ey);
+    setPeriod("custom");
+    setSelectionState("idle");
+    setTempStart(null);
+    setPopoverOpen(false);
+  };
+
+  const handleMonthClick = (monthIndex: number) => {
+    if (selectionState === "idle") {
+      setTempStart({ month: monthIndex, year: gridYear });
+      setSelectionState("start_selected");
+    } else if (selectionState === "start_selected" && tempStart) {
+      const startVal = tempStart.year * 12 + tempStart.month;
+      const endVal = gridYear * 12 + monthIndex;
+
+      if (startVal === endVal) {
+        applySelection(monthIndex, gridYear, monthIndex, gridYear);
+      } else if (endVal > startVal) {
+        applySelection(tempStart.month, tempStart.year, monthIndex, gridYear);
+      } else {
+        applySelection(monthIndex, gridYear, tempStart.month, tempStart.year);
+      }
+    }
+  };
+
+  const getMonthState = (monthIndex: number) => {
+    const val = gridYear * 12 + monthIndex;
+
+    if (selectionState === "start_selected" && tempStart) {
+      const startVal = tempStart.year * 12 + tempStart.month;
+      if (val === startVal) return "start";
+      return "none";
+    }
+
+    if (period === "custom") {
+      const startVal = customStartYear * 12 + customStartMonth;
+      const endVal = customEndYear * 12 + customEndMonth;
+      if (val === startVal && val === endVal) return "single";
+      if (val === startVal) return "start";
+      if (val === endVal) return "end";
+      if (val > startVal && val < endVal) return "in_range";
+    }
+
+    return "none";
+  };
+
+  const handleClear = () => {
+    setSelectionState("idle");
+    setTempStart(null);
+  };
+
+  return (
+    <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
+      <PopoverTrigger asChild>
+        <Button
+          variant="ghost"
+          size="sm"
+          className={`gap-1.5 ${period === "custom" ? activeClassName : inactiveClassName}`}
+          data-testid={`${testIdPrefix}period-custom`}
+        >
+          <Calendar className="h-3.5 w-3.5" />
+          {period === "custom"
+            ? formatMonthRange(customStartMonth, customStartYear, customEndMonth, customEndYear)
+            : "Personalizado"
+          }
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className="w-[280px] p-0" align="end">
+        <div className="p-3">
+          <div className="flex items-center justify-between mb-3">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-7 w-7 text-[#00244f]"
+              onClick={() => setGridYear(gridYear - 1)}
+              data-testid={`${testIdPrefix}month-grid-prev-year`}
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </Button>
+            <span className="text-sm font-semibold text-[#00244f]" data-testid={`${testIdPrefix}month-grid-year`}>{gridYear}</span>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-7 w-7 text-[#00244f]"
+              onClick={() => setGridYear(gridYear + 1)}
+              data-testid={`${testIdPrefix}month-grid-next-year`}
+            >
+              <ChevronRight className="h-4 w-4" />
+            </Button>
+          </div>
+
+          {selectionState === "start_selected" && tempStart && (
+            <div className="mb-2 px-1 flex items-center justify-between">
+              <span className="text-xs text-[#00244f]/70">
+                <span className="font-medium text-[#00244f]">{monthShortLabels[tempStart.month]} {tempStart.year}</span> — mismo mes o selecciona fin de rango
+              </span>
+              <button
+                onClick={handleClear}
+                className="text-xs text-[#00244f]/50 hover:text-[#00244f] underline"
+                data-testid={`${testIdPrefix}month-grid-clear`}
+              >
+                Cancelar
+              </button>
+            </div>
+          )}
+
+          <div className="grid grid-cols-3 gap-1">
+            {monthShortLabels.map((label, idx) => {
+              const state = getMonthState(idx);
+              let cellClass = "h-8 text-xs font-medium rounded-md transition-colors cursor-pointer ";
+
+              if (state === "single" || state === "start" || state === "end") {
+                cellClass += "bg-[#00244f] text-white";
+              } else if (state === "in_range") {
+                cellClass += "bg-[#00244f]/10 text-[#00244f]";
+              } else {
+                cellClass += "text-[#00244f]/80 hover:bg-[#00244f]/8";
+              }
+
+              return (
+                <button
+                  key={idx}
+                  className={cellClass}
+                  onClick={() => handleMonthClick(idx)}
+                  data-testid={`${testIdPrefix}month-grid-${idx}`}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+
+          {period === "custom" && selectionState === "idle" && (
+            <div className="mt-2 pt-2 border-t border-[#00244f]/10 px-1">
+              <span className="text-xs text-[#00244f]/60">
+                {formatMonthRange(customStartMonth, customStartYear, customEndMonth, customEndYear)}
+              </span>
+            </div>
+          )}
+        </div>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
 interface RevenueSetupDashboardProps {
   dashboardName: string;
 }
@@ -492,87 +688,23 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                   </Button>
                 ))}
                 
-                <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
-                  <PopoverTrigger asChild>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className={`gap-1.5 ${period === "custom" ? "bg-[#013668] text-white border-[#013668] hover:bg-[#013668]/90 hover:text-white" : ""}`}
-                      data-testid="period-custom"
-                    >
-                      <Calendar className="h-3.5 w-3.5" />
-                      {period === "custom" 
-                        ? formatMonthRange(customStartMonth, customStartYear, customEndMonth, customEndYear)
-                        : "Personalizado"
-                      }
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-4" align="end">
-                    <div className="space-y-4">
-                      <div className="space-y-2">
-                        <span className="text-sm font-medium">Desde</span>
-                        <div className="flex gap-2">
-                          <Select value={customStartMonth.toString()} onValueChange={(v) => setCustomStartMonth(parseInt(v))}>
-                            <SelectTrigger className="w-32" data-testid="select-start-month">
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {months.map((m) => (
-                                <SelectItem key={m.value} value={m.value.toString()} className="focus:bg-[#013668] focus:text-white">{m.label}</SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                          <Select value={customStartYear.toString()} onValueChange={(v) => setCustomStartYear(parseInt(v))}>
-                            <SelectTrigger className="w-24" data-testid="select-start-year">
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {years.map((y) => (
-                                <SelectItem key={y} value={y.toString()} className="focus:bg-[#013668] focus:text-white">{y}</SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        </div>
-                      </div>
-                      <div className="space-y-2">
-                        <span className="text-sm font-medium">Hasta</span>
-                        <div className="flex gap-2">
-                          <Select value={customEndMonth.toString()} onValueChange={(v) => setCustomEndMonth(parseInt(v))}>
-                            <SelectTrigger className="w-32" data-testid="select-end-month">
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {months.map((m) => (
-                                <SelectItem key={m.value} value={m.value.toString()} className="focus:bg-[#013668] focus:text-white">{m.label}</SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                          <Select value={customEndYear.toString()} onValueChange={(v) => setCustomEndYear(parseInt(v))}>
-                            <SelectTrigger className="w-24" data-testid="select-end-year">
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {years.map((y) => (
-                                <SelectItem key={y} value={y.toString()} className="focus:bg-[#013668] focus:text-white">{y}</SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        </div>
-                      </div>
-                      <Button 
-                        className="w-full bg-[#013668] hover:bg-[#013668]/90" 
-                        size="sm"
-                        onClick={() => {
-                          setPeriod("custom");
-                          setPopoverOpen(false);
-                        }}
-                        data-testid="button-apply-custom"
-                      >
-                        Aplicar
-                      </Button>
-                    </div>
-                  </PopoverContent>
-                </Popover>
+                <MonthGridSelector
+                  popoverOpen={popoverOpen}
+                  setPopoverOpen={setPopoverOpen}
+                  customStartMonth={customStartMonth}
+                  customStartYear={customStartYear}
+                  customEndMonth={customEndMonth}
+                  customEndYear={customEndYear}
+                  setCustomStartMonth={setCustomStartMonth}
+                  setCustomStartYear={setCustomStartYear}
+                  setCustomEndMonth={setCustomEndMonth}
+                  setCustomEndYear={setCustomEndYear}
+                  period={period}
+                  setPeriod={setPeriod}
+                  activeClassName="bg-[#00244f] text-white border-[#00244f] hover:bg-[#00244f]/90 hover:text-white"
+                  inactiveClassName=""
+                  testIdPrefix="rev-"
+                />
               </div>
             </div>
 
@@ -2371,87 +2503,23 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
             Año 2026
           </Button>
 
-          <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
-            <PopoverTrigger asChild>
-              <Button
-                variant="ghost"
-                size="sm"
-                className={`gap-1.5 ${period === "custom" ? "bg-[#00244f] text-white !border-[#00244f] hover:bg-[#00244f]/90 hover:text-white" : "text-[#00244f] !border-[#00244f]/30 hover:bg-[#00244f]/10 hover:text-[#00244f]"}`}
-                data-testid="period-custom"
-              >
-                <Calendar className="h-3.5 w-3.5" />
-                {period === "custom"
-                  ? formatMonthRange(customStartMonth, customStartYear, customEndMonth, customEndYear)
-                  : "Personalizado"
-                }
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent className="w-auto p-4" align="end">
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <span className="text-sm font-medium">Desde</span>
-                  <div className="flex gap-2">
-                    <Select value={customStartMonth.toString()} onValueChange={(v) => setCustomStartMonth(parseInt(v))}>
-                      <SelectTrigger className="w-32" data-testid="select-cg-start-month">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {months.map((m) => (
-                          <SelectItem key={m.value} value={m.value.toString()} className="focus:bg-[#013668] focus:text-white">{m.label}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <Select value={customStartYear.toString()} onValueChange={(v) => setCustomStartYear(parseInt(v))}>
-                      <SelectTrigger className="w-24" data-testid="select-cg-start-year">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {years.map((y) => (
-                          <SelectItem key={y} value={y.toString()} className="focus:bg-[#013668] focus:text-white">{y}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <span className="text-sm font-medium">Hasta</span>
-                  <div className="flex gap-2">
-                    <Select value={customEndMonth.toString()} onValueChange={(v) => setCustomEndMonth(parseInt(v))}>
-                      <SelectTrigger className="w-32" data-testid="select-cg-end-month">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {months.map((m) => (
-                          <SelectItem key={m.value} value={m.value.toString()} className="focus:bg-[#013668] focus:text-white">{m.label}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <Select value={customEndYear.toString()} onValueChange={(v) => setCustomEndYear(parseInt(v))}>
-                      <SelectTrigger className="w-24" data-testid="select-cg-end-year">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {years.map((y) => (
-                          <SelectItem key={y} value={y.toString()} className="focus:bg-[#013668] focus:text-white">{y}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-                <Button
-                  className="w-full bg-[#013668] hover:bg-[#013668]/90"
-                  size="sm"
-                  onClick={() => {
-                    setPeriod("custom");
-                    setPopoverOpen(false);
-                  }}
-                  data-testid="button-apply-cg-custom"
-                >
-                  Aplicar
-                </Button>
-              </div>
-            </PopoverContent>
-          </Popover>
+          <MonthGridSelector
+            popoverOpen={popoverOpen}
+            setPopoverOpen={setPopoverOpen}
+            customStartMonth={customStartMonth}
+            customStartYear={customStartYear}
+            customEndMonth={customEndMonth}
+            customEndYear={customEndYear}
+            setCustomStartMonth={setCustomStartMonth}
+            setCustomStartYear={setCustomStartYear}
+            setCustomEndMonth={setCustomEndMonth}
+            setCustomEndYear={setCustomEndYear}
+            period={period}
+            setPeriod={setPeriod}
+            activeClassName="bg-[#00244f] text-white !border-[#00244f] hover:bg-[#00244f]/90 hover:text-white"
+            inactiveClassName="text-[#00244f] !border-[#00244f]/30 hover:bg-[#00244f]/10 hover:text-[#00244f]"
+            testIdPrefix="cg-"
+          />
         </div>
       </div>
 
