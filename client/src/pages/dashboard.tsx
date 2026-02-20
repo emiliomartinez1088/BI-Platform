@@ -901,6 +901,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
               </div>
             )}
 
+            {activePage !== "numaris" && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <Card data-testid="card-table-setup">
                 <CardContent className="p-4">
@@ -1060,6 +1061,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                 </CardContent>
               </Card>
             </div>
+            )}
 
             <Card data-testid="card-chart-setup">
               <CardContent className="p-4">
