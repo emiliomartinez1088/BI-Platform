@@ -538,11 +538,17 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
     ? customRange
     : getDateRange(period);
 
+  const effectiveUnidadNegocio = activePage === "nuevos-negocios"
+    ? ["Nuevos Negocios"]
+    : activePage === "postventa"
+    ? ["Postventa"]
+    : filters.unidad_negocio;
+
   const filterQueryParams = new URLSearchParams();
   if (dateRange.startDate) filterQueryParams.set("startDate", dateRange.startDate);
   if (dateRange.endDate) filterQueryParams.set("endDate", dateRange.endDate);
   if (filters.empresa_numaris.length > 0) filterQueryParams.set("empresa_numaris", filters.empresa_numaris.join(","));
-  if (filters.unidad_negocio.length > 0) filterQueryParams.set("unidad_negocio", filters.unidad_negocio.join(","));
+  if (effectiveUnidadNegocio.length > 0) filterQueryParams.set("unidad_negocio", effectiveUnidadNegocio.join(","));
   if (filters.sector.length > 0) filterQueryParams.set("sector", filters.sector.join(","));
   if (filters.responsable.length > 0) filterQueryParams.set("responsable", filters.responsable.join(","));
   const filterQueryString = filterQueryParams.toString();
@@ -560,7 +566,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   });
 
   const { data: filterOptions } = useQuery<FilterOptions>({
-    queryKey: ["/api/revenue/filter-options", filters, dateRange],
+    queryKey: ["/api/revenue/filter-options", filters, dateRange, activePage],
     queryFn: async () => {
       const url = filterQueryString ? `/api/revenue/filter-options?${filterQueryString}` : "/api/revenue/filter-options";
       const res = await fetch(url, { credentials: "include" });
@@ -585,13 +591,13 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   if (dateRange.startDate) queryParams.set("startDate", dateRange.startDate);
   if (dateRange.endDate) queryParams.set("endDate", dateRange.endDate);
   if (filters.sector.length > 0) queryParams.set("sector", filters.sector.join(","));
-  if (filters.unidad_negocio.length > 0) queryParams.set("unidad_negocio", filters.unidad_negocio.join(","));
+  if (effectiveUnidadNegocio.length > 0) queryParams.set("unidad_negocio", effectiveUnidadNegocio.join(","));
   if (filters.responsable.length > 0) queryParams.set("responsable", filters.responsable.join(","));
   if (filters.empresa_numaris.length > 0) queryParams.set("empresa_numaris", filters.empresa_numaris.join(","));
   const queryString = queryParams.toString();
 
   const { data: totals, isLoading } = useQuery<RevenueTotals>({
-    queryKey: ["/api/revenue/totals", period, filters, customStartMonth, customStartYear, customEndMonth, customEndYear],
+    queryKey: ["/api/revenue/totals", period, filters, customStartMonth, customStartYear, customEndMonth, customEndYear, activePage],
     queryFn: async () => {
       const url = queryString ? `/api/revenue/totals?${queryString}` : "/api/revenue/totals";
       const res = await fetch(url, { credentials: "include" });
@@ -601,7 +607,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   });
 
   const { data: byResponsable, isLoading: isLoadingResponsable } = useQuery<ResponsableData[]>({
-    queryKey: ["/api/revenue/by-responsable", period, filters, customStartMonth, customStartYear, customEndMonth, customEndYear],
+    queryKey: ["/api/revenue/by-responsable", period, filters, customStartMonth, customStartYear, customEndMonth, customEndYear, activePage],
     queryFn: async () => {
       const url = queryString ? `/api/revenue/by-responsable?${queryString}` : "/api/revenue/by-responsable";
       const res = await fetch(url, { credentials: "include" });
@@ -611,7 +617,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   });
 
   const { data: bySector, isLoading: isLoadingSector } = useQuery<SectorData[]>({
-    queryKey: ["/api/revenue/by-sector", period, filters, customStartMonth, customStartYear, customEndMonth, customEndYear],
+    queryKey: ["/api/revenue/by-sector", period, filters, customStartMonth, customStartYear, customEndMonth, customEndYear, activePage],
     queryFn: async () => {
       const url = queryString ? `/api/revenue/by-sector?${queryString}` : "/api/revenue/by-sector";
       const res = await fetch(url, { credentials: "include" });
@@ -621,7 +627,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   });
 
   const { data: bySubSector, isLoading: isLoadingSubSector } = useQuery<SubSectorData[]>({
-    queryKey: ["/api/revenue/by-sub-sector", period, filters, customStartMonth, customStartYear, customEndMonth, customEndYear],
+    queryKey: ["/api/revenue/by-sub-sector", period, filters, customStartMonth, customStartYear, customEndMonth, customEndYear, activePage],
     queryFn: async () => {
       const url = queryString ? `/api/revenue/by-sub-sector?${queryString}` : "/api/revenue/by-sub-sector";
       const res = await fetch(url, { credentials: "include" });
@@ -631,7 +637,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   });
 
   const { data: byCategoria, isLoading: isLoadingCategoria } = useQuery<CategoriaData[]>({
-    queryKey: ["/api/revenue/by-categoria", period, filters, customStartMonth, customStartYear, customEndMonth, customEndYear],
+    queryKey: ["/api/revenue/by-categoria", period, filters, customStartMonth, customStartYear, customEndMonth, customEndYear, activePage],
     queryFn: async () => {
       const url = queryString ? `/api/revenue/by-categoria?${queryString}` : "/api/revenue/by-categoria";
       const res = await fetch(url, { credentials: "include" });
@@ -642,14 +648,14 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
 
   const monthlyFilterParams = new URLSearchParams();
   if (filters.sector.length > 0) monthlyFilterParams.set("sector", filters.sector.join(","));
-  if (filters.unidad_negocio.length > 0) monthlyFilterParams.set("unidad_negocio", filters.unidad_negocio.join(","));
+  if (effectiveUnidadNegocio.length > 0) monthlyFilterParams.set("unidad_negocio", effectiveUnidadNegocio.join(","));
   if (filters.responsable.length > 0) monthlyFilterParams.set("responsable", filters.responsable.join(","));
   if (filters.empresa_numaris.length > 0) monthlyFilterParams.set("empresa_numaris", filters.empresa_numaris.join(","));
   monthlyFilterParams.set("chartPeriod", revenueChartPeriod);
   const monthlyQueryString = monthlyFilterParams.toString();
 
   const { data: monthlyData, isLoading: isLoadingMonthly } = useQuery<MonthlyData[]>({
-    queryKey: ["/api/revenue/monthly", filters, revenueChartPeriod],
+    queryKey: ["/api/revenue/monthly", filters, revenueChartPeriod, activePage],
     queryFn: async () => {
       const url = `/api/revenue/monthly?${monthlyQueryString}`;
       const res = await fetch(url, { credentials: "include" });
@@ -685,9 +691,10 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
     }
   };
 
+  const isSubPage = activePage === "nuevos-negocios" || activePage === "postventa";
+  const pageLabel = activePage === "nuevos-negocios" ? "Nuevos Negocios" : activePage === "postventa" ? "Postventa" : "Numaris";
+
   const renderPageContent = () => {
-    switch (activePage) {
-      case "numaris":
         return (
           <div className="space-y-6">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
@@ -696,7 +703,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                 style={{ fontFamily: "'Inter', sans-serif" }}
                 data-testid="text-dashboard-title"
               >
-                Ventas Setup <span className="font-bold">Numaris</span>
+                Ventas Setup <span className="font-bold">{pageLabel}</span>
               </h1>
               
               <div className="flex items-center gap-2">
@@ -735,7 +742,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
             </div>
 
             <div className="flex flex-col md:flex-row gap-3">
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 flex-1">
+              <div className={`grid grid-cols-2 ${isSubPage ? 'md:grid-cols-3' : 'md:grid-cols-4'} gap-3 flex-1`}>
                 <MultiSelect
                   options={EMPRESA_NUMARIS_OPTIONS}
                   allOptions={EMPRESA_NUMARIS_OPTIONS}
@@ -747,16 +754,18 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                   data-testid="filter-empresa-numaris"
                 />
 
-                <MultiSelect
-                  options={UNIDAD_NEGOCIO_OPTIONS}
-                  allOptions={UNIDAD_NEGOCIO_OPTIONS}
-                  selected={filters.unidad_negocio}
-                  onChange={(values) => handleFilterChange("unidad_negocio", values)}
-                  placeholder="Unidad de Negocio"
-                  searchPlaceholder="Buscar unidad..."
-                  className="text-[#013668] !border-[#013668]/30 hover:bg-[#013668]/10 hover:text-[#013668] [&_span]:text-[#013668]/70 [&_.lucide-chevrons-up-down]:text-[#013668]/60"
-                  data-testid="filter-unidad-negocio"
-                />
+                {!isSubPage && (
+                  <MultiSelect
+                    options={UNIDAD_NEGOCIO_OPTIONS}
+                    allOptions={UNIDAD_NEGOCIO_OPTIONS}
+                    selected={filters.unidad_negocio}
+                    onChange={(values) => handleFilterChange("unidad_negocio", values)}
+                    placeholder="Unidad de Negocio"
+                    searchPlaceholder="Buscar unidad..."
+                    className="text-[#013668] !border-[#013668]/30 hover:bg-[#013668]/10 hover:text-[#013668] [&_span]:text-[#013668]/70 [&_.lucide-chevrons-up-down]:text-[#013668]/60"
+                    data-testid="filter-unidad-negocio"
+                  />
+                )}
 
                 <MultiSelect
                   options={SECTOR_OPTIONS}
@@ -1703,25 +1712,6 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
             </div>
           </div>
         );
-      case "nuevos-negocios":
-        return (
-          <div className="text-center py-12 text-muted-foreground">
-            <UserPlus className="h-16 w-16 mx-auto mb-4 opacity-50" />
-            <p className="text-lg font-medium mb-2">Nuevos Negocios</p>
-            <p className="text-sm">El contenido de esta página estará disponible pronto.</p>
-          </div>
-        );
-      case "postventa":
-        return (
-          <div className="text-center py-12 text-muted-foreground">
-            <ShieldCheck className="h-16 w-16 mx-auto mb-4 opacity-50" />
-            <p className="text-lg font-medium mb-2">Postventa</p>
-            <p className="text-sm">El contenido de esta página estará disponible pronto.</p>
-          </div>
-        );
-      default:
-        return null;
-    }
   };
 
   return (
