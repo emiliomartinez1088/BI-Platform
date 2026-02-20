@@ -192,7 +192,7 @@ function formatNumber(value: number): string {
   }).format(Math.round(value));
 }
 
-type PeriodType = "this_cuatrimestre" | "ytd" | "this_month" | "custom";
+type PeriodType = "this_cuatrimestre" | "ytd" | "this_month" | "last_month" | "custom";
 type DashboardPage = "numaris" | "nuevos-negocios" | "postventa";
 
 const months = [
@@ -270,6 +270,14 @@ function getDateRange(period: PeriodType): { startDate?: string; endDate?: strin
     case "this_month": {
       const start = new Date(year, month, 1);
       const end = new Date(year, month + 1, 0);
+      return {
+        startDate: start.toISOString().split('T')[0],
+        endDate: end.toISOString().split('T')[0],
+      };
+    }
+    case "last_month": {
+      const start = new Date(year, month - 1, 1);
+      const end = new Date(year, month, 0);
       return {
         startDate: start.toISOString().split('T')[0],
         endDate: end.toISOString().split('T')[0],
@@ -1767,7 +1775,18 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
 }
 
 type ComprasGastosTab = "compras" | "gastos";
-type ComprasGastosPeriod = "this_month" | "last_month" | "year_2026" | "custom";
+type ComprasGastosPeriod = "this_month" | "last_month" | "ytd" | "year_2026" | "custom";
+
+function getComprasGastosPeriodOptions(): { id: ComprasGastosPeriod; label: string }[] {
+  const now = new Date();
+  const thisYear = now.getFullYear();
+  return [
+    { id: "this_month", label: "Este Mes" },
+    { id: "last_month", label: "Mes anterior" },
+    { id: "ytd", label: `YTD ${thisYear}` },
+    { id: "year_2026", label: `Año ${thisYear}` },
+  ];
+}
 
 interface ComprasGastosTotals {
   subtotalSum: number;
@@ -1883,7 +1902,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   const dateRange = period === "custom"
     ? customRange
     : period === "year_2026"
-    ? { startDate: "2026-01-01", endDate: "2026-12-31" }
+    ? { startDate: `${now.getFullYear()}-01-01`, endDate: `${now.getFullYear()}-12-31` }
     : getDateRange(period);
 
   const queryParams = new URLSearchParams();
@@ -2631,27 +2650,18 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
         </h1>
 
         <div className="flex items-center gap-2">
-          {getPeriodOptions().map((opt) => (
+          {getComprasGastosPeriodOptions().map((opt) => (
             <Button
               key={opt.id}
               variant="ghost"
               size="sm"
-              onClick={() => setPeriod(opt.id as ComprasGastosPeriod)}
+              onClick={() => setPeriod(opt.id)}
               className={period === opt.id ? "bg-[#00244f] text-white !border-[#00244f] hover:bg-[#00244f]/90 hover:text-white" : "text-[#00244f] !border-[#00244f]/30 hover:bg-[#00244f]/10 hover:text-[#00244f]"}
               data-testid={`period-${opt.id}`}
             >
               {opt.label}
             </Button>
           ))}
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setPeriod("year_2026")}
-            className={period === "year_2026" ? "bg-[#00244f] text-white !border-[#00244f] hover:bg-[#00244f]/90 hover:text-white" : "text-[#00244f] !border-[#00244f]/30 hover:bg-[#00244f]/10 hover:text-[#00244f]"}
-            data-testid="period-year-2026"
-          >
-            Año 2026
-          </Button>
 
           <MonthGridSelector
             popoverOpen={popoverOpen}
