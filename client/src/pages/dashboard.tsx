@@ -1780,9 +1780,13 @@ type ComprasGastosPeriod = "this_month" | "last_month" | "ytd" | "year_2026" | "
 function getComprasGastosPeriodOptions(): { id: ComprasGastosPeriod; label: string }[] {
   const now = new Date();
   const thisYear = now.getFullYear();
+  const thisMonthLabel = months[now.getMonth()].label;
+  const lastMonth = now.getMonth() === 0 ? 11 : now.getMonth() - 1;
+  const lastMonthYear = now.getMonth() === 0 ? thisYear - 1 : thisYear;
+  const lastMonthLabel = months[lastMonth].label;
   return [
-    { id: "this_month", label: "Este Mes" },
-    { id: "last_month", label: "Mes anterior" },
+    { id: "this_month", label: `${thisMonthLabel} ${thisYear}` },
+    { id: "last_month", label: `${lastMonthLabel} ${lastMonthYear}` },
     { id: "ytd", label: `YTD ${thisYear}` },
     { id: "year_2026", label: `Año ${thisYear}` },
   ];
