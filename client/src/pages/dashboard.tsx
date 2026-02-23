@@ -587,7 +587,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   const [subSectorMontoSort, setSubSectorMontoSort] = useState<{ key: SubSectorMontoSortKey; dir: SortDir }>({ key: 'montoFacturado', dir: 'desc' });
   const [categoriaSetupSort, setCategoriaSetupSort] = useState<{ key: CategoriaSetupSortKey; dir: SortDir }>({ key: 'categoria', dir: 'asc' });
   const [categoriaMontoSort, setCategoriaMontoSort] = useState<{ key: CategoriaMontoSortKey; dir: SortDir }>({ key: 'categoria', dir: 'asc' });
-  const [clientSort, setClientSort] = useState<{ key: ClientSortKey; dir: SortDir }>({ key: 'sub_total', dir: 'desc' });
+  const [clientSort, setClientSort] = useState<{ key: ClientSortKey; dir: SortDir }>({ key: 'total_quantity', dir: 'desc' });
   const [invoiceSort, setInvoiceSort] = useState<{ key: InvoiceSortKey; dir: SortDir }>({ key: 'fecha_emision', dir: 'desc' });
   const [selectedClient, setSelectedClient] = useState<string | null>(null);
   const [revenueChartPeriod, setRevenueChartPeriod] = useState<"cuatrimestre" | "year" | "13m">("cuatrimestre");
@@ -1796,7 +1796,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
               </Card>
             </div>
 
-            <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,2.5fr)] gap-6">
+            <div className="grid grid-cols-[minmax(0,1.3fr)_minmax(0,2.5fr)] gap-6">
               <Card data-testid="card-ventas-cliente">
                 <CardContent className="p-4">
                   <p className="text-xl font-bold text-[#013668] mb-2">Ventas Cliente</p>
