@@ -46,6 +46,17 @@ interface RevenueTotals {
   setupPercent: number | null;
 }
 
+interface InvoiceData {
+  fecha_emision: string;
+  invoice_number: string;
+  company_name: string;
+  empresa_numaris: string;
+  total_quantity: number;
+  sub_total: number;
+  unidad_negocio: string;
+  responsable: string;
+}
+
 interface ResponsableData {
   responsable: string;
   setupFacturado: number;
@@ -660,6 +671,16 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
       const url = `/api/revenue/monthly?${monthlyQueryString}`;
       const res = await fetch(url, { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch monthly data");
+      return res.json();
+    },
+  });
+
+  const { data: invoices, isLoading: isLoadingInvoices } = useQuery<InvoiceData[]>({
+    queryKey: ["/api/revenue/invoices", period, filters, customStartMonth, customStartYear, customEndMonth, customEndYear, activePage],
+    queryFn: async () => {
+      const url = queryString ? `/api/revenue/invoices?${queryString}` : "/api/revenue/invoices";
+      const res = await fetch(url, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch invoices");
       return res.json();
     },
   });
@@ -1712,6 +1733,59 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                 </CardContent>
               </Card>
             </div>
+
+            <Card data-testid="card-ventas-factura">
+              <CardContent className="p-4">
+                <p className="text-xl font-bold text-[#013668] mb-2">Ventas Factura</p>
+                {isLoadingInvoices ? (
+                  <div className="space-y-2">
+                    <Skeleton className="h-6 w-full" />
+                    <Skeleton className="h-5 w-full" />
+                    <Skeleton className="h-5 w-full" />
+                    <Skeleton className="h-5 w-full" />
+                    <Skeleton className="h-5 w-full" />
+                  </div>
+                ) : (
+                  <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '500px' }}>
+                    <table className="w-full text-xs">
+                      <thead className="sticky top-0 bg-card z-10">
+                        <tr className="border-b">
+                          <th className="text-left pr-3 py-1.5 font-semibold text-muted-foreground">Fecha Emisión</th>
+                          <th className="text-left px-1.5 py-1.5 font-semibold text-muted-foreground">No. Factura</th>
+                          <th className="text-left px-1.5 py-1.5 font-semibold text-muted-foreground">Cliente</th>
+                          <th className="text-left px-1.5 py-1.5 font-semibold text-muted-foreground">Empresa Numaris</th>
+                          <th className="text-right px-1.5 py-1.5 font-semibold text-muted-foreground">Cantidad</th>
+                          <th className="text-right px-1.5 py-1.5 font-semibold text-muted-foreground">Subtotal</th>
+                          <th className="text-left px-1.5 py-1.5 font-semibold text-muted-foreground">Unidad de Negocio</th>
+                          <th className="text-left pl-1.5 py-1.5 font-semibold text-muted-foreground">Responsable</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {(invoices || []).map((row, idx) => (
+                          <tr key={idx} className="border-b last:border-0" data-testid={`row-invoice-${idx}`}>
+                            <td className="py-1.5 pr-3 font-medium whitespace-nowrap">
+                              {row.fecha_emision ? new Date(row.fecha_emision).toLocaleDateString('es-MX', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '-'}
+                            </td>
+                            <td className="py-1.5 px-1.5 whitespace-nowrap">{row.invoice_number || '-'}</td>
+                            <td className="py-1.5 px-1.5 truncate max-w-[200px]" title={row.company_name}>{row.company_name || '-'}</td>
+                            <td className="py-1.5 px-1.5 truncate max-w-[140px]">{row.empresa_numaris || '-'}</td>
+                            <td className="py-1.5 px-1.5 text-right tabular-nums">{formatNumber(Number(row.total_quantity) || 0)}</td>
+                            <td className="py-1.5 px-1.5 text-right tabular-nums">{formatCurrency(Number(row.sub_total) || 0)}</td>
+                            <td className="py-1.5 px-1.5 truncate max-w-[140px]">{row.unidad_negocio || '-'}</td>
+                            <td className="py-1.5 pl-1.5 truncate max-w-[140px]">{row.responsable || '-'}</td>
+                          </tr>
+                        ))}
+                        {(!invoices || invoices.length === 0) && (
+                          <tr>
+                            <td colSpan={8} className="py-4 text-center text-muted-foreground">Sin datos para el periodo seleccionado</td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
           </div>
         );
   };

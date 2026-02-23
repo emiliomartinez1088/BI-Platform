@@ -1146,6 +1146,59 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/revenue/invoices", isAuthenticated, async (req: any, res) => {
+    try {
+      if (!supabase) {
+        return res.status(500).json({ message: "Supabase connection not configured" });
+      }
+
+      const { startDate, endDate, sector, unidad_negocio, responsable, empresa_numaris } = req.query;
+
+      const sectors = sector ? (sector as string).split(",") : [];
+      const unidadNegocios = unidad_negocio ? (unidad_negocio as string).split(",") : [];
+      const responsables = responsable ? (responsable as string).split(",") : [];
+      const empresasNumaris = empresa_numaris ? (empresa_numaris as string).split(",") : [];
+
+      const pageSize = 1000;
+      let allData: any[] = [];
+      let from = 0;
+      let hasMore = true;
+
+      while (hasMore) {
+        let query = supabase
+          .from('revenue_numaris')
+          .select('fecha_emision, invoice_number, company_name, empresa_numaris, total_quantity, sub_total, unidad_negocio, responsable')
+          .order('fecha_emision', { ascending: false })
+          .range(from, from + pageSize - 1);
+
+        if (startDate) query = query.gte('fecha_emision', startDate);
+        if (endDate) query = query.lte('fecha_emision', endDate);
+        query = applySectorFilter(query, sectors);
+        if (unidadNegocios.length > 0) query = query.in('unidad_negocio', unidadNegocios);
+        if (responsables.length > 0) query = applyResponsableFilter(query, responsables);
+        query = applyEmpresaFilter(query, empresasNumaris);
+
+        const { data, error } = await query;
+        if (error) {
+          console.error("Supabase error (invoices):", error);
+          return res.status(500).json({ message: "Failed to fetch invoices", error: error.message });
+        }
+        if (data && data.length > 0) {
+          allData = allData.concat(data);
+          from += pageSize;
+          hasMore = data.length === pageSize;
+        } else {
+          hasMore = false;
+        }
+      }
+
+      res.json(allData);
+    } catch (error) {
+      console.error("Error fetching invoices:", error);
+      res.status(500).json({ message: "Failed to fetch invoices" });
+    }
+  });
+
   app.get("/api/revenue/filter-options", isAuthenticated, async (req: any, res) => {
     try {
       if (!supabase) {
