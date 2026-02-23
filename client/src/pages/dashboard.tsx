@@ -1945,8 +1945,12 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                           )}
                         </tbody>
                         {invoices && invoices.length > 0 && (() => {
-                          const totalQuantity = invoices.reduce((s, r) => s + (Number(r.total_quantity) || 0), 0);
-                          const totalSubTotal = invoices.reduce((s, r) => s + (Number(r.sub_total) || 0), 0);
+                          const totalQuantity = selectedClient
+                            ? invoices.reduce((s, r) => s + (Number(r.total_quantity) || 0), 0)
+                            : (clients || []).reduce((s, r) => s + r.total_quantity, 0);
+                          const totalSubTotal = selectedClient
+                            ? invoices.reduce((s, r) => s + (Number(r.sub_total) || 0), 0)
+                            : (clients || []).reduce((s, r) => s + r.sub_total, 0);
                           return (
                             <tfoot className="sticky bottom-0 bg-card border-t-2" data-testid="row-invoice-totals">
                               <tr className="font-bold">
