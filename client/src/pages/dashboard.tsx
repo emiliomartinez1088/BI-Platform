@@ -603,7 +603,22 @@ const defaultFilters: Filters = {
 function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   const now = new Date();
   const [period, setPeriod] = useState<PeriodType>("this_cuatrimestre");
-  const [activePage, setActivePage] = useState<DashboardPage>("numaris");
+  const [activePage, setActivePageState] = useState<DashboardPage>(() => {
+    const params = new URLSearchParams(window.location.search);
+    const tab = params.get("tab");
+    if (tab === "nuevos-negocios" || tab === "postventa") return tab;
+    return "numaris";
+  });
+  const setActivePage = (page: DashboardPage) => {
+    setActivePageState(page);
+    const url = new URL(window.location.href);
+    if (page === "numaris") {
+      url.searchParams.delete("tab");
+    } else {
+      url.searchParams.set("tab", page);
+    }
+    window.history.replaceState({}, "", url.toString());
+  };
   const [filters, setFilters] = useState<Filters>(defaultFilters);
   const [customStartMonth, setCustomStartMonth] = useState<number>(now.getMonth());
   const [customStartYear, setCustomStartYear] = useState<number>(now.getFullYear());
