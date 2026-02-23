@@ -62,6 +62,15 @@ interface InvoiceData {
   responsable: string;
 }
 
+interface UnassignedClientData {
+  company_name: string;
+  unidad_negocio: string;
+  empresa_numaris: string;
+  sector: string;
+  total_quantity: number;
+  sub_total: number;
+}
+
 interface ResponsableData {
   responsable: string;
   setupFacturado: number;
@@ -120,6 +129,7 @@ type CategoriaSetupSortKey = 'categoria' | 'setupFacturado' | 'setupCuota' | 'se
 type CategoriaMontoSortKey = 'categoria' | 'montoFacturado' | 'montoCuota' | 'montoAvance';
 type ClientSortKey = 'company_name' | 'total_quantity' | 'sub_total';
 type InvoiceSortKey = 'fecha_emision' | 'invoice_number' | 'empresa_numaris' | 'total_quantity' | 'sub_total' | 'unidad_negocio' | 'responsable';
+type UnassignedSortKey = 'company_name' | 'unidad_negocio' | 'empresa_numaris' | 'sector' | 'total_quantity' | 'sub_total';
 type SortDir = 'asc' | 'desc';
 
 function sortResponsable<T extends SetupSortKey | MontoSortKey>(
@@ -217,6 +227,26 @@ function sortInvoices(
   key: InvoiceSortKey,
   dir: SortDir
 ): InvoiceData[] {
+  return data.slice().sort((a, b) => {
+    const aVal = a[key];
+    const bVal = b[key];
+    if (aVal == null && bVal == null) return 0;
+    if (aVal == null) return 1;
+    if (bVal == null) return -1;
+    if (key === 'total_quantity' || key === 'sub_total') {
+      return dir === 'asc' ? (Number(aVal) || 0) - (Number(bVal) || 0) : (Number(bVal) || 0) - (Number(aVal) || 0);
+    }
+    const aStr = String(aVal);
+    const bStr = String(bVal);
+    return dir === 'asc' ? aStr.localeCompare(bStr) : bStr.localeCompare(aStr);
+  });
+}
+
+function sortUnassigned(
+  data: UnassignedClientData[],
+  key: UnassignedSortKey,
+  dir: SortDir
+): UnassignedClientData[] {
   return data.slice().sort((a, b) => {
     const aVal = a[key];
     const bVal = b[key];
@@ -589,6 +619,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   const [categoriaMontoSort, setCategoriaMontoSort] = useState<{ key: CategoriaMontoSortKey; dir: SortDir }>({ key: 'categoria', dir: 'asc' });
   const [clientSort, setClientSort] = useState<{ key: ClientSortKey; dir: SortDir }>({ key: 'total_quantity', dir: 'desc' });
   const [invoiceSort, setInvoiceSort] = useState<{ key: InvoiceSortKey; dir: SortDir }>({ key: 'fecha_emision', dir: 'desc' });
+  const [unassignedSort, setUnassignedSort] = useState<{ key: UnassignedSortKey; dir: SortDir }>({ key: 'sub_total', dir: 'desc' });
   const [selectedClient, setSelectedClient] = useState<string | null>(null);
   const [revenueChartPeriod, setRevenueChartPeriod] = useState<"cuatrimestre" | "year" | "13m">("cuatrimestre");
   
@@ -745,6 +776,25 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
       if (!res.ok) throw new Error("Failed to fetch invoices");
       return res.json();
     },
+  });
+
+  const unassignedQueryParams = new URLSearchParams();
+  if (dateRange.startDate) unassignedQueryParams.set("startDate", dateRange.startDate);
+  if (dateRange.endDate) unassignedQueryParams.set("endDate", dateRange.endDate);
+  if (filters.sector.length > 0) unassignedQueryParams.set("sector", filters.sector.join(","));
+  if (effectiveUnidadNegocio.length > 0) unassignedQueryParams.set("unidad_negocio", effectiveUnidadNegocio.join(","));
+  if (filters.empresa_numaris.length > 0) unassignedQueryParams.set("empresa_numaris", filters.empresa_numaris.join(","));
+  const unassignedQueryString = unassignedQueryParams.toString();
+
+  const { data: unassignedClients, isLoading: isLoadingUnassigned } = useQuery<UnassignedClientData[]>({
+    queryKey: ["/api/revenue/unassigned-clients", period, filters.sector, filters.empresa_numaris, effectiveUnidadNegocio, customStartMonth, customStartYear, customEndMonth, customEndYear, activePage],
+    queryFn: async () => {
+      const url = unassignedQueryString ? `/api/revenue/unassigned-clients?${unassignedQueryString}` : "/api/revenue/unassigned-clients";
+      const res = await fetch(url, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch unassigned clients");
+      return res.json();
+    },
+    enabled: activePage === "nuevos-negocios",
   });
 
   const handleFilterChange = (key: keyof Filters, values: string[]) => {
@@ -1971,6 +2021,85 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                 </CardContent>
               </Card>
             </div>
+
+            {activePage === "nuevos-negocios" && (
+              <Card data-testid="card-clientes-sin-asignar">
+                <CardContent className="p-4">
+                  <p className="text-xl font-bold text-[#013668] mb-2">Clientes Sin Asignar</p>
+                  {isLoadingUnassigned ? (
+                    <div className="space-y-2">
+                      <Skeleton className="h-6 w-full" />
+                      <Skeleton className="h-5 w-full" />
+                      <Skeleton className="h-5 w-full" />
+                      <Skeleton className="h-5 w-full" />
+                      <Skeleton className="h-5 w-full" />
+                    </div>
+                  ) : (
+                    <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '500px' }}>
+                      <table className="w-full text-xs">
+                        <thead className="sticky top-0 bg-card z-10">
+                          <tr className="border-b">
+                            {([
+                              { key: 'company_name' as UnassignedSortKey, label: 'Cliente', align: 'text-left pr-3' },
+                              { key: 'unidad_negocio' as UnassignedSortKey, label: 'Unidad de Negocio', align: 'text-left px-1.5' },
+                              { key: 'empresa_numaris' as UnassignedSortKey, label: 'Empresa Numaris', align: 'text-left px-1.5' },
+                              { key: 'sector' as UnassignedSortKey, label: 'Sector', align: 'text-left px-1.5' },
+                              { key: 'total_quantity' as UnassignedSortKey, label: 'Cantidad', align: 'text-right px-1.5' },
+                              { key: 'sub_total' as UnassignedSortKey, label: 'Subtotal', align: 'text-right pl-1.5' },
+                            ]).map(col => (
+                              <th
+                                key={col.key}
+                                className={`${col.align} py-1.5 font-semibold text-muted-foreground cursor-pointer select-none hover:text-foreground transition-colors`}
+                                onClick={() => setUnassignedSort(prev => ({ key: col.key, dir: prev.key === col.key && prev.dir === 'desc' ? 'asc' : 'desc' }))}
+                                data-testid={`th-unassigned-${col.key}`}
+                              >
+                                <span className="inline-flex items-center gap-1">
+                                  {col.label}
+                                  {unassignedSort.key === col.key && (unassignedSort.dir === 'desc' ? <ArrowDown className="h-3 w-3" /> : <ArrowUp className="h-3 w-3" />)}
+                                </span>
+                              </th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {sortUnassigned(unassignedClients || [], unassignedSort.key, unassignedSort.dir).map((row, idx) => (
+                            <tr key={idx} className="border-b last:border-0" data-testid={`row-unassigned-${idx}`}>
+                              <td className="py-1.5 pr-3 font-medium truncate max-w-[180px]" title={row.company_name}>{row.company_name}</td>
+                              <td className="py-1.5 px-1.5 truncate max-w-[140px]">{row.unidad_negocio || '-'}</td>
+                              <td className="py-1.5 px-1.5 truncate max-w-[140px]">{row.empresa_numaris || '-'}</td>
+                              <td className="py-1.5 px-1.5 truncate max-w-[140px]">{row.sector || '-'}</td>
+                              <td className="py-1.5 px-1.5 text-right tabular-nums">{formatNumber(Number(row.total_quantity) || 0)}</td>
+                              <td className="py-1.5 pl-1.5 text-right tabular-nums">{formatCurrency(Number(row.sub_total) || 0)}</td>
+                            </tr>
+                          ))}
+                          {(!unassignedClients || unassignedClients.length === 0) && (
+                            <tr>
+                              <td colSpan={6} className="py-4 text-center text-muted-foreground">Sin datos para el periodo seleccionado</td>
+                            </tr>
+                          )}
+                        </tbody>
+                        {unassignedClients && unassignedClients.length > 0 && (() => {
+                          const totalQuantity = unassignedClients.reduce((s, r) => s + (Number(r.total_quantity) || 0), 0);
+                          const totalSubTotal = unassignedClients.reduce((s, r) => s + (Number(r.sub_total) || 0), 0);
+                          return (
+                            <tfoot className="sticky bottom-0 bg-card border-t-2" data-testid="row-unassigned-totals">
+                              <tr className="font-bold">
+                                <td className="py-2 pr-3 text-[#013668]">Total</td>
+                                <td className="py-2 px-1.5"></td>
+                                <td className="py-2 px-1.5"></td>
+                                <td className="py-2 px-1.5"></td>
+                                <td className="py-2 px-1.5 text-right tabular-nums">{formatNumber(totalQuantity)}</td>
+                                <td className="py-2 pl-1.5 text-right tabular-nums">{formatCurrency(totalSubTotal)}</td>
+                              </tr>
+                            </tfoot>
+                          );
+                        })()}
+                      </table>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            )}
           </div>
         );
   };

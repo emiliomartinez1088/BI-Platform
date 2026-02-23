@@ -1298,6 +1298,81 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/revenue/unassigned-clients", isAuthenticated, async (req: any, res) => {
+    try {
+      if (!supabase) {
+        return res.status(500).json({ message: "Supabase connection not configured" });
+      }
+
+      const { startDate, endDate, sector, unidad_negocio, empresa_numaris } = req.query;
+
+      const sectors = sector ? (sector as string).split(",") : [];
+      const unidadNegocios = unidad_negocio ? (unidad_negocio as string).split(",") : [];
+      const empresasNumaris = empresa_numaris ? (empresa_numaris as string).split(",") : [];
+
+      const pageSize = 1000;
+      let allData: any[] = [];
+      let from = 0;
+      let hasMore = true;
+
+      while (hasMore) {
+        let query = supabase
+          .from('revenue_numaris')
+          .select('company_name, unidad_negocio, empresa_numaris, sector, total_quantity, sub_total')
+          .is('responsable', null)
+          .order('fecha_emision', { ascending: true })
+          .range(from, from + pageSize - 1);
+
+        if (startDate) query = query.gte('fecha_emision', startDate);
+        if (endDate) query = query.lte('fecha_emision', endDate);
+        query = applySectorFilter(query, sectors);
+        if (unidadNegocios.length > 0) query = query.in('unidad_negocio', unidadNegocios);
+        query = applyEmpresaFilter(query, empresasNumaris);
+
+        const { data, error } = await query;
+        if (error) {
+          console.error("Supabase error (unassigned-clients):", error);
+          return res.status(500).json({ message: "Failed to fetch unassigned clients", error: error.message });
+        }
+        if (data && data.length > 0) {
+          allData = allData.concat(data);
+          from += pageSize;
+          hasMore = data.length === pageSize;
+        } else {
+          hasMore = false;
+        }
+      }
+
+      const grouped: Record<string, { company_name: string; unidad_negocio: string; empresa_numaris: string; sector: string; total_quantity: number; sub_total: number }> = {};
+      for (const row of allData) {
+        const name = row.company_name || "Sin cliente";
+        if (!grouped[name]) {
+          grouped[name] = {
+            company_name: name,
+            unidad_negocio: row.unidad_negocio || '',
+            empresa_numaris: row.empresa_numaris || '',
+            sector: row.sector || '',
+            total_quantity: 0,
+            sub_total: 0,
+          };
+        }
+        if (!grouped[name].unidad_negocio && row.unidad_negocio) grouped[name].unidad_negocio = row.unidad_negocio;
+        if (!grouped[name].empresa_numaris && row.empresa_numaris) grouped[name].empresa_numaris = row.empresa_numaris;
+        if (!grouped[name].sector && row.sector) grouped[name].sector = row.sector;
+        grouped[name].total_quantity += Number(row.total_quantity) || 0;
+        grouped[name].sub_total += Number(row.sub_total) || 0;
+      }
+
+      const result = Object.values(grouped);
+      result.sort((a, b) => b.sub_total - a.sub_total);
+
+      res.json(result);
+    } catch (error) {
+      console.error("Error fetching unassigned clients:", error);
+      res.status(500).json({ message: "Failed to fetch unassigned clients" });
+    }
+  });
+
   app.get("/api/revenue/filter-options", isAuthenticated, async (req: any, res) => {
     try {
       if (!supabase) {
