@@ -65,6 +65,7 @@ interface InvoiceData {
 interface UnassignedClientData {
   company_name: string;
   unidad_negocio: string;
+  responsable: string;
   empresa_numaris: string;
   sector: string;
   total_quantity: number;
@@ -129,7 +130,7 @@ type CategoriaSetupSortKey = 'categoria' | 'setupFacturado' | 'setupCuota' | 'se
 type CategoriaMontoSortKey = 'categoria' | 'montoFacturado' | 'montoCuota' | 'montoAvance';
 type ClientSortKey = 'company_name' | 'total_quantity' | 'sub_total';
 type InvoiceSortKey = 'fecha_emision' | 'invoice_number' | 'empresa_numaris' | 'total_quantity' | 'sub_total' | 'unidad_negocio' | 'responsable';
-type UnassignedSortKey = 'company_name' | 'unidad_negocio' | 'empresa_numaris' | 'sector' | 'total_quantity' | 'sub_total';
+type UnassignedSortKey = 'company_name' | 'unidad_negocio' | 'responsable' | 'empresa_numaris' | 'sector' | 'total_quantity' | 'sub_total';
 type SortDir = 'asc' | 'desc';
 
 function sortResponsable<T extends SetupSortKey | MontoSortKey>(
@@ -2042,6 +2043,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                             {([
                               { key: 'company_name' as UnassignedSortKey, label: 'Cliente', align: 'text-left pr-3' },
                               { key: 'unidad_negocio' as UnassignedSortKey, label: 'Unidad de Negocio', align: 'text-left px-1.5' },
+                              { key: 'responsable' as UnassignedSortKey, label: 'Responsable', align: 'text-left px-1.5' },
                               { key: 'empresa_numaris' as UnassignedSortKey, label: 'Empresa Numaris', align: 'text-left px-1.5' },
                               { key: 'sector' as UnassignedSortKey, label: 'Sector', align: 'text-left px-1.5' },
                               { key: 'total_quantity' as UnassignedSortKey, label: 'Cantidad', align: 'text-right px-1.5' },
@@ -2066,6 +2068,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                             <tr key={idx} className="border-b last:border-0" data-testid={`row-unassigned-${idx}`}>
                               <td className="py-1.5 pr-3 font-medium truncate max-w-[180px]" title={row.company_name}>{row.company_name}</td>
                               <td className="py-1.5 px-1.5 truncate max-w-[140px]">{row.unidad_negocio || '-'}</td>
+                              <td className="py-1.5 px-1.5 truncate max-w-[140px] text-muted-foreground italic">{row.responsable || 'Sin asignar'}</td>
                               <td className="py-1.5 px-1.5 truncate max-w-[140px]">{row.empresa_numaris || '-'}</td>
                               <td className="py-1.5 px-1.5 truncate max-w-[140px]">{row.sector || '-'}</td>
                               <td className="py-1.5 px-1.5 text-right tabular-nums">{formatNumber(Number(row.total_quantity) || 0)}</td>
@@ -2074,7 +2077,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                           ))}
                           {(!unassignedClients || unassignedClients.length === 0) && (
                             <tr>
-                              <td colSpan={6} className="py-4 text-center text-muted-foreground">Sin datos para el periodo seleccionado</td>
+                              <td colSpan={7} className="py-4 text-center text-muted-foreground">Sin datos para el periodo seleccionado</td>
                             </tr>
                           )}
                         </tbody>
@@ -2085,6 +2088,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                             <tfoot className="sticky bottom-0 bg-card border-t-2" data-testid="row-unassigned-totals">
                               <tr className="font-bold">
                                 <td className="py-2 pr-3 text-[#013668]">Total</td>
+                                <td className="py-2 px-1.5"></td>
                                 <td className="py-2 px-1.5"></td>
                                 <td className="py-2 px-1.5"></td>
                                 <td className="py-2 px-1.5"></td>

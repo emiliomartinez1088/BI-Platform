@@ -1318,7 +1318,7 @@ export async function registerRoutes(
       while (hasMore) {
         let query = supabase
           .from('revenue_numaris')
-          .select('company_name, unidad_negocio, empresa_numaris, sector, total_quantity, sub_total')
+          .select('company_name, unidad_negocio, responsable, empresa_numaris, sector, total_quantity, sub_total')
           .is('responsable', null)
           .order('fecha_emision', { ascending: true })
           .range(from, from + pageSize - 1);
@@ -1343,13 +1343,14 @@ export async function registerRoutes(
         }
       }
 
-      const grouped: Record<string, { company_name: string; unidad_negocio: string; empresa_numaris: string; sector: string; total_quantity: number; sub_total: number }> = {};
+      const grouped: Record<string, { company_name: string; unidad_negocio: string; responsable: string; empresa_numaris: string; sector: string; total_quantity: number; sub_total: number }> = {};
       for (const row of allData) {
         const name = row.company_name || "Sin cliente";
         if (!grouped[name]) {
           grouped[name] = {
             company_name: name,
             unidad_negocio: row.unidad_negocio || '',
+            responsable: row.responsable || '',
             empresa_numaris: row.empresa_numaris || '',
             sector: row.sector || '',
             total_quantity: 0,
@@ -1357,6 +1358,7 @@ export async function registerRoutes(
           };
         }
         if (!grouped[name].unidad_negocio && row.unidad_negocio) grouped[name].unidad_negocio = row.unidad_negocio;
+        if (!grouped[name].responsable && row.responsable) grouped[name].responsable = row.responsable;
         if (!grouped[name].empresa_numaris && row.empresa_numaris) grouped[name].empresa_numaris = row.empresa_numaris;
         if (!grouped[name].sector && row.sector) grouped[name].sector = row.sector;
         grouped[name].total_quantity += Number(row.total_quantity) || 0;
