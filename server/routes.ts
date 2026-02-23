@@ -1146,7 +1146,7 @@ export async function registerRoutes(
     }
   });
 
-  app.get("/api/revenue/invoices", isAuthenticated, async (req: any, res) => {
+  app.get("/api/revenue/clients", isAuthenticated, async (req: any, res) => {
     try {
       if (!supabase) {
         return res.status(500).json({ message: "Supabase connection not configured" });
@@ -1167,7 +1167,72 @@ export async function registerRoutes(
       while (hasMore) {
         let query = supabase
           .from('revenue_numaris')
-          .select('fecha_emision, invoice_number, company_name, empresa_numaris, total_quantity, sub_total, unidad_negocio, responsable')
+          .select('company_name, total_quantity, sub_total')
+          .range(from, from + pageSize - 1);
+
+        if (startDate) query = query.gte('fecha_emision', startDate);
+        if (endDate) query = query.lte('fecha_emision', endDate);
+        query = applySectorFilter(query, sectors);
+        if (unidadNegocios.length > 0) query = query.in('unidad_negocio', unidadNegocios);
+        if (responsables.length > 0) query = applyResponsableFilter(query, responsables);
+        query = applyEmpresaFilter(query, empresasNumaris);
+
+        const { data, error } = await query;
+        if (error) {
+          console.error("Supabase error (clients):", error);
+          return res.status(500).json({ message: "Failed to fetch clients", error: error.message });
+        }
+        if (data && data.length > 0) {
+          allData = allData.concat(data);
+          from += pageSize;
+          hasMore = data.length === pageSize;
+        } else {
+          hasMore = false;
+        }
+      }
+
+      const grouped: Record<string, { company_name: string; total_quantity: number; sub_total: number }> = {};
+      for (const row of allData) {
+        const name = row.company_name || "Sin cliente";
+        if (!grouped[name]) {
+          grouped[name] = { company_name: name, total_quantity: 0, sub_total: 0 };
+        }
+        grouped[name].total_quantity += Number(row.total_quantity) || 0;
+        grouped[name].sub_total += Number(row.sub_total) || 0;
+      }
+
+      const result = Object.values(grouped);
+      result.sort((a, b) => b.sub_total - a.sub_total);
+
+      res.json(result);
+    } catch (error) {
+      console.error("Error fetching clients:", error);
+      res.status(500).json({ message: "Failed to fetch clients" });
+    }
+  });
+
+  app.get("/api/revenue/invoices", isAuthenticated, async (req: any, res) => {
+    try {
+      if (!supabase) {
+        return res.status(500).json({ message: "Supabase connection not configured" });
+      }
+
+      const { startDate, endDate, sector, unidad_negocio, responsable, empresa_numaris, company_name } = req.query;
+
+      const sectors = sector ? (sector as string).split(",") : [];
+      const unidadNegocios = unidad_negocio ? (unidad_negocio as string).split(",") : [];
+      const responsables = responsable ? (responsable as string).split(",") : [];
+      const empresasNumaris = empresa_numaris ? (empresa_numaris as string).split(",") : [];
+
+      const pageSize = 1000;
+      let allData: any[] = [];
+      let from = 0;
+      let hasMore = true;
+
+      while (hasMore) {
+        let query = supabase
+          .from('revenue_numaris')
+          .select('fecha_emision, invoice_number, empresa_numaris, total_quantity, sub_total, unidad_negocio, responsable')
           .order('fecha_emision', { ascending: false })
           .range(from, from + pageSize - 1);
 
@@ -1177,6 +1242,7 @@ export async function registerRoutes(
         if (unidadNegocios.length > 0) query = query.in('unidad_negocio', unidadNegocios);
         if (responsables.length > 0) query = applyResponsableFilter(query, responsables);
         query = applyEmpresaFilter(query, empresasNumaris);
+        if (company_name) query = query.eq('company_name', company_name as string);
 
         const { data, error } = await query;
         if (error) {
@@ -1199,7 +1265,6 @@ export async function registerRoutes(
           grouped[key] = {
             fecha_emision: row.fecha_emision,
             invoice_number: row.invoice_number,
-            company_name: row.company_name,
             empresa_numaris: row.empresa_numaris,
             total_quantity: Number(row.total_quantity) || 0,
             sub_total: Number(row.sub_total) || 0,

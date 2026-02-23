@@ -46,10 +46,15 @@ interface RevenueTotals {
   setupPercent: number | null;
 }
 
+interface ClientData {
+  company_name: string;
+  total_quantity: number;
+  sub_total: number;
+}
+
 interface InvoiceData {
   fecha_emision: string;
   invoice_number: string;
-  company_name: string;
   empresa_numaris: string;
   total_quantity: number;
   sub_total: number;
@@ -113,7 +118,8 @@ type SubSectorSetupSortKey = 'subSector' | 'setupFacturado' | 'setupCuota' | 'se
 type SubSectorMontoSortKey = 'subSector' | 'montoFacturado' | 'montoCuota' | 'montoAvance';
 type CategoriaSetupSortKey = 'categoria' | 'setupFacturado' | 'setupCuota' | 'setupAvance';
 type CategoriaMontoSortKey = 'categoria' | 'montoFacturado' | 'montoCuota' | 'montoAvance';
-type InvoiceSortKey = 'fecha_emision' | 'invoice_number' | 'company_name' | 'empresa_numaris' | 'total_quantity' | 'sub_total' | 'unidad_negocio' | 'responsable';
+type ClientSortKey = 'company_name' | 'total_quantity' | 'sub_total';
+type InvoiceSortKey = 'fecha_emision' | 'invoice_number' | 'empresa_numaris' | 'total_quantity' | 'sub_total' | 'unidad_negocio' | 'responsable';
 type SortDir = 'asc' | 'desc';
 
 function sortResponsable<T extends SetupSortKey | MontoSortKey>(
@@ -178,6 +184,24 @@ function sortCategoria<T extends CategoriaSetupSortKey | CategoriaMontoSortKey>(
   return data.slice().sort((a, b) => {
     const aVal = a[key as keyof CategoriaData];
     const bVal = b[key as keyof CategoriaData];
+    if (aVal == null && bVal == null) return 0;
+    if (aVal == null) return 1;
+    if (bVal == null) return -1;
+    if (typeof aVal === 'string' && typeof bVal === 'string') {
+      return dir === 'asc' ? aVal.localeCompare(bVal) : bVal.localeCompare(aVal);
+    }
+    return dir === 'asc' ? (aVal as number) - (bVal as number) : (bVal as number) - (aVal as number);
+  });
+}
+
+function sortClients(
+  data: ClientData[],
+  key: ClientSortKey,
+  dir: SortDir
+): ClientData[] {
+  return data.slice().sort((a, b) => {
+    const aVal = a[key];
+    const bVal = b[key];
     if (aVal == null && bVal == null) return 0;
     if (aVal == null) return 1;
     if (bVal == null) return -1;
@@ -563,7 +587,9 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   const [subSectorMontoSort, setSubSectorMontoSort] = useState<{ key: SubSectorMontoSortKey; dir: SortDir }>({ key: 'montoFacturado', dir: 'desc' });
   const [categoriaSetupSort, setCategoriaSetupSort] = useState<{ key: CategoriaSetupSortKey; dir: SortDir }>({ key: 'categoria', dir: 'asc' });
   const [categoriaMontoSort, setCategoriaMontoSort] = useState<{ key: CategoriaMontoSortKey; dir: SortDir }>({ key: 'categoria', dir: 'asc' });
+  const [clientSort, setClientSort] = useState<{ key: ClientSortKey; dir: SortDir }>({ key: 'sub_total', dir: 'desc' });
   const [invoiceSort, setInvoiceSort] = useState<{ key: InvoiceSortKey; dir: SortDir }>({ key: 'fecha_emision', dir: 'desc' });
+  const [selectedClient, setSelectedClient] = useState<string | null>(null);
   const [revenueChartPeriod, setRevenueChartPeriod] = useState<"cuatrimestre" | "year" | "13m">("cuatrimestre");
   
   const customRange = getMonthDateRange(customStartMonth, customStartYear, customEndMonth, customEndYear);
@@ -697,10 +723,24 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
     },
   });
 
-  const { data: invoices, isLoading: isLoadingInvoices } = useQuery<InvoiceData[]>({
-    queryKey: ["/api/revenue/invoices", period, filters, customStartMonth, customStartYear, customEndMonth, customEndYear, activePage],
+  const { data: clients, isLoading: isLoadingClients } = useQuery<ClientData[]>({
+    queryKey: ["/api/revenue/clients", period, filters, customStartMonth, customStartYear, customEndMonth, customEndYear, activePage],
     queryFn: async () => {
-      const url = queryString ? `/api/revenue/invoices?${queryString}` : "/api/revenue/invoices";
+      const url = queryString ? `/api/revenue/clients?${queryString}` : "/api/revenue/clients";
+      const res = await fetch(url, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch clients");
+      return res.json();
+    },
+  });
+
+  const invoiceQueryParams = new URLSearchParams(queryString);
+  if (selectedClient) invoiceQueryParams.set("company_name", selectedClient);
+  const invoiceQueryString = invoiceQueryParams.toString();
+
+  const { data: invoices, isLoading: isLoadingInvoices } = useQuery<InvoiceData[]>({
+    queryKey: ["/api/revenue/invoices", period, filters, customStartMonth, customStartYear, customEndMonth, customEndYear, activePage, selectedClient],
+    queryFn: async () => {
+      const url = invoiceQueryString ? `/api/revenue/invoices?${invoiceQueryString}` : "/api/revenue/invoices";
       const res = await fetch(url, { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch invoices");
       return res.json();
@@ -1756,90 +1796,175 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
               </Card>
             </div>
 
-            <Card data-testid="card-ventas-factura">
-              <CardContent className="p-4">
-                <p className="text-xl font-bold text-[#013668] mb-2">Ventas Factura</p>
-                {isLoadingInvoices ? (
-                  <div className="space-y-2">
-                    <Skeleton className="h-6 w-full" />
-                    <Skeleton className="h-5 w-full" />
-                    <Skeleton className="h-5 w-full" />
-                    <Skeleton className="h-5 w-full" />
-                    <Skeleton className="h-5 w-full" />
-                  </div>
-                ) : (
-                  <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '500px' }}>
-                    <table className="w-full text-xs">
-                      <thead className="sticky top-0 bg-card z-10">
-                        <tr className="border-b">
-                          {([
-                            { key: 'fecha_emision' as InvoiceSortKey, label: 'Fecha Emisión', align: 'text-left pr-3' },
-                            { key: 'invoice_number' as InvoiceSortKey, label: 'No. Factura', align: 'text-left px-1.5' },
-                            { key: 'company_name' as InvoiceSortKey, label: 'Cliente', align: 'text-left px-1.5' },
-                            { key: 'empresa_numaris' as InvoiceSortKey, label: 'Empresa Numaris', align: 'text-left px-1.5' },
-                            { key: 'unidad_negocio' as InvoiceSortKey, label: 'Unidad de Negocio', align: 'text-left px-1.5' },
-                            { key: 'responsable' as InvoiceSortKey, label: 'Responsable', align: 'text-left px-1.5' },
-                            { key: 'total_quantity' as InvoiceSortKey, label: 'Cantidad', align: 'text-right px-1.5' },
-                            { key: 'sub_total' as InvoiceSortKey, label: 'Subtotal', align: 'text-right pl-1.5' },
-                          ]).map(col => (
-                            <th
-                              key={col.key}
-                              className={`${col.align} py-1.5 font-semibold text-muted-foreground cursor-pointer select-none hover:text-foreground transition-colors`}
-                              onClick={() => setInvoiceSort(prev => ({ key: col.key, dir: prev.key === col.key && prev.dir === 'desc' ? 'asc' : 'desc' }))}
-                              data-testid={`th-invoice-${col.key}`}
+            <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,2.5fr)] gap-6">
+              <Card data-testid="card-ventas-cliente">
+                <CardContent className="p-4">
+                  <p className="text-xl font-bold text-[#013668] mb-2">Ventas Cliente</p>
+                  {isLoadingClients ? (
+                    <div className="space-y-2">
+                      <Skeleton className="h-6 w-full" />
+                      <Skeleton className="h-5 w-full" />
+                      <Skeleton className="h-5 w-full" />
+                      <Skeleton className="h-5 w-full" />
+                    </div>
+                  ) : (
+                    <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '500px' }}>
+                      <table className="w-full text-xs">
+                        <thead className="sticky top-0 bg-card z-10">
+                          <tr className="border-b">
+                            {([
+                              { key: 'company_name' as ClientSortKey, label: 'Cliente', align: 'text-left pr-3' },
+                              { key: 'total_quantity' as ClientSortKey, label: 'Cantidad', align: 'text-right px-1.5' },
+                              { key: 'sub_total' as ClientSortKey, label: 'Subtotal', align: 'text-right pl-1.5' },
+                            ]).map(col => (
+                              <th
+                                key={col.key}
+                                className={`${col.align} py-1.5 font-semibold text-muted-foreground cursor-pointer select-none hover:text-foreground transition-colors`}
+                                onClick={() => setClientSort(prev => ({ key: col.key, dir: prev.key === col.key && prev.dir === 'desc' ? 'asc' : 'desc' }))}
+                                data-testid={`th-client-${col.key}`}
+                              >
+                                <span className="inline-flex items-center gap-1">
+                                  {col.label}
+                                  {clientSort.key === col.key && (clientSort.dir === 'desc' ? <ArrowDown className="h-3 w-3" /> : <ArrowUp className="h-3 w-3" />)}
+                                </span>
+                              </th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {sortClients(clients || [], clientSort.key, clientSort.dir).map((row, idx) => (
+                            <tr
+                              key={idx}
+                              className={`border-b last:border-0 cursor-pointer transition-colors ${selectedClient === row.company_name ? 'bg-[#e5edf9]' : 'hover:bg-muted/50'}`}
+                              onClick={() => setSelectedClient(prev => prev === row.company_name ? null : row.company_name)}
+                              data-testid={`row-client-${idx}`}
                             >
-                              <span className="inline-flex items-center gap-1">
-                                {col.label}
-                                {invoiceSort.key === col.key && (invoiceSort.dir === 'desc' ? <ArrowDown className="h-3 w-3" /> : <ArrowUp className="h-3 w-3" />)}
-                              </span>
-                            </th>
-                          ))}
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {sortInvoices(invoices || [], invoiceSort.key, invoiceSort.dir).map((row, idx) => (
-                          <tr key={idx} className="border-b last:border-0" data-testid={`row-invoice-${idx}`}>
-                            <td className="py-1.5 pr-3 font-medium whitespace-nowrap">
-                              {row.fecha_emision ? new Date(row.fecha_emision + 'T00:00:00').toLocaleDateString('es-MX', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '-'}
-                            </td>
-                            <td className="py-1.5 px-1.5 whitespace-nowrap">{row.invoice_number || '-'}</td>
-                            <td className="py-1.5 px-1.5 truncate max-w-[200px]" title={row.company_name}>{row.company_name || '-'}</td>
-                            <td className="py-1.5 px-1.5 truncate max-w-[140px]">{row.empresa_numaris || '-'}</td>
-                            <td className="py-1.5 px-1.5 truncate max-w-[140px]">{row.unidad_negocio || '-'}</td>
-                            <td className="py-1.5 px-1.5 truncate max-w-[140px]">{row.responsable || '-'}</td>
-                            <td className="py-1.5 px-1.5 text-right tabular-nums">{formatNumber(Number(row.total_quantity) || 0)}</td>
-                            <td className="py-1.5 pl-1.5 text-right tabular-nums">{formatCurrency(Number(row.sub_total) || 0)}</td>
-                          </tr>
-                        ))}
-                        {(!invoices || invoices.length === 0) && (
-                          <tr>
-                            <td colSpan={8} className="py-4 text-center text-muted-foreground">Sin datos para el periodo seleccionado</td>
-                          </tr>
-                        )}
-                      </tbody>
-                      {invoices && invoices.length > 0 && (() => {
-                        const totalQuantity = invoices.reduce((s, r) => s + (Number(r.total_quantity) || 0), 0);
-                        const totalSubTotal = invoices.reduce((s, r) => s + (Number(r.sub_total) || 0), 0);
-                        return (
-                          <tfoot className="sticky bottom-0 bg-card border-t-2" data-testid="row-invoice-totals">
-                            <tr className="font-bold">
-                              <td className="py-2 pr-3 text-[#013668]">Total</td>
-                              <td className="py-2 px-1.5"></td>
-                              <td className="py-2 px-1.5"></td>
-                              <td className="py-2 px-1.5"></td>
-                              <td className="py-2 px-1.5"></td>
-                              <td className="py-2 px-1.5"></td>
-                              <td className="py-2 px-1.5 text-right tabular-nums">{formatNumber(totalQuantity)}</td>
-                              <td className="py-2 pl-1.5 text-right tabular-nums">{formatCurrency(totalSubTotal)}</td>
+                              <td className="py-1.5 pr-3 font-medium truncate max-w-[180px]" title={row.company_name}>{row.company_name}</td>
+                              <td className="py-1.5 px-1.5 text-right tabular-nums">{formatNumber(row.total_quantity)}</td>
+                              <td className="py-1.5 pl-1.5 text-right tabular-nums">{formatCurrency(row.sub_total)}</td>
                             </tr>
-                          </tfoot>
-                        );
-                      })()}
-                    </table>
+                          ))}
+                          {(!clients || clients.length === 0) && (
+                            <tr>
+                              <td colSpan={3} className="py-4 text-center text-muted-foreground">Sin datos para el periodo seleccionado</td>
+                            </tr>
+                          )}
+                        </tbody>
+                        {clients && clients.length > 0 && (() => {
+                          const totalQuantity = clients.reduce((s, r) => s + r.total_quantity, 0);
+                          const totalSubTotal = clients.reduce((s, r) => s + r.sub_total, 0);
+                          return (
+                            <tfoot className="sticky bottom-0 bg-card border-t-2" data-testid="row-client-totals">
+                              <tr className="font-bold">
+                                <td className="py-2 pr-3 text-[#013668]">Total</td>
+                                <td className="py-2 px-1.5 text-right tabular-nums">{formatNumber(totalQuantity)}</td>
+                                <td className="py-2 pl-1.5 text-right tabular-nums">{formatCurrency(totalSubTotal)}</td>
+                              </tr>
+                            </tfoot>
+                          );
+                        })()}
+                      </table>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+
+              <Card data-testid="card-ventas-factura">
+                <CardContent className="p-4">
+                  <div className="flex items-center gap-2 mb-2">
+                    <p className="text-xl font-bold text-[#013668]">Ventas Factura</p>
+                    {selectedClient && (
+                      <span className="inline-flex items-center gap-1 text-xs bg-[#e5edf9] text-[#013668] px-2 py-0.5 rounded-full">
+                        {selectedClient}
+                        <button
+                          onClick={() => setSelectedClient(null)}
+                          className="ml-1 hover:text-red-500 transition-colors"
+                          data-testid="button-clear-client-filter"
+                        >
+                          ×
+                        </button>
+                      </span>
+                    )}
                   </div>
-                )}
-              </CardContent>
-            </Card>
+                  {isLoadingInvoices ? (
+                    <div className="space-y-2">
+                      <Skeleton className="h-6 w-full" />
+                      <Skeleton className="h-5 w-full" />
+                      <Skeleton className="h-5 w-full" />
+                      <Skeleton className="h-5 w-full" />
+                      <Skeleton className="h-5 w-full" />
+                    </div>
+                  ) : (
+                    <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '500px' }}>
+                      <table className="w-full text-xs">
+                        <thead className="sticky top-0 bg-card z-10">
+                          <tr className="border-b">
+                            {([
+                              { key: 'fecha_emision' as InvoiceSortKey, label: 'Fecha Emisión', align: 'text-left pr-3' },
+                              { key: 'invoice_number' as InvoiceSortKey, label: 'No. Factura', align: 'text-left px-1.5' },
+                              { key: 'empresa_numaris' as InvoiceSortKey, label: 'Empresa Numaris', align: 'text-left px-1.5' },
+                              { key: 'unidad_negocio' as InvoiceSortKey, label: 'Unidad de Negocio', align: 'text-left px-1.5' },
+                              { key: 'responsable' as InvoiceSortKey, label: 'Responsable', align: 'text-left px-1.5' },
+                              { key: 'total_quantity' as InvoiceSortKey, label: 'Cantidad', align: 'text-right px-1.5' },
+                              { key: 'sub_total' as InvoiceSortKey, label: 'Subtotal', align: 'text-right pl-1.5' },
+                            ]).map(col => (
+                              <th
+                                key={col.key}
+                                className={`${col.align} py-1.5 font-semibold text-muted-foreground cursor-pointer select-none hover:text-foreground transition-colors`}
+                                onClick={() => setInvoiceSort(prev => ({ key: col.key, dir: prev.key === col.key && prev.dir === 'desc' ? 'asc' : 'desc' }))}
+                                data-testid={`th-invoice-${col.key}`}
+                              >
+                                <span className="inline-flex items-center gap-1">
+                                  {col.label}
+                                  {invoiceSort.key === col.key && (invoiceSort.dir === 'desc' ? <ArrowDown className="h-3 w-3" /> : <ArrowUp className="h-3 w-3" />)}
+                                </span>
+                              </th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {sortInvoices(invoices || [], invoiceSort.key, invoiceSort.dir).map((row, idx) => (
+                            <tr key={idx} className="border-b last:border-0" data-testid={`row-invoice-${idx}`}>
+                              <td className="py-1.5 pr-3 font-medium whitespace-nowrap">
+                                {row.fecha_emision ? new Date(row.fecha_emision + 'T00:00:00').toLocaleDateString('es-MX', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '-'}
+                              </td>
+                              <td className="py-1.5 px-1.5 whitespace-nowrap">{row.invoice_number || '-'}</td>
+                              <td className="py-1.5 px-1.5 truncate max-w-[140px]">{row.empresa_numaris || '-'}</td>
+                              <td className="py-1.5 px-1.5 truncate max-w-[140px]">{row.unidad_negocio || '-'}</td>
+                              <td className="py-1.5 px-1.5 truncate max-w-[140px]">{row.responsable || '-'}</td>
+                              <td className="py-1.5 px-1.5 text-right tabular-nums">{formatNumber(Number(row.total_quantity) || 0)}</td>
+                              <td className="py-1.5 pl-1.5 text-right tabular-nums">{formatCurrency(Number(row.sub_total) || 0)}</td>
+                            </tr>
+                          ))}
+                          {(!invoices || invoices.length === 0) && (
+                            <tr>
+                              <td colSpan={7} className="py-4 text-center text-muted-foreground">Sin datos para el periodo seleccionado</td>
+                            </tr>
+                          )}
+                        </tbody>
+                        {invoices && invoices.length > 0 && (() => {
+                          const totalQuantity = invoices.reduce((s, r) => s + (Number(r.total_quantity) || 0), 0);
+                          const totalSubTotal = invoices.reduce((s, r) => s + (Number(r.sub_total) || 0), 0);
+                          return (
+                            <tfoot className="sticky bottom-0 bg-card border-t-2" data-testid="row-invoice-totals">
+                              <tr className="font-bold">
+                                <td className="py-2 pr-3 text-[#013668]">Total</td>
+                                <td className="py-2 px-1.5"></td>
+                                <td className="py-2 px-1.5"></td>
+                                <td className="py-2 px-1.5"></td>
+                                <td className="py-2 px-1.5"></td>
+                                <td className="py-2 px-1.5 text-right tabular-nums">{formatNumber(totalQuantity)}</td>
+                                <td className="py-2 pl-1.5 text-right tabular-nums">{formatCurrency(totalSubTotal)}</td>
+                              </tr>
+                            </tfoot>
+                          );
+                        })()}
+                      </table>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
           </div>
         );
   };
