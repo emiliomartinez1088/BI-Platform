@@ -1558,7 +1558,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                           <tbody>
                             {sortSubSector(bySubSector || [], subSectorSetupSort.key, subSectorSetupSort.dir)
                               .map((row, idx) => (
-                              <tr key={idx} className="border-b last:border-0" data-testid={`row-sub-sector-setup-${idx}`}>
+                              <tr key={idx} className="border-b" data-testid={`row-sub-sector-setup-${idx}`}>
                                 <td className="py-1.5 pr-3 font-medium truncate max-w-[140px]">{row.subSector}</td>
                                 <td className="py-1.5 px-1.5 text-right tabular-nums">{formatNumber(row.setupFacturado)}</td>
                                 <td className="py-1.5 px-1.5 text-right tabular-nums text-muted-foreground">{formatNumber(row.setupCuota)}</td>
@@ -1639,7 +1639,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                           <tbody>
                             {sortSubSector(bySubSector || [], subSectorMontoSort.key, subSectorMontoSort.dir)
                               .map((row, idx) => (
-                              <tr key={idx} className="border-b last:border-0" data-testid={`row-sub-sector-monto-${idx}`}>
+                              <tr key={idx} className="border-b" data-testid={`row-sub-sector-monto-${idx}`}>
                                 <td className="py-1.5 pr-3 font-medium truncate max-w-[140px]">{row.subSector}</td>
                                 <td className="py-1.5 px-1.5 text-right tabular-nums">{formatCurrency(row.montoFacturado)}</td>
                                 <td className="py-1.5 px-1.5 text-right tabular-nums text-muted-foreground">{formatCurrency(row.montoCuota)}</td>
@@ -2065,7 +2065,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                         </thead>
                         <tbody>
                           {sortUnassigned(unassignedClients || [], unassignedSort.key, unassignedSort.dir).map((row, idx) => (
-                            <tr key={idx} className="border-b last:border-0" data-testid={`row-unassigned-${idx}`}>
+                            <tr key={idx} className="border-b" data-testid={`row-unassigned-${idx}`}>
                               <td className="py-1.5 pr-3 font-medium truncate max-w-[180px]" title={row.company_name}>{row.company_name}</td>
                               <td className="py-1.5 px-1.5 truncate max-w-[140px]">{row.unidad_negocio || '-'}</td>
                               <td className="py-1.5 px-1.5 truncate max-w-[140px] text-muted-foreground italic">{row.responsable || 'Sin asignar'}</td>
