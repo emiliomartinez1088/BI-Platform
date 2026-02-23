@@ -113,6 +113,7 @@ type SubSectorSetupSortKey = 'subSector' | 'setupFacturado' | 'setupCuota' | 'se
 type SubSectorMontoSortKey = 'subSector' | 'montoFacturado' | 'montoCuota' | 'montoAvance';
 type CategoriaSetupSortKey = 'categoria' | 'setupFacturado' | 'setupCuota' | 'setupAvance';
 type CategoriaMontoSortKey = 'categoria' | 'montoFacturado' | 'montoCuota' | 'montoAvance';
+type InvoiceSortKey = 'fecha_emision' | 'invoice_number' | 'company_name' | 'empresa_numaris' | 'total_quantity' | 'sub_total' | 'unidad_negocio' | 'responsable';
 type SortDir = 'asc' | 'desc';
 
 function sortResponsable<T extends SetupSortKey | MontoSortKey>(
@@ -184,6 +185,26 @@ function sortCategoria<T extends CategoriaSetupSortKey | CategoriaMontoSortKey>(
       return dir === 'asc' ? aVal.localeCompare(bVal) : bVal.localeCompare(aVal);
     }
     return dir === 'asc' ? (aVal as number) - (bVal as number) : (bVal as number) - (aVal as number);
+  });
+}
+
+function sortInvoices(
+  data: InvoiceData[],
+  key: InvoiceSortKey,
+  dir: SortDir
+): InvoiceData[] {
+  return data.slice().sort((a, b) => {
+    const aVal = a[key];
+    const bVal = b[key];
+    if (aVal == null && bVal == null) return 0;
+    if (aVal == null) return 1;
+    if (bVal == null) return -1;
+    if (key === 'total_quantity' || key === 'sub_total') {
+      return dir === 'asc' ? (Number(aVal) || 0) - (Number(bVal) || 0) : (Number(bVal) || 0) - (Number(aVal) || 0);
+    }
+    const aStr = String(aVal);
+    const bStr = String(bVal);
+    return dir === 'asc' ? aStr.localeCompare(bStr) : bStr.localeCompare(aStr);
   });
 }
 
@@ -542,6 +563,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   const [subSectorMontoSort, setSubSectorMontoSort] = useState<{ key: SubSectorMontoSortKey; dir: SortDir }>({ key: 'montoFacturado', dir: 'desc' });
   const [categoriaSetupSort, setCategoriaSetupSort] = useState<{ key: CategoriaSetupSortKey; dir: SortDir }>({ key: 'categoria', dir: 'asc' });
   const [categoriaMontoSort, setCategoriaMontoSort] = useState<{ key: CategoriaMontoSortKey; dir: SortDir }>({ key: 'categoria', dir: 'asc' });
+  const [invoiceSort, setInvoiceSort] = useState<{ key: InvoiceSortKey; dir: SortDir }>({ key: 'fecha_emision', dir: 'desc' });
   const [revenueChartPeriod, setRevenueChartPeriod] = useState<"cuatrimestre" | "year" | "13m">("cuatrimestre");
   
   const customRange = getMonthDateRange(customStartMonth, customStartYear, customEndMonth, customEndYear);
@@ -1750,18 +1772,32 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                     <table className="w-full text-xs">
                       <thead className="sticky top-0 bg-card z-10">
                         <tr className="border-b">
-                          <th className="text-left pr-3 py-1.5 font-semibold text-muted-foreground">Fecha Emisión</th>
-                          <th className="text-left px-1.5 py-1.5 font-semibold text-muted-foreground">No. Factura</th>
-                          <th className="text-left px-1.5 py-1.5 font-semibold text-muted-foreground">Cliente</th>
-                          <th className="text-left px-1.5 py-1.5 font-semibold text-muted-foreground">Empresa Numaris</th>
-                          <th className="text-right px-1.5 py-1.5 font-semibold text-muted-foreground">Cantidad</th>
-                          <th className="text-right px-1.5 py-1.5 font-semibold text-muted-foreground">Subtotal</th>
-                          <th className="text-left px-1.5 py-1.5 font-semibold text-muted-foreground">Unidad de Negocio</th>
-                          <th className="text-left pl-1.5 py-1.5 font-semibold text-muted-foreground">Responsable</th>
+                          {([
+                            { key: 'fecha_emision' as InvoiceSortKey, label: 'Fecha Emisión', align: 'text-left pr-3' },
+                            { key: 'invoice_number' as InvoiceSortKey, label: 'No. Factura', align: 'text-left px-1.5' },
+                            { key: 'company_name' as InvoiceSortKey, label: 'Cliente', align: 'text-left px-1.5' },
+                            { key: 'empresa_numaris' as InvoiceSortKey, label: 'Empresa Numaris', align: 'text-left px-1.5' },
+                            { key: 'total_quantity' as InvoiceSortKey, label: 'Cantidad', align: 'text-right px-1.5' },
+                            { key: 'sub_total' as InvoiceSortKey, label: 'Subtotal', align: 'text-right px-1.5' },
+                            { key: 'unidad_negocio' as InvoiceSortKey, label: 'Unidad de Negocio', align: 'text-left px-1.5' },
+                            { key: 'responsable' as InvoiceSortKey, label: 'Responsable', align: 'text-left pl-1.5' },
+                          ]).map(col => (
+                            <th
+                              key={col.key}
+                              className={`${col.align} py-1.5 font-semibold text-muted-foreground cursor-pointer select-none hover:text-foreground transition-colors`}
+                              onClick={() => setInvoiceSort(prev => ({ key: col.key, dir: prev.key === col.key && prev.dir === 'desc' ? 'asc' : 'desc' }))}
+                              data-testid={`th-invoice-${col.key}`}
+                            >
+                              <span className="inline-flex items-center gap-1">
+                                {col.label}
+                                {invoiceSort.key === col.key && (invoiceSort.dir === 'desc' ? <ArrowDown className="h-3 w-3" /> : <ArrowUp className="h-3 w-3" />)}
+                              </span>
+                            </th>
+                          ))}
                         </tr>
                       </thead>
                       <tbody>
-                        {(invoices || []).map((row, idx) => (
+                        {sortInvoices(invoices || [], invoiceSort.key, invoiceSort.dir).map((row, idx) => (
                           <tr key={idx} className="border-b last:border-0" data-testid={`row-invoice-${idx}`}>
                             <td className="py-1.5 pr-3 font-medium whitespace-nowrap">
                               {row.fecha_emision ? new Date(row.fecha_emision).toLocaleDateString('es-MX', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '-'}
@@ -1781,6 +1817,24 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                           </tr>
                         )}
                       </tbody>
+                      {invoices && invoices.length > 0 && (() => {
+                        const totalQuantity = invoices.reduce((s, r) => s + (Number(r.total_quantity) || 0), 0);
+                        const totalSubTotal = invoices.reduce((s, r) => s + (Number(r.sub_total) || 0), 0);
+                        return (
+                          <tfoot className="sticky bottom-0 bg-card border-t-2" data-testid="row-invoice-totals">
+                            <tr className="font-bold">
+                              <td className="py-2 pr-3 text-[#013668]">Total</td>
+                              <td className="py-2 px-1.5"></td>
+                              <td className="py-2 px-1.5"></td>
+                              <td className="py-2 px-1.5"></td>
+                              <td className="py-2 px-1.5 text-right tabular-nums">{formatNumber(totalQuantity)}</td>
+                              <td className="py-2 px-1.5 text-right tabular-nums">{formatCurrency(totalSubTotal)}</td>
+                              <td className="py-2 px-1.5"></td>
+                              <td className="py-2 pl-1.5"></td>
+                            </tr>
+                          </tfoot>
+                        );
+                      })()}
                     </table>
                   </div>
                 )}
