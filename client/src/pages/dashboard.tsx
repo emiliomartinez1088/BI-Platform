@@ -1800,7 +1800,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                         {sortInvoices(invoices || [], invoiceSort.key, invoiceSort.dir).map((row, idx) => (
                           <tr key={idx} className="border-b last:border-0" data-testid={`row-invoice-${idx}`}>
                             <td className="py-1.5 pr-3 font-medium whitespace-nowrap">
-                              {row.fecha_emision ? new Date(row.fecha_emision).toLocaleDateString('es-MX', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '-'}
+                              {row.fecha_emision ? new Date(row.fecha_emision + 'T00:00:00').toLocaleDateString('es-MX', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '-'}
                             </td>
                             <td className="py-1.5 px-1.5 whitespace-nowrap">{row.invoice_number || '-'}</td>
                             <td className="py-1.5 px-1.5 truncate max-w-[200px]" title={row.company_name}>{row.company_name || '-'}</td>
