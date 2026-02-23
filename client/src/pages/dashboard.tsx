@@ -1089,7 +1089,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                         <tbody>
                           {sortResponsable(byResponsable || [], setupSort.key, setupSort.dir)
                             .map((row, idx) => (
-                            <tr key={idx} className="border-b last:border-0" data-testid={`row-setup-responsable-${idx}`}>
+                            <tr key={idx} className="border-b" data-testid={`row-setup-responsable-${idx}`}>
                               <td className="py-1.5 pr-3 font-medium truncate max-w-[140px]">{row.responsable}</td>
                               <td className="py-1.5 px-1.5 text-right tabular-nums">{formatNumber(row.setupFacturado)}</td>
                               <td className="py-1.5 px-1.5 text-right tabular-nums text-muted-foreground">{formatNumber(row.setupCuota)}</td>
@@ -1168,7 +1168,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                         <tbody>
                           {sortResponsable(byResponsable || [], montoSort.key, montoSort.dir)
                             .map((row, idx) => (
-                            <tr key={idx} className="border-b last:border-0" data-testid={`row-monto-responsable-${idx}`}>
+                            <tr key={idx} className="border-b" data-testid={`row-monto-responsable-${idx}`}>
                               <td className="py-1.5 pr-3 font-medium truncate max-w-[140px]">{row.responsable}</td>
                               <td className="py-1.5 px-1.5 text-right tabular-nums">{formatCurrency(row.montoFacturado)}</td>
                               <td className="py-1.5 px-1.5 text-right tabular-nums text-muted-foreground">{formatCurrency(row.montoCuota)}</td>
@@ -1363,7 +1363,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                           <tbody>
                             {sortSector(bySector || [], sectorSetupSort.key, sectorSetupSort.dir)
                               .map((row, idx) => (
-                              <tr key={idx} className="border-b last:border-0" data-testid={`row-sector-setup-${idx}`}>
+                              <tr key={idx} className="border-b" data-testid={`row-sector-setup-${idx}`}>
                                 <td className="py-1.5 pr-3 font-medium truncate max-w-[140px]">{row.sector}</td>
                                 <td className="py-1.5 px-1.5 text-right tabular-nums">{formatNumber(row.setupFacturado)}</td>
                                 <td className="py-1.5 px-1.5 text-right tabular-nums text-muted-foreground">{formatNumber(row.setupCuota)}</td>
@@ -1467,7 +1467,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                           <tbody>
                             {sortSector(bySector || [], sectorMontoSort.key, sectorMontoSort.dir)
                               .map((row, idx) => (
-                              <tr key={idx} className="border-b last:border-0" data-testid={`row-sector-monto-${idx}`}>
+                              <tr key={idx} className="border-b" data-testid={`row-sector-monto-${idx}`}>
                                 <td className="py-1.5 pr-3 font-medium truncate max-w-[140px]">{row.sector}</td>
                                 <td className="py-1.5 px-1.5 text-right tabular-nums">{formatCurrency(row.montoFacturado)}</td>
                                 <td className="py-1.5 px-1.5 text-right tabular-nums text-muted-foreground">{formatCurrency(row.montoCuota)}</td>
@@ -1737,7 +1737,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                           <tbody>
                             {sortCategoria(byCategoria || [], categoriaSetupSort.key, categoriaSetupSort.dir)
                               .map((row, idx) => (
-                              <tr key={idx} className="border-b last:border-0" data-testid={`row-categoria-setup-${idx}`}>
+                              <tr key={idx} className="border-b" data-testid={`row-categoria-setup-${idx}`}>
                                 <td className="py-1.5 pr-3 font-medium truncate max-w-[140px]">{row.categoria}</td>
                                 <td className="py-1.5 px-1.5 text-right tabular-nums">{formatNumber(row.setupFacturado)}</td>
                                 <td className="py-1.5 px-1.5 text-right tabular-nums text-muted-foreground">{formatNumber(row.setupCuota)}</td>
@@ -1818,7 +1818,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                           <tbody>
                             {sortCategoria(byCategoria || [], categoriaMontoSort.key, categoriaMontoSort.dir)
                               .map((row, idx) => (
-                              <tr key={idx} className="border-b last:border-0" data-testid={`row-categoria-monto-${idx}`}>
+                              <tr key={idx} className="border-b" data-testid={`row-categoria-monto-${idx}`}>
                                 <td className="py-1.5 pr-3 font-medium truncate max-w-[140px]">{row.categoria}</td>
                                 <td className="py-1.5 px-1.5 text-right tabular-nums">{formatCurrency(row.montoFacturado)}</td>
                                 <td className="py-1.5 px-1.5 text-right tabular-nums text-muted-foreground">{formatCurrency(row.montoCuota)}</td>
