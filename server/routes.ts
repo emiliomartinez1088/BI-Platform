@@ -1192,7 +1192,30 @@ export async function registerRoutes(
         }
       }
 
-      res.json(allData);
+      const grouped: Record<string, any> = {};
+      for (const row of allData) {
+        const key = row.invoice_number || `no-invoice-${Math.random()}`;
+        if (!grouped[key]) {
+          grouped[key] = {
+            fecha_emision: row.fecha_emision,
+            invoice_number: row.invoice_number,
+            company_name: row.company_name,
+            empresa_numaris: row.empresa_numaris,
+            total_quantity: Number(row.total_quantity) || 0,
+            sub_total: Number(row.sub_total) || 0,
+            unidad_negocio: row.unidad_negocio,
+            responsable: row.responsable,
+          };
+        } else {
+          grouped[key].total_quantity += Number(row.total_quantity) || 0;
+          grouped[key].sub_total += Number(row.sub_total) || 0;
+        }
+      }
+
+      const result = Object.values(grouped);
+      result.sort((a: any, b: any) => (b.fecha_emision || '').localeCompare(a.fecha_emision || ''));
+
+      res.json(result);
     } catch (error) {
       console.error("Error fetching invoices:", error);
       res.status(500).json({ message: "Failed to fetch invoices" });
