@@ -1777,10 +1777,10 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                             { key: 'invoice_number' as InvoiceSortKey, label: 'No. Factura', align: 'text-left px-1.5' },
                             { key: 'company_name' as InvoiceSortKey, label: 'Cliente', align: 'text-left px-1.5' },
                             { key: 'empresa_numaris' as InvoiceSortKey, label: 'Empresa Numaris', align: 'text-left px-1.5' },
-                            { key: 'total_quantity' as InvoiceSortKey, label: 'Cantidad', align: 'text-right px-1.5' },
-                            { key: 'sub_total' as InvoiceSortKey, label: 'Subtotal', align: 'text-right px-1.5' },
                             { key: 'unidad_negocio' as InvoiceSortKey, label: 'Unidad de Negocio', align: 'text-left px-1.5' },
-                            { key: 'responsable' as InvoiceSortKey, label: 'Responsable', align: 'text-left pl-1.5' },
+                            { key: 'responsable' as InvoiceSortKey, label: 'Responsable', align: 'text-left px-1.5' },
+                            { key: 'total_quantity' as InvoiceSortKey, label: 'Cantidad', align: 'text-right px-1.5' },
+                            { key: 'sub_total' as InvoiceSortKey, label: 'Subtotal', align: 'text-right pl-1.5' },
                           ]).map(col => (
                             <th
                               key={col.key}
@@ -1805,10 +1805,10 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                             <td className="py-1.5 px-1.5 whitespace-nowrap">{row.invoice_number || '-'}</td>
                             <td className="py-1.5 px-1.5 truncate max-w-[200px]" title={row.company_name}>{row.company_name || '-'}</td>
                             <td className="py-1.5 px-1.5 truncate max-w-[140px]">{row.empresa_numaris || '-'}</td>
-                            <td className="py-1.5 px-1.5 text-right tabular-nums">{formatNumber(Number(row.total_quantity) || 0)}</td>
-                            <td className="py-1.5 px-1.5 text-right tabular-nums">{formatCurrency(Number(row.sub_total) || 0)}</td>
                             <td className="py-1.5 px-1.5 truncate max-w-[140px]">{row.unidad_negocio || '-'}</td>
-                            <td className="py-1.5 pl-1.5 truncate max-w-[140px]">{row.responsable || '-'}</td>
+                            <td className="py-1.5 px-1.5 truncate max-w-[140px]">{row.responsable || '-'}</td>
+                            <td className="py-1.5 px-1.5 text-right tabular-nums">{formatNumber(Number(row.total_quantity) || 0)}</td>
+                            <td className="py-1.5 pl-1.5 text-right tabular-nums">{formatCurrency(Number(row.sub_total) || 0)}</td>
                           </tr>
                         ))}
                         {(!invoices || invoices.length === 0) && (
@@ -1827,10 +1827,10 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                               <td className="py-2 px-1.5"></td>
                               <td className="py-2 px-1.5"></td>
                               <td className="py-2 px-1.5"></td>
-                              <td className="py-2 px-1.5 text-right tabular-nums">{formatNumber(totalQuantity)}</td>
-                              <td className="py-2 px-1.5 text-right tabular-nums">{formatCurrency(totalSubTotal)}</td>
                               <td className="py-2 px-1.5"></td>
-                              <td className="py-2 pl-1.5"></td>
+                              <td className="py-2 px-1.5"></td>
+                              <td className="py-2 px-1.5 text-right tabular-nums">{formatNumber(totalQuantity)}</td>
+                              <td className="py-2 pl-1.5 text-right tabular-nums">{formatCurrency(totalSubTotal)}</td>
                             </tr>
                           </tfoot>
                         );
