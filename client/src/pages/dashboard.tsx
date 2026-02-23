@@ -777,6 +777,67 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   const isSubPage = activePage === "nuevos-negocios" || activePage === "postventa";
   const pageLabel = activePage === "nuevos-negocios" ? "Nuevos Negocios" : activePage === "postventa" ? "Postventa" : "Numaris";
 
+  const renderFilterRow = (suffix: string) => (
+    <div className="flex flex-col md:flex-row gap-3">
+      <div className={`grid grid-cols-2 ${isSubPage ? 'md:grid-cols-3' : 'md:grid-cols-4'} gap-3 flex-1`}>
+        <MultiSelect
+          options={EMPRESA_NUMARIS_OPTIONS}
+          allOptions={EMPRESA_NUMARIS_OPTIONS}
+          selected={filters.empresa_numaris}
+          onChange={(values) => handleFilterChange("empresa_numaris", values)}
+          placeholder="Empresa Numaris"
+          searchPlaceholder="Buscar empresa..."
+          className="text-[#013668] !border-[#013668]/30 hover:bg-[#013668]/10 hover:text-[#013668] [&_span]:text-[#013668]/70 [&_.lucide-chevrons-up-down]:text-[#013668]/60"
+          data-testid={`filter-empresa-numaris-${suffix}`}
+        />
+        {!isSubPage && (
+          <MultiSelect
+            options={UNIDAD_NEGOCIO_OPTIONS}
+            allOptions={UNIDAD_NEGOCIO_OPTIONS}
+            selected={filters.unidad_negocio}
+            onChange={(values) => handleFilterChange("unidad_negocio", values)}
+            placeholder="Unidad de Negocio"
+            searchPlaceholder="Buscar unidad..."
+            className="text-[#013668] !border-[#013668]/30 hover:bg-[#013668]/10 hover:text-[#013668] [&_span]:text-[#013668]/70 [&_.lucide-chevrons-up-down]:text-[#013668]/60"
+            data-testid={`filter-unidad-negocio-${suffix}`}
+          />
+        )}
+        <MultiSelect
+          options={SECTOR_OPTIONS}
+          allOptions={SECTOR_OPTIONS}
+          selected={filters.sector}
+          onChange={(values) => handleFilterChange("sector", values)}
+          placeholder="Sector"
+          searchPlaceholder="Buscar sector..."
+          popoverClassName="max-w-[300px]"
+          className="text-[#013668] !border-[#013668]/30 hover:bg-[#013668]/10 hover:text-[#013668] [&_span]:text-[#013668]/70 [&_.lucide-chevrons-up-down]:text-[#013668]/60"
+          data-testid={`filter-sector-${suffix}`}
+        />
+        <MultiSelect
+          options={filterOptions?.responsable || []}
+          allOptions={allFilterOptions?.responsable || []}
+          selected={filters.responsable}
+          onChange={(values) => handleFilterChange("responsable", values)}
+          placeholder="Responsable"
+          searchPlaceholder="Buscar responsable..."
+          className="text-[#013668] !border-[#013668]/30 hover:bg-[#013668]/10 hover:text-[#013668] [&_span]:text-[#013668]/70 [&_.lucide-chevrons-up-down]:text-[#013668]/60"
+          data-testid={`filter-responsable-${suffix}`}
+        />
+      </div>
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={clearAllFilters}
+        disabled={!hasActiveFilters}
+        className="gap-1.5 text-muted-foreground hover:text-foreground shrink-0"
+        data-testid={`button-clear-filters-${suffix}`}
+      >
+        <RotateCcw className="h-3.5 w-3.5" />
+        Limpiar
+      </Button>
+    </div>
+  );
+
   const renderPageContent = () => {
         return (
           <div className="space-y-6">
@@ -824,68 +885,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
               </div>
             </div>
 
-            <div className="flex flex-col md:flex-row gap-3">
-              <div className={`grid grid-cols-2 ${isSubPage ? 'md:grid-cols-3' : 'md:grid-cols-4'} gap-3 flex-1`}>
-                <MultiSelect
-                  options={EMPRESA_NUMARIS_OPTIONS}
-                  allOptions={EMPRESA_NUMARIS_OPTIONS}
-                  selected={filters.empresa_numaris}
-                  onChange={(values) => handleFilterChange("empresa_numaris", values)}
-                  placeholder="Empresa Numaris"
-                  searchPlaceholder="Buscar empresa..."
-                  className="text-[#013668] !border-[#013668]/30 hover:bg-[#013668]/10 hover:text-[#013668] [&_span]:text-[#013668]/70 [&_.lucide-chevrons-up-down]:text-[#013668]/60"
-                  data-testid="filter-empresa-numaris"
-                />
-
-                {!isSubPage && (
-                  <MultiSelect
-                    options={UNIDAD_NEGOCIO_OPTIONS}
-                    allOptions={UNIDAD_NEGOCIO_OPTIONS}
-                    selected={filters.unidad_negocio}
-                    onChange={(values) => handleFilterChange("unidad_negocio", values)}
-                    placeholder="Unidad de Negocio"
-                    searchPlaceholder="Buscar unidad..."
-                    className="text-[#013668] !border-[#013668]/30 hover:bg-[#013668]/10 hover:text-[#013668] [&_span]:text-[#013668]/70 [&_.lucide-chevrons-up-down]:text-[#013668]/60"
-                    data-testid="filter-unidad-negocio"
-                  />
-                )}
-
-                <MultiSelect
-                  options={SECTOR_OPTIONS}
-                  allOptions={SECTOR_OPTIONS}
-                  selected={filters.sector}
-                  onChange={(values) => handleFilterChange("sector", values)}
-                  placeholder="Sector"
-                  searchPlaceholder="Buscar sector..."
-                  popoverClassName="max-w-[300px]"
-                  className="text-[#013668] !border-[#013668]/30 hover:bg-[#013668]/10 hover:text-[#013668] [&_span]:text-[#013668]/70 [&_.lucide-chevrons-up-down]:text-[#013668]/60"
-                  data-testid="filter-sector"
-                />
-
-                <MultiSelect
-                  options={filterOptions?.responsable || []}
-                  allOptions={allFilterOptions?.responsable || []}
-                  selected={filters.responsable}
-                  onChange={(values) => handleFilterChange("responsable", values)}
-                  placeholder="Responsable"
-                  searchPlaceholder="Buscar responsable..."
-                  className="text-[#013668] !border-[#013668]/30 hover:bg-[#013668]/10 hover:text-[#013668] [&_span]:text-[#013668]/70 [&_.lucide-chevrons-up-down]:text-[#013668]/60"
-                  data-testid="filter-responsable"
-                />
-              </div>
-              
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={clearAllFilters}
-                disabled={!hasActiveFilters}
-                className="gap-1.5 text-muted-foreground hover:text-foreground shrink-0"
-                data-testid="button-clear-filters"
-              >
-                <RotateCcw className="h-3.5 w-3.5" />
-                Limpiar
-              </Button>
-            </div>
+            {renderFilterRow("top")}
 
             {isLoading ? (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -1795,6 +1795,8 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                 </CardContent>
               </Card>
             </div>
+
+            {renderFilterRow("bottom")}
 
             <div className="grid grid-cols-[minmax(0,1.3fr)_minmax(0,2.5fr)] gap-6">
               <Card data-testid="card-ventas-cliente">
