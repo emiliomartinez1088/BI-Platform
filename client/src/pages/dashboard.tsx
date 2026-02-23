@@ -1888,7 +1888,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                           {sortClients(clients || [], clientSort.key, clientSort.dir).map((row, idx) => (
                             <tr
                               key={idx}
-                              className={`border-b last:border-0 cursor-pointer transition-colors ${selectedClient === row.company_name ? 'bg-[#e5edf9]' : 'hover:bg-muted/50'}`}
+                              className={`border-b cursor-pointer transition-colors ${selectedClient === row.company_name ? 'bg-[#e5edf9]' : 'hover:bg-muted/50'}`}
                               onClick={() => setSelectedClient(prev => prev === row.company_name ? null : row.company_name)}
                               data-testid={`row-client-${idx}`}
                             >
@@ -1977,7 +1977,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                         </thead>
                         <tbody>
                           {sortInvoices(invoices || [], invoiceSort.key, invoiceSort.dir).map((row, idx) => (
-                            <tr key={idx} className="border-b last:border-0" data-testid={`row-invoice-${idx}`}>
+                            <tr key={idx} className="border-b" data-testid={`row-invoice-${idx}`}>
                               <td className="py-1.5 pr-3 font-medium whitespace-nowrap">
                                 {row.fecha_emision ? new Date(row.fecha_emision + 'T00:00:00').toLocaleDateString('es-MX', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '-'}
                               </td>
