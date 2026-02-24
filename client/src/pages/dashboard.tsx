@@ -1105,7 +1105,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                       <Skeleton className="h-5 w-full" />
                     </div>
                   ) : (
-                    <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '384px' }}>
+                    <div className="overflow-y-auto thin-scrollbar" style={{ height: '384px' }}>
                       <table className="w-full text-xs">
                         <thead className="sticky top-0 bg-card z-10">
                           <tr className="border-b">
@@ -1184,7 +1184,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                       <Skeleton className="h-5 w-full" />
                     </div>
                   ) : (
-                    <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '384px' }}>
+                    <div className="overflow-y-auto thin-scrollbar" style={{ height: '384px' }}>
                       <table className="w-full text-xs">
                         <thead className="sticky top-0 bg-card z-10">
                           <tr className="border-b">
@@ -1379,7 +1379,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                     </div>
                   ) : (
                     <>
-                      <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '384px' }}>
+                      <div className="overflow-y-auto thin-scrollbar" style={{ height: '384px' }}>
                         <table className="w-full text-xs">
                           <thead className="sticky top-0 bg-card z-10">
                             <tr className="border-b">
@@ -1483,7 +1483,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                     </div>
                   ) : (
                     <>
-                      <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '384px' }}>
+                      <div className="overflow-y-auto thin-scrollbar" style={{ height: '384px' }}>
                         <table className="w-full text-xs">
                           <thead className="sticky top-0 bg-card z-10">
                             <tr className="border-b">
@@ -1589,7 +1589,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                     </div>
                   ) : (
                     <>
-                      <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '384px' }}>
+                      <div className="overflow-y-auto thin-scrollbar" style={{ height: '384px' }}>
                         <table className="w-full text-xs">
                           <thead className="sticky top-0 bg-card z-10">
                             <tr className="border-b">
@@ -1670,7 +1670,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                     </div>
                   ) : (
                     <>
-                      <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '384px' }}>
+                      <div className="overflow-y-auto thin-scrollbar" style={{ height: '384px' }}>
                         <table className="w-full text-xs">
                           <thead className="sticky top-0 bg-card z-10">
                             <tr className="border-b">
@@ -1753,7 +1753,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                     </div>
                   ) : (
                     <>
-                      <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '384px' }}>
+                      <div className="overflow-y-auto thin-scrollbar" style={{ height: '384px' }}>
                         <table className="w-full text-xs">
                           <thead className="sticky top-0 bg-card z-10">
                             <tr className="border-b">
@@ -1834,7 +1834,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                     </div>
                   ) : (
                     <>
-                      <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '384px' }}>
+                      <div className="overflow-y-auto thin-scrollbar" style={{ height: '384px' }}>
                         <table className="w-full text-xs">
                           <thead className="sticky top-0 bg-card z-10">
                             <tr className="border-b">
@@ -1919,7 +1919,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                       <Skeleton className="h-5 w-full" />
                     </div>
                   ) : (
-                    <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '500px' }}>
+                    <div className="overflow-y-auto thin-scrollbar" style={{ height: '500px' }}>
                       <table className="w-full text-xs">
                         <thead className="sticky top-0 bg-card z-10">
                           <tr className="border-b">
@@ -2006,7 +2006,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                       <Skeleton className="h-5 w-full" />
                     </div>
                   ) : (
-                    <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '500px' }}>
+                    <div className="overflow-y-auto thin-scrollbar" style={{ height: '500px' }}>
                       <table className="w-full text-xs">
                         <thead className="sticky top-0 bg-card z-10">
                           <tr className="border-b">
@@ -2094,7 +2094,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                       <Skeleton className="h-5 w-full" />
                     </div>
                   ) : (
-                    <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '500px' }}>
+                    <div className="overflow-y-auto thin-scrollbar" style={{ height: '500px' }}>
                       <table className="w-full text-xs">
                         <thead className="sticky top-0 bg-card z-10">
                           <tr className="border-b">
@@ -3407,7 +3407,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                     <Skeleton className="h-5 w-full" />
                   </div>
                 ) : (
-                  <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '384px' }}>
+                  <div className="overflow-y-auto thin-scrollbar" style={{ height: '384px' }}>
                     <table className="w-full text-xs">
                       <thead className="sticky top-0 bg-card z-10">
                         <tr className="border-b">
@@ -3519,7 +3519,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                     <Skeleton className="h-5 w-full" />
                   </div>
                 ) : (
-                  <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '384px' }}>
+                  <div className="overflow-y-auto thin-scrollbar" style={{ height: '384px' }}>
                     <table className="w-full text-xs">
                       <thead className="sticky top-0 bg-card z-10">
                         <tr className="border-b">
@@ -3659,7 +3659,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                     <Skeleton className="h-5 w-full" />
                   </div>
                 ) : (
-                  <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '384px' }}>
+                  <div className="overflow-y-auto thin-scrollbar" style={{ height: '384px' }}>
                     <table className="w-full text-xs">
                       <thead className="sticky top-0 bg-card z-10">
                         <tr className="border-b">
@@ -3771,7 +3771,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                     <Skeleton className="h-5 w-full" />
                   </div>
                 ) : (
-                  <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '384px' }}>
+                  <div className="overflow-y-auto thin-scrollbar" style={{ height: '384px' }}>
                     <table className="w-full text-xs">
                       <thead className="sticky top-0 bg-card z-10">
                         <tr className="border-b">
@@ -3911,7 +3911,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                     <Skeleton className="h-5 w-full" />
                   </div>
                 ) : (
-                  <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '384px' }}>
+                  <div className="overflow-y-auto thin-scrollbar" style={{ height: '384px' }}>
                     <table className="w-full text-xs">
                       <thead className="sticky top-0 bg-card z-10">
                         <tr className="border-b">
@@ -4023,7 +4023,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                     <Skeleton className="h-5 w-full" />
                   </div>
                 ) : (
-                  <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '384px' }}>
+                  <div className="overflow-y-auto thin-scrollbar" style={{ height: '384px' }}>
                     <table className="w-full text-xs">
                       <thead className="sticky top-0 bg-card z-10">
                         <tr className="border-b">
@@ -4163,7 +4163,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                     <Skeleton className="h-5 w-full" />
                   </div>
                 ) : (
-                  <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '384px' }}>
+                  <div className="overflow-y-auto thin-scrollbar" style={{ height: '384px' }}>
                     <table className="w-full text-xs">
                       <thead className="sticky top-0 bg-card z-10">
                         <tr className="border-b">
@@ -4275,7 +4275,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                     <Skeleton className="h-5 w-full" />
                   </div>
                 ) : (
-                  <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '384px' }}>
+                  <div className="overflow-y-auto thin-scrollbar" style={{ height: '384px' }}>
                     <table className="w-full text-xs">
                       <thead className="sticky top-0 bg-card z-10">
                         <tr className="border-b">
@@ -4437,7 +4437,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                   <Skeleton className="h-5 w-full" />
                 </div>
               ) : (
-                <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '480px' }}>
+                <div className="overflow-y-auto thin-scrollbar" style={{ height: '480px' }}>
                   <table className="w-full text-xs">
                     <thead className="sticky top-0 bg-card z-10">
                       <tr className="border-b">
@@ -4643,7 +4643,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                     <Skeleton className="h-5 w-full" />
                   </div>
                 ) : (
-                  <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '384px' }}>
+                  <div className="overflow-y-auto thin-scrollbar" style={{ height: '384px' }}>
                     <table className="w-full text-xs">
                       <thead className="sticky top-0 bg-card z-10">
                         <tr className="border-b">
@@ -4770,7 +4770,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                     <Skeleton className="h-5 w-full" />
                   </div>
                 ) : (
-                  <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '384px' }}>
+                  <div className="overflow-y-auto thin-scrollbar" style={{ height: '384px' }}>
                     <table className="w-full text-xs">
                       <thead className="sticky top-0 bg-card z-10">
                         <tr className="border-b">
@@ -4930,7 +4930,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                   <Skeleton className="h-5 w-full" />
                 </div>
               ) : (
-                <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '480px' }}>
+                <div className="overflow-y-auto thin-scrollbar" style={{ height: '480px' }}>
                   <table className="w-full text-xs">
                     <thead className="sticky top-0 bg-card z-10">
                       <tr className="border-b">
@@ -5105,7 +5105,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                 {isLoadingGlDetail ? (
                   <div className="space-y-2"><Skeleton className="h-6 w-full" /><Skeleton className="h-5 w-full" /><Skeleton className="h-5 w-full" /><Skeleton className="h-5 w-full" /></div>
                 ) : (
-                  <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '480px' }}>
+                  <div className="overflow-y-auto thin-scrollbar" style={{ height: '480px' }}>
                     <table className="w-full text-xs">
                       <thead className="sticky top-0 bg-card z-10">
                         <tr className="border-b">
@@ -5175,7 +5175,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                     <Skeleton className="h-5 w-full" />
                   </div>
                 ) : (
-                  <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '384px' }}>
+                  <div className="overflow-y-auto thin-scrollbar" style={{ height: '384px' }}>
                     <table className="w-full text-xs">
                       <thead className="sticky top-0 bg-card z-10">
                         <tr className="border-b">
@@ -5285,7 +5285,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
               {isLoadingGsGrouped ? (
                 <div className="space-y-2"><Skeleton className="h-6 w-full" /><Skeleton className="h-5 w-full" /><Skeleton className="h-5 w-full" /><Skeleton className="h-5 w-full" /></div>
               ) : (
-                <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '480px' }}>
+                <div className="overflow-y-auto thin-scrollbar" style={{ height: '480px' }}>
                   <table className="w-full text-xs">
                     <thead className="sticky top-0 bg-card z-10">
                       <tr className="border-b">
@@ -5393,7 +5393,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
               {isLoadingGoGrouped ? (
                 <div className="space-y-2"><Skeleton className="h-6 w-full" /><Skeleton className="h-5 w-full" /><Skeleton className="h-5 w-full" /><Skeleton className="h-5 w-full" /></div>
               ) : (
-                <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '480px' }}>
+                <div className="overflow-y-auto thin-scrollbar" style={{ height: '480px' }}>
                   <table className="w-full text-xs">
                     <thead className="sticky top-0 bg-card z-10">
                       <tr className="border-b">
