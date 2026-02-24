@@ -8,7 +8,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { MultiSelect, type FilterMode } from "@/components/ui/multi-select";
 import { useQuery } from "@tanstack/react-query";
 import { AppHeader } from "@/components/app-header";
-import { ArrowLeft, LayoutDashboard, DollarSign, Package, Calendar, TrendingUp, Target, Building2, UserPlus, ShieldCheck, RotateCcw, ArrowUp, ArrowDown, ShoppingCart, Receipt, MapPin, Wrench, Box, Truck, Satellite, Monitor, Users, CircleDot, Server, Briefcase, X, ChevronDown, ChevronLeft, ChevronRight, ChevronsDownUp, ChevronsUpDown, type LucideIcon } from "lucide-react";
+import { ArrowLeft, LayoutDashboard, DollarSign, Package, Calendar, TrendingUp, Target, Building2, UserPlus, ShieldCheck, RotateCcw, ArrowUp, ArrowDown, ShoppingCart, Receipt, MapPin, Wrench, Box, Truck, Repeat, Monitor, Users, CircleDot, Server, Briefcase, X, ChevronDown, ChevronLeft, ChevronRight, ChevronsDownUp, ChevronsUpDown, type LucideIcon } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LabelList } from "recharts";
 
 interface FilterOptions {
@@ -2251,7 +2251,7 @@ const CATEGORIA_ORDER_COMPRAS: { key: string; label: string; icon: LucideIcon }[
   { key: "Material Instalación", label: "Material Instalación", icon: Wrench },
   { key: "Material", label: "Material", icon: Box },
   { key: "Paqueteria", label: "Paquetería", icon: Truck },
-  { key: "Rastreo Satelital y Telematica", label: "Rastreo Satelital y Telemática", icon: Satellite },
+  { key: "Costo Recurrente", label: "Costo Recurrente", icon: Repeat },
 ];
 
 const CATEGORIA_ORDER_GASTOS: { key: string; label: string; icon: LucideIcon }[] = [
@@ -2286,7 +2286,7 @@ const FIXED_CATEGORIAS_MAP: { key: string; label: string }[] = [
   { key: "Material Instalación", label: "Material Instalación" },
   { key: "Material", label: "Material" },
   { key: "Paqueteria", label: "Paquetería" },
-  { key: "Rastreo Satelital y Telematica", label: "Rastreo Satelital y Telemática" },
+  { key: "Costo Recurrente", label: "Costo Recurrente" },
 ];
 const FIXED_CATEGORIAS_KEYS = FIXED_CATEGORIAS_MAP.map(c => c.key);
 const FIXED_CATEGORIAS_LABELS = FIXED_CATEGORIAS_MAP.map(c => c.label);
@@ -2703,7 +2703,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   const [selectedRstVendors, setSelectedRstVendors] = useState<string[]>([]);
 
   const rstQueryString = new URLSearchParams();
-  rstQueryString.set("cat", "Rastreo Satelital y Telematica");
+  rstQueryString.set("cat", "Costo Recurrente");
   if (dateRange.startDate) rstQueryString.set("startDate", dateRange.startDate);
   if (dateRange.endDate) rstQueryString.set("endDate", dateRange.endDate);
   if (debouncedCgFilters.sucursal_numaris.length > 0) {
@@ -2717,7 +2717,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
 
   type RstGroupedData = { byCuenta: { cuenta: string; vendors: { vendor: string; real: number; presupuesto: number }[]; totalReal: number; totalPresupuesto: number }[] };
   const { data: rstGrouped, isLoading: isLoadingRstGrouped } = useQuery<RstGroupedData>({
-    queryKey: ["/api/compras-gastos/categoria-grouped", "Rastreo Satelital y Telematica", period, debouncedCgFilters, debouncedCgFilterModes, customStartMonth, customStartYear, customEndMonth, customEndYear],
+    queryKey: ["/api/compras-gastos/categoria-grouped", "Costo Recurrente", period, debouncedCgFilters, debouncedCgFilterModes, customStartMonth, customStartYear, customEndMonth, customEndYear],
     queryFn: async () => {
       const res = await fetch(`/api/compras-gastos/categoria-grouped?${rstQueryString.toString()}`, { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch rastreo satelital grouped");
@@ -2734,7 +2734,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   }, [rstGrouped]);
 
   const rstMonthlyQs = new URLSearchParams();
-  rstMonthlyQs.set("cat", "Rastreo Satelital y Telematica");
+  rstMonthlyQs.set("cat", "Costo Recurrente");
   if (debouncedCgFilters.sucursal_numaris.length > 0) {
     rstMonthlyQs.set("sucursal_numaris", debouncedCgFilters.sucursal_numaris.join(","));
     if (debouncedCgFilterModes.sucursal_numaris === "exclude") rstMonthlyQs.set("sucursal_numaris_mode", "exclude");
@@ -2744,7 +2744,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   rstMonthlyQs.set("chartPeriod", rstChartPeriod);
 
   const { data: rstMonthly, isLoading: isLoadingRstMonthly } = useQuery<{ month: string; real: number; presupuesto: number }[]>({
-    queryKey: ["/api/compras-gastos/categoria-monthly", "Rastreo Satelital y Telematica", debouncedCgFilters, debouncedCgFilterModes, selectedRstVendors, rstChartPeriod],
+    queryKey: ["/api/compras-gastos/categoria-monthly", "Costo Recurrente", debouncedCgFilters, debouncedCgFilterModes, selectedRstVendors, rstChartPeriod],
     queryFn: async () => {
       const res = await fetch(`/api/compras-gastos/categoria-monthly?${rstMonthlyQs.toString()}`, { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch rastreo satelital monthly");
@@ -4531,7 +4531,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
           <Card data-testid="table-rst-grouped">
             <CardContent className="p-4">
               <div className="flex items-center gap-2 mb-2 flex-wrap">
-                <p className="text-xl font-bold text-[#00244f]">Compras - Rastreo Satelital y Telemática</p>
+                <p className="text-xl font-bold text-[#00244f]">Compras - Costo Recurrente</p>
                 {rstGrouped?.byCuenta && rstGrouped.byCuenta.length > 0 && (
                   <div className="inline-flex items-center gap-1 ml-auto">
                     <button
@@ -4670,7 +4670,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
           <Card data-testid="chart-rst-monthly">
             <CardContent className="p-4">
               <div className="flex items-center gap-2 mb-3 flex-wrap">
-                <p className="text-xl font-bold text-[#00244f]">Real vs Presupuesto - Rastreo Satelital y Telemática</p>
+                <p className="text-xl font-bold text-[#00244f]">Real vs Presupuesto - Costo Recurrente</p>
                 {selectedRstVendors.length > 0 && (
                   <div className="flex items-center gap-1 flex-wrap">
                     {selectedRstVendors.map(v => (
