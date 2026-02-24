@@ -635,6 +635,19 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   };
   const [filters, setFilters] = useState<Filters>(defaultFilters);
   const [filterModes, setFilterModes] = useState<FilterModes>({ ...defaultFilterModes });
+  const [debouncedFilters, setDebouncedFilters] = useState<Filters>(defaultFilters);
+  const [debouncedFilterModes, setDebouncedFilterModes] = useState<FilterModes>({ ...defaultFilterModes });
+  const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    if (debounceTimer.current) clearTimeout(debounceTimer.current);
+    debounceTimer.current = setTimeout(() => {
+      setDebouncedFilters(filters);
+      setDebouncedFilterModes(filterModes);
+    }, 400);
+    return () => { if (debounceTimer.current) clearTimeout(debounceTimer.current); };
+  }, [filters, filterModes]);
+
   const [customStartMonth, setCustomStartMonth] = useState<number>(now.getMonth());
   const [customStartYear, setCustomStartYear] = useState<number>(now.getFullYear());
   const [customEndMonth, setCustomEndMonth] = useState<number>(now.getMonth());
@@ -663,26 +676,26 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
     ? ["Nuevos Negocios"]
     : activePage === "postventa"
     ? ["Postventa"]
-    : filters.unidad_negocio;
+    : debouncedFilters.unidad_negocio;
 
   const appendFilterParams = (params: URLSearchParams, includeDate = true) => {
     if (includeDate && dateRange.startDate) params.set("startDate", dateRange.startDate);
     if (includeDate && dateRange.endDate) params.set("endDate", dateRange.endDate);
-    if (filters.empresa_numaris.length > 0) {
-      params.set("empresa_numaris", filters.empresa_numaris.join(","));
-      if (filterModes.empresa_numaris === "exclude") params.set("empresa_numaris_mode", "exclude");
+    if (debouncedFilters.empresa_numaris.length > 0) {
+      params.set("empresa_numaris", debouncedFilters.empresa_numaris.join(","));
+      if (debouncedFilterModes.empresa_numaris === "exclude") params.set("empresa_numaris_mode", "exclude");
     }
     if (effectiveUnidadNegocio.length > 0) {
       params.set("unidad_negocio", effectiveUnidadNegocio.join(","));
-      if (filterModes.unidad_negocio === "exclude" && activePage === "numaris") params.set("unidad_negocio_mode", "exclude");
+      if (debouncedFilterModes.unidad_negocio === "exclude" && activePage === "numaris") params.set("unidad_negocio_mode", "exclude");
     }
-    if (filters.sector.length > 0) {
-      params.set("sector", filters.sector.join(","));
-      if (filterModes.sector === "exclude") params.set("sector_mode", "exclude");
+    if (debouncedFilters.sector.length > 0) {
+      params.set("sector", debouncedFilters.sector.join(","));
+      if (debouncedFilterModes.sector === "exclude") params.set("sector_mode", "exclude");
     }
-    if (filters.responsable.length > 0) {
-      params.set("responsable", filters.responsable.join(","));
-      if (filterModes.responsable === "exclude") params.set("responsable_mode", "exclude");
+    if (debouncedFilters.responsable.length > 0) {
+      params.set("responsable", debouncedFilters.responsable.join(","));
+      if (debouncedFilterModes.responsable === "exclude") params.set("responsable_mode", "exclude");
     }
   };
 
@@ -703,13 +716,14 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   });
 
   const { data: filterOptions } = useQuery<FilterOptions>({
-    queryKey: ["/api/revenue/filter-options", filters, filterModes, dateRange, activePage],
+    queryKey: ["/api/revenue/filter-options", debouncedFilters, debouncedFilterModes, dateRange, activePage],
     queryFn: async () => {
       const url = filterQueryString ? `/api/revenue/filter-options?${filterQueryString}` : "/api/revenue/filter-options";
       const res = await fetch(url, { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch filter options");
       return res.json();
     },
+    staleTime: 2 * 60 * 1000,
   });
 
   useEffect(() => {
@@ -723,7 +737,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   const queryString = queryParams.toString();
 
   const { data: totals, isLoading } = useQuery<RevenueTotals>({
-    queryKey: ["/api/revenue/totals", period, filters, filterModes, customStartMonth, customStartYear, customEndMonth, customEndYear, activePage],
+    queryKey: ["/api/revenue/totals", period, debouncedFilters, debouncedFilterModes, customStartMonth, customStartYear, customEndMonth, customEndYear, activePage],
     queryFn: async () => {
       const url = queryString ? `/api/revenue/totals?${queryString}` : "/api/revenue/totals";
       const res = await fetch(url, { credentials: "include" });
@@ -733,7 +747,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   });
 
   const { data: byResponsable, isLoading: isLoadingResponsable } = useQuery<ResponsableData[]>({
-    queryKey: ["/api/revenue/by-responsable", period, filters, filterModes, customStartMonth, customStartYear, customEndMonth, customEndYear, activePage],
+    queryKey: ["/api/revenue/by-responsable", period, debouncedFilters, debouncedFilterModes, customStartMonth, customStartYear, customEndMonth, customEndYear, activePage],
     queryFn: async () => {
       const url = queryString ? `/api/revenue/by-responsable?${queryString}` : "/api/revenue/by-responsable";
       const res = await fetch(url, { credentials: "include" });
@@ -743,7 +757,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   });
 
   const { data: bySector, isLoading: isLoadingSector } = useQuery<SectorData[]>({
-    queryKey: ["/api/revenue/by-sector", period, filters, filterModes, customStartMonth, customStartYear, customEndMonth, customEndYear, activePage],
+    queryKey: ["/api/revenue/by-sector", period, debouncedFilters, debouncedFilterModes, customStartMonth, customStartYear, customEndMonth, customEndYear, activePage],
     queryFn: async () => {
       const url = queryString ? `/api/revenue/by-sector?${queryString}` : "/api/revenue/by-sector";
       const res = await fetch(url, { credentials: "include" });
@@ -753,7 +767,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   });
 
   const { data: bySubSector, isLoading: isLoadingSubSector } = useQuery<SubSectorData[]>({
-    queryKey: ["/api/revenue/by-sub-sector", period, filters, filterModes, customStartMonth, customStartYear, customEndMonth, customEndYear, activePage],
+    queryKey: ["/api/revenue/by-sub-sector", period, debouncedFilters, debouncedFilterModes, customStartMonth, customStartYear, customEndMonth, customEndYear, activePage],
     queryFn: async () => {
       const url = queryString ? `/api/revenue/by-sub-sector?${queryString}` : "/api/revenue/by-sub-sector";
       const res = await fetch(url, { credentials: "include" });
@@ -763,7 +777,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   });
 
   const { data: byCategoria, isLoading: isLoadingCategoria } = useQuery<CategoriaData[]>({
-    queryKey: ["/api/revenue/by-categoria", period, filters, filterModes, customStartMonth, customStartYear, customEndMonth, customEndYear, activePage],
+    queryKey: ["/api/revenue/by-categoria", period, debouncedFilters, debouncedFilterModes, customStartMonth, customStartYear, customEndMonth, customEndYear, activePage],
     queryFn: async () => {
       const url = queryString ? `/api/revenue/by-categoria?${queryString}` : "/api/revenue/by-categoria";
       const res = await fetch(url, { credentials: "include" });
@@ -778,7 +792,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   const monthlyQueryString = monthlyFilterParams.toString();
 
   const { data: monthlyData, isLoading: isLoadingMonthly } = useQuery<MonthlyData[]>({
-    queryKey: ["/api/revenue/monthly", filters, filterModes, revenueChartPeriod, activePage],
+    queryKey: ["/api/revenue/monthly", debouncedFilters, debouncedFilterModes, revenueChartPeriod, activePage],
     queryFn: async () => {
       const url = `/api/revenue/monthly?${monthlyQueryString}`;
       const res = await fetch(url, { credentials: "include" });
@@ -788,7 +802,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   });
 
   const { data: clients, isLoading: isLoadingClients } = useQuery<ClientData[]>({
-    queryKey: ["/api/revenue/clients", period, filters, filterModes, customStartMonth, customStartYear, customEndMonth, customEndYear, activePage],
+    queryKey: ["/api/revenue/clients", period, debouncedFilters, debouncedFilterModes, customStartMonth, customStartYear, customEndMonth, customEndYear, activePage],
     queryFn: async () => {
       const url = queryString ? `/api/revenue/clients?${queryString}` : "/api/revenue/clients";
       const res = await fetch(url, { credentials: "include" });
@@ -802,7 +816,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   const invoiceQueryString = invoiceQueryParams.toString();
 
   const { data: invoices, isLoading: isLoadingInvoices } = useQuery<InvoiceData[]>({
-    queryKey: ["/api/revenue/invoices", period, filters, filterModes, customStartMonth, customStartYear, customEndMonth, customEndYear, activePage, selectedClient],
+    queryKey: ["/api/revenue/invoices", period, debouncedFilters, debouncedFilterModes, customStartMonth, customStartYear, customEndMonth, customEndYear, activePage, selectedClient],
     queryFn: async () => {
       const url = invoiceQueryString ? `/api/revenue/invoices?${invoiceQueryString}` : "/api/revenue/invoices";
       const res = await fetch(url, { credentials: "include" });
@@ -816,7 +830,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   const unassignedQueryString = unassignedQueryParams.toString();
 
   const { data: unassignedClients, isLoading: isLoadingUnassigned } = useQuery<UnassignedClientData[]>({
-    queryKey: ["/api/revenue/unassigned-clients", period, filters.sector, filters.empresa_numaris, filterModes, effectiveUnidadNegocio, customStartMonth, customStartYear, customEndMonth, customEndYear, activePage],
+    queryKey: ["/api/revenue/unassigned-clients", period, debouncedFilters.sector, debouncedFilters.empresa_numaris, debouncedFilterModes, effectiveUnidadNegocio, customStartMonth, customStartYear, customEndMonth, customEndYear, activePage],
     queryFn: async () => {
       const url = unassignedQueryString ? `/api/revenue/unassigned-clients?${unassignedQueryString}` : "/api/revenue/unassigned-clients";
       const res = await fetch(url, { credentials: "include" });
@@ -849,6 +863,9 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   const clearAllFilters = () => {
     setFilters({ ...defaultFilters });
     setFilterModes({ ...defaultFilterModes });
+    setDebouncedFilters({ ...defaultFilters });
+    setDebouncedFilterModes({ ...defaultFilterModes });
+    if (debounceTimer.current) clearTimeout(debounceTimer.current);
   };
 
   const isSubPage = activePage === "nuevos-negocios" || activePage === "postventa";
