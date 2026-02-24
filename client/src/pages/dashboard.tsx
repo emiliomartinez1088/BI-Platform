@@ -4163,7 +4163,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                     <Skeleton className="h-5 w-full" />
                   </div>
                 ) : (
-                  <div className="overflow-y-auto thin-scrollbar" style={{ height: '384px' }}>
+                  <div className="overflow-y-auto thin-scrollbar" style={{ height: '200px' }}>
                     <table className="w-full text-xs">
                       <thead className="sticky top-0 bg-card z-10">
                         <tr className="border-b">
@@ -4275,7 +4275,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                     <Skeleton className="h-5 w-full" />
                   </div>
                 ) : (
-                  <div className="overflow-y-auto thin-scrollbar" style={{ height: '384px' }}>
+                  <div className="overflow-y-auto thin-scrollbar" style={{ height: '200px' }}>
                     <table className="w-full text-xs">
                       <thead className="sticky top-0 bg-card z-10">
                         <tr className="border-b">
