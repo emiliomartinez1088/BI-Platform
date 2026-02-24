@@ -25,7 +25,7 @@ import {
 import ventasEstadisticaPreview from "@assets/image_1770740897884.png";
 import ventasSetupPreview from "@assets/image_1770744194106.png";
 import capitalHumanoVacantesPreview from "@assets/image_1771257396004.png";
-import comprasGastosPreview from "@assets/image_1771378249096.png";
+import comprasGastosPreview from "@assets/image_1771963436285.png";
 
 interface Dashboard {
   id: string;
