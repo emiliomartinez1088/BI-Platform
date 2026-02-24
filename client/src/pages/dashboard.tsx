@@ -1379,7 +1379,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                     </div>
                   ) : (
                     <>
-                      <div className="overflow-y-auto thin-scrollbar" style={{ height: '384px' }}>
+                      <div className="overflow-y-auto thin-scrollbar" style={{ height: '300px' }}>
                         <table className="w-full text-xs">
                           <thead className="sticky top-0 bg-card z-10">
                             <tr className="border-b">
@@ -1483,7 +1483,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                     </div>
                   ) : (
                     <>
-                      <div className="overflow-y-auto thin-scrollbar" style={{ height: '384px' }}>
+                      <div className="overflow-y-auto thin-scrollbar" style={{ height: '300px' }}>
                         <table className="w-full text-xs">
                           <thead className="sticky top-0 bg-card z-10">
                             <tr className="border-b">
@@ -1753,7 +1753,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                     </div>
                   ) : (
                     <>
-                      <div className="overflow-y-auto thin-scrollbar" style={{ height: '384px' }}>
+                      <div className="overflow-y-auto thin-scrollbar" style={{ height: '300px' }}>
                         <table className="w-full text-xs">
                           <thead className="sticky top-0 bg-card z-10">
                             <tr className="border-b">
@@ -1834,7 +1834,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                     </div>
                   ) : (
                     <>
-                      <div className="overflow-y-auto thin-scrollbar" style={{ height: '384px' }}>
+                      <div className="overflow-y-auto thin-scrollbar" style={{ height: '300px' }}>
                         <table className="w-full text-xs">
                           <thead className="sticky top-0 bg-card z-10">
                             <tr className="border-b">
