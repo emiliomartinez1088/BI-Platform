@@ -1995,6 +1995,9 @@ export async function registerRoutes(
     const sucursalFilter = query?.sucursal_numaris ? (query.sucursal_numaris as string).split(",") : [];
     const vendorFilter = query?.vendor_name ? (query.vendor_name as string).split("|") : [];
     const categoriaFilter = query?.categoria ? (query.categoria as string).split(",") : [];
+    const sucursalMode = query?.sucursal_numaris_mode === "exclude" ? "exclude" : "include";
+    const vendorMode = query?.vendor_name_mode === "exclude" ? "exclude" : "include";
+    const categoriaMode = query?.categoria_mode === "exclude" ? "exclude" : "include";
     return budgetRows.filter((row: any) => {
       if (String(row.dashboard) !== dashboardFilter) return false;
       if (start || end) {
@@ -2003,9 +2006,29 @@ export async function registerRoutes(
         if (start && rowDate < start) return false;
         if (end && rowDate > end) return false;
       }
-      if (sucursalFilter.length > 0 && !sucursalFilter.includes((row.sucursal_numaris || "").trim())) return false;
-      if (!matchesVendorFilterGlobal(row.vendor_name, vendorFilter)) return false;
-      if (categoriaFilter.length > 0 && !categoriaFilter.includes((row.categoria || "").trim())) return false;
+      if (sucursalFilter.length > 0) {
+        const val = (row.sucursal_numaris || "").trim();
+        if (sucursalMode === "exclude") {
+          if (sucursalFilter.includes(val)) return false;
+        } else {
+          if (!sucursalFilter.includes(val)) return false;
+        }
+      }
+      if (vendorFilter.length > 0) {
+        if (vendorMode === "exclude") {
+          if (matchesVendorFilterGlobal(row.vendor_name, vendorFilter)) return false;
+        } else {
+          if (!matchesVendorFilterGlobal(row.vendor_name, vendorFilter)) return false;
+        }
+      }
+      if (categoriaFilter.length > 0) {
+        const val = (row.categoria || "").trim();
+        if (categoriaMode === "exclude") {
+          if (categoriaFilter.includes(val)) return false;
+        } else {
+          if (!categoriaFilter.includes(val)) return false;
+        }
+      }
       return true;
     });
   }
@@ -2105,10 +2128,33 @@ export async function registerRoutes(
     const sucursalFilter = query.sucursal_numaris ? (query.sucursal_numaris as string).split(",") : [];
     const vendorFilter = query.vendor_name ? (query.vendor_name as string).split("|") : [];
     const categoriaFilter = query.categoria ? (query.categoria as string).split(",") : [];
+    const sucursalMode = query.sucursal_numaris_mode === "exclude" ? "exclude" : "include";
+    const vendorMode = query.vendor_name_mode === "exclude" ? "exclude" : "include";
+    const categoriaMode = query.categoria_mode === "exclude" ? "exclude" : "include";
     return data.filter((row: any) => {
-      if (sucursalFilter.length > 0 && !sucursalFilter.includes((row.sucursal_numaris || "").trim())) return false;
-      if (!matchesVendorFilterGlobal(row.vendor_name, vendorFilter)) return false;
-      if (categoriaFilter.length > 0 && !categoriaFilter.includes((row.categoria || "").trim())) return false;
+      if (sucursalFilter.length > 0) {
+        const val = (row.sucursal_numaris || "").trim();
+        if (sucursalMode === "exclude") {
+          if (sucursalFilter.includes(val)) return false;
+        } else {
+          if (!sucursalFilter.includes(val)) return false;
+        }
+      }
+      if (vendorFilter.length > 0) {
+        if (vendorMode === "exclude") {
+          if (matchesVendorFilterGlobal(row.vendor_name, vendorFilter)) return false;
+        } else {
+          if (!matchesVendorFilterGlobal(row.vendor_name, vendorFilter)) return false;
+        }
+      }
+      if (categoriaFilter.length > 0) {
+        const val = (row.categoria || "").trim();
+        if (categoriaMode === "exclude") {
+          if (categoriaFilter.includes(val)) return false;
+        } else {
+          if (!categoriaFilter.includes(val)) return false;
+        }
+      }
       return true;
     });
   }
