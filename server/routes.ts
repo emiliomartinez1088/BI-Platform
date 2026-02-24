@@ -518,23 +518,43 @@ export async function registerRoutes(
     }
   });
 
-  const applyNullableFilter = (query: any, field: string, values: string[]) => {
+  const applyNullableFilter = (query: any, field: string, values: string[], mode: string = "include") => {
     if (values.length === 0) return query;
     const hasSinAsignar = values.includes('Sin asignar');
     const namedValues = values.filter(s => s !== 'Sin asignar');
-    if (hasSinAsignar && namedValues.length > 0) {
-      query = query.or(`${field}.in.(${namedValues.map(s => `"${s}"`).join(',')}),${field}.is.null,${field}.eq.""`);
-    } else if (hasSinAsignar) {
-      query = query.or(`${field}.is.null,${field}.eq.""`);
+
+    if (mode === "exclude") {
+      if (hasSinAsignar && namedValues.length > 0) {
+        query = query.not(field, 'in', `(${namedValues.map(s => `"${s}"`).join(',')})`)
+          .not(field, 'is', null)
+          .neq(field, '');
+      } else if (hasSinAsignar) {
+        query = query.not(field, 'is', null).neq(field, '');
+      } else {
+        query = query.not(field, 'in', `(${namedValues.map(s => `"${s}"`).join(',')})`);
+      }
     } else {
-      query = query.in(field, namedValues);
+      if (hasSinAsignar && namedValues.length > 0) {
+        query = query.or(`${field}.in.(${namedValues.map(s => `"${s}"`).join(',')}),${field}.is.null,${field}.eq.""`);
+      } else if (hasSinAsignar) {
+        query = query.or(`${field}.is.null,${field}.eq.""`);
+      } else {
+        query = query.in(field, namedValues);
+      }
     }
     return query;
   };
 
-  const applySectorFilter = (query: any, sectors: string[]) => applyNullableFilter(query, 'sector', sectors);
-  const applyEmpresaFilter = (query: any, empresas: string[]) => applyNullableFilter(query, 'empresa_numaris', empresas);
-  const applyResponsableFilter = (query: any, responsables: string[]) => applyNullableFilter(query, 'responsable', responsables);
+  const applySectorFilter = (query: any, sectors: string[], mode: string = "include") => applyNullableFilter(query, 'sector', sectors, mode);
+  const applyEmpresaFilter = (query: any, empresas: string[], mode: string = "include") => applyNullableFilter(query, 'empresa_numaris', empresas, mode);
+  const applyResponsableFilter = (query: any, responsables: string[], mode: string = "include") => applyNullableFilter(query, 'responsable', responsables, mode);
+
+  const parseFilterModes = (query: any) => ({
+    sectorMode: (query.sector_mode as string) || "include",
+    unidadNegocioMode: (query.unidad_negocio_mode as string) || "include",
+    responsableMode: (query.responsable_mode as string) || "include",
+    empresaNumarisMode: (query.empresa_numaris_mode as string) || "include",
+  });
 
   app.get("/api/revenue/totals", isAuthenticated, async (req: any, res) => {
     try {
@@ -548,6 +568,7 @@ export async function registerRoutes(
       const unidadNegocios = unidad_negocio ? (unidad_negocio as string).split(",") : [];
       const responsables = responsable ? (responsable as string).split(",") : [];
       const empresasNumaris = empresa_numaris ? (empresa_numaris as string).split(",") : [];
+      const { sectorMode, unidadNegocioMode, responsableMode, empresaNumarisMode } = parseFilterModes(req.query);
 
       console.log("Filters:", { startDate, endDate, sectors, unidadNegocios, responsables, empresasNumaris });
 
@@ -572,14 +593,18 @@ export async function registerRoutes(
         if (endDate) {
           query = query.lte('fecha_emision', endDate);
         }
-        query = applySectorFilter(query, sectors);
+        query = applySectorFilter(query, sectors, sectorMode);
         if (unidadNegocios.length > 0) {
-          query = query.in('unidad_negocio', unidadNegocios);
+          if (unidadNegocioMode === "exclude") {
+            query = query.not('unidad_negocio', 'in', `(${unidadNegocios.join(',')})`);
+          } else {
+            query = query.in('unidad_negocio', unidadNegocios);
+          }
         }
         if (responsables.length > 0) {
-          query = applyResponsableFilter(query, responsables);
+          query = applyResponsableFilter(query, responsables, responsableMode);
         }
-        query = applyEmpresaFilter(query, empresasNumaris);
+        query = applyEmpresaFilter(query, empresasNumaris, empresaNumarisMode);
 
         const { data, error } = await query;
 
@@ -615,14 +640,18 @@ export async function registerRoutes(
         if (endDate) {
           query = query.lte('fecha', endDate);
         }
-        query = applySectorFilter(query, sectors);
+        query = applySectorFilter(query, sectors, sectorMode);
         if (unidadNegocios.length > 0) {
-          query = query.in('unidad_negocio', unidadNegocios);
+          if (unidadNegocioMode === "exclude") {
+            query = query.not('unidad_negocio', 'in', `(${unidadNegocios.join(',')})`);
+          } else {
+            query = query.in('unidad_negocio', unidadNegocios);
+          }
         }
         if (responsables.length > 0) {
-          query = applyResponsableFilter(query, responsables);
+          query = applyResponsableFilter(query, responsables, responsableMode);
         }
-        query = applyEmpresaFilter(query, empresasNumaris);
+        query = applyEmpresaFilter(query, empresasNumaris, empresaNumarisMode);
 
         const { data, error } = await query;
 
@@ -696,6 +725,7 @@ export async function registerRoutes(
       const unidadNegocios = unidad_negocio ? (unidad_negocio as string).split(",") : [];
       const responsables = responsable ? (responsable as string).split(",") : [];
       const empresasNumaris = empresa_numaris ? (empresa_numaris as string).split(",") : [];
+      const { sectorMode, unidadNegocioMode, responsableMode, empresaNumarisMode } = parseFilterModes(req.query);
 
       const pageSize = 1000;
 
@@ -712,10 +742,16 @@ export async function registerRoutes(
 
         if (startDate) query = query.gte('fecha_emision', startDate);
         if (endDate) query = query.lte('fecha_emision', endDate);
-        query = applySectorFilter(query, sectors);
-        if (unidadNegocios.length > 0) query = query.in('unidad_negocio', unidadNegocios);
-        if (responsables.length > 0) query = applyResponsableFilter(query, responsables);
-        query = applyEmpresaFilter(query, empresasNumaris);
+        query = applySectorFilter(query, sectors, sectorMode);
+        if (unidadNegocios.length > 0) {
+          if (unidadNegocioMode === "exclude") {
+            query = query.not('unidad_negocio', 'in', `(${unidadNegocios.join(',')})`);
+          } else {
+            query = query.in('unidad_negocio', unidadNegocios);
+          }
+        }
+        if (responsables.length > 0) query = applyResponsableFilter(query, responsables, responsableMode);
+        query = applyEmpresaFilter(query, empresasNumaris, empresaNumarisMode);
 
         const { data, error } = await query;
         if (error) {
@@ -744,10 +780,16 @@ export async function registerRoutes(
 
         if (startDate) query = query.gte('fecha', startDate);
         if (endDate) query = query.lte('fecha', endDate);
-        query = applySectorFilter(query, sectors);
-        if (unidadNegocios.length > 0) query = query.in('unidad_negocio', unidadNegocios);
-        if (responsables.length > 0) query = applyResponsableFilter(query, responsables);
-        query = applyEmpresaFilter(query, empresasNumaris);
+        query = applySectorFilter(query, sectors, sectorMode);
+        if (unidadNegocios.length > 0) {
+          if (unidadNegocioMode === "exclude") {
+            query = query.not('unidad_negocio', 'in', `(${unidadNegocios.join(',')})`);
+          } else {
+            query = query.in('unidad_negocio', unidadNegocios);
+          }
+        }
+        if (responsables.length > 0) query = applyResponsableFilter(query, responsables, responsableMode);
+        query = applyEmpresaFilter(query, empresasNumaris, empresaNumarisMode);
 
         const { data, error } = await query;
         if (error) {
@@ -814,6 +856,7 @@ export async function registerRoutes(
       const unidadNegocios = unidad_negocio ? (unidad_negocio as string).split(",") : [];
       const responsables = responsable ? (responsable as string).split(",") : [];
       const empresasNumaris = empresa_numaris ? (empresa_numaris as string).split(",") : [];
+      const { sectorMode, unidadNegocioMode, responsableMode, empresaNumarisMode } = parseFilterModes(req.query);
 
       const pageSize = 1000;
 
@@ -830,10 +873,16 @@ export async function registerRoutes(
 
         if (startDate) query = query.gte('fecha_emision', startDate);
         if (endDate) query = query.lte('fecha_emision', endDate);
-        query = applySectorFilter(query, sectors);
-        if (unidadNegocios.length > 0) query = query.in('unidad_negocio', unidadNegocios);
-        if (responsables.length > 0) query = applyResponsableFilter(query, responsables);
-        query = applyEmpresaFilter(query, empresasNumaris);
+        query = applySectorFilter(query, sectors, sectorMode);
+        if (unidadNegocios.length > 0) {
+          if (unidadNegocioMode === "exclude") {
+            query = query.not('unidad_negocio', 'in', `(${unidadNegocios.join(',')})`);
+          } else {
+            query = query.in('unidad_negocio', unidadNegocios);
+          }
+        }
+        if (responsables.length > 0) query = applyResponsableFilter(query, responsables, responsableMode);
+        query = applyEmpresaFilter(query, empresasNumaris, empresaNumarisMode);
 
         const { data, error } = await query;
         if (error) {
@@ -862,10 +911,16 @@ export async function registerRoutes(
 
         if (startDate) query = query.gte('fecha', startDate);
         if (endDate) query = query.lte('fecha', endDate);
-        query = applySectorFilter(query, sectors);
-        if (unidadNegocios.length > 0) query = query.in('unidad_negocio', unidadNegocios);
-        if (responsables.length > 0) query = applyResponsableFilter(query, responsables);
-        query = applyEmpresaFilter(query, empresasNumaris);
+        query = applySectorFilter(query, sectors, sectorMode);
+        if (unidadNegocios.length > 0) {
+          if (unidadNegocioMode === "exclude") {
+            query = query.not('unidad_negocio', 'in', `(${unidadNegocios.join(',')})`);
+          } else {
+            query = query.in('unidad_negocio', unidadNegocios);
+          }
+        }
+        if (responsables.length > 0) query = applyResponsableFilter(query, responsables, responsableMode);
+        query = applyEmpresaFilter(query, empresasNumaris, empresaNumarisMode);
 
         const { data, error } = await query;
         if (error) {
@@ -932,6 +987,7 @@ export async function registerRoutes(
       const unidadNegocios = unidad_negocio ? (unidad_negocio as string).split(",") : [];
       const responsables = responsable ? (responsable as string).split(",") : [];
       const empresasNumaris = empresa_numaris ? (empresa_numaris as string).split(",") : [];
+      const { sectorMode, unidadNegocioMode, responsableMode, empresaNumarisMode } = parseFilterModes(req.query);
 
       const pageSize = 1000;
 
@@ -948,10 +1004,16 @@ export async function registerRoutes(
 
         if (startDate) query = query.gte('fecha_emision', startDate);
         if (endDate) query = query.lte('fecha_emision', endDate);
-        query = applySectorFilter(query, sectors);
-        if (unidadNegocios.length > 0) query = query.in('unidad_negocio', unidadNegocios);
-        if (responsables.length > 0) query = applyResponsableFilter(query, responsables);
-        query = applyEmpresaFilter(query, empresasNumaris);
+        query = applySectorFilter(query, sectors, sectorMode);
+        if (unidadNegocios.length > 0) {
+          if (unidadNegocioMode === "exclude") {
+            query = query.not('unidad_negocio', 'in', `(${unidadNegocios.join(',')})`);
+          } else {
+            query = query.in('unidad_negocio', unidadNegocios);
+          }
+        }
+        if (responsables.length > 0) query = applyResponsableFilter(query, responsables, responsableMode);
+        query = applyEmpresaFilter(query, empresasNumaris, empresaNumarisMode);
 
         const { data, error } = await query;
         if (error) {
@@ -980,10 +1042,16 @@ export async function registerRoutes(
 
         if (startDate) query = query.gte('fecha', startDate);
         if (endDate) query = query.lte('fecha', endDate);
-        query = applySectorFilter(query, sectors);
-        if (unidadNegocios.length > 0) query = query.in('unidad_negocio', unidadNegocios);
-        if (responsables.length > 0) query = applyResponsableFilter(query, responsables);
-        query = applyEmpresaFilter(query, empresasNumaris);
+        query = applySectorFilter(query, sectors, sectorMode);
+        if (unidadNegocios.length > 0) {
+          if (unidadNegocioMode === "exclude") {
+            query = query.not('unidad_negocio', 'in', `(${unidadNegocios.join(',')})`);
+          } else {
+            query = query.in('unidad_negocio', unidadNegocios);
+          }
+        }
+        if (responsables.length > 0) query = applyResponsableFilter(query, responsables, responsableMode);
+        query = applyEmpresaFilter(query, empresasNumaris, empresaNumarisMode);
 
         const { data, error } = await query;
         if (error) {
@@ -1050,6 +1118,7 @@ export async function registerRoutes(
       const unidadNegocios = unidad_negocio ? (unidad_negocio as string).split(",") : [];
       const responsables = responsable ? (responsable as string).split(",") : [];
       const empresasNumaris = empresa_numaris ? (empresa_numaris as string).split(",") : [];
+      const { sectorMode, unidadNegocioMode, responsableMode, empresaNumarisMode } = parseFilterModes(req.query);
 
       const pageSize = 1000;
 
@@ -1066,10 +1135,16 @@ export async function registerRoutes(
 
         if (startDate) query = query.gte('fecha_emision', startDate);
         if (endDate) query = query.lte('fecha_emision', endDate);
-        query = applySectorFilter(query, sectors);
-        if (unidadNegocios.length > 0) query = query.in('unidad_negocio', unidadNegocios);
-        if (responsables.length > 0) query = applyResponsableFilter(query, responsables);
-        query = applyEmpresaFilter(query, empresasNumaris);
+        query = applySectorFilter(query, sectors, sectorMode);
+        if (unidadNegocios.length > 0) {
+          if (unidadNegocioMode === "exclude") {
+            query = query.not('unidad_negocio', 'in', `(${unidadNegocios.join(',')})`);
+          } else {
+            query = query.in('unidad_negocio', unidadNegocios);
+          }
+        }
+        if (responsables.length > 0) query = applyResponsableFilter(query, responsables, responsableMode);
+        query = applyEmpresaFilter(query, empresasNumaris, empresaNumarisMode);
 
         const { data, error } = await query;
         if (error) {
@@ -1098,10 +1173,16 @@ export async function registerRoutes(
 
         if (startDate) query = query.gte('fecha', startDate);
         if (endDate) query = query.lte('fecha', endDate);
-        query = applySectorFilter(query, sectors);
-        if (unidadNegocios.length > 0) query = query.in('unidad_negocio', unidadNegocios);
-        if (responsables.length > 0) query = applyResponsableFilter(query, responsables);
-        query = applyEmpresaFilter(query, empresasNumaris);
+        query = applySectorFilter(query, sectors, sectorMode);
+        if (unidadNegocios.length > 0) {
+          if (unidadNegocioMode === "exclude") {
+            query = query.not('unidad_negocio', 'in', `(${unidadNegocios.join(',')})`);
+          } else {
+            query = query.in('unidad_negocio', unidadNegocios);
+          }
+        }
+        if (responsables.length > 0) query = applyResponsableFilter(query, responsables, responsableMode);
+        query = applyEmpresaFilter(query, empresasNumaris, empresaNumarisMode);
 
         const { data, error } = await query;
         if (error) {
@@ -1168,6 +1249,7 @@ export async function registerRoutes(
       const unidadNegocios = unidad_negocio ? (unidad_negocio as string).split(",") : [];
       const responsables = responsable ? (responsable as string).split(",") : [];
       const empresasNumaris = empresa_numaris ? (empresa_numaris as string).split(",") : [];
+      const { sectorMode, unidadNegocioMode, responsableMode, empresaNumarisMode } = parseFilterModes(req.query);
 
       const pageSize = 1000;
       let allData: any[] = [];
@@ -1183,10 +1265,16 @@ export async function registerRoutes(
 
         if (startDate) query = query.gte('fecha_emision', startDate);
         if (endDate) query = query.lte('fecha_emision', endDate);
-        query = applySectorFilter(query, sectors);
-        if (unidadNegocios.length > 0) query = query.in('unidad_negocio', unidadNegocios);
-        if (responsables.length > 0) query = applyResponsableFilter(query, responsables);
-        query = applyEmpresaFilter(query, empresasNumaris);
+        query = applySectorFilter(query, sectors, sectorMode);
+        if (unidadNegocios.length > 0) {
+          if (unidadNegocioMode === "exclude") {
+            query = query.not('unidad_negocio', 'in', `(${unidadNegocios.join(',')})`);
+          } else {
+            query = query.in('unidad_negocio', unidadNegocios);
+          }
+        }
+        if (responsables.length > 0) query = applyResponsableFilter(query, responsables, responsableMode);
+        query = applyEmpresaFilter(query, empresasNumaris, empresaNumarisMode);
 
         const { data, error } = await query;
         if (error) {
@@ -1234,6 +1322,7 @@ export async function registerRoutes(
       const unidadNegocios = unidad_negocio ? (unidad_negocio as string).split(",") : [];
       const responsables = responsable ? (responsable as string).split(",") : [];
       const empresasNumaris = empresa_numaris ? (empresa_numaris as string).split(",") : [];
+      const { sectorMode, unidadNegocioMode, responsableMode, empresaNumarisMode } = parseFilterModes(req.query);
 
       const pageSize = 1000;
       let allData: any[] = [];
@@ -1249,10 +1338,16 @@ export async function registerRoutes(
 
         if (startDate) query = query.gte('fecha_emision', startDate);
         if (endDate) query = query.lte('fecha_emision', endDate);
-        query = applySectorFilter(query, sectors);
-        if (unidadNegocios.length > 0) query = query.in('unidad_negocio', unidadNegocios);
-        if (responsables.length > 0) query = applyResponsableFilter(query, responsables);
-        query = applyEmpresaFilter(query, empresasNumaris);
+        query = applySectorFilter(query, sectors, sectorMode);
+        if (unidadNegocios.length > 0) {
+          if (unidadNegocioMode === "exclude") {
+            query = query.not('unidad_negocio', 'in', `(${unidadNegocios.join(',')})`);
+          } else {
+            query = query.in('unidad_negocio', unidadNegocios);
+          }
+        }
+        if (responsables.length > 0) query = applyResponsableFilter(query, responsables, responsableMode);
+        query = applyEmpresaFilter(query, empresasNumaris, empresaNumarisMode);
         if (company_name) query = query.eq('company_name', company_name as string);
 
         const { data, error } = await query;
@@ -1309,6 +1404,7 @@ export async function registerRoutes(
       const sectors = sector ? (sector as string).split(",") : [];
       const unidadNegocios = unidad_negocio ? (unidad_negocio as string).split(",") : [];
       const empresasNumaris = empresa_numaris ? (empresa_numaris as string).split(",") : [];
+      const { sectorMode, unidadNegocioMode, empresaNumarisMode } = parseFilterModes(req.query);
 
       const pageSize = 1000;
       let allData: any[] = [];
@@ -1325,9 +1421,15 @@ export async function registerRoutes(
 
         if (startDate) query = query.gte('fecha_emision', startDate);
         if (endDate) query = query.lte('fecha_emision', endDate);
-        query = applySectorFilter(query, sectors);
-        if (unidadNegocios.length > 0) query = query.in('unidad_negocio', unidadNegocios);
-        query = applyEmpresaFilter(query, empresasNumaris);
+        query = applySectorFilter(query, sectors, sectorMode);
+        if (unidadNegocios.length > 0) {
+          if (unidadNegocioMode === "exclude") {
+            query = query.not('unidad_negocio', 'in', `(${unidadNegocios.join(',')})`);
+          } else {
+            query = query.in('unidad_negocio', unidadNegocios);
+          }
+        }
+        query = applyEmpresaFilter(query, empresasNumaris, empresaNumarisMode);
 
         const { data, error } = await query;
         if (error) {
@@ -1387,6 +1489,7 @@ export async function registerRoutes(
       const unidadNegocios = unidad_negocio ? (unidad_negocio as string).split(",") : [];
       const sectors = sector ? (sector as string).split(",") : [];
       const responsables = responsable ? (responsable as string).split(",") : [];
+      const { sectorMode, unidadNegocioMode, responsableMode, empresaNumarisMode } = parseFilterModes(req.query);
 
       const sharedFields = ['unidad_negocio', 'responsable', 'empresa_numaris'];
       const numarisOnlyFields = ['sector'];
@@ -1403,16 +1506,20 @@ export async function registerRoutes(
           query = query.lte(table === 'numaris' ? 'fecha_emision' : 'fecha', endDate as string);
         }
         if (field !== 'empresa_numaris' && empresasNumaris.length > 0) {
-          query = applyEmpresaFilter(query, empresasNumaris);
+          query = applyEmpresaFilter(query, empresasNumaris, empresaNumarisMode);
         }
         if (field !== 'unidad_negocio' && unidadNegocios.length > 0) {
-          query = query.in('unidad_negocio', unidadNegocios);
+          if (unidadNegocioMode === "exclude") {
+            query = query.not('unidad_negocio', 'in', `(${unidadNegocios.join(',')})`);
+          } else {
+            query = query.in('unidad_negocio', unidadNegocios);
+          }
         }
         if (table === 'numaris' && field !== 'sector' && sectors.length > 0) {
-          query = applySectorFilter(query, sectors);
+          query = applySectorFilter(query, sectors, sectorMode);
         }
         if (field !== 'responsable' && responsables.length > 0) {
-          query = applyResponsableFilter(query, responsables);
+          query = applyResponsableFilter(query, responsables, responsableMode);
         }
         return query;
       };
@@ -1501,6 +1608,7 @@ export async function registerRoutes(
       const unidadNegocios = unidad_negocio ? (unidad_negocio as string).split(",") : [];
       const responsables = responsable ? (responsable as string).split(",") : [];
       const empresasNumaris = empresa_numaris ? (empresa_numaris as string).split(",") : [];
+      const { sectorMode, unidadNegocioMode, responsableMode, empresaNumarisMode } = parseFilterModes(req.query);
 
       const now = new Date();
       const isCuatrimestreMode = chartPeriod === "cuatrimestre";
@@ -1528,10 +1636,16 @@ export async function registerRoutes(
           .lte('fecha_emision', endStr)
           .range(from, from + pageSize - 1);
 
-        query = applySectorFilter(query, sectors);
-        if (unidadNegocios.length > 0) query = query.in('unidad_negocio', unidadNegocios);
-        if (responsables.length > 0) query = applyResponsableFilter(query, responsables);
-        query = applyEmpresaFilter(query, empresasNumaris);
+        query = applySectorFilter(query, sectors, sectorMode);
+        if (unidadNegocios.length > 0) {
+          if (unidadNegocioMode === "exclude") {
+            query = query.not('unidad_negocio', 'in', `(${unidadNegocios.join(',')})`);
+          } else {
+            query = query.in('unidad_negocio', unidadNegocios);
+          }
+        }
+        if (responsables.length > 0) query = applyResponsableFilter(query, responsables, responsableMode);
+        query = applyEmpresaFilter(query, empresasNumaris, empresaNumarisMode);
 
         const { data, error } = await query;
         if (error) {
@@ -1559,10 +1673,16 @@ export async function registerRoutes(
           .lte('fecha', endStr)
           .range(from, from + pageSize - 1);
 
-        query = applySectorFilter(query, sectors);
-        if (unidadNegocios.length > 0) query = query.in('unidad_negocio', unidadNegocios);
-        if (responsables.length > 0) query = applyResponsableFilter(query, responsables);
-        query = applyEmpresaFilter(query, empresasNumaris);
+        query = applySectorFilter(query, sectors, sectorMode);
+        if (unidadNegocios.length > 0) {
+          if (unidadNegocioMode === "exclude") {
+            query = query.not('unidad_negocio', 'in', `(${unidadNegocios.join(',')})`);
+          } else {
+            query = query.in('unidad_negocio', unidadNegocios);
+          }
+        }
+        if (responsables.length > 0) query = applyResponsableFilter(query, responsables, responsableMode);
+        query = applyEmpresaFilter(query, empresasNumaris, empresaNumarisMode);
 
         const { data, error } = await query;
         if (error) {

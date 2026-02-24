@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { MultiSelect } from "@/components/ui/multi-select";
+import { MultiSelect, type FilterMode } from "@/components/ui/multi-select";
 import { useQuery } from "@tanstack/react-query";
 import { AppHeader } from "@/components/app-header";
 import { ArrowLeft, LayoutDashboard, DollarSign, Package, Calendar, TrendingUp, Target, Building2, UserPlus, ShieldCheck, RotateCcw, ArrowUp, ArrowDown, ShoppingCart, Receipt, MapPin, Wrench, Box, Truck, Satellite, Monitor, Users, CircleDot, Server, Briefcase, X, ChevronDown, ChevronLeft, ChevronRight, ChevronsDownUp, ChevronsUpDown, type LucideIcon } from "lucide-react";
@@ -26,6 +26,20 @@ interface Filters {
   responsable: string[];
   empresa_numaris: string[];
 }
+
+interface FilterModes {
+  sector: FilterMode;
+  unidad_negocio: FilterMode;
+  responsable: FilterMode;
+  empresa_numaris: FilterMode;
+}
+
+const defaultFilterModes: FilterModes = {
+  sector: "include",
+  unidad_negocio: "include",
+  responsable: "include",
+  empresa_numaris: "include",
+};
 
 interface Dashboard {
   id: string;
@@ -594,10 +608,10 @@ const UNIDAD_NEGOCIO_OPTIONS = ["Nuevos Negocios", "Postventa"];
 const SECTOR_OPTIONS = ["Transporte Pesado", "Logística y Distribución", "Movilidad", "Servicios Financieros", "Integradores de Servicio", "Sin asignar"];
 
 const defaultFilters: Filters = {
-  sector: [...SECTOR_OPTIONS],
-  unidad_negocio: [...UNIDAD_NEGOCIO_OPTIONS],
+  sector: [],
+  unidad_negocio: [],
   responsable: [],
-  empresa_numaris: [...EMPRESA_NUMARIS_OPTIONS],
+  empresa_numaris: [],
 };
 
 function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
@@ -620,6 +634,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
     window.history.replaceState({}, "", url.toString());
   };
   const [filters, setFilters] = useState<Filters>(defaultFilters);
+  const [filterModes, setFilterModes] = useState<FilterModes>({ ...defaultFilterModes });
   const [customStartMonth, setCustomStartMonth] = useState<number>(now.getMonth());
   const [customStartYear, setCustomStartYear] = useState<number>(now.getFullYear());
   const [customEndMonth, setCustomEndMonth] = useState<number>(now.getMonth());
@@ -650,13 +665,29 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
     ? ["Postventa"]
     : filters.unidad_negocio;
 
+  const appendFilterParams = (params: URLSearchParams, includeDate = true) => {
+    if (includeDate && dateRange.startDate) params.set("startDate", dateRange.startDate);
+    if (includeDate && dateRange.endDate) params.set("endDate", dateRange.endDate);
+    if (filters.empresa_numaris.length > 0) {
+      params.set("empresa_numaris", filters.empresa_numaris.join(","));
+      if (filterModes.empresa_numaris === "exclude") params.set("empresa_numaris_mode", "exclude");
+    }
+    if (effectiveUnidadNegocio.length > 0) {
+      params.set("unidad_negocio", effectiveUnidadNegocio.join(","));
+      if (filterModes.unidad_negocio === "exclude" && activePage === "numaris") params.set("unidad_negocio_mode", "exclude");
+    }
+    if (filters.sector.length > 0) {
+      params.set("sector", filters.sector.join(","));
+      if (filterModes.sector === "exclude") params.set("sector_mode", "exclude");
+    }
+    if (filters.responsable.length > 0) {
+      params.set("responsable", filters.responsable.join(","));
+      if (filterModes.responsable === "exclude") params.set("responsable_mode", "exclude");
+    }
+  };
+
   const filterQueryParams = new URLSearchParams();
-  if (dateRange.startDate) filterQueryParams.set("startDate", dateRange.startDate);
-  if (dateRange.endDate) filterQueryParams.set("endDate", dateRange.endDate);
-  if (filters.empresa_numaris.length > 0) filterQueryParams.set("empresa_numaris", filters.empresa_numaris.join(","));
-  if (effectiveUnidadNegocio.length > 0) filterQueryParams.set("unidad_negocio", effectiveUnidadNegocio.join(","));
-  if (filters.sector.length > 0) filterQueryParams.set("sector", filters.sector.join(","));
-  if (filters.responsable.length > 0) filterQueryParams.set("responsable", filters.responsable.join(","));
+  appendFilterParams(filterQueryParams);
   const filterQueryString = filterQueryParams.toString();
 
   const filtersInitialized = useRef(false);
@@ -672,7 +703,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   });
 
   const { data: filterOptions } = useQuery<FilterOptions>({
-    queryKey: ["/api/revenue/filter-options", filters, dateRange, activePage],
+    queryKey: ["/api/revenue/filter-options", filters, filterModes, dateRange, activePage],
     queryFn: async () => {
       const url = filterQueryString ? `/api/revenue/filter-options?${filterQueryString}` : "/api/revenue/filter-options";
       const res = await fetch(url, { credentials: "include" });
@@ -684,26 +715,15 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   useEffect(() => {
     if (allFilterOptions && !filtersInitialized.current) {
       filtersInitialized.current = true;
-      setFilters({
-        empresa_numaris: [...EMPRESA_NUMARIS_OPTIONS],
-        unidad_negocio: [...UNIDAD_NEGOCIO_OPTIONS],
-        sector: [...SECTOR_OPTIONS],
-        responsable: allFilterOptions.responsable || [],
-      });
     }
   }, [allFilterOptions]);
 
   const queryParams = new URLSearchParams();
-  if (dateRange.startDate) queryParams.set("startDate", dateRange.startDate);
-  if (dateRange.endDate) queryParams.set("endDate", dateRange.endDate);
-  if (filters.sector.length > 0) queryParams.set("sector", filters.sector.join(","));
-  if (effectiveUnidadNegocio.length > 0) queryParams.set("unidad_negocio", effectiveUnidadNegocio.join(","));
-  if (filters.responsable.length > 0) queryParams.set("responsable", filters.responsable.join(","));
-  if (filters.empresa_numaris.length > 0) queryParams.set("empresa_numaris", filters.empresa_numaris.join(","));
+  appendFilterParams(queryParams);
   const queryString = queryParams.toString();
 
   const { data: totals, isLoading } = useQuery<RevenueTotals>({
-    queryKey: ["/api/revenue/totals", period, filters, customStartMonth, customStartYear, customEndMonth, customEndYear, activePage],
+    queryKey: ["/api/revenue/totals", period, filters, filterModes, customStartMonth, customStartYear, customEndMonth, customEndYear, activePage],
     queryFn: async () => {
       const url = queryString ? `/api/revenue/totals?${queryString}` : "/api/revenue/totals";
       const res = await fetch(url, { credentials: "include" });
@@ -713,7 +733,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   });
 
   const { data: byResponsable, isLoading: isLoadingResponsable } = useQuery<ResponsableData[]>({
-    queryKey: ["/api/revenue/by-responsable", period, filters, customStartMonth, customStartYear, customEndMonth, customEndYear, activePage],
+    queryKey: ["/api/revenue/by-responsable", period, filters, filterModes, customStartMonth, customStartYear, customEndMonth, customEndYear, activePage],
     queryFn: async () => {
       const url = queryString ? `/api/revenue/by-responsable?${queryString}` : "/api/revenue/by-responsable";
       const res = await fetch(url, { credentials: "include" });
@@ -723,7 +743,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   });
 
   const { data: bySector, isLoading: isLoadingSector } = useQuery<SectorData[]>({
-    queryKey: ["/api/revenue/by-sector", period, filters, customStartMonth, customStartYear, customEndMonth, customEndYear, activePage],
+    queryKey: ["/api/revenue/by-sector", period, filters, filterModes, customStartMonth, customStartYear, customEndMonth, customEndYear, activePage],
     queryFn: async () => {
       const url = queryString ? `/api/revenue/by-sector?${queryString}` : "/api/revenue/by-sector";
       const res = await fetch(url, { credentials: "include" });
@@ -733,7 +753,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   });
 
   const { data: bySubSector, isLoading: isLoadingSubSector } = useQuery<SubSectorData[]>({
-    queryKey: ["/api/revenue/by-sub-sector", period, filters, customStartMonth, customStartYear, customEndMonth, customEndYear, activePage],
+    queryKey: ["/api/revenue/by-sub-sector", period, filters, filterModes, customStartMonth, customStartYear, customEndMonth, customEndYear, activePage],
     queryFn: async () => {
       const url = queryString ? `/api/revenue/by-sub-sector?${queryString}` : "/api/revenue/by-sub-sector";
       const res = await fetch(url, { credentials: "include" });
@@ -743,7 +763,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   });
 
   const { data: byCategoria, isLoading: isLoadingCategoria } = useQuery<CategoriaData[]>({
-    queryKey: ["/api/revenue/by-categoria", period, filters, customStartMonth, customStartYear, customEndMonth, customEndYear, activePage],
+    queryKey: ["/api/revenue/by-categoria", period, filters, filterModes, customStartMonth, customStartYear, customEndMonth, customEndYear, activePage],
     queryFn: async () => {
       const url = queryString ? `/api/revenue/by-categoria?${queryString}` : "/api/revenue/by-categoria";
       const res = await fetch(url, { credentials: "include" });
@@ -753,15 +773,12 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   });
 
   const monthlyFilterParams = new URLSearchParams();
-  if (filters.sector.length > 0) monthlyFilterParams.set("sector", filters.sector.join(","));
-  if (effectiveUnidadNegocio.length > 0) monthlyFilterParams.set("unidad_negocio", effectiveUnidadNegocio.join(","));
-  if (filters.responsable.length > 0) monthlyFilterParams.set("responsable", filters.responsable.join(","));
-  if (filters.empresa_numaris.length > 0) monthlyFilterParams.set("empresa_numaris", filters.empresa_numaris.join(","));
+  appendFilterParams(monthlyFilterParams, false);
   monthlyFilterParams.set("chartPeriod", revenueChartPeriod);
   const monthlyQueryString = monthlyFilterParams.toString();
 
   const { data: monthlyData, isLoading: isLoadingMonthly } = useQuery<MonthlyData[]>({
-    queryKey: ["/api/revenue/monthly", filters, revenueChartPeriod, activePage],
+    queryKey: ["/api/revenue/monthly", filters, filterModes, revenueChartPeriod, activePage],
     queryFn: async () => {
       const url = `/api/revenue/monthly?${monthlyQueryString}`;
       const res = await fetch(url, { credentials: "include" });
@@ -771,7 +788,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   });
 
   const { data: clients, isLoading: isLoadingClients } = useQuery<ClientData[]>({
-    queryKey: ["/api/revenue/clients", period, filters, customStartMonth, customStartYear, customEndMonth, customEndYear, activePage],
+    queryKey: ["/api/revenue/clients", period, filters, filterModes, customStartMonth, customStartYear, customEndMonth, customEndYear, activePage],
     queryFn: async () => {
       const url = queryString ? `/api/revenue/clients?${queryString}` : "/api/revenue/clients";
       const res = await fetch(url, { credentials: "include" });
@@ -785,7 +802,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   const invoiceQueryString = invoiceQueryParams.toString();
 
   const { data: invoices, isLoading: isLoadingInvoices } = useQuery<InvoiceData[]>({
-    queryKey: ["/api/revenue/invoices", period, filters, customStartMonth, customStartYear, customEndMonth, customEndYear, activePage, selectedClient],
+    queryKey: ["/api/revenue/invoices", period, filters, filterModes, customStartMonth, customStartYear, customEndMonth, customEndYear, activePage, selectedClient],
     queryFn: async () => {
       const url = invoiceQueryString ? `/api/revenue/invoices?${invoiceQueryString}` : "/api/revenue/invoices";
       const res = await fetch(url, { credentials: "include" });
@@ -795,15 +812,11 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   });
 
   const unassignedQueryParams = new URLSearchParams();
-  if (dateRange.startDate) unassignedQueryParams.set("startDate", dateRange.startDate);
-  if (dateRange.endDate) unassignedQueryParams.set("endDate", dateRange.endDate);
-  if (filters.sector.length > 0) unassignedQueryParams.set("sector", filters.sector.join(","));
-  if (effectiveUnidadNegocio.length > 0) unassignedQueryParams.set("unidad_negocio", effectiveUnidadNegocio.join(","));
-  if (filters.empresa_numaris.length > 0) unassignedQueryParams.set("empresa_numaris", filters.empresa_numaris.join(","));
+  appendFilterParams(unassignedQueryParams);
   const unassignedQueryString = unassignedQueryParams.toString();
 
   const { data: unassignedClients, isLoading: isLoadingUnassigned } = useQuery<UnassignedClientData[]>({
-    queryKey: ["/api/revenue/unassigned-clients", period, filters.sector, filters.empresa_numaris, effectiveUnidadNegocio, customStartMonth, customStartYear, customEndMonth, customEndYear, activePage],
+    queryKey: ["/api/revenue/unassigned-clients", period, filters.sector, filters.empresa_numaris, filterModes, effectiveUnidadNegocio, customStartMonth, customStartYear, customEndMonth, customEndYear, activePage],
     queryFn: async () => {
       const url = unassignedQueryString ? `/api/revenue/unassigned-clients?${unassignedQueryString}` : "/api/revenue/unassigned-clients";
       const res = await fetch(url, { credentials: "include" });
@@ -817,27 +830,25 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
     setFilters(prev => ({ ...prev, [key]: values }));
   };
 
-  const isAllSelected = (key: keyof Filters) => {
-    const baseline = key === 'empresa_numaris' ? EMPRESA_NUMARIS_OPTIONS : key === 'unidad_negocio' ? UNIDAD_NEGOCIO_OPTIONS : key === 'sector' ? SECTOR_OPTIONS : (allFilterOptions?.[key] || []);
-    return filters[key].length === baseline.length && baseline.every(v => filters[key].includes(v));
+  const handleFilterModeChange = (key: keyof FilterModes, mode: FilterMode) => {
+    setFilterModes(prev => ({ ...prev, [key]: mode }));
+    if (filters[key].length > 0) {
+      setFilters(prev => ({ ...prev, [key]: [] }));
+    }
   };
 
-  const hasActiveFilters = allFilterOptions ? (
-    !isAllSelected('empresa_numaris') ||
-    !isAllSelected('unidad_negocio') ||
-    !isAllSelected('sector') ||
-    !isAllSelected('responsable')
-  ) : false;
+  const hasActiveFilters = filters.empresa_numaris.length > 0 ||
+    filters.unidad_negocio.length > 0 ||
+    filters.sector.length > 0 ||
+    filters.responsable.length > 0 ||
+    filterModes.empresa_numaris === "exclude" ||
+    filterModes.unidad_negocio === "exclude" ||
+    filterModes.sector === "exclude" ||
+    filterModes.responsable === "exclude";
 
   const clearAllFilters = () => {
-    if (allFilterOptions) {
-      setFilters({
-        empresa_numaris: [...EMPRESA_NUMARIS_OPTIONS],
-        unidad_negocio: [...UNIDAD_NEGOCIO_OPTIONS],
-        sector: [...SECTOR_OPTIONS],
-        responsable: allFilterOptions.responsable || [],
-      });
-    }
+    setFilters({ ...defaultFilters });
+    setFilterModes({ ...defaultFilterModes });
   };
 
   const isSubPage = activePage === "nuevos-negocios" || activePage === "postventa";
@@ -855,6 +866,8 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
           searchPlaceholder="Buscar empresa..."
           className="text-[#013668] !border-[#013668]/30 hover:bg-[#013668]/10 hover:text-[#013668] [&_span]:text-[#013668]/70 [&_.lucide-chevrons-up-down]:text-[#013668]/60"
           data-testid={`filter-empresa-numaris-${suffix}`}
+          filterMode={filterModes.empresa_numaris}
+          onFilterModeChange={(mode) => handleFilterModeChange("empresa_numaris", mode)}
         />
         {!isSubPage && (
           <MultiSelect
@@ -866,6 +879,8 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
             searchPlaceholder="Buscar unidad..."
             className="text-[#013668] !border-[#013668]/30 hover:bg-[#013668]/10 hover:text-[#013668] [&_span]:text-[#013668]/70 [&_.lucide-chevrons-up-down]:text-[#013668]/60"
             data-testid={`filter-unidad-negocio-${suffix}`}
+            filterMode={filterModes.unidad_negocio}
+            onFilterModeChange={(mode) => handleFilterModeChange("unidad_negocio", mode)}
           />
         )}
         <MultiSelect
@@ -878,6 +893,8 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
           popoverClassName="max-w-[300px]"
           className="text-[#013668] !border-[#013668]/30 hover:bg-[#013668]/10 hover:text-[#013668] [&_span]:text-[#013668]/70 [&_.lucide-chevrons-up-down]:text-[#013668]/60"
           data-testid={`filter-sector-${suffix}`}
+          filterMode={filterModes.sector}
+          onFilterModeChange={(mode) => handleFilterModeChange("sector", mode)}
         />
         <MultiSelect
           options={filterOptions?.responsable || []}
@@ -888,6 +905,8 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
           searchPlaceholder="Buscar responsable..."
           className="text-[#013668] !border-[#013668]/30 hover:bg-[#013668]/10 hover:text-[#013668] [&_span]:text-[#013668]/70 [&_.lucide-chevrons-up-down]:text-[#013668]/60"
           data-testid={`filter-responsable-${suffix}`}
+          filterMode={filterModes.responsable}
+          onFilterModeChange={(mode) => handleFilterModeChange("responsable", mode)}
         />
       </div>
       <Button
