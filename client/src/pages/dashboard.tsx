@@ -8,7 +8,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { MultiSelect, type FilterMode } from "@/components/ui/multi-select";
 import { useQuery } from "@tanstack/react-query";
 import { AppHeader } from "@/components/app-header";
-import { ArrowLeft, LayoutDashboard, DollarSign, Package, Calendar, TrendingUp, Target, Building2, UserPlus, ShieldCheck, RotateCcw, ArrowUp, ArrowDown, ShoppingCart, Receipt, MapPin, Wrench, Box, Truck, Repeat, Monitor, Users, CircleDot, Server, Briefcase, X, ChevronDown, ChevronLeft, ChevronRight, ChevronsDownUp, ChevronsUpDown, type LucideIcon } from "lucide-react";
+import { ArrowLeft, LayoutDashboard, DollarSign, Package, Calendar, TrendingUp, Target, Building2, UserPlus, ShieldCheck, RotateCcw, ArrowUp, ArrowDown, ShoppingCart, Receipt, MapPin, Wrench, Box, Truck, Satellite, Monitor, Users, CircleDot, Server, Briefcase, X, ChevronDown, ChevronLeft, ChevronRight, ChevronsDownUp, ChevronsUpDown, type LucideIcon } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LabelList } from "recharts";
 
 interface FilterOptions {
@@ -2251,7 +2251,7 @@ const CATEGORIA_ORDER_COMPRAS: { key: string; label: string; icon: LucideIcon }[
   { key: "Material Instalación", label: "Material Instalación", icon: Wrench },
   { key: "Material", label: "Material", icon: Box },
   { key: "Paqueteria", label: "Paquetería", icon: Truck },
-  { key: "Costo Recurrente", label: "Costo Recurrente", icon: Repeat },
+  { key: "Costo Recurrente", label: "Costo Recurrente", icon: Satellite },
 ];
 
 const CATEGORIA_ORDER_GASTOS: { key: string; label: string; icon: LucideIcon }[] = [
