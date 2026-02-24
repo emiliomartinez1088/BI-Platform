@@ -94,7 +94,7 @@ export function AppHeader({ showBackButton = false, backHref = "/", showHomeButt
                     {getUserName()}
                   </p>
                   <p className="text-xs text-muted-foreground" data-testid="text-user-role">
-                    {permissions?.role === "admin" ? "Administrador" : "Usuario"}
+                    {permissions?.role === "admin" ? "Administrador" : permissions?.role === "direccion" ? "Dirección" : "Colaborador"}
                   </p>
                 </div>
                 <Avatar className="h-9 w-9" data-testid="avatar-user">
