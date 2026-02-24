@@ -166,13 +166,6 @@ export function MultiSelect({
               </div>
             )}
             <button
-              onClick={() => onChange([...(allOptions || options)])}
-              className="text-xs text-muted-foreground hover:text-foreground transition-colors"
-              data-testid={testId ? `${testId}-select-all` : undefined}
-            >
-              Todas
-            </button>
-            <button
               onClick={() => onChange([])}
               className="text-xs text-muted-foreground hover:text-foreground transition-colors"
               data-testid={testId ? `${testId}-clear-all` : undefined}
