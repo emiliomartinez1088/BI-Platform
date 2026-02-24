@@ -639,14 +639,21 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   const [debouncedFilterModes, setDebouncedFilterModes] = useState<FilterModes>({ ...defaultFilterModes });
   const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const effectiveFilterModes: FilterModes = {
+    empresa_numaris: filters.empresa_numaris.length > 0 ? filterModes.empresa_numaris : "include",
+    unidad_negocio: filters.unidad_negocio.length > 0 ? filterModes.unidad_negocio : "include",
+    sector: filters.sector.length > 0 ? filterModes.sector : "include",
+    responsable: filters.responsable.length > 0 ? filterModes.responsable : "include",
+  };
+
   useEffect(() => {
     if (debounceTimer.current) clearTimeout(debounceTimer.current);
     debounceTimer.current = setTimeout(() => {
       setDebouncedFilters(filters);
-      setDebouncedFilterModes(filterModes);
+      setDebouncedFilterModes(effectiveFilterModes);
     }, 400);
     return () => { if (debounceTimer.current) clearTimeout(debounceTimer.current); };
-  }, [filters, filterModes]);
+  }, [filters, effectiveFilterModes.empresa_numaris, effectiveFilterModes.unidad_negocio, effectiveFilterModes.sector, effectiveFilterModes.responsable]);
 
   const [customStartMonth, setCustomStartMonth] = useState<number>(now.getMonth());
   const [customStartYear, setCustomStartYear] = useState<number>(now.getFullYear());
