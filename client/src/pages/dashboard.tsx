@@ -4613,7 +4613,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
             <Card data-testid="table-ecmo-grouped">
               <CardContent className="p-4">
                 <div className="flex items-center gap-2 mb-2 flex-wrap">
-                  <p className="text-xl font-bold text-[#00244f]">Gastos - Equipo de Cómputo y Mobiliario de Oficina</p>
+                  <p className="text-xl font-bold text-[#00244f]">Gastos - Equipo de Cómputo y Mob. de Oficina</p>
                   {ecmoGrouped?.byCuenta && ecmoGrouped.byCuenta.length > 0 && (
                     <div className="inline-flex items-center gap-1 ml-auto">
                       <button
@@ -4643,7 +4643,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                     <Skeleton className="h-5 w-full" />
                   </div>
                 ) : (
-                  <div className="overflow-y-auto thin-scrollbar" style={{ height: '384px' }}>
+                  <div className="overflow-y-auto thin-scrollbar" style={{ height: '200px' }}>
                     <table className="w-full text-xs">
                       <thead className="sticky top-0 bg-card z-10">
                         <tr className="border-b">
@@ -4770,7 +4770,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                     <Skeleton className="h-5 w-full" />
                   </div>
                 ) : (
-                  <div className="overflow-y-auto thin-scrollbar" style={{ height: '384px' }}>
+                  <div className="overflow-y-auto thin-scrollbar" style={{ height: '200px' }}>
                     <table className="w-full text-xs">
                       <thead className="sticky top-0 bg-card z-10">
                         <tr className="border-b">
@@ -5105,7 +5105,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                 {isLoadingGlDetail ? (
                   <div className="space-y-2"><Skeleton className="h-6 w-full" /><Skeleton className="h-5 w-full" /><Skeleton className="h-5 w-full" /><Skeleton className="h-5 w-full" /></div>
                 ) : (
-                  <div className="overflow-y-auto thin-scrollbar" style={{ height: '480px' }}>
+                  <div className="overflow-y-auto thin-scrollbar" style={{ height: '200px' }}>
                     <table className="w-full text-xs">
                       <thead className="sticky top-0 bg-card z-10">
                         <tr className="border-b">
@@ -5175,7 +5175,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                     <Skeleton className="h-5 w-full" />
                   </div>
                 ) : (
-                  <div className="overflow-y-auto thin-scrollbar" style={{ height: '384px' }}>
+                  <div className="overflow-y-auto thin-scrollbar" style={{ height: '200px' }}>
                     <table className="w-full text-xs">
                       <thead className="sticky top-0 bg-card z-10">
                         <tr className="border-b">
