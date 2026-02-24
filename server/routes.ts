@@ -1509,7 +1509,7 @@ export async function registerRoutes(
         ? new Date(now.getFullYear(), 0, 1)
         : new Date(now.getFullYear(), now.getMonth() - 12, 1);
       const startStr = `${startDate.getFullYear()}-${String(startDate.getMonth() + 1).padStart(2, '0')}-01`;
-      const endDate = isYearMode
+      const endDate = (isCuatrimestreMode || isYearMode)
         ? new Date(now.getFullYear(), 11, 31)
         : new Date(now.getFullYear(), now.getMonth() + 1, 0);
       const endStr = `${endDate.getFullYear()}-${String(endDate.getMonth() + 1).padStart(2, '0')}-${String(endDate.getDate()).padStart(2, '0')}`;
