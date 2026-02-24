@@ -160,7 +160,7 @@ export default function Home() {
 
   const isLoading = authLoading || permissionsLoading;
 
-  const visibleModules = permissions?.isAdmin 
+  const visibleModules = (permissions?.isAdmin || permissions?.role === "direccion")
     ? allModules 
     : allModules.filter(m => permissions?.modules.includes(m.id));
 

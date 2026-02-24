@@ -14,18 +14,18 @@ const VALID_MODULES = [
   "finanzas", "cmi", "marketing", "capital-humano", "sistemas", "bi"
 ] as const;
 
-const VALID_ROLES = ["user", "admin"] as const;
+const VALID_ROLES = ["colaborador", "direccion", "admin"] as const;
 
 const updatePermissionsSchema = z.object({
   modules: z.array(z.enum(VALID_MODULES)).default([]),
-  role: z.enum(VALID_ROLES).default("user"),
+  role: z.enum(VALID_ROLES).default("colaborador"),
 });
 
 const createUserSchema = z.object({
   email: z.string().email(),
   modules: z.array(z.enum(VALID_MODULES)).default([]),
   dashboardIds: z.array(z.string()).default([]),
-  role: z.enum(VALID_ROLES).default("user"),
+  role: z.enum(VALID_ROLES).default("colaborador"),
 });
 
 export async function registerRoutes(
@@ -50,13 +50,15 @@ export async function registerRoutes(
         .from(userRoles)
         .where(eq(userRoles.userId, userId));
       
-      const role = userRole[0]?.role || "user";
+      const rawRole = userRole[0]?.role || "colaborador";
+      const role = rawRole === "user" ? "colaborador" : rawRole;
       const isAdmin = role === "admin";
+      const isDireccion = role === "direccion";
       
       res.json({
         role,
         isAdmin,
-        modules: permissions.map(p => p.moduleId),
+        modules: (isAdmin || isDireccion) ? VALID_MODULES.slice() : permissions.map(p => p.moduleId),
       });
     } catch (error) {
       console.error("Error fetching permissions:", error);
@@ -84,9 +86,11 @@ export async function registerRoutes(
       const usersWithDetails = allUsers.map(user => {
         const role = allRoles.find(r => r.userId === user.id);
         const perms = allPermissions.filter(p => p.userId === user.id);
+        const rawRole = role?.role || "colaborador";
+        const normalizedRole = rawRole === "user" ? "colaborador" : rawRole;
         return {
           ...user,
-          role: role?.role || "user",
+          role: normalizedRole,
           isActive: role?.isActive ?? true,
           modules: perms.map(p => p.moduleId),
         };
@@ -445,7 +449,9 @@ export async function registerRoutes(
         .from(userRoles)
         .where(eq(userRoles.userId, userId));
       
-      const isAdmin = userRole[0]?.role === "admin";
+      const userRoleVal = userRole[0]?.role;
+      const isAdmin = userRoleVal === "admin";
+      const isDireccion = userRoleVal === "direccion";
 
       const moduleDashboards = await db
         .select()
@@ -453,7 +459,7 @@ export async function registerRoutes(
         .where(eq(dashboards.moduleId, moduleId))
         .orderBy(asc(dashboards.order));
 
-      if (isAdmin) {
+      if (isAdmin || isDireccion) {
         return res.json(moduleDashboards);
       }
 
@@ -491,9 +497,9 @@ export async function registerRoutes(
         .from(userRoles)
         .where(eq(userRoles.userId, userId));
       
-      const isAdmin = userRole[0]?.role === "admin";
+      const isAdminOrDir = userRole[0]?.role === "admin" || userRole[0]?.role === "direccion";
 
-      if (isAdmin) {
+      if (isAdminOrDir) {
         return res.json(dashboard[0]);
       }
 
@@ -1794,12 +1800,14 @@ export async function registerRoutes(
         .from(userRoles)
         .where(eq(userRoles.userId, userId));
       
-      const isAdmin = userRole[0]?.role === "admin";
+      const roleVal = userRole[0]?.role;
+      const isAdmin = roleVal === "admin";
+      const isDireccion = roleVal === "direccion";
 
-      if (isAdmin) {
+      if (isAdmin || isDireccion) {
         const allDashboards = await db.select().from(dashboards);
         return res.json({
-          isAdmin: true,
+          isAdmin,
           dashboards: allDashboards.map(d => d.id),
         });
       }

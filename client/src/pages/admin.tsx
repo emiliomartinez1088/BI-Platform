@@ -87,7 +87,7 @@ function CreateUserDialog({ allDashboards, onSuccess }: { allDashboards: Dashboa
   const [email, setEmail] = useState("");
   const [selectedModules, setSelectedModules] = useState<string[]>([]);
   const [selectedDashboards, setSelectedDashboards] = useState<string[]>([]);
-  const [selectedRole, setSelectedRole] = useState("user");
+  const [selectedRole, setSelectedRole] = useState("colaborador");
   const [expandedModules, setExpandedModules] = useState<Set<string>>(new Set());
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
@@ -121,7 +121,7 @@ function CreateUserDialog({ allDashboards, onSuccess }: { allDashboards: Dashboa
       setEmail("");
       setSelectedModules([]);
       setSelectedDashboards([]);
-      setSelectedRole("user");
+      setSelectedRole("colaborador");
       setExpandedModules(new Set());
       onSuccess();
     },
@@ -214,18 +214,24 @@ function CreateUserDialog({ allDashboards, onSuccess }: { allDashboards: Dashboa
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="user">Usuario</SelectItem>
+                <SelectItem value="colaborador">Colaborador</SelectItem>
+                <SelectItem value="direccion">Dirección</SelectItem>
                 <SelectItem value="admin">Administrador</SelectItem>
               </SelectContent>
             </Select>
             {selectedRole === "admin" && (
               <p className="text-xs text-muted-foreground">
-                Los administradores tienen acceso a todos los módulos y dashboards.
+                Los administradores tienen acceso a todos los módulos, dashboards y al panel de administración.
+              </p>
+            )}
+            {selectedRole === "direccion" && (
+              <p className="text-xs text-muted-foreground">
+                Dirección tiene acceso a todos los módulos y dashboards, sin acceso al panel de administración.
               </p>
             )}
           </div>
 
-          {selectedRole !== "admin" && (
+          {selectedRole === "colaborador" && (
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <label className="text-sm font-medium">Módulos y Dashboards</label>
@@ -528,19 +534,25 @@ function UserEditDialog({ user, allDashboards, onSave }: { user: UserWithPermiss
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="user">Usuario</SelectItem>
+                  <SelectItem value="colaborador">Colaborador</SelectItem>
+                  <SelectItem value="direccion">Dirección</SelectItem>
                   <SelectItem value="admin">Administrador</SelectItem>
                 </SelectContent>
               </Select>
               {selectedRole === "admin" && (
                 <p className="text-xs text-muted-foreground">
-                  Los administradores tienen acceso a todos los módulos y dashboards.
+                  Los administradores tienen acceso a todos los módulos, dashboards y al panel de administración.
+                </p>
+              )}
+              {selectedRole === "direccion" && (
+                <p className="text-xs text-muted-foreground">
+                  Dirección tiene acceso a todos los módulos y dashboards, sin acceso al panel de administración.
                 </p>
               )}
             </div>
           </div>
 
-          {selectedRole !== "admin" && (
+          {selectedRole === "colaborador" && (
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <label className="text-sm font-medium">Módulos y Dashboards</label>
@@ -984,14 +996,14 @@ export default function Admin() {
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
                             <p className="font-medium text-sm" data-testid={`text-user-name-${u.id}`}>{userName}</p>
-                            <Badge variant={u.role === "admin" ? "default" : "secondary"}>
-                              {u.role === "admin" ? "Admin" : "Usuario"}
+                            <Badge variant={u.role === "admin" ? "default" : u.role === "direccion" ? "default" : "secondary"} className={u.role === "direccion" ? "bg-[#013668]" : ""}>
+                              {u.role === "admin" ? "Administrador" : u.role === "direccion" ? "Dirección" : "Colaborador"}
                             </Badge>
                           </div>
                           <p className="text-xs text-muted-foreground truncate" data-testid={`text-user-email-${u.id}`}>
                             {u.email}
                           </p>
-                          {u.role !== "admin" && u.modules.length > 0 && (
+                          {u.role === "colaborador" && u.modules.length > 0 && (
                             <div className="flex flex-wrap gap-1 mt-1.5">
                               {u.modules.slice(0, 4).map(moduleId => {
                                 const moduleName = allModules.find(m => m.id === moduleId)?.name || moduleId;

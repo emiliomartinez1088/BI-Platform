@@ -17,7 +17,7 @@ export const modulePermissions = pgTable("module_permissions", {
 export const userRoles = pgTable("user_roles", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").notNull().unique(),
-  role: varchar("role").notNull().default("user"),
+  role: varchar("role").notNull().default("colaborador"),
   isActive: boolean("is_active").notNull().default(true),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),

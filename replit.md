@@ -36,6 +36,12 @@ This is a Business Intelligence (BI) dashboard application designed for corporat
   - The "Configurar como Administrador" feature was removed
   - Only manual database assignment of admin role is supported
   - Users without permissions see "Sin acceso a módulos" message
+- **3-role system** (February 2026):
+  - **Colaborador** (previously "user"): Access only to assigned modules and dashboards
+  - **Dirección**: Automatic access to all modules and dashboards, no admin panel access
+  - **Administrador**: Full access including admin panel for user management
+  - Old "user" role values are normalized to "colaborador" in backend responses
+  - Database migrated: existing "user" roles changed to "colaborador"
 
 ## System Architecture
 
