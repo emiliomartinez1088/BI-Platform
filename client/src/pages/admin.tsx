@@ -338,7 +338,7 @@ function UserEditDialog({ user, allDashboards, onSave }: { user: UserWithPermiss
   const [editFirstName, setEditFirstName] = useState(user.firstName || "");
   const [editLastName, setEditLastName] = useState(user.lastName || "");
   const [editProfileImageUrl, setEditProfileImageUrl] = useState(user.profileImageUrl || "");
-  const [expandedModules, setExpandedModules] = useState<Set<string>>(new Set());
+  const [expandedModules, setExpandedModules] = useState<Set<string>>(new Set(user.modules));
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
 
@@ -360,6 +360,7 @@ function UserEditDialog({ user, allDashboards, onSave }: { user: UserWithPermiss
     setEditFirstName(user.firstName || "");
     setEditLastName(user.lastName || "");
     setEditProfileImageUrl(user.profileImageUrl || "");
+    setExpandedModules(new Set(user.modules));
   }, [user]);
 
   useEffect(() => {
