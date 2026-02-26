@@ -875,6 +875,7 @@ export default function Admin() {
   });
 
   const [searchQuery, setSearchQuery] = useState("");
+  const [moduleFilter, setModuleFilter] = useState("");
   const [dashboardFilter, setDashboardFilter] = useState("");
   const isLoading = authLoading || usersLoading;
 
@@ -884,6 +885,10 @@ export default function Admin() {
       const fullName = `${u.firstName || ""} ${u.lastName || ""}`.toLowerCase();
       const email = (u.email || "").toLowerCase();
       if (!fullName.includes(query) && !email.includes(query)) return false;
+    }
+    if (moduleFilter) {
+      if (u.role === "admin" || u.role === "direccion") return true;
+      if (!u.modules.includes(moduleFilter)) return false;
     }
     if (dashboardFilter) {
       if (u.role === "admin" || u.role === "direccion") return true;
@@ -967,6 +972,17 @@ export default function Admin() {
                 data-testid="input-search-users"
               />
             </div>
+            <Select value={moduleFilter || "all"} onValueChange={(v) => setModuleFilter(v === "all" ? "" : v)}>
+              <SelectTrigger className="w-full sm:w-[200px]" data-testid="select-filter-module">
+                <SelectValue placeholder="Todos los módulos" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todos los módulos</SelectItem>
+                {allModules.map(m => (
+                  <SelectItem key={m.id} value={m.id}>{m.name}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
             <Select value={dashboardFilter || "all"} onValueChange={(v) => setDashboardFilter(v === "all" ? "" : v)}>
               <SelectTrigger className="w-full sm:w-[240px]" data-testid="select-filter-dashboard">
                 <SelectValue placeholder="Todos los dashboards" />
