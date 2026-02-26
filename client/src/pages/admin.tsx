@@ -875,14 +875,21 @@ export default function Admin() {
   });
 
   const [searchQuery, setSearchQuery] = useState("");
+  const [dashboardFilter, setDashboardFilter] = useState("");
   const isLoading = authLoading || usersLoading;
 
   const filteredUsers = users?.filter((u) => {
-    if (!searchQuery.trim()) return true;
-    const query = searchQuery.toLowerCase();
-    const fullName = `${u.firstName || ""} ${u.lastName || ""}`.toLowerCase();
-    const email = (u.email || "").toLowerCase();
-    return fullName.includes(query) || email.includes(query);
+    if (searchQuery.trim()) {
+      const query = searchQuery.toLowerCase();
+      const fullName = `${u.firstName || ""} ${u.lastName || ""}`.toLowerCase();
+      const email = (u.email || "").toLowerCase();
+      if (!fullName.includes(query) && !email.includes(query)) return false;
+    }
+    if (dashboardFilter) {
+      if (u.role === "admin" || u.role === "direccion") return true;
+      if (!u.dashboardIds.includes(dashboardFilter)) return false;
+    }
+    return true;
   });
 
   if (!permissions?.isAdmin) {
@@ -949,15 +956,28 @@ export default function Admin() {
             <CreateUserDialog allDashboards={allDashboards} onSuccess={() => refetch()} />
           </div>
 
-          <div className="mb-6 relative max-w-xs">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input
-              placeholder="Buscar por nombre o correo..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-9"
-              data-testid="input-search-users"
-            />
+          <div className="mb-6 flex flex-col sm:flex-row gap-3">
+            <div className="relative max-w-xs flex-1">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="Buscar por nombre o correo..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-9"
+                data-testid="input-search-users"
+              />
+            </div>
+            <Select value={dashboardFilter || "all"} onValueChange={(v) => setDashboardFilter(v === "all" ? "" : v)}>
+              <SelectTrigger className="w-full sm:w-[240px]" data-testid="select-filter-dashboard">
+                <SelectValue placeholder="Todos los dashboards" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todos los dashboards</SelectItem>
+                {allDashboards.map(d => (
+                  <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
           {isLoading ? (
