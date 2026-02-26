@@ -977,7 +977,7 @@ export default function Admin() {
               ))}
             </div>
           ) : filteredUsers && filteredUsers.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {filteredUsers.map((u) => {
                 const userName = u.firstName || u.lastName 
                   ? `${u.firstName || ""} ${u.lastName || ""}`.trim()
