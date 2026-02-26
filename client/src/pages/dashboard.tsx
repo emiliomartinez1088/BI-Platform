@@ -9,7 +9,6 @@ import { MultiSelect, type FilterMode } from "@/components/ui/multi-select";
 import { useQuery } from "@tanstack/react-query";
 import { AppHeader } from "@/components/app-header";
 import { ArrowLeft, LayoutDashboard, DollarSign, Package, Calendar, TrendingUp, Target, Building2, UserPlus, ShieldCheck, RotateCcw, ArrowUp, ArrowDown, ShoppingCart, Receipt, MapPin, Wrench, Box, Truck, Satellite, Monitor, Users, CircleDot, Server, Briefcase, X, ChevronDown, ChevronLeft, ChevronRight, ChevronsDownUp, ChevronsUpDown, Info, type LucideIcon } from "lucide-react";
-import { Tooltip as ShadcnTooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LabelList } from "recharts";
 
 interface FilterOptions {
@@ -2087,16 +2086,16 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                 <CardContent className="p-4">
                   <div className="flex items-center gap-2 mb-2">
                     <p className="text-xl font-bold text-[#013668]">Clientes Sin Asignar</p>
-                    <TooltipProvider>
-                      <ShadcnTooltip>
-                        <TooltipTrigger asChild>
-                          <Info className="h-4 w-4 text-muted-foreground cursor-pointer" data-testid="icon-info-clientes-sin-asignar" />
-                        </TooltipTrigger>
-                        <TooltipContent side="right" className="max-w-xs text-sm">
-                          <p>Clientes sin Ejecutivo Comercial asignado y/o sin Sector válido en Zoho CRM</p>
-                        </TooltipContent>
-                      </ShadcnTooltip>
-                    </TooltipProvider>
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <button className="inline-flex items-center" data-testid="icon-info-clientes-sin-asignar">
+                          <Info className="h-4 w-4 text-muted-foreground cursor-pointer" />
+                        </button>
+                      </PopoverTrigger>
+                      <PopoverContent side="right" className="max-w-xs text-sm p-3">
+                        <p>Clientes sin Ejecutivo Comercial asignado y/o sin Sector válido en Zoho CRM</p>
+                      </PopoverContent>
+                    </Popover>
                   </div>
                   {isLoadingUnassigned ? (
                     <div className="space-y-2">
