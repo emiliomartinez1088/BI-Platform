@@ -1007,7 +1007,7 @@ export default function Admin() {
                           </p>
                           {u.role === "colaborador" && u.dashboardIds.length > 0 && (
                             <div className="flex flex-wrap gap-1 mt-1.5">
-                              {u.dashboardIds.slice(0, 4).map(dashId => {
+                              {u.dashboardIds.slice(0, 5).map(dashId => {
                                 const dashName = allDashboards.find(d => d.id === dashId)?.name || dashId;
                                 return (
                                   <Badge key={dashId} variant="outline" data-testid={`badge-dashboard-${dashId}`}>
@@ -1015,9 +1015,9 @@ export default function Admin() {
                                   </Badge>
                                 );
                               })}
-                              {u.dashboardIds.length > 4 && (
+                              {u.dashboardIds.length > 5 && (
                                 <Badge variant="outline">
-                                  +{u.dashboardIds.length - 4}
+                                  +{u.dashboardIds.length - 5}
                                 </Badge>
                               )}
                             </div>
