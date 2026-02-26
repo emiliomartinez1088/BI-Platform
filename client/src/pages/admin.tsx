@@ -961,7 +961,7 @@ export default function Admin() {
             <CreateUserDialog allDashboards={allDashboards} onSuccess={() => refetch()} />
           </div>
 
-          <div className="mb-6 flex flex-col sm:flex-row gap-3">
+          <div className="mb-6 flex flex-col sm:flex-row sm:items-center gap-3">
             <div className="relative max-w-xs flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
@@ -994,6 +994,13 @@ export default function Admin() {
                 ))}
               </SelectContent>
             </Select>
+            {!isLoading && users && (
+              <p className="text-sm text-muted-foreground ml-auto whitespace-nowrap" data-testid="text-user-count">
+                {(searchQuery.trim() || moduleFilter || dashboardFilter)
+                  ? `${filteredUsers?.length || 0} de ${users.length} usuarios`
+                  : `${users.length} usuarios`}
+              </p>
+            )}
           </div>
 
           {isLoading ? (
