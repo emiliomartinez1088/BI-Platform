@@ -996,7 +996,7 @@ export default function Admin() {
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
                             <p className="font-medium text-sm" data-testid={`text-user-name-${u.id}`}>{userName}</p>
-                            <Badge variant={u.role === "admin" ? "default" : u.role === "direccion" ? "default" : "secondary"} className={u.role === "direccion" ? "bg-[#013668]" : u.role === "colaborador" ? "bg-[#575757] text-white" : ""}>
+                            <Badge variant={u.role === "admin" ? "default" : u.role === "direccion" ? "default" : "secondary"} className={u.role === "direccion" ? "bg-[#013668]" : u.role === "colaborador" ? "bg-[#767676] text-white" : ""}>
                               {u.role === "admin" ? "Administrador" : u.role === "direccion" ? "Dirección" : "Colaborador"}
                             </Badge>
                           </div>
