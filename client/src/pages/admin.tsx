@@ -81,6 +81,7 @@ interface UserWithPermissions {
   role: string;
   isActive: boolean;
   modules: string[];
+  dashboardIds: string[];
 }
 
 function CreateUserDialog({ allDashboards, onSuccess }: { allDashboards: Dashboard[]; onSuccess: () => void }) {
@@ -1003,19 +1004,19 @@ export default function Admin() {
                           <p className="text-xs text-muted-foreground truncate" data-testid={`text-user-email-${u.id}`}>
                             {u.email}
                           </p>
-                          {u.role === "colaborador" && u.modules.length > 0 && (
+                          {u.role === "colaborador" && u.dashboardIds.length > 0 && (
                             <div className="flex flex-wrap gap-1 mt-1.5">
-                              {u.modules.slice(0, 4).map(moduleId => {
-                                const moduleName = allModules.find(m => m.id === moduleId)?.name || moduleId;
+                              {u.dashboardIds.slice(0, 4).map(dashId => {
+                                const dashName = allDashboards.find(d => d.id === dashId)?.name || dashId;
                                 return (
-                                  <Badge key={moduleId} variant="outline">
-                                    {moduleName}
+                                  <Badge key={dashId} variant="outline" data-testid={`badge-dashboard-${dashId}`}>
+                                    {dashName}
                                   </Badge>
                                 );
                               })}
-                              {u.modules.length > 4 && (
+                              {u.dashboardIds.length > 4 && (
                                 <Badge variant="outline">
-                                  +{u.modules.length - 4}
+                                  +{u.dashboardIds.length - 4}
                                 </Badge>
                               )}
                             </div>

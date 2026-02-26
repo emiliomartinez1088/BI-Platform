@@ -81,10 +81,12 @@ export async function registerRoutes(
       const allUsers = await db.select().from(users).orderBy(desc(users.createdAt));
       const allRoles = await db.select().from(userRoles);
       const allPermissions = await db.select().from(modulePermissions);
+      const allDashboardPerms = await db.select().from(dashboardPermissions);
 
       const usersWithDetails = allUsers.map(user => {
         const role = allRoles.find(r => r.userId === user.id);
         const perms = allPermissions.filter(p => p.userId === user.id);
+        const dashPerms = allDashboardPerms.filter(p => p.userId === user.id);
         const rawRole = role?.role || "colaborador";
         const normalizedRole = rawRole === "user" ? "colaborador" : rawRole;
         return {
@@ -92,6 +94,7 @@ export async function registerRoutes(
           role: normalizedRole,
           isActive: role?.isActive ?? true,
           modules: perms.map(p => p.moduleId),
+          dashboardIds: dashPerms.map(p => p.dashboardId),
         };
       });
 
