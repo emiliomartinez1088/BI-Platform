@@ -972,7 +972,7 @@ export default function Admin() {
                 data-testid="input-search-users"
               />
             </div>
-            <Select value={moduleFilter || "all"} onValueChange={(v) => setModuleFilter(v === "all" ? "" : v)}>
+            <Select value={moduleFilter || "all"} onValueChange={(v) => { setModuleFilter(v === "all" ? "" : v); setDashboardFilter(""); }}>
               <SelectTrigger className="w-full sm:w-[200px]" data-testid="select-filter-module">
                 <SelectValue placeholder="Todos los módulos" />
               </SelectTrigger>
@@ -989,7 +989,7 @@ export default function Admin() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Todos los dashboards</SelectItem>
-                {allDashboards.map(d => (
+                {(moduleFilter ? allDashboards.filter(d => d.moduleId === moduleFilter) : allDashboards).map(d => (
                   <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>
                 ))}
               </SelectContent>
