@@ -2090,7 +2090,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                     <TooltipProvider>
                       <ShadcnTooltip>
                         <TooltipTrigger asChild>
-                          <Info className="h-4 w-4 text-muted-foreground cursor-help" data-testid="icon-info-clientes-sin-asignar" />
+                          <Info className="h-4 w-4 text-muted-foreground cursor-pointer" data-testid="icon-info-clientes-sin-asignar" />
                         </TooltipTrigger>
                         <TooltipContent side="right" className="max-w-xs text-sm">
                           <p>Clientes sin Ejecutivo Comercial asignado y/o sin Sector válido en Zoho CRM</p>
