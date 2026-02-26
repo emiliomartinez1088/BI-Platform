@@ -7,7 +7,6 @@ import { users } from "@shared/models/auth";
 import { eq, and, desc, asc, count } from "drizzle-orm";
 import { z } from "zod";
 import { supabase } from "./supabase";
-import { parse } from "csv-parse/sync";
 
 const VALID_MODULES = [
   "ventas", "operaciones", "compras", "cobranza", "almacen",
@@ -1911,39 +1910,45 @@ export async function registerRoutes(
     }
   });
 
-  const COMPRAS_GASTOS_SHEET_ID = "15Srqgwht8EbOh_Ycv2jg1yZGDvQM7Zdgf1fajwQ73Aw";
-  const COMPRAS_GASTOS_GID = "212496540";
-  const SHEET_CSV_URL = `https://docs.google.com/spreadsheets/d/${COMPRAS_GASTOS_SHEET_ID}/export?format=csv&gid=${COMPRAS_GASTOS_GID}`;
-  const BUDGET_CSV_URL = `https://docs.google.com/spreadsheets/d/${COMPRAS_GASTOS_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=sb_presupuesto`;
-
-  let cachedSheetData: any[] | null = null;
-  let cacheTimestamp = 0;
+  let cachedComprasData: any[] | null = null;
+  let comprasCacheTimestamp = 0;
   let cachedBudgetData: any[] | null = null;
   let budgetCacheTimestamp = 0;
   const CACHE_TTL = 5 * 60 * 1000;
 
+  async function fetchAllRows(table: string): Promise<any[]> {
+    if (!supabase) {
+      throw new Error("Supabase client not configured");
+    }
+    const PAGE_SIZE = 1000;
+    let allRows: any[] = [];
+    let offset = 0;
+    while (true) {
+      const { data, error } = await supabase
+        .from(table)
+        .select("*")
+        .order("id", { ascending: true })
+        .range(offset, offset + PAGE_SIZE - 1);
+      if (error) {
+        throw new Error(`Failed to fetch ${table}: ${error.message}`);
+      }
+      if (!data || data.length === 0) break;
+      allRows = allRows.concat(data);
+      if (data.length < PAGE_SIZE) break;
+      offset += PAGE_SIZE;
+    }
+    return allRows;
+  }
+
   async function fetchSheetData(): Promise<any[]> {
     const now = Date.now();
-    if (cachedSheetData && (now - cacheTimestamp) < CACHE_TTL) {
-      return cachedSheetData;
+    if (cachedComprasData && (now - comprasCacheTimestamp) < CACHE_TTL) {
+      return cachedComprasData;
     }
 
-    const response = await fetch(SHEET_CSV_URL);
-    if (!response.ok) {
-      throw new Error(`Failed to fetch Google Sheet: ${response.status}`);
-    }
-
-    const csvText = await response.text();
-    const records = parse(csvText, {
-      columns: true,
-      skip_empty_lines: true,
-      trim: true,
-      relax_quotes: true,
-    });
-
-    cachedSheetData = records;
-    cacheTimestamp = now;
-    return records;
+    cachedComprasData = await fetchAllRows("compras_numaris");
+    comprasCacheTimestamp = now;
+    return cachedComprasData;
   }
 
   async function fetchBudgetData(): Promise<any[]> {
@@ -1952,34 +1957,24 @@ export async function registerRoutes(
       return cachedBudgetData;
     }
 
-    const response = await fetch(BUDGET_CSV_URL);
-    if (!response.ok) {
-      throw new Error(`Failed to fetch budget sheet: ${response.status}`);
-    }
-
-    const csvText = await response.text();
-    const records = parse(csvText, {
-      columns: true,
-      skip_empty_lines: true,
-      trim: true,
-      relax_quotes: true,
-    });
-
-    cachedBudgetData = records;
+    cachedBudgetData = await fetchAllRows("compras_presupuesto");
     budgetCacheTimestamp = now;
-    return records;
+    return cachedBudgetData;
   }
 
-  function parseBudgetAmount(value: string): number {
-    if (!value) return 0;
-    const cleaned = value.replace(/[^\d.\-]/g, "");
+  function parseBudgetAmount(value: any): number {
+    if (value == null) return 0;
+    if (typeof value === "number") return value;
+    const cleaned = String(value).replace(/[^\d.\-]/g, "");
     const num = parseFloat(cleaned);
     return isNaN(num) ? 0 : num;
   }
 
-  function parseSheetDate(dateStr: string): Date | null {
-    if (!dateStr) return null;
-    const parts = dateStr.split("/");
+  function parseSheetDate(dateVal: any): Date | null {
+    if (!dateVal) return null;
+    if (dateVal instanceof Date) return dateVal;
+    const str = String(dateVal);
+    const parts = str.split("/");
     if (parts.length === 3) {
       const day = parseInt(parts[0], 10);
       const month = parseInt(parts[1], 10) - 1;
@@ -1988,13 +1983,14 @@ export async function registerRoutes(
         return new Date(year, month, day);
       }
     }
-    const d = new Date(dateStr);
+    const d = new Date(str);
     return isNaN(d.getTime()) ? null : d;
   }
 
-  function parseSubtotal(value: string): number {
-    if (!value) return 0;
-    const cleaned = value.replace(/[^\d.\-]/g, "");
+  function parseSubtotal(value: any): number {
+    if (value == null) return 0;
+    if (typeof value === "number") return value;
+    const cleaned = String(value).replace(/[^\d.\-]/g, "");
     const num = parseFloat(cleaned);
     return isNaN(num) ? 0 : num;
   }

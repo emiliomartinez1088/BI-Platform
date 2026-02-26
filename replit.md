@@ -42,6 +42,12 @@ This is a Business Intelligence (BI) dashboard application designed for corporat
   - **Administrador**: Full access including admin panel for user management
   - Old "user" role values are normalized to "colaborador" in backend responses
   - Database migrated: existing "user" roles changed to "colaborador"
+- **Compras y Gastos data source migration** (February 2026):
+  - Migrated from Google Sheets CSV to Supabase tables (`compras_numaris` and `compras_presupuesto`)
+  - Backend fetches data via Supabase client with pagination (1000 rows per page)
+  - 5-minute server-side cache maintained for performance
+  - Parsing helpers updated to handle native Supabase types (DATE, NUMERIC) alongside string fallbacks
+  - Category "Rastreo Satelital y Telemática" renamed to "Costo Recurrente" in both data and frontend
 
 ## System Architecture
 
