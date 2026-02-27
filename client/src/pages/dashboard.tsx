@@ -2039,28 +2039,6 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                 <CardContent className="p-4">
                   <div className="flex items-center gap-2 mb-2">
                     <p className="text-xl font-bold text-[#013668]">Ventas Factura</p>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <button
-                          disabled={!invoices || invoices.length === 0}
-                          className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
-                          title="Exportar"
-                          data-testid="button-export-invoices"
-                        >
-                          <Download className="h-4 w-4" />
-                        </button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="start">
-                        <DropdownMenuItem onClick={() => exportInvoicesToCSV(sortInvoices(invoices || [], invoiceSort.key, invoiceSort.dir))} className="hover:!bg-[#013668] hover:!text-white focus:!bg-[#013668] focus:!text-white" data-testid="button-export-invoices-csv">
-                          <FaFileCsv className="h-4 w-4" />
-                          CSV
-                        </DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => exportInvoicesToExcel(sortInvoices(invoices || [], invoiceSort.key, invoiceSort.dir))} className="hover:!bg-[#013668] hover:!text-white focus:!bg-[#013668] focus:!text-white" data-testid="button-export-invoices-excel">
-                          <FaFileExcel className="h-4 w-4 text-green-600" />
-                          Excel
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
                     {selectedClient && (
                       <span className="inline-flex items-center gap-1 text-xs bg-[#e5edf9] text-[#013668] px-2 py-0.5 rounded-full">
                         {selectedClient}
@@ -2073,6 +2051,28 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                         </button>
                       </span>
                     )}
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <button
+                          disabled={!invoices || invoices.length === 0}
+                          className="ml-auto inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-[#e5edf9] text-xs font-medium text-[#013668] hover:bg-[#e5edf9] transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                          data-testid="button-export-invoices"
+                        >
+                          <Download className="h-3.5 w-3.5" />
+                          Exportar
+                        </button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem onClick={() => exportInvoicesToCSV(sortInvoices(invoices || [], invoiceSort.key, invoiceSort.dir))} className="hover:!bg-[#013668] hover:!text-white focus:!bg-[#013668] focus:!text-white" data-testid="button-export-invoices-csv">
+                          <FaFileCsv className="h-4 w-4" />
+                          Exportar a CSV
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => exportInvoicesToExcel(sortInvoices(invoices || [], invoiceSort.key, invoiceSort.dir))} className="hover:!bg-[#013668] hover:!text-white focus:!bg-[#013668] focus:!text-white" data-testid="button-export-invoices-excel">
+                          <FaFileExcel className="h-4 w-4 text-green-600" />
+                          Exportar a Excel
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </div>
                   {isLoadingInvoices ? (
                     <div className="space-y-2">
