@@ -8,7 +8,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { MultiSelect, type FilterMode } from "@/components/ui/multi-select";
 import { useQuery } from "@tanstack/react-query";
 import { AppHeader } from "@/components/app-header";
-import { ArrowLeft, LayoutDashboard, DollarSign, Package, Calendar, TrendingUp, Target, Building2, UserPlus, ShieldCheck, RotateCcw, ArrowUp, ArrowDown, ShoppingCart, Receipt, MapPin, Wrench, Box, Truck, Satellite, Monitor, Users, CircleDot, Server, Briefcase, X, ChevronDown, ChevronLeft, ChevronRight, ChevronsDownUp, ChevronsUpDown, Info, type LucideIcon } from "lucide-react";
+import { ArrowLeft, LayoutDashboard, DollarSign, Package, Calendar, TrendingUp, Target, Building2, UserPlus, ShieldCheck, RotateCcw, ArrowUp, ArrowDown, ShoppingCart, Receipt, MapPin, Wrench, Box, Truck, Satellite, Monitor, Users, CircleDot, Server, Briefcase, X, ChevronDown, ChevronLeft, ChevronRight, ChevronsDownUp, ChevronsUpDown, Info, Download, type LucideIcon } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LabelList } from "recharts";
 
 interface FilterOptions {
@@ -69,6 +69,7 @@ interface ClientData {
 interface InvoiceData {
   fecha_emision: string;
   invoice_number: string;
+  company_name: string;
   empresa_numaris: string;
   total_quantity: number;
   sub_total: number;
@@ -143,7 +144,7 @@ type SubSectorMontoSortKey = 'subSector' | 'montoFacturado' | 'montoCuota' | 'mo
 type CategoriaSetupSortKey = 'categoria' | 'setupFacturado' | 'setupCuota' | 'setupAvance';
 type CategoriaMontoSortKey = 'categoria' | 'montoFacturado' | 'montoCuota' | 'montoAvance';
 type ClientSortKey = 'company_name' | 'total_quantity' | 'sub_total';
-type InvoiceSortKey = 'fecha_emision' | 'invoice_number' | 'empresa_numaris' | 'total_quantity' | 'sub_total' | 'unidad_negocio' | 'responsable';
+type InvoiceSortKey = 'fecha_emision' | 'invoice_number' | 'company_name' | 'empresa_numaris' | 'total_quantity' | 'sub_total' | 'unidad_negocio' | 'responsable';
 type UnassignedSortKey = 'company_name' | 'unidad_negocio' | 'responsable' | 'empresa_numaris' | 'sector' | 'total_quantity' | 'sub_total';
 type SortDir = 'asc' | 'desc';
 
@@ -275,6 +276,36 @@ function sortUnassigned(
     const bStr = String(bVal);
     return dir === 'asc' ? aStr.localeCompare(bStr) : bStr.localeCompare(aStr);
   });
+}
+
+function exportInvoicesToCSV(data: InvoiceData[]) {
+  const headers = ["Fecha Emisión", "No. Factura", "Cliente", "Empresa Numaris", "Unidad de Negocio", "Responsable", "Cantidad", "Subtotal"];
+  const escapeCSV = (val: string) => {
+    if (val.includes(",") || val.includes('"') || val.includes("\n")) {
+      return `"${val.replace(/"/g, '""')}"`;
+    }
+    return val;
+  };
+  const rows = data.map(row => [
+    row.fecha_emision ? new Date(row.fecha_emision + "T00:00:00").toLocaleDateString("es-MX", { day: "2-digit", month: "2-digit", year: "numeric" }) : "",
+    row.invoice_number || "",
+    row.company_name || "",
+    row.empresa_numaris || "",
+    row.unidad_negocio || "",
+    row.responsable || "",
+    String(Number(row.total_quantity) || 0),
+    String(Number(row.sub_total) || 0),
+  ].map(escapeCSV).join(","));
+
+  const csv = "\uFEFF" + [headers.join(","), ...rows].join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  const today = new Date().toISOString().slice(0, 10);
+  a.href = url;
+  a.download = `ventas_factura_${today}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
 }
 
 function formatCurrency(value: number): string {
@@ -1984,6 +2015,15 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                 <CardContent className="p-4">
                   <div className="flex items-center gap-2 mb-2">
                     <p className="text-xl font-bold text-[#013668]">Ventas Factura</p>
+                    <button
+                      onClick={() => exportInvoicesToCSV(sortInvoices(invoices || [], invoiceSort.key, invoiceSort.dir))}
+                      disabled={!invoices || invoices.length === 0}
+                      className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                      title="Exportar a CSV"
+                      data-testid="button-export-invoices-csv"
+                    >
+                      <Download className="h-4 w-4" />
+                    </button>
                     {selectedClient && (
                       <span className="inline-flex items-center gap-1 text-xs bg-[#e5edf9] text-[#013668] px-2 py-0.5 rounded-full">
                         {selectedClient}
@@ -2013,6 +2053,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                             {([
                               { key: 'fecha_emision' as InvoiceSortKey, label: 'Fecha Emisión', align: 'text-left pr-3' },
                               { key: 'invoice_number' as InvoiceSortKey, label: 'No. Factura', align: 'text-left px-1.5' },
+                              { key: 'company_name' as InvoiceSortKey, label: 'Cliente', align: 'text-left px-1.5' },
                               { key: 'empresa_numaris' as InvoiceSortKey, label: 'Empresa Numaris', align: 'text-left px-1.5' },
                               { key: 'unidad_negocio' as InvoiceSortKey, label: 'Unidad de Negocio', align: 'text-left px-1.5' },
                               { key: 'responsable' as InvoiceSortKey, label: 'Responsable', align: 'text-left px-1.5' },
@@ -2040,6 +2081,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                                 {row.fecha_emision ? new Date(row.fecha_emision + 'T00:00:00').toLocaleDateString('es-MX', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '-'}
                               </td>
                               <td className="py-1.5 px-1.5 whitespace-nowrap">{row.invoice_number || '-'}</td>
+                              <td className="py-1.5 px-1.5 truncate max-w-[140px]">{row.company_name || '-'}</td>
                               <td className="py-1.5 px-1.5 truncate max-w-[140px]">{row.empresa_numaris || '-'}</td>
                               <td className="py-1.5 px-1.5 truncate max-w-[140px]">{row.unidad_negocio || '-'}</td>
                               <td className="py-1.5 px-1.5 truncate max-w-[140px]">{row.responsable || '-'}</td>
@@ -2049,7 +2091,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                           ))}
                           {(!invoices || invoices.length === 0) && (
                             <tr>
-                              <td colSpan={7} className="py-4 text-center text-muted-foreground">Sin datos para el periodo seleccionado</td>
+                              <td colSpan={8} className="py-4 text-center text-muted-foreground">Sin datos para el periodo seleccionado</td>
                             </tr>
                           )}
                         </tbody>
@@ -2064,6 +2106,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                             <tfoot className="sticky bottom-0 bg-card border-t-2" data-testid="row-invoice-totals">
                               <tr className="font-bold">
                                 <td className="py-2 pr-3 text-[#013668]">Total</td>
+                                <td className="py-2 px-1.5"></td>
                                 <td className="py-2 px-1.5"></td>
                                 <td className="py-2 px-1.5"></td>
                                 <td className="py-2 px-1.5"></td>

@@ -1346,7 +1346,7 @@ export async function registerRoutes(
       while (hasMore) {
         let query = supabase
           .from('revenue_numaris')
-          .select('fecha_emision, invoice_number, empresa_numaris, total_quantity, sub_total, unidad_negocio, responsable')
+          .select('fecha_emision, invoice_number, company_name, empresa_numaris, total_quantity, sub_total, unidad_negocio, responsable')
           .order('fecha_emision', { ascending: false })
           .range(from, from + pageSize - 1);
 
