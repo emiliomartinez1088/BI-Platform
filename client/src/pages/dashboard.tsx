@@ -9,7 +9,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { MultiSelect, type FilterMode } from "@/components/ui/multi-select";
 import { useQuery } from "@tanstack/react-query";
 import { AppHeader } from "@/components/app-header";
-import { ArrowLeft, LayoutDashboard, DollarSign, Package, Calendar, TrendingUp, Target, Building2, UserPlus, ShieldCheck, RotateCcw, ArrowUp, ArrowDown, ShoppingCart, Receipt, MapPin, Wrench, Box, Truck, Satellite, Monitor, Users, CircleDot, Server, Briefcase, X, ChevronDown, ChevronLeft, ChevronRight, ChevronsDownUp, ChevronsUpDown, Info, Download, type LucideIcon } from "lucide-react";
+import { ArrowLeft, LayoutDashboard, DollarSign, Package, Calendar, TrendingUp, Target, Building2, UserPlus, ShieldCheck, RotateCcw, ArrowUp, ArrowDown, ShoppingCart, Receipt, MapPin, Wrench, Box, Truck, Satellite, Monitor, Users, CircleDot, Server, Briefcase, X, ChevronDown, ChevronLeft, ChevronRight, ChevronsDownUp, ChevronsUpDown, Info, Download, FileText, FileSpreadsheet, type LucideIcon } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LabelList } from "recharts";
 
 interface FilterOptions {
@@ -2050,11 +2050,13 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                         </button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="start">
-                        <DropdownMenuItem onClick={() => exportInvoicesToCSV(sortInvoices(invoices || [], invoiceSort.key, invoiceSort.dir))} data-testid="button-export-invoices-csv">
-                          Descargar CSV
+                        <DropdownMenuItem onClick={() => exportInvoicesToCSV(sortInvoices(invoices || [], invoiceSort.key, invoiceSort.dir))} className="hover:!bg-[#013668] hover:!text-white focus:!bg-[#013668] focus:!text-white" data-testid="button-export-invoices-csv">
+                          <FileText className="h-4 w-4" />
+                          CSV
                         </DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => exportInvoicesToExcel(sortInvoices(invoices || [], invoiceSort.key, invoiceSort.dir))} data-testid="button-export-invoices-excel">
-                          Descargar Excel
+                        <DropdownMenuItem onClick={() => exportInvoicesToExcel(sortInvoices(invoices || [], invoiceSort.key, invoiceSort.dir))} className="hover:!bg-[#013668] hover:!text-white focus:!bg-[#013668] focus:!text-white" data-testid="button-export-invoices-excel">
+                          <FileSpreadsheet className="h-4 w-4" />
+                          Excel
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
