@@ -10,7 +10,7 @@ import { MultiSelect, type FilterMode } from "@/components/ui/multi-select";
 import { useQuery } from "@tanstack/react-query";
 import { AppHeader } from "@/components/app-header";
 import { ArrowLeft, LayoutDashboard, DollarSign, Package, Calendar, TrendingUp, Target, Building2, UserPlus, ShieldCheck, RotateCcw, ArrowUp, ArrowDown, ShoppingCart, Receipt, MapPin, Wrench, Box, Truck, Satellite, Monitor, Users, CircleDot, Server, Briefcase, X, ChevronDown, ChevronLeft, ChevronRight, ChevronsDownUp, ChevronsUpDown, Info, File, FileX, type LucideIcon } from "lucide-react";
-import { MdOutlineFileDownload } from "react-icons/md";
+import { TbFileExport } from "react-icons/tb";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LabelList } from "recharts";
 
 interface FilterOptions {
@@ -2059,7 +2059,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                           title="Exportar"
                           data-testid="button-export-invoices"
                         >
-                          <MdOutlineFileDownload className="h-4 w-4" />
+                          <TbFileExport className="h-4 w-4" />
                         </button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
