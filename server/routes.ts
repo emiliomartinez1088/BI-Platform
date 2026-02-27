@@ -1337,7 +1337,7 @@ export async function registerRoutes(
           .from('revenue_numaris')
           .select('fecha_emision, invoice_number, company_name, empresa_numaris, total_quantity, sub_total, unidad_negocio, responsable')
           .order('fecha_emision', { ascending: false })
-          .order('invoice_number', { ascending: true })
+          .order('id', { ascending: true })
           .range(from, from + pageSize - 1);
 
         if (startDate) query = query.gte('fecha_emision', startDate);
