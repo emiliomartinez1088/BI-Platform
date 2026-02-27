@@ -1385,6 +1385,7 @@ export async function registerRoutes(
           grouped[key] = {
             fecha_emision: row.fecha_emision,
             invoice_number: row.invoice_number,
+            company_name: row.company_name,
             empresa_numaris: row.empresa_numaris,
             total_quantity: Number(row.total_quantity) || 0,
             sub_total: Number(row.sub_total) || 0,
