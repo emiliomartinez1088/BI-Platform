@@ -1,10 +1,11 @@
-import { useState, useEffect, useRef, Fragment } from "react";
+import { useState, useEffect, useRef, useCallback, Fragment } from "react";
 import { Link, useRoute } from "wouter";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { MultiSelect, type FilterMode } from "@/components/ui/multi-select";
 import { useQuery } from "@tanstack/react-query";
 import { AppHeader } from "@/components/app-header";
@@ -305,6 +306,25 @@ function exportInvoicesToCSV(data: InvoiceData[]) {
   a.download = `ventas_factura_${today}.csv`;
   a.click();
   URL.revokeObjectURL(url);
+}
+
+async function exportInvoicesToExcel(data: InvoiceData[]) {
+  const XLSX = await import("xlsx");
+  const headers = ["Fecha Emisión", "No. Factura", "Cliente", "Unidad de Negocio", "Responsable", "Cantidad", "Subtotal"];
+  const rows = data.map(row => [
+    row.fecha_emision ? new Date(row.fecha_emision + "T00:00:00").toLocaleDateString("es-MX", { day: "2-digit", month: "2-digit", year: "numeric" }) : "",
+    row.invoice_number || "",
+    row.company_name || "",
+    row.unidad_negocio || "",
+    row.responsable || "",
+    Number(row.total_quantity) || 0,
+    Number(row.sub_total) || 0,
+  ]);
+  const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Ventas Factura");
+  const today = new Date().toISOString().slice(0, 10);
+  XLSX.writeFile(wb, `ventas_factura_${today}.xlsx`);
 }
 
 function formatCurrency(value: number): string {
@@ -2014,15 +2034,26 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                 <CardContent className="p-4">
                   <div className="flex items-center gap-2 mb-2">
                     <p className="text-xl font-bold text-[#013668]">Ventas Factura</p>
-                    <button
-                      onClick={() => exportInvoicesToCSV(sortInvoices(invoices || [], invoiceSort.key, invoiceSort.dir))}
-                      disabled={!invoices || invoices.length === 0}
-                      className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
-                      title="Exportar a CSV"
-                      data-testid="button-export-invoices-csv"
-                    >
-                      <Download className="h-4 w-4" />
-                    </button>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <button
+                          disabled={!invoices || invoices.length === 0}
+                          className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                          title="Exportar"
+                          data-testid="button-export-invoices"
+                        >
+                          <Download className="h-4 w-4" />
+                        </button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="start">
+                        <DropdownMenuItem onClick={() => exportInvoicesToCSV(sortInvoices(invoices || [], invoiceSort.key, invoiceSort.dir))} data-testid="button-export-invoices-csv">
+                          Descargar CSV
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => exportInvoicesToExcel(sortInvoices(invoices || [], invoiceSort.key, invoiceSort.dir))} data-testid="button-export-invoices-excel">
+                          Descargar Excel
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                     {selectedClient && (
                       <span className="inline-flex items-center gap-1 text-xs bg-[#e5edf9] text-[#013668] px-2 py-0.5 rounded-full">
                         {selectedClient}
