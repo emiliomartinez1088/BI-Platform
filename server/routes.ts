@@ -1385,6 +1385,7 @@ export async function registerRoutes(
         } else {
           grouped[key].total_quantity += Number(row.total_quantity) || 0;
           grouped[key].sub_total += Number(row.sub_total) || 0;
+          if (row.responsable) grouped[key].responsable = row.responsable;
         }
       }
 
