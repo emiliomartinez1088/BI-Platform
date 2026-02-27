@@ -9,7 +9,8 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { MultiSelect, type FilterMode } from "@/components/ui/multi-select";
 import { useQuery } from "@tanstack/react-query";
 import { AppHeader } from "@/components/app-header";
-import { ArrowLeft, LayoutDashboard, DollarSign, Package, Calendar, TrendingUp, Target, Building2, UserPlus, ShieldCheck, RotateCcw, ArrowUp, ArrowDown, ShoppingCart, Receipt, MapPin, Wrench, Box, Truck, Satellite, Monitor, Users, CircleDot, Server, Briefcase, X, ChevronDown, ChevronLeft, ChevronRight, ChevronsDownUp, ChevronsUpDown, Info, Download, File, FileX, type LucideIcon } from "lucide-react";
+import { ArrowLeft, LayoutDashboard, DollarSign, Package, Calendar, TrendingUp, Target, Building2, UserPlus, ShieldCheck, RotateCcw, ArrowUp, ArrowDown, ShoppingCart, Receipt, MapPin, Wrench, Box, Truck, Satellite, Monitor, Users, CircleDot, Server, Briefcase, X, ChevronDown, ChevronLeft, ChevronRight, ChevronsDownUp, ChevronsUpDown, Info, File, FileX, type LucideIcon } from "lucide-react";
+import { MdOutlineFileDownload } from "react-icons/md";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LabelList } from "recharts";
 
 interface FilterOptions {
@@ -2054,11 +2055,11 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                       <DropdownMenuTrigger asChild>
                         <button
                           disabled={!invoices || invoices.length === 0}
-                          className="ml-auto inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-[#e5edf9] text-xs font-medium text-[#013668] hover:bg-[#e5edf9] transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                          className="ml-auto inline-flex items-center justify-center p-1.5 rounded-md border border-[#e5edf9] text-[#013668] hover:bg-[#e5edf9] transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                          title="Exportar"
                           data-testid="button-export-invoices"
                         >
-                          <Download className="h-3.5 w-3.5" />
-                          Exportar
+                          <MdOutlineFileDownload className="h-4 w-4" />
                         </button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
