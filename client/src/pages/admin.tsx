@@ -82,6 +82,9 @@ interface UserWithPermissions {
   isActive: boolean;
   modules: string[];
   dashboardIds: string[];
+  lastLoginAt: string | null;
+  lastDashboardId: string | null;
+  lastDashboardName: string | null;
 }
 
 
@@ -780,6 +783,20 @@ export default function Admin() {
                   : u.email || "Usuario";
                 const initials = ((u.firstName?.[0] || "") + (u.lastName?.[0] || "")).toUpperCase() || u.email?.[0]?.toUpperCase() || "U";
 
+                const lastLogin = u.lastLoginAt ? new Date(u.lastLoginAt) : null;
+                const isRecentlyActive = lastLogin ? (Date.now() - lastLogin.getTime()) < 86400000 : false;
+                const formatRelativeTime = (date: Date) => {
+                  const diffMs = Date.now() - date.getTime();
+                  const diffMins = Math.floor(diffMs / 60000);
+                  const diffHours = Math.floor(diffMs / 3600000);
+                  const diffDays = Math.floor(diffMs / 86400000);
+                  if (diffMins < 1) return "Ahora";
+                  if (diffMins < 60) return `Hace ${diffMins} min`;
+                  if (diffHours < 24) return `Hace ${diffHours}h`;
+                  if (diffDays < 30) return `Hace ${diffDays}d`;
+                  return date.toLocaleDateString("es-MX", { day: "numeric", month: "short" });
+                };
+
                 return (
                   <Card key={u.id} data-testid={`card-user-${u.id}`}>
                     <CardContent className="p-4">
@@ -801,6 +818,28 @@ export default function Admin() {
                           <p className="text-xs text-muted-foreground truncate" data-testid={`text-user-email-${u.id}`}>
                             {u.email}
                           </p>
+                          <div className="flex items-center gap-2 mt-1 flex-wrap">
+                            {lastLogin ? (
+                              <>
+                                <span className={`inline-flex items-center gap-1 text-xs ${isRecentlyActive ? "text-green-600" : "text-muted-foreground"}`} data-testid={`text-user-status-${u.id}`}>
+                                  <span className={`h-1.5 w-1.5 rounded-full ${isRecentlyActive ? "bg-green-500" : "bg-gray-400"}`} />
+                                  {isRecentlyActive ? "Activo" : "Inactivo"}
+                                </span>
+                                <span className="text-xs text-muted-foreground" data-testid={`text-user-last-login-${u.id}`}>
+                                  · {formatRelativeTime(lastLogin)}
+                                </span>
+                                {u.lastDashboardName && (
+                                  <span className="text-xs text-muted-foreground" data-testid={`text-user-last-dashboard-${u.id}`}>
+                                    · {u.lastDashboardName}
+                                  </span>
+                                )}
+                              </>
+                            ) : (
+                              <span className="text-xs text-muted-foreground" data-testid={`text-user-status-${u.id}`}>
+                                Sin actividad
+                              </span>
+                            )}
+                          </div>
                           {u.role === "colaborador" && u.dashboardIds.length > 0 && (
                             <div className="flex flex-wrap gap-1 mt-1.5">
                               {u.dashboardIds.slice(0, 5).map(dashId => {

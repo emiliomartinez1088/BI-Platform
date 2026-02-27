@@ -1,5 +1,5 @@
 import { users, type User, type UpsertUser } from "@shared/models/auth";
-import { userRoles, modulePermissions, dashboardPermissions, adminNotifications } from "@shared/schema";
+import { userRoles, modulePermissions, dashboardPermissions, adminNotifications, activityLog } from "@shared/schema";
 import { db } from "../../db";
 import { eq, and, like } from "drizzle-orm";
 
@@ -81,11 +81,12 @@ class AuthStorage implements IAuthStorage {
       // firstName, lastName, profileImageUrl are preserved so admin edits persist.
       const [user] = await tx
         .insert(users)
-        .values({ ...userData, email: normalizedEmail })
+        .values({ ...userData, email: normalizedEmail, lastLoginAt: new Date() })
         .onConflictDoUpdate({
           target: users.id,
           set: {
             email: normalizedEmail,
+            lastLoginAt: new Date(),
             updatedAt: new Date(),
           },
         })
@@ -182,6 +183,15 @@ class AuthStorage implements IAuthStorage {
       }
     }
     
+    try {
+      await db.insert(activityLog).values({
+        userId: user.user.id,
+        action: "login",
+      });
+    } catch (e) {
+      console.error("Failed to log login activity:", e);
+    }
+
     return user.user;
   }
 }

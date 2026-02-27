@@ -2,7 +2,7 @@ import type { Express } from "express";
 import type { Server } from "http";
 import { setupAuth, registerAuthRoutes, isAuthenticated } from "./replit_integrations/auth";
 import { db, ensureDbConstraints } from "./db";
-import { modulePermissions, userRoles, dashboards, dashboardPermissions, adminNotifications } from "@shared/schema";
+import { modulePermissions, userRoles, dashboards, dashboardPermissions, adminNotifications, activityLog } from "@shared/schema";
 import { users } from "@shared/models/auth";
 import { eq, and, desc, asc, count } from "drizzle-orm";
 import { z } from "zod";
@@ -82,6 +82,8 @@ export async function registerRoutes(
       const allRoles = await db.select().from(userRoles);
       const allPermissions = await db.select().from(modulePermissions);
       const allDashboardPerms = await db.select().from(dashboardPermissions);
+      const allDashboards = await db.select().from(dashboards);
+      const dashboardMap = Object.fromEntries(allDashboards.map(d => [d.id, d]));
 
       const usersWithDetails = allUsers.map(user => {
         const role = allRoles.find(r => r.userId === user.id);
@@ -89,12 +91,16 @@ export async function registerRoutes(
         const dashPerms = allDashboardPerms.filter(p => p.userId === user.id);
         const rawRole = role?.role || "colaborador";
         const normalizedRole = rawRole === "user" ? "colaborador" : rawRole;
+        const lastDash = user.lastDashboardId ? dashboardMap[user.lastDashboardId] : null;
         return {
           ...user,
           role: normalizedRole,
           isActive: role?.isActive ?? true,
           modules: perms.map(p => p.moduleId),
           dashboardIds: dashPerms.map(p => p.dashboardId),
+          lastLoginAt: user.lastLoginAt,
+          lastDashboardId: user.lastDashboardId,
+          lastDashboardName: lastDash?.name || null,
         };
       });
 
@@ -1826,6 +1832,34 @@ export async function registerRoutes(
     } catch (error) {
       console.error("Error fetching dashboard permissions:", error);
       res.status(500).json({ message: "Failed to fetch dashboard permissions" });
+    }
+  });
+
+  app.post("/api/activity/dashboard-view", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { dashboardId, moduleId } = req.body;
+
+      if (!dashboardId) {
+        return res.status(400).json({ message: "dashboardId is required" });
+      }
+
+      await Promise.all([
+        db.update(users)
+          .set({ lastDashboardId: dashboardId })
+          .where(eq(users.id, userId)),
+        db.insert(activityLog).values({
+          userId,
+          action: "dashboard_view",
+          dashboardId,
+          moduleId: moduleId || null,
+        }),
+      ]);
+
+      res.json({ ok: true });
+    } catch (error) {
+      console.error("Error tracking dashboard view:", error);
+      res.status(500).json({ message: "Failed to track activity" });
     }
   });
 

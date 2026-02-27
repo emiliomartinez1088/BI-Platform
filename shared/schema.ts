@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, varchar, boolean, timestamp, uniqueIndex, index } from "drizzle-orm/pg-core";
+import { pgTable, varchar, boolean, timestamp, uniqueIndex, index, serial } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -59,6 +59,19 @@ export const adminNotifications = pgTable("admin_notifications", {
   index("admin_notifications_created_at_idx").on(table.createdAt),
 ]);
 
+export const activityLog = pgTable("activity_log", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull(),
+  action: varchar("action").notNull(),
+  dashboardId: varchar("dashboard_id"),
+  moduleId: varchar("module_id"),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => [
+  index("activity_log_user_idx").on(table.userId),
+  index("activity_log_action_idx").on(table.action),
+  index("activity_log_created_at_idx").on(table.createdAt),
+]);
+
 export const insertModulePermissionSchema = createInsertSchema(modulePermissions).omit({
   id: true,
   createdAt: true,
@@ -94,3 +107,4 @@ export type DashboardPermission = typeof dashboardPermissions.$inferSelect;
 export type InsertDashboardPermission = z.infer<typeof insertDashboardPermissionSchema>;
 export type AdminNotification = typeof adminNotifications.$inferSelect;
 export type InsertAdminNotification = z.infer<typeof insertAdminNotificationSchema>;
+export type ActivityLog = typeof activityLog.$inferSelect;

@@ -5681,11 +5681,24 @@ export default function DashboardPage() {
   const [, params] = useRoute("/:moduleId/:dashboardId");
   const moduleId = params?.moduleId || "";
   const dashboardId = params?.dashboardId || "";
+  const trackedRef = useRef<string>("");
 
   const { data: dashboard, isLoading } = useQuery<Dashboard>({
     queryKey: [`/api/dashboards/${dashboardId}`],
     enabled: !!dashboardId,
   });
+
+  useEffect(() => {
+    if (dashboardId && dashboardId !== trackedRef.current) {
+      trackedRef.current = dashboardId;
+      fetch("/api/activity/dashboard-view", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ dashboardId, moduleId }),
+      }).catch(() => {});
+    }
+  }, [dashboardId, moduleId]);
 
   if (isLoading) {
     return (

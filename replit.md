@@ -48,6 +48,14 @@ This is a Business Intelligence (BI) dashboard application designed for corporat
   - 5-minute server-side cache maintained for performance
   - Parsing helpers updated to handle native Supabase types (DATE, NUMERIC) alongside string fallbacks
   - Category "Rastreo Satelital y Telemática" renamed to "Costo Recurrente" in both data and frontend
+- **User activity tracking** (February 2026):
+  - `lastLoginAt` and `lastDashboardId` fields added to `users` table
+  - `activity_log` table tracks login and dashboard_view events (userId, action, dashboardId, moduleId, timestamp)
+  - Login flow sets `lastLoginAt` on both first and subsequent logins
+  - Dashboard page sends fire-and-forget POST to `/api/activity/dashboard-view` on load
+  - Admin panel shows per-user: active/inactive indicator (24h threshold), relative last login time, last dashboard visited
+  - Admin panel filters: module filter, dashboard filter (contextual to module), search, and dynamic user counter
+  - "Agregar usuario" (CreateUserDialog) removed from admin panel
 
 ## System Architecture
 
@@ -91,10 +99,11 @@ The backend structure includes:
 - **Migrations**: Managed via `drizzle-kit push` command
 
 ### Database Tables
-- `users` - User profiles from Replit Auth
+- `users` - User profiles from Replit Auth (includes `lastLoginAt`, `lastDashboardId`)
 - `sessions` - Session storage for authentication
 - `user_roles` - User roles (admin/user)
 - `module_permissions` - Which modules each user can access
+- `activity_log` - User activity events (login, dashboard_view)
 
 ### Shared Code
 The `shared/` directory contains code used by both frontend and backend:
