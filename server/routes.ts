@@ -1386,6 +1386,7 @@ export async function registerRoutes(
           grouped[key].total_quantity += Number(row.total_quantity) || 0;
           grouped[key].sub_total += Number(row.sub_total) || 0;
           if (row.responsable) grouped[key].responsable = row.responsable;
+          if (row.unidad_negocio) grouped[key].unidad_negocio = row.unidad_negocio;
         }
       }
 
