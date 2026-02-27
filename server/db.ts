@@ -37,7 +37,7 @@ const SEED_DASHBOARDS = [
     moduleId: "compras",
     name: "Compras y Gastos",
     description: "Seguimiento de compras y gastos operativos",
-    icon: "ShoppingCart",
+    icon: "LayoutList",
     order: 1,
     embedUrl: null,
   },
