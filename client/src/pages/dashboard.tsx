@@ -279,7 +279,7 @@ function sortUnassigned(
 }
 
 function exportInvoicesToCSV(data: InvoiceData[]) {
-  const headers = ["Fecha Emisión", "No. Factura", "Cliente", "Empresa Numaris", "Unidad de Negocio", "Responsable", "Cantidad", "Subtotal"];
+  const headers = ["Fecha Emisión", "No. Factura", "Cliente", "Unidad de Negocio", "Responsable", "Cantidad", "Subtotal"];
   const escapeCSV = (val: string) => {
     if (val.includes(",") || val.includes('"') || val.includes("\n")) {
       return `"${val.replace(/"/g, '""')}"`;
@@ -290,7 +290,6 @@ function exportInvoicesToCSV(data: InvoiceData[]) {
     row.fecha_emision ? new Date(row.fecha_emision + "T00:00:00").toLocaleDateString("es-MX", { day: "2-digit", month: "2-digit", year: "numeric" }) : "",
     row.invoice_number || "",
     row.company_name || "",
-    row.empresa_numaris || "",
     row.unidad_negocio || "",
     row.responsable || "",
     String(Number(row.total_quantity) || 0),
@@ -2054,7 +2053,6 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                               { key: 'fecha_emision' as InvoiceSortKey, label: 'Fecha Emisión', align: 'text-left pr-3' },
                               { key: 'invoice_number' as InvoiceSortKey, label: 'No. Factura', align: 'text-left px-1.5' },
                               { key: 'company_name' as InvoiceSortKey, label: 'Cliente', align: 'text-left px-1.5' },
-                              { key: 'empresa_numaris' as InvoiceSortKey, label: 'Empresa Numaris', align: 'text-left px-1.5' },
                               { key: 'unidad_negocio' as InvoiceSortKey, label: 'Unidad de Negocio', align: 'text-left px-1.5' },
                               { key: 'responsable' as InvoiceSortKey, label: 'Responsable', align: 'text-left px-1.5' },
                               { key: 'total_quantity' as InvoiceSortKey, label: 'Cantidad', align: 'text-right px-1.5' },
@@ -2082,7 +2080,6 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                               </td>
                               <td className="py-1.5 px-1.5 whitespace-nowrap">{row.invoice_number || '-'}</td>
                               <td className="py-1.5 px-1.5 truncate max-w-[140px]">{row.company_name || '-'}</td>
-                              <td className="py-1.5 px-1.5 truncate max-w-[140px]">{row.empresa_numaris || '-'}</td>
                               <td className="py-1.5 px-1.5 truncate max-w-[140px]">{row.unidad_negocio || '-'}</td>
                               <td className="py-1.5 px-1.5 truncate max-w-[140px]">{row.responsable || '-'}</td>
                               <td className="py-1.5 px-1.5 text-right tabular-nums">{formatNumber(Number(row.total_quantity) || 0)}</td>
@@ -2091,7 +2088,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                           ))}
                           {(!invoices || invoices.length === 0) && (
                             <tr>
-                              <td colSpan={8} className="py-4 text-center text-muted-foreground">Sin datos para el periodo seleccionado</td>
+                              <td colSpan={7} className="py-4 text-center text-muted-foreground">Sin datos para el periodo seleccionado</td>
                             </tr>
                           )}
                         </tbody>
@@ -2106,7 +2103,6 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                             <tfoot className="sticky bottom-0 bg-card border-t-2" data-testid="row-invoice-totals">
                               <tr className="font-bold">
                                 <td className="py-2 pr-3 text-[#013668]">Total</td>
-                                <td className="py-2 px-1.5"></td>
                                 <td className="py-2 px-1.5"></td>
                                 <td className="py-2 px-1.5"></td>
                                 <td className="py-2 px-1.5"></td>
