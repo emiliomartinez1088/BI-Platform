@@ -56,6 +56,11 @@ This is a Business Intelligence (BI) dashboard application designed for corporat
   - Admin panel shows per-user: active/inactive indicator (24h threshold), relative last login time, last dashboard visited
   - Admin panel filters: module filter, dashboard filter (contextual to module), search, and dynamic user counter
   - "Agregar usuario" (CreateUserDialog) removed from admin panel
+- **Supabase pagination fix** (February 2026):
+  - Removed `.order('fecha_emision')` from aggregation-only Supabase queries (totals, by-responsable, by-sector, by-sub-sector, by-categoria, clients, unassigned-clients)
+  - Root cause: Supabase unstable sort on non-unique `fecha_emision` caused rows to be skipped/duplicated across paginated pages (1000-row pages), resulting in incorrect totals
+  - Invoices endpoint retains `.order()` with secondary sort on `invoice_number` for stable pagination
+  - Frontend date formatting changed from `toISOString().split('T')[0]` to local `formatLocalDate()` helper to prevent UTC timezone shift in non-UTC browsers
 
 ## System Architecture
 

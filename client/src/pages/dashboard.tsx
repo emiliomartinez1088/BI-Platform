@@ -395,6 +395,10 @@ const dashboardPages = [
   { id: "postventa" as DashboardPage, name: "Postventa", icon: ShieldCheck },
 ];
 
+function formatLocalDate(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
 function getDateRange(period: PeriodType): { startDate?: string; endDate?: string } {
   const now = new Date();
   const year = now.getFullYear();
@@ -406,32 +410,32 @@ function getDateRange(period: PeriodType): { startDate?: string; endDate?: strin
       const start = new Date(year, cuatri.startMonth, 1);
       const end = new Date(year, cuatri.endMonth + 1, 0);
       return {
-        startDate: start.toISOString().split('T')[0],
-        endDate: end.toISOString().split('T')[0],
+        startDate: formatLocalDate(start),
+        endDate: formatLocalDate(end),
       };
     }
     case "ytd": {
       const start = new Date(year, 0, 1);
       const end = new Date(year, month + 1, 0);
       return {
-        startDate: start.toISOString().split('T')[0],
-        endDate: end.toISOString().split('T')[0],
+        startDate: formatLocalDate(start),
+        endDate: formatLocalDate(end),
       };
     }
     case "this_month": {
       const start = new Date(year, month, 1);
       const end = new Date(year, month + 1, 0);
       return {
-        startDate: start.toISOString().split('T')[0],
-        endDate: end.toISOString().split('T')[0],
+        startDate: formatLocalDate(start),
+        endDate: formatLocalDate(end),
       };
     }
     case "last_month": {
       const start = new Date(year, month - 1, 1);
       const end = new Date(year, month, 0);
       return {
-        startDate: start.toISOString().split('T')[0],
-        endDate: end.toISOString().split('T')[0],
+        startDate: formatLocalDate(start),
+        endDate: formatLocalDate(end),
       };
     }
     case "custom":
@@ -445,8 +449,8 @@ function getMonthDateRange(startMonth: number, startYear: number, endMonth: numb
   const start = new Date(startYear, startMonth, 1);
   const end = new Date(endYear, endMonth + 1, 0);
   return {
-    startDate: start.toISOString().split('T')[0],
-    endDate: end.toISOString().split('T')[0],
+    startDate: formatLocalDate(start),
+    endDate: formatLocalDate(end),
   };
 }
 

@@ -598,7 +598,6 @@ export async function registerRoutes(
         let query = supabase
           .from('revenue_numaris')
           .select('sub_total, total_quantity')
-          .order('fecha_emision', { ascending: true })
           .range(from, from + pageSize - 1);
 
         if (startDate) {
@@ -645,7 +644,6 @@ export async function registerRoutes(
         let query = supabase
           .from('revenue_cuota')
           .select('sub_total, total_quantity')
-          .order('fecha', { ascending: true })
           .range(from, from + pageSize - 1);
 
         if (startDate) {
@@ -751,7 +749,6 @@ export async function registerRoutes(
         let query = supabase
           .from('revenue_numaris')
           .select('responsable, sub_total, total_quantity')
-          .order('fecha_emision', { ascending: true })
           .range(from, from + pageSize - 1);
 
         if (startDate) query = query.gte('fecha_emision', startDate);
@@ -789,7 +786,6 @@ export async function registerRoutes(
         let query = supabase
           .from('revenue_cuota')
           .select('responsable, sub_total, total_quantity')
-          .order('fecha', { ascending: true })
           .range(from, from + pageSize - 1);
 
         if (startDate) query = query.gte('fecha', startDate);
@@ -882,7 +878,6 @@ export async function registerRoutes(
         let query = supabase
           .from('revenue_numaris')
           .select('sector, sub_total, total_quantity')
-          .order('fecha_emision', { ascending: true })
           .range(from, from + pageSize - 1);
 
         if (startDate) query = query.gte('fecha_emision', startDate);
@@ -920,7 +915,6 @@ export async function registerRoutes(
         let query = supabase
           .from('revenue_cuota')
           .select('sector, sub_total, total_quantity')
-          .order('fecha', { ascending: true })
           .range(from, from + pageSize - 1);
 
         if (startDate) query = query.gte('fecha', startDate);
@@ -1013,7 +1007,6 @@ export async function registerRoutes(
         let query = supabase
           .from('revenue_numaris')
           .select('sub_sector, sub_total, total_quantity')
-          .order('fecha_emision', { ascending: true })
           .range(from, from + pageSize - 1);
 
         if (startDate) query = query.gte('fecha_emision', startDate);
@@ -1051,7 +1044,6 @@ export async function registerRoutes(
         let query = supabase
           .from('revenue_cuota')
           .select('sub_sector, sub_total, total_quantity')
-          .order('fecha', { ascending: true })
           .range(from, from + pageSize - 1);
 
         if (startDate) query = query.gte('fecha', startDate);
@@ -1144,7 +1136,6 @@ export async function registerRoutes(
         let query = supabase
           .from('revenue_numaris')
           .select('subcategoria, sub_total, total_quantity')
-          .order('fecha_emision', { ascending: true })
           .range(from, from + pageSize - 1);
 
         if (startDate) query = query.gte('fecha_emision', startDate);
@@ -1182,7 +1173,6 @@ export async function registerRoutes(
         let query = supabase
           .from('revenue_cuota')
           .select('subcategoria, sub_total, total_quantity')
-          .order('fecha', { ascending: true })
           .range(from, from + pageSize - 1);
 
         if (startDate) query = query.gte('fecha', startDate);
@@ -1274,7 +1264,6 @@ export async function registerRoutes(
         let query = supabase
           .from('revenue_numaris')
           .select('company_name, total_quantity, sub_total')
-          .order('fecha_emision', { ascending: true })
           .range(from, from + pageSize - 1);
 
         if (startDate) query = query.gte('fecha_emision', startDate);
@@ -1348,6 +1337,7 @@ export async function registerRoutes(
           .from('revenue_numaris')
           .select('fecha_emision, invoice_number, company_name, empresa_numaris, total_quantity, sub_total, unidad_negocio, responsable')
           .order('fecha_emision', { ascending: false })
+          .order('invoice_number', { ascending: true })
           .range(from, from + pageSize - 1);
 
         if (startDate) query = query.gte('fecha_emision', startDate);
@@ -1431,7 +1421,6 @@ export async function registerRoutes(
           .from('revenue_numaris')
           .select('company_name, unidad_negocio, responsable, empresa_numaris, sector, total_quantity, sub_total')
           .is('responsable', null)
-          .order('fecha_emision', { ascending: true })
           .range(from, from + pageSize - 1);
 
         if (startDate) query = query.gte('fecha_emision', startDate);
