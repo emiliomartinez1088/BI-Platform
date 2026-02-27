@@ -2054,21 +2054,21 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                       <DropdownMenuTrigger asChild>
                         <button
                           disabled={!invoices || invoices.length === 0}
-                          className="ml-auto inline-flex items-center justify-center p-1.5 rounded-md border border-[#e5edf9] text-[#013668] hover:bg-[#e5edf9] transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
-                          title="Exportar"
+                          className="ml-auto inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-[#e5edf9] text-xs font-medium text-[#013668] hover:bg-[#e5edf9] transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                           data-testid="button-export-invoices"
                         >
-                          <Download className="h-4 w-4" />
+                          <Download className="h-3.5 w-3.5" />
+                          Exportar
                         </button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuItem onClick={() => exportInvoicesToCSV(sortInvoices(invoices || [], invoiceSort.key, invoiceSort.dir))} className="hover:!bg-[#013668] hover:!text-white focus:!bg-[#013668] focus:!text-white" data-testid="button-export-invoices-csv">
                           <File className="h-4 w-4" />
-                          CSV
+                          Exportar a CSV
                         </DropdownMenuItem>
                         <DropdownMenuItem onClick={() => exportInvoicesToExcel(sortInvoices(invoices || [], invoiceSort.key, invoiceSort.dir))} className="hover:!bg-[#013668] hover:!text-white focus:!bg-[#013668] focus:!text-white" data-testid="button-export-invoices-excel">
                           <FileSpreadsheet className="h-4 w-4" />
-                          Excel
+                          Exportar a Excel
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
