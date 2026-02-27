@@ -9,6 +9,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Banknote,
+  BanknoteArrowUp,
   BarChart3,
   DollarSign,
   ShoppingCart,
@@ -105,6 +106,7 @@ const moduleInfo: Record<string, { title: string; icon: ReactNode; accentColor: 
 
 const dashboardIcons: Record<string, ReactNode> = {
   Banknote: <Banknote className="h-5 w-5 text-white" />,
+  BanknoteArrowUp: <BanknoteArrowUp className="h-5 w-5 text-white" />,
   BarChart3: <BarChart3 className="h-5 w-5 text-white" />,
   DollarSign: <DollarSign className="h-5 w-5 text-white" />,
   TrendingUp: <TrendingUp className="h-5 w-5 text-white" />,
