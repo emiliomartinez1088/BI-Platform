@@ -28,7 +28,7 @@ const SEED_DASHBOARDS = [
     moduleId: "ventas",
     name: "Ventas Setup",
     description: "Ingresos, facturación y proyecciones de ventas",
-    icon: "DollarSign",
+    icon: "BanknoteArrowUp",
     order: 1,
     embedUrl: null,
   },
@@ -73,6 +73,7 @@ async function seedDashboards() {
       const updates: Record<string, any> = {};
       if (existing[0].moduleId !== d.moduleId) updates.moduleId = d.moduleId;
       if (existing[0].name !== d.name) updates.name = d.name;
+      if (existing[0].icon !== d.icon) updates.icon = d.icon;
       if (existing[0].embedUrl !== (d.embedUrl ?? null)) updates.embedUrl = d.embedUrl ?? null;
       if (existing[0].order !== String(d.order)) updates.order = String(d.order);
       if (Object.keys(updates).length > 0) {
