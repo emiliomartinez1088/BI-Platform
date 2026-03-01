@@ -97,7 +97,7 @@ const allModules = [
   {
     id: "finanzas",
     title: "Finanzas",
-    description: "Análisis financiero y control presupuestal",
+    description: "Análisis financiero, ingresos y control de presupuesto",
     icon: <DollarSign className="h-5 w-5 text-white" />,
     href: "/finanzas",
     accentColor: "bg-secondary"
