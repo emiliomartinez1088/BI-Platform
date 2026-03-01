@@ -121,7 +121,7 @@ const allModules = [
   {
     id: "capital-humano",
     title: "Capital Humano",
-    description: "Gestión de personal, nómina y desarrollo organizacional",
+    description: "Gestión de personal, vacantes y desarrollo organizacional",
     icon: <Users className="h-5 w-5 text-white" />,
     href: "/capital-humano",
     accentColor: "bg-primary"
