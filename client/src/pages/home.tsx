@@ -57,7 +57,7 @@ const allModules = [
   {
     id: "ventas",
     title: "Ventas",
-    description: "Facturación de setup, cuotas comerciales y clientes",
+    description: "Facturación de setup, cuotas comerciales, análisis de clientes y sectores",
     icon: <BarChart3 className="h-5 w-5 text-white" />,
     href: "/ventas",
     accentColor: "bg-primary"
