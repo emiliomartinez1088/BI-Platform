@@ -73,7 +73,7 @@ const allModules = [
   {
     id: "compras",
     title: "Compras",
-    description: "Gestión de proveedores y órdenes de compra",
+    description: "Compras por concepto, gestión de proveedores y órdenes de compra",
     icon: <ShoppingCart className="h-5 w-5 text-white" />,
     href: "/compras",
     accentColor: "bg-primary"
