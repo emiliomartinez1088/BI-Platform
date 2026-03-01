@@ -105,7 +105,7 @@ const allModules = [
   {
     id: "cmi",
     title: "CMI",
-    description: "Cuadro de Mando Integral y métricas estratégicas",
+    description: "Centro de Monitoreo Inteligente, custodias virtuales y robos",
     icon: <Monitor className="h-5 w-5 text-white" />,
     href: "/cmi",
     accentColor: "bg-primary"
