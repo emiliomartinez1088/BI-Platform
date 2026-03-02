@@ -2330,8 +2330,16 @@ export async function registerRoutes(
       });
       const sucursalF = req.query.sucursal_numaris ? (req.query.sucursal_numaris as string).split(",") : [];
       const vendorF = req.query.vendor_name ? (req.query.vendor_name as string).split("|") : [];
-      if (sucursalF.length > 0) filteredBudget = filteredBudget.filter((r: any) => sucursalF.includes((r.sucursal_numaris || "").trim()));
-      if (vendorF.length > 0) filteredBudget = filteredBudget.filter((r: any) => matchesVendorFilterGlobal(r.vendor_name, vendorF));
+      const sucursalFMode = req.query.sucursal_numaris_mode === "exclude" ? "exclude" : "include";
+      const vendorFMode = req.query.vendor_name_mode === "exclude" ? "exclude" : "include";
+      if (sucursalF.length > 0) filteredBudget = filteredBudget.filter((r: any) => {
+        const match = sucursalF.includes((r.sucursal_numaris || "").trim());
+        return sucursalFMode === "exclude" ? !match : match;
+      });
+      if (vendorF.length > 0) filteredBudget = filteredBudget.filter((r: any) => {
+        const match = matchesVendorFilterGlobal(r.vendor_name, vendorF);
+        return vendorFMode === "exclude" ? !match : match;
+      });
 
       const budgetVendorMap: Record<string, number> = {};
       for (const row of filteredBudget) {
@@ -2417,8 +2425,16 @@ export async function registerRoutes(
       });
       const sucursalF = req.query.sucursal_numaris ? (req.query.sucursal_numaris as string).split(",") : [];
       const vendorF = req.query.vendor_name ? (req.query.vendor_name as string).split("|") : [];
-      if (sucursalF.length > 0) filteredBudget = filteredBudget.filter((r: any) => sucursalF.includes((r.sucursal_numaris || "").trim()));
-      if (vendorF.length > 0) filteredBudget = filteredBudget.filter((r: any) => matchesVendorFilterGlobal(r.vendor_name, vendorF));
+      const sucursalFMode = req.query.sucursal_numaris_mode === "exclude" ? "exclude" : "include";
+      const vendorFMode = req.query.vendor_name_mode === "exclude" ? "exclude" : "include";
+      if (sucursalF.length > 0) filteredBudget = filteredBudget.filter((r: any) => {
+        const match = sucursalF.includes((r.sucursal_numaris || "").trim());
+        return sucursalFMode === "exclude" ? !match : match;
+      });
+      if (vendorF.length > 0) filteredBudget = filteredBudget.filter((r: any) => {
+        const match = matchesVendorFilterGlobal(r.vendor_name, vendorF);
+        return vendorFMode === "exclude" ? !match : match;
+      });
 
       const budgetGrouped: Record<string, Record<string, number>> = {};
       const budgetCuentaOnly: Record<string, number> = {};
@@ -2468,6 +2484,9 @@ export async function registerRoutes(
       const sucursalFilter = req.query.sucursal_numaris ? (req.query.sucursal_numaris as string).split(",") : [];
       const vendorFilter = req.query.vendor_name ? (req.query.vendor_name as string).split("|") : [];
       const categoriaFilter = req.query.categoria ? (req.query.categoria as string).split(",") : [];
+      const sucursalMode = req.query.sucursal_numaris_mode === "exclude" ? "exclude" : "include";
+      const vendorMode = req.query.vendor_name_mode === "exclude" ? "exclude" : "include";
+      const categoriaMode = req.query.categoria_mode === "exclude" ? "exclude" : "include";
 
       const now = new Date();
       const chartPeriod = req.query.chartPeriod as string || "13m";
@@ -2493,14 +2512,32 @@ export async function registerRoutes(
       }
 
       let realData = data.filter((row: any) => String(row.dashboard) === dashboardFilter);
-      if (sucursalFilter.length > 0) realData = realData.filter((r: any) => sucursalFilter.includes((r.sucursal_numaris || "").trim()));
-      if (vendorFilter.length > 0) realData = realData.filter((r: any) => matchesVendorFilterGlobal(r.vendor_name, vendorFilter));
-      if (categoriaFilter.length > 0) realData = realData.filter((r: any) => categoriaFilter.includes((r.categoria || "").trim()));
+      if (sucursalFilter.length > 0) realData = realData.filter((r: any) => {
+        const match = sucursalFilter.includes((r.sucursal_numaris || "").trim());
+        return sucursalMode === "exclude" ? !match : match;
+      });
+      if (vendorFilter.length > 0) realData = realData.filter((r: any) => {
+        const match = matchesVendorFilterGlobal(r.vendor_name, vendorFilter);
+        return vendorMode === "exclude" ? !match : match;
+      });
+      if (categoriaFilter.length > 0) realData = realData.filter((r: any) => {
+        const match = categoriaFilter.includes((r.categoria || "").trim());
+        return categoriaMode === "exclude" ? !match : match;
+      });
 
       let budgetFiltered = budgetData.filter((row: any) => String(row.dashboard) === dashboardFilter);
-      if (sucursalFilter.length > 0) budgetFiltered = budgetFiltered.filter((r: any) => sucursalFilter.includes((r.sucursal_numaris || "").trim()));
-      if (vendorFilter.length > 0) budgetFiltered = budgetFiltered.filter((r: any) => matchesVendorFilterGlobal(r.vendor_name, vendorFilter));
-      if (categoriaFilter.length > 0) budgetFiltered = budgetFiltered.filter((r: any) => categoriaFilter.includes((r.categoria || "").trim()));
+      if (sucursalFilter.length > 0) budgetFiltered = budgetFiltered.filter((r: any) => {
+        const match = sucursalFilter.includes((r.sucursal_numaris || "").trim());
+        return sucursalMode === "exclude" ? !match : match;
+      });
+      if (vendorFilter.length > 0) budgetFiltered = budgetFiltered.filter((r: any) => {
+        const match = matchesVendorFilterGlobal(r.vendor_name, vendorFilter);
+        return vendorMode === "exclude" ? !match : match;
+      });
+      if (categoriaFilter.length > 0) budgetFiltered = budgetFiltered.filter((r: any) => {
+        const match = categoriaFilter.includes((r.categoria || "").trim());
+        return categoriaMode === "exclude" ? !match : match;
+      });
 
       const result = months.map(m => {
         const realSum = realData.reduce((sum: number, row: any) => {
