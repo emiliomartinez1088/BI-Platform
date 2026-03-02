@@ -2577,6 +2577,8 @@ export async function registerRoutes(
 
       const sucursalFilter = req.query.sucursal_numaris ? (req.query.sucursal_numaris as string).split(",") : [];
       const vendorFilter = req.query.vendor_name ? (req.query.vendor_name as string).split("|") : [];
+      const sucursalMode = req.query.sucursal_numaris_mode === "exclude" ? "exclude" : "include";
+      const vendorMode = req.query.vendor_name_mode === "exclude" ? "exclude" : "include";
 
       const now = new Date();
       const chartPeriod = req.query.chartPeriod as string || "13m";
@@ -2606,16 +2608,28 @@ export async function registerRoutes(
         if ((row.categoria || "").trim() !== categoriaFilter) return false;
         return true;
       });
-      if (sucursalFilter.length > 0) realData = realData.filter((r: any) => sucursalFilter.includes((r.sucursal_numaris || "").trim()));
-      if (vendorFilter.length > 0) realData = realData.filter((r: any) => matchesVendorFilterGlobal(r.vendor_name, vendorFilter));
+      if (sucursalFilter.length > 0) realData = realData.filter((r: any) => {
+        const match = sucursalFilter.includes((r.sucursal_numaris || "").trim());
+        return sucursalMode === "exclude" ? !match : match;
+      });
+      if (vendorFilter.length > 0) realData = realData.filter((r: any) => {
+        const match = matchesVendorFilterGlobal(r.vendor_name, vendorFilter);
+        return vendorMode === "exclude" ? !match : match;
+      });
 
       let budgetFiltered = budgetData.filter((row: any) => {
         if (String(row.dashboard) !== dashboardFilter) return false;
         if ((row.categoria || "").trim() !== categoriaFilter) return false;
         return true;
       });
-      if (sucursalFilter.length > 0) budgetFiltered = budgetFiltered.filter((r: any) => sucursalFilter.includes((r.sucursal_numaris || "").trim()));
-      if (vendorFilter.length > 0) budgetFiltered = budgetFiltered.filter((r: any) => matchesVendorFilterGlobal(r.vendor_name || r.proveedor, vendorFilter));
+      if (sucursalFilter.length > 0) budgetFiltered = budgetFiltered.filter((r: any) => {
+        const match = sucursalFilter.includes((r.sucursal_numaris || "").trim());
+        return sucursalMode === "exclude" ? !match : match;
+      });
+      if (vendorFilter.length > 0) budgetFiltered = budgetFiltered.filter((r: any) => {
+        const match = matchesVendorFilterGlobal(r.vendor_name || r.proveedor, vendorFilter);
+        return vendorMode === "exclude" ? !match : match;
+      });
 
       const result = months.map(m => {
         const realSum = realData.reduce((sum: number, row: any) => {
