@@ -2372,6 +2372,8 @@ const FIXED_DC_CATEGORIAS = [
   "Gastos de Oficina",
 ];
 
+const DC_TARGET = 55;
+
 interface DcFilters {
   tipo_gasto: string[];
   aux_categoria: string[];
@@ -3538,7 +3540,6 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
             <Skeleton className="h-24 w-full rounded-xl" />
           ) : (() => {
             const diasAvg = dcTotals?.diasAvg ?? 0;
-            const DC_TARGET = 55;
             const diasBarPct = Math.min((diasAvg / DC_TARGET) * 100, 100);
             const diasColor = diasAvg <= DC_TARGET ? "bg-green-500" : diasAvg <= 65 ? "bg-yellow-500" : "bg-red-500";
             const diasTextColor = diasAvg <= DC_TARGET ? "text-green-600" : diasAvg <= 65 ? "text-yellow-600" : "text-red-500";
