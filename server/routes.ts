@@ -2726,6 +2726,61 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/compras-gastos/dias-credito/by-categoria", isAuthenticated, async (req: any, res) => {
+    try {
+      const creditoData = await fetchCreditoData();
+      const filtered = applyDiasCreditoFilters(creditoData, req.query);
+      const catMap = new Map<string, { balance: number; compras: number; diasSum: number; diasCount: number }>();
+      for (const row of filtered) {
+        const cat = (row.aux_categoria || "Sin categoría").trim();
+        const entry = catMap.get(cat) || { balance: 0, compras: 0, diasSum: 0, diasCount: 0 };
+        entry.balance += Number(row.balance) || 0;
+        entry.compras += Number(row.compras) || 0;
+        const dias = Number(row.dias) || 0;
+        if (dias > 0) { entry.diasSum += dias; entry.diasCount++; }
+        catMap.set(cat, entry);
+      }
+      const result = [...catMap.entries()].map(([categoria, data]) => ({
+        categoria,
+        balance: data.balance,
+        compras: data.compras,
+        diasAvg: data.diasCount > 0 ? data.diasSum / data.diasCount : 0,
+      }));
+      res.json(result);
+    } catch (error) {
+      console.error("Error fetching dias-credito by-categoria:", error);
+      res.status(500).json({ message: "Failed to fetch dias-credito by-categoria" });
+    }
+  });
+
+  app.get("/api/compras-gastos/dias-credito/by-vendor", isAuthenticated, async (req: any, res) => {
+    try {
+      const creditoData = await fetchCreditoData();
+      const filtered = applyDiasCreditoFilters(creditoData, req.query);
+      const vendorMap = new Map<string, { balance: number; compras: number; diasSum: number; diasCount: number }>();
+      for (const row of filtered) {
+        const vendor = (row.vendor_name || "Sin proveedor").trim();
+        const entry = vendorMap.get(vendor) || { balance: 0, compras: 0, diasSum: 0, diasCount: 0 };
+        entry.balance += Number(row.balance) || 0;
+        entry.compras += Number(row.compras) || 0;
+        const dias = Number(row.dias) || 0;
+        if (dias > 0) { entry.diasSum += dias; entry.diasCount++; }
+        vendorMap.set(vendor, entry);
+      }
+      const result = [...vendorMap.entries()].map(([vendor, data]) => ({
+        vendor,
+        balance: data.balance,
+        compras: data.compras,
+        diasAvg: data.diasCount > 0 ? data.diasSum / data.diasCount : 0,
+      }));
+      result.sort((a, b) => b.balance - a.balance);
+      res.json(result);
+    } catch (error) {
+      console.error("Error fetching dias-credito by-vendor:", error);
+      res.status(500).json({ message: "Failed to fetch dias-credito by-vendor" });
+    }
+  });
+
   app.get("/api/compras-gastos/dias-credito/filter-options", isAuthenticated, async (req: any, res) => {
     try {
       const creditoData = await fetchCreditoData();
