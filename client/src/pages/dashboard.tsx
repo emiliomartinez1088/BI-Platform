@@ -3596,8 +3596,6 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
             const totalCompras = orderedRows.reduce((s, r) => s + r.compras, 0);
             const diasValues = orderedRows.filter(r => r.diasAvg > 0);
             const totalDiasAvg = diasValues.length > 0 ? diasValues.reduce((s, r) => s + r.diasAvg, 0) / diasValues.length : 0;
-            const maxBalance = Math.max(...orderedRows.map(r => r.balance), 1);
-
             const sortedRows = [...orderedRows];
             if (dcCategoriaSort.key !== 'categoria') {
               sortedRows.sort((a, b) => {
@@ -3639,14 +3637,18 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                     </thead>
                     <tbody>
                       {sortedRows.map(row => {
-                        const barPct = maxBalance > 0 ? (row.balance / maxBalance) * 100 : 0;
+                        const diasPct = row.diasAvg > 0 ? Math.min((row.diasAvg / DC_TARGET) * 100, 100) : 0;
+                        const barBg = row.diasAvg <= DC_TARGET ? 'bg-green-100' : row.diasAvg <= 65 ? 'bg-yellow-100' : 'bg-red-100';
+                        const barFill = row.diasAvg <= DC_TARGET ? 'bg-green-500' : row.diasAvg <= 65 ? 'bg-yellow-500' : 'bg-red-500';
                         return (
                           <tr key={row.categoria} className="border-b border-[#e5edf9]" data-testid={`row-dc-cat-${row.categoria}`}>
                             <td className="px-4 py-2">
                               <div className="text-[#00244f] font-medium text-sm">{row.categoria}</div>
-                              <div className="w-full h-1.5 rounded-full bg-[#00244f]/10 mt-1">
-                                <div className="h-full rounded-full bg-[#00244f]/40 transition-all duration-500" style={{ width: `${barPct}%` }} />
-                              </div>
+                              {row.diasAvg > 0 && (
+                                <div className={`w-full h-1.5 rounded-full ${barBg} mt-1`}>
+                                  <div className={`h-full rounded-full ${barFill} transition-all duration-500`} style={{ width: `${diasPct}%` }} />
+                                </div>
+                              )}
                             </td>
                             <td className="px-3 py-2 text-center text-[#00244f] text-sm font-medium">{formatCurrency(row.balance)}</td>
                             <td className="px-3 py-2 text-center text-[#00244f] text-sm font-medium">{formatCurrency(row.compras)}</td>
