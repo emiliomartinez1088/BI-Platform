@@ -3535,40 +3535,52 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
           </div>
 
           {isLoadingDc ? (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <Skeleton className="h-28 w-full" />
-              <Skeleton className="h-28 w-full" />
-              <Skeleton className="h-28 w-full" />
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4" data-testid="kpi-dc-container">
-              <Card data-testid="kpi-dc-balance">
-                <CardContent className="p-5">
-                  <p className="text-xl font-bold text-[#00244f]/60 mb-2">Balance</p>
-                  <p className="text-3xl font-bold text-[#00244f]" data-testid="text-dc-balance-value">
-                    {formatCurrency(dcTotals?.balanceSum ?? 0)}
-                  </p>
+            <Skeleton className="h-24 w-full rounded-xl" />
+          ) : (() => {
+            const diasAvg = dcTotals?.diasAvg ?? 0;
+            const DC_TARGET = 55;
+            const diasBarPct = Math.min((diasAvg / DC_TARGET) * 100, 100);
+            const diasColor = diasAvg <= DC_TARGET ? "bg-green-500" : diasAvg <= 65 ? "bg-yellow-500" : "bg-red-500";
+            const diasTextColor = diasAvg <= DC_TARGET ? "text-green-600" : diasAvg <= 65 ? "text-yellow-600" : "text-red-500";
+            const diasBg = diasAvg <= DC_TARGET ? "bg-green-100" : diasAvg <= 65 ? "bg-yellow-100" : "bg-red-100";
+            return (
+              <Card data-testid="kpi-dc-container">
+                <CardContent className="p-0">
+                  <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#e5edf9]">
+                    <div className="p-5" data-testid="kpi-dc-balance">
+                      <p className="text-sm font-semibold text-[#00244f]/50 mb-1 uppercase tracking-wide">Balance</p>
+                      <p className="text-3xl font-bold text-[#00244f]" data-testid="text-dc-balance-value">
+                        {formatCurrency(dcTotals?.balanceSum ?? 0)}
+                      </p>
+                    </div>
+                    <div className="p-5" data-testid="kpi-dc-compras">
+                      <p className="text-sm font-semibold text-[#00244f]/50 mb-1 uppercase tracking-wide">Compras</p>
+                      <p className="text-3xl font-bold text-[#00244f]" data-testid="text-dc-compras-value">
+                        {formatCurrency(dcTotals?.comprasSum ?? 0)}
+                      </p>
+                    </div>
+                    <div className="p-5" data-testid="kpi-dc-dias">
+                      <p className="text-sm font-semibold text-[#00244f]/50 mb-1 uppercase tracking-wide">Promedio Días</p>
+                      <p className={`text-3xl font-bold ${diasTextColor}`} data-testid="text-dc-dias-value">
+                        {diasAvg.toFixed(1)} <span className="text-lg font-semibold text-[#00244f]/60">días</span>
+                      </p>
+                      <div className="flex items-center gap-3 mt-2">
+                        <div className={`flex-1 h-2.5 rounded-full overflow-hidden ${diasBg}`}>
+                          <div
+                            className={`h-full rounded-full transition-all duration-500 ${diasColor}`}
+                            style={{ width: `${diasBarPct}%` }}
+                          />
+                        </div>
+                        <span className="text-xs font-medium text-[#00244f]/40 whitespace-nowrap" data-testid="text-dc-dias-target">Objetivo: {DC_TARGET}</span>
+                      </div>
+                    </div>
+                  </div>
                 </CardContent>
               </Card>
-              <Card data-testid="kpi-dc-compras">
-                <CardContent className="p-5">
-                  <p className="text-xl font-bold text-[#00244f]/60 mb-2">Compras</p>
-                  <p className="text-3xl font-bold text-[#00244f]" data-testid="text-dc-compras-value">
-                    {formatCurrency(dcTotals?.comprasSum ?? 0)}
-                  </p>
-                </CardContent>
-              </Card>
-              <Card data-testid="kpi-dc-dias">
-                <CardContent className="p-5">
-                  <p className="text-xl font-bold text-[#00244f]/60 mb-2">Promedio Días</p>
-                  <p className="text-3xl font-bold text-[#00244f]" data-testid="text-dc-dias-value">
-                    {(dcTotals?.diasAvg ?? 0).toFixed(1)} <span className="text-lg font-semibold text-[#00244f]/60">días</span>
-                  </p>
-                </CardContent>
-              </Card>
-            </div>
-          )}
+            );
+          })()}
 
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {isLoadingDcCategoria ? (
             <Skeleton className="h-64 w-full" />
           ) : (() => {
@@ -3584,6 +3596,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
             const totalCompras = orderedRows.reduce((s, r) => s + r.compras, 0);
             const diasValues = orderedRows.filter(r => r.diasAvg > 0);
             const totalDiasAvg = diasValues.length > 0 ? diasValues.reduce((s, r) => s + r.diasAvg, 0) / diasValues.length : 0;
+            const maxBalance = Math.max(...orderedRows.map(r => r.balance), 1);
 
             const sortedRows = [...orderedRows];
             if (dcCategoriaSort.key !== 'categoria') {
@@ -3610,34 +3623,42 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                   <table className="w-full">
                     <thead>
                       <tr className="border-b-2 border-[#e5edf9]">
-                        <th className="text-left pl-4 pr-4 py-2 text-[#00244f]/60 text-base font-semibold cursor-pointer select-none" onClick={() => handleCatSort('categoria')} data-testid="sort-dc-cat-name">
+                        <th className="text-left pl-4 pr-4 py-2 text-[#00244f]/60 text-sm font-semibold cursor-pointer select-none" onClick={() => handleCatSort('categoria')} data-testid="sort-dc-cat-name">
                           <div className="flex items-center gap-1">Categoría <SortIcon col="categoria" /></div>
                         </th>
-                        <th className="text-center px-4 py-2 text-[#00244f]/60 text-base font-semibold cursor-pointer select-none" onClick={() => handleCatSort('balance')} data-testid="sort-dc-cat-balance">
+                        <th className="text-center px-3 py-2 text-[#00244f]/60 text-sm font-semibold cursor-pointer select-none" onClick={() => handleCatSort('balance')} data-testid="sort-dc-cat-balance">
                           <div className="flex items-center justify-center gap-1">Balance <SortIcon col="balance" /></div>
                         </th>
-                        <th className="text-center px-4 py-2 text-[#00244f]/60 text-base font-semibold cursor-pointer select-none" onClick={() => handleCatSort('compras')} data-testid="sort-dc-cat-compras">
+                        <th className="text-center px-3 py-2 text-[#00244f]/60 text-sm font-semibold cursor-pointer select-none" onClick={() => handleCatSort('compras')} data-testid="sort-dc-cat-compras">
                           <div className="flex items-center justify-center gap-1">Compras <SortIcon col="compras" /></div>
                         </th>
-                        <th className="text-center px-4 py-2 text-[#00244f]/60 text-base font-semibold cursor-pointer select-none" onClick={() => handleCatSort('diasAvg')} data-testid="sort-dc-cat-dias">
-                          <div className="flex items-center justify-center gap-1">Promedio Días <SortIcon col="diasAvg" /></div>
+                        <th className="text-center px-3 py-2 text-[#00244f]/60 text-sm font-semibold cursor-pointer select-none w-32" onClick={() => handleCatSort('diasAvg')} data-testid="sort-dc-cat-dias">
+                          <div className="flex items-center justify-center gap-1">Días <SortIcon col="diasAvg" /></div>
                         </th>
                       </tr>
                     </thead>
                     <tbody>
-                      {sortedRows.map(row => (
-                        <tr key={row.categoria} className="border-b border-[#e5edf9]" data-testid={`row-dc-cat-${row.categoria}`}>
-                          <td className="px-4 py-2.5 text-[#00244f] font-medium text-base">{row.categoria}</td>
-                          <td className="px-4 py-2.5 text-center text-[#00244f] text-base font-medium">{formatCurrency(row.balance)}</td>
-                          <td className="px-4 py-2.5 text-center text-[#00244f] text-base font-medium">{formatCurrency(row.compras)}</td>
-                          <td className="px-4 py-2.5 text-center text-[#00244f] text-base font-medium">{row.diasAvg > 0 ? row.diasAvg.toFixed(1) : "—"}</td>
-                        </tr>
-                      ))}
+                      {sortedRows.map(row => {
+                        const barPct = maxBalance > 0 ? (row.balance / maxBalance) * 100 : 0;
+                        return (
+                          <tr key={row.categoria} className="border-b border-[#e5edf9]" data-testid={`row-dc-cat-${row.categoria}`}>
+                            <td className="px-4 py-2">
+                              <div className="text-[#00244f] font-medium text-sm">{row.categoria}</div>
+                              <div className="w-full h-1.5 rounded-full bg-[#00244f]/10 mt-1">
+                                <div className="h-full rounded-full bg-[#00244f]/40 transition-all duration-500" style={{ width: `${barPct}%` }} />
+                              </div>
+                            </td>
+                            <td className="px-3 py-2 text-center text-[#00244f] text-sm font-medium">{formatCurrency(row.balance)}</td>
+                            <td className="px-3 py-2 text-center text-[#00244f] text-sm font-medium">{formatCurrency(row.compras)}</td>
+                            <td className="px-3 py-2 text-center text-[#00244f] text-sm font-medium">{row.diasAvg > 0 ? row.diasAvg.toFixed(1) : "—"}</td>
+                          </tr>
+                        );
+                      })}
                       <tr className="border-t-2 border-[#00244f]">
-                        <td className="px-4 py-2.5 text-[#00244f] font-bold text-base">Total</td>
-                        <td className="px-4 py-2.5 text-center text-[#00244f] text-base font-bold">{formatCurrency(totalBalance)}</td>
-                        <td className="px-4 py-2.5 text-center text-[#00244f] text-base font-bold">{formatCurrency(totalCompras)}</td>
-                        <td className="px-4 py-2.5 text-center text-[#00244f] text-base font-bold">{totalDiasAvg > 0 ? totalDiasAvg.toFixed(1) : "—"}</td>
+                        <td className="px-4 py-2.5 text-[#00244f] font-bold text-sm">Total</td>
+                        <td className="px-3 py-2.5 text-center text-[#00244f] text-sm font-bold">{formatCurrency(totalBalance)}</td>
+                        <td className="px-3 py-2.5 text-center text-[#00244f] text-sm font-bold">{formatCurrency(totalCompras)}</td>
+                        <td className="px-3 py-2.5 text-center text-[#00244f] text-sm font-bold">{totalDiasAvg > 0 ? totalDiasAvg.toFixed(1) : "—"}</td>
                       </tr>
                     </tbody>
                   </table>
@@ -3674,46 +3695,55 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
             };
 
             return (
-              <Card data-testid="table-dc-vendors">
-                <CardContent className="p-2 overflow-x-auto">
-                  <table className="w-full">
-                    <thead>
-                      <tr className="border-b-2 border-[#e5edf9]">
-                        <th className="text-left pl-4 pr-4 py-2 text-[#00244f]/60 text-base font-semibold cursor-pointer select-none" onClick={() => handleVendorSort('vendor')} data-testid="sort-dc-vendor-name">
-                          <div className="flex items-center gap-1">Proveedor <SortIcon col="vendor" /></div>
-                        </th>
-                        <th className="text-center px-4 py-2 text-[#00244f]/60 text-base font-semibold cursor-pointer select-none" onClick={() => handleVendorSort('balance')} data-testid="sort-dc-vendor-balance">
-                          <div className="flex items-center justify-center gap-1">Balance <SortIcon col="balance" /></div>
-                        </th>
-                        <th className="text-center px-4 py-2 text-[#00244f]/60 text-base font-semibold cursor-pointer select-none" onClick={() => handleVendorSort('compras')} data-testid="sort-dc-vendor-compras">
-                          <div className="flex items-center justify-center gap-1">Compras <SortIcon col="compras" /></div>
-                        </th>
-                        <th className="text-center px-4 py-2 text-[#00244f]/60 text-base font-semibold cursor-pointer select-none" onClick={() => handleVendorSort('diasAvg')} data-testid="sort-dc-vendor-dias">
-                          <div className="flex items-center justify-center gap-1">Promedio Días <SortIcon col="diasAvg" /></div>
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {sortedRows.map((row, i) => (
-                        <tr key={row.vendor} className="border-b border-[#e5edf9]" data-testid={`row-dc-vendor-${i}`}>
-                          <td className="px-4 py-2.5 text-[#00244f] font-medium text-base">{row.vendor}</td>
-                          <td className="px-4 py-2.5 text-center text-[#00244f] text-base font-medium">{formatCurrency(row.balance)}</td>
-                          <td className="px-4 py-2.5 text-center text-[#00244f] text-base font-medium">{formatCurrency(row.compras)}</td>
-                          <td className="px-4 py-2.5 text-center text-[#00244f] text-base font-medium">{row.diasAvg > 0 ? row.diasAvg.toFixed(1) : "—"}</td>
+              <Card data-testid="table-dc-vendors" className="flex flex-col">
+                <CardContent className="p-2 overflow-hidden flex flex-col">
+                  <div className="overflow-y-auto max-h-[480px]">
+                    <table className="w-full">
+                      <thead className="sticky top-0 bg-white z-10">
+                        <tr className="border-b-2 border-[#e5edf9]">
+                          <th className="text-left pl-4 pr-3 py-2 text-[#00244f]/60 text-sm font-semibold cursor-pointer select-none" onClick={() => handleVendorSort('vendor')} data-testid="sort-dc-vendor-name">
+                            <div className="flex items-center gap-1">Proveedor <SortIcon col="vendor" /></div>
+                          </th>
+                          <th className="text-center px-3 py-2 text-[#00244f]/60 text-sm font-semibold cursor-pointer select-none" onClick={() => handleVendorSort('balance')} data-testid="sort-dc-vendor-balance">
+                            <div className="flex items-center justify-center gap-1">Balance <SortIcon col="balance" /></div>
+                          </th>
+                          <th className="text-center px-3 py-2 text-[#00244f]/60 text-sm font-semibold cursor-pointer select-none" onClick={() => handleVendorSort('compras')} data-testid="sort-dc-vendor-compras">
+                            <div className="flex items-center justify-center gap-1">Compras <SortIcon col="compras" /></div>
+                          </th>
+                          <th className="text-center px-3 py-2 text-[#00244f]/60 text-sm font-semibold cursor-pointer select-none w-24" onClick={() => handleVendorSort('diasAvg')} data-testid="sort-dc-vendor-dias">
+                            <div className="flex items-center justify-center gap-1">Días <SortIcon col="diasAvg" /></div>
+                          </th>
                         </tr>
-                      ))}
-                      <tr className="border-t-2 border-[#00244f]">
-                        <td className="px-4 py-2.5 text-[#00244f] font-bold text-base">Total</td>
-                        <td className="px-4 py-2.5 text-center text-[#00244f] text-base font-bold">{formatCurrency(totalBalance)}</td>
-                        <td className="px-4 py-2.5 text-center text-[#00244f] text-base font-bold">{formatCurrency(totalCompras)}</td>
-                        <td className="px-4 py-2.5 text-center text-[#00244f] text-base font-bold">{totalDiasAvg > 0 ? totalDiasAvg.toFixed(1) : "—"}</td>
-                      </tr>
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody>
+                        {sortedRows.map((row, i) => (
+                          <tr key={row.vendor} className="border-b border-[#e5edf9]" data-testid={`row-dc-vendor-${i}`}>
+                            <td className="px-4 py-2 text-[#00244f] font-medium text-sm truncate max-w-[200px]" title={row.vendor}>{row.vendor}</td>
+                            <td className="px-3 py-2 text-center text-[#00244f] text-sm font-medium">{formatCurrency(row.balance)}</td>
+                            <td className="px-3 py-2 text-center text-[#00244f] text-sm font-medium">{formatCurrency(row.compras)}</td>
+                            <td className="px-3 py-2 text-center text-[#00244f] text-sm font-medium">{row.diasAvg > 0 ? row.diasAvg.toFixed(1) : "—"}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <div className="border-t-2 border-[#00244f] px-2">
+                    <table className="w-full">
+                      <tbody>
+                        <tr>
+                          <td className="px-4 py-2.5 text-[#00244f] font-bold text-sm">Total</td>
+                          <td className="px-3 py-2.5 text-center text-[#00244f] text-sm font-bold">{formatCurrency(totalBalance)}</td>
+                          <td className="px-3 py-2.5 text-center text-[#00244f] text-sm font-bold">{formatCurrency(totalCompras)}</td>
+                          <td className="px-3 py-2.5 text-center text-[#00244f] text-sm font-bold w-24">{totalDiasAvg > 0 ? totalDiasAvg.toFixed(1) : "—"}</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
                 </CardContent>
               </Card>
             );
           })()}
+          </div>
         </div>
       );
     }
