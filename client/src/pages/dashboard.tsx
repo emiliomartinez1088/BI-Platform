@@ -3548,19 +3548,19 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                 <CardContent className="p-0">
                   <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#e5edf9]">
                     <div className="p-5" data-testid="kpi-dc-balance">
-                      <p className="text-sm font-semibold text-[#00244f]/50 mb-1 tracking-wide">Balance</p>
+                      <p className="text-xl font-bold text-[#00244f]/60 mb-2">Balance</p>
                       <p className="text-3xl font-bold text-[#00244f]" data-testid="text-dc-balance-value">
                         {formatCurrency(dcTotals?.balanceSum ?? 0)}
                       </p>
                     </div>
                     <div className="p-5" data-testid="kpi-dc-compras">
-                      <p className="text-sm font-semibold text-[#00244f]/50 mb-1 tracking-wide">Compras</p>
+                      <p className="text-xl font-bold text-[#00244f]/60 mb-2">Compras</p>
                       <p className="text-3xl font-bold text-[#00244f]" data-testid="text-dc-compras-value">
                         {formatCurrency(dcTotals?.comprasSum ?? 0)}
                       </p>
                     </div>
                     <div className="p-5" data-testid="kpi-dc-dias">
-                      <p className="text-sm font-semibold text-[#00244f]/50 mb-1 tracking-wide">Promedio días</p>
+                      <p className="text-xl font-bold text-[#00244f]/60 mb-2">Promedio días</p>
                       <p className={`text-3xl font-bold ${diasTextColor}`} data-testid="text-dc-dias-value">
                         {diasAvg.toFixed(1)} <span className="text-lg font-semibold text-[#00244f]/60">días</span>
                       </p>
