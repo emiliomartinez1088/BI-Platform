@@ -9,7 +9,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { MultiSelect, type FilterMode } from "@/components/ui/multi-select";
 import { useQuery } from "@tanstack/react-query";
 import { AppHeader } from "@/components/app-header";
-import { ArrowLeft, LayoutDashboard, DollarSign, Package, Calendar, TrendingUp, Target, Building2, UserPlus, ShieldCheck, RotateCcw, ArrowUp, ArrowDown, ShoppingCart, Receipt, MapPin, Wrench, Box, Truck, Satellite, Monitor, Users, CircleDot, Server, Briefcase, X, ChevronDown, ChevronLeft, ChevronRight, ChevronsDownUp, ChevronsUpDown, Info, Download, File, FileSpreadsheet, type LucideIcon } from "lucide-react";
+import { ArrowLeft, LayoutDashboard, DollarSign, Package, Calendar, TrendingUp, Target, Building2, UserPlus, ShieldCheck, RotateCcw, ArrowUp, ArrowDown, ShoppingCart, Receipt, MapPin, Wrench, Box, Truck, Satellite, Monitor, Users, CircleDot, Server, Briefcase, X, ChevronDown, ChevronLeft, ChevronRight, ChevronsDownUp, ChevronsUpDown, Info, Download, File, FileSpreadsheet, CalendarClock, type LucideIcon } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LabelList } from "recharts";
 
 interface FilterOptions {
@@ -2304,7 +2304,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   );
 }
 
-type ComprasGastosTab = "compras" | "gastos";
+type ComprasGastosTab = "compras" | "gastos" | "dias-credito";
 type ComprasGastosPeriod = "this_month" | "last_month" | "ytd" | "year_2026" | "custom";
 
 function getComprasGastosPeriodOptions(): { id: ComprasGastosPeriod; label: string }[] {
@@ -2353,7 +2353,46 @@ const CATEGORIA_ORDER_GASTOS: { key: string; label: string; icon: LucideIcon }[]
 const comprasGastosPages = [
   { id: "compras" as ComprasGastosTab, name: "Compras", icon: ShoppingCart },
   { id: "gastos" as ComprasGastosTab, name: "Gastos", icon: Receipt },
+  { id: "dias-credito" as ComprasGastosTab, name: "Días Crédito", icon: CalendarClock },
 ];
+
+const FIXED_DC_TIPO_GASTO = ["Compras", "Gastos"];
+const dcTipoGastoToKey: Record<string, string> = { "Compras": "1", "Gastos": "2" };
+const dcTipoGastoFromKey: Record<string, string> = { "1": "Compras", "2": "Gastos" };
+
+const FIXED_DC_CATEGORIAS = [
+  "Equipos GPS",
+  "Material",
+  "Paquetería",
+  "Costo Recurrente",
+  "Equipo de Computo y Mobiliario de Oficina",
+  "Gastos de Recursos Humanos",
+  "Gastos de Logística",
+  "Gastos de Sistemas",
+  "Gastos de Oficina",
+];
+
+interface DcFilters {
+  tipo_gasto: string[];
+  aux_categoria: string[];
+  vendor_name: string[];
+}
+
+type DcFilterModes = {
+  tipo_gasto: "include" | "exclude";
+  aux_categoria: "include" | "exclude";
+  vendor_name: "include" | "exclude";
+};
+
+const defaultDcFilters: DcFilters = { tipo_gasto: [], aux_categoria: [], vendor_name: [] };
+const defaultDcFilterModes: DcFilterModes = { tipo_gasto: "include", aux_categoria: "include", vendor_name: "include" };
+
+interface DcTotals {
+  balanceSum: number;
+  comprasSum: number;
+  diasAvg: number;
+  rowCount: number;
+}
 
 interface ComprasGastosFilterOptions {
   sucursal_numaris: string[];
@@ -2416,7 +2455,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   const initialTab = (() => {
     const params = new URLSearchParams(window.location.search);
     const t = params.get("tab");
-    return t === "gastos" ? "gastos" : "compras";
+    return t === "gastos" ? "gastos" : t === "dias-credito" ? "dias-credito" : "compras";
   })();
   const [activeTab, setActiveTab] = useState<ComprasGastosTab>(initialTab);
   const handleSetActiveTab = (tab: ComprasGastosTab) => {
@@ -2579,6 +2618,101 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
     setDebouncedCgFilterModes({ ...defaultCgFilterModes });
     if (cgDebounceTimer.current) clearTimeout(cgDebounceTimer.current);
   };
+
+  const [dcFilters, setDcFilters] = useState<DcFilters>(defaultDcFilters);
+  const [dcFilterModes, setDcFilterModes] = useState<DcFilterModes>({ ...defaultDcFilterModes });
+  const [debouncedDcFilters, setDebouncedDcFilters] = useState<DcFilters>(defaultDcFilters);
+  const [debouncedDcFilterModes, setDebouncedDcFilterModes] = useState<DcFilterModes>({ ...defaultDcFilterModes });
+  const dcDebounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const effectiveDcFilterModes: DcFilterModes = {
+    tipo_gasto: dcFilters.tipo_gasto.length > 0 ? dcFilterModes.tipo_gasto : "include",
+    aux_categoria: dcFilters.aux_categoria.length > 0 ? dcFilterModes.aux_categoria : "include",
+    vendor_name: dcFilters.vendor_name.length > 0 ? dcFilterModes.vendor_name : "include",
+  };
+
+  useEffect(() => {
+    if (dcDebounceTimer.current) clearTimeout(dcDebounceTimer.current);
+    dcDebounceTimer.current = setTimeout(() => {
+      setDebouncedDcFilters(dcFilters);
+      setDebouncedDcFilterModes(effectiveDcFilterModes);
+    }, 400);
+    return () => { if (dcDebounceTimer.current) clearTimeout(dcDebounceTimer.current); };
+  }, [dcFilters, effectiveDcFilterModes.tipo_gasto, effectiveDcFilterModes.aux_categoria, effectiveDcFilterModes.vendor_name]);
+
+  const handleDcFilterChange = (key: keyof DcFilters, values: string[]) => {
+    setDcFilters(prev => ({ ...prev, [key]: values }));
+  };
+  const handleDcFilterModeChange = (key: keyof DcFilters, mode: "include" | "exclude") => {
+    setDcFilterModes(prev => ({ ...prev, [key]: mode }));
+    setDcFilters(prev => ({ ...prev, [key]: [] }));
+  };
+  const hasDcActiveFilters =
+    dcFilters.tipo_gasto.length > 0 || dcFilters.aux_categoria.length > 0 || dcFilters.vendor_name.length > 0 ||
+    dcFilterModes.tipo_gasto === "exclude" || dcFilterModes.aux_categoria === "exclude" || dcFilterModes.vendor_name === "exclude";
+  const clearDcFilters = () => {
+    setDcFilters({ ...defaultDcFilters });
+    setDcFilterModes({ ...defaultDcFilterModes });
+    setDebouncedDcFilters({ ...defaultDcFilters });
+    setDebouncedDcFilterModes({ ...defaultDcFilterModes });
+    if (dcDebounceTimer.current) clearTimeout(dcDebounceTimer.current);
+  };
+
+  const dcQueryParams = new URLSearchParams();
+  if (debouncedDcFilters.tipo_gasto.length > 0) {
+    dcQueryParams.set("dashboard", debouncedDcFilters.tipo_gasto.map(l => dcTipoGastoToKey[l] || l).join(","));
+    if (debouncedDcFilterModes.tipo_gasto === "exclude") dcQueryParams.set("dashboard_mode", "exclude");
+  }
+  if (debouncedDcFilters.aux_categoria.length > 0) {
+    dcQueryParams.set("aux_categoria", debouncedDcFilters.aux_categoria.join(","));
+    if (debouncedDcFilterModes.aux_categoria === "exclude") dcQueryParams.set("aux_categoria_mode", "exclude");
+  }
+  if (debouncedDcFilters.vendor_name.length > 0) {
+    dcQueryParams.set("vendor_name", debouncedDcFilters.vendor_name.join("|"));
+    if (debouncedDcFilterModes.vendor_name === "exclude") dcQueryParams.set("vendor_name_mode", "exclude");
+  }
+  const dcQueryString = dcQueryParams.toString();
+
+  const { data: dcTotals, isLoading: isLoadingDc } = useQuery<DcTotals>({
+    queryKey: ["/api/compras-gastos/dias-credito/totals", debouncedDcFilters, debouncedDcFilterModes],
+    queryFn: async () => {
+      const url = dcQueryString ? `/api/compras-gastos/dias-credito/totals?${dcQueryString}` : "/api/compras-gastos/dias-credito/totals";
+      const res = await fetch(url, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch dias-credito totals");
+      return res.json();
+    },
+    enabled: activeTab === "dias-credito",
+  });
+
+  const { data: dcFilterOptions } = useQuery<{ vendor_name: string[] }>({
+    queryKey: ["/api/compras-gastos/dias-credito/filter-options", debouncedDcFilters, debouncedDcFilterModes],
+    queryFn: async () => {
+      const url = dcQueryString ? `/api/compras-gastos/dias-credito/filter-options?${dcQueryString}` : "/api/compras-gastos/dias-credito/filter-options";
+      const res = await fetch(url, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch dias-credito filter options");
+      return res.json();
+    },
+    enabled: activeTab === "dias-credito",
+    staleTime: 2 * 60 * 1000,
+  });
+
+  const { data: dcBaselineOptions } = useQuery<{ vendor_name: string[] }>({
+    queryKey: ["/api/compras-gastos/dias-credito/filter-options-baseline"],
+    queryFn: async () => {
+      const res = await fetch("/api/compras-gastos/dias-credito/filter-options", { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch dias-credito baseline options");
+      return res.json();
+    },
+    enabled: activeTab === "dias-credito",
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const lastMonthLabel = (() => {
+    const lm = now.getMonth() === 0 ? 11 : now.getMonth() - 1;
+    const lmYear = now.getMonth() === 0 ? now.getFullYear() - 1 : now.getFullYear();
+    const monthNames = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+    return `${monthNames[lm]} ${lmYear}`;
+  })();
 
   const { data: totals, isLoading } = useQuery<ComprasGastosTotals>({
     queryKey: ["/api/compras-gastos/totals", activeTab, period, debouncedCgFilters, debouncedCgFilterModes, customStartMonth, customStartYear, customEndMonth, customEndYear],
@@ -3290,7 +3424,125 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
     ? <>{tabLabel} <span className="font-bold">Numaris</span></>
     : <>{tabLabel} <span className="font-bold">Numaris</span></>;
 
-  const renderPageContent = () => (
+  const renderPageContent = () => {
+    if (activeTab === "dias-credito") {
+      return (
+        <div className="space-y-6">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <h1
+              className="text-3xl lg:text-4xl tracking-tight text-[#00244f]"
+              style={{ fontFamily: "'Inter', sans-serif" }}
+              data-testid="text-dashboard-title"
+            >
+              Días de Crédito <span className="font-bold">Numaris</span>
+            </h1>
+
+            <div className="flex items-center gap-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="bg-[#00244f] text-white !border-[#00244f] hover:bg-[#00244f]/90 hover:text-white cursor-default"
+                data-testid="period-dc-fixed"
+              >
+                {lastMonthLabel}
+              </Button>
+            </div>
+          </div>
+
+          <div className="flex flex-col md:flex-row gap-3">
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-3 flex-1">
+              <MultiSelect
+                options={FIXED_DC_TIPO_GASTO}
+                allOptions={FIXED_DC_TIPO_GASTO}
+                selected={dcFilters.tipo_gasto}
+                onChange={(values) => handleDcFilterChange("tipo_gasto", values)}
+                placeholder="Tipo de Gasto"
+                searchPlaceholder="Buscar tipo..."
+                className="text-[#00244f] !border-[#00244f]/30 hover:bg-[#00244f]/10 hover:text-[#00244f] [&_span]:text-[#00244f]/70 [&_.lucide-chevrons-up-down]:text-[#00244f]/60"
+                data-testid="filter-dc-tipo"
+                filterMode={dcFilterModes.tipo_gasto}
+                onFilterModeChange={(mode) => handleDcFilterModeChange("tipo_gasto", mode)}
+              />
+
+              <MultiSelect
+                options={FIXED_DC_CATEGORIAS}
+                allOptions={FIXED_DC_CATEGORIAS}
+                selected={dcFilters.aux_categoria}
+                onChange={(values) => handleDcFilterChange("aux_categoria", values)}
+                placeholder="Categoría"
+                searchPlaceholder="Buscar categoría..."
+                className="text-[#00244f] !border-[#00244f]/30 hover:bg-[#00244f]/10 hover:text-[#00244f] [&_span]:text-[#00244f]/70 [&_.lucide-chevrons-up-down]:text-[#00244f]/60"
+                data-testid="filter-dc-categoria"
+                filterMode={dcFilterModes.aux_categoria}
+                onFilterModeChange={(mode) => handleDcFilterModeChange("aux_categoria", mode)}
+              />
+
+              <MultiSelect
+                options={dcFilterOptions?.vendor_name || []}
+                allOptions={dcBaselineOptions?.vendor_name || []}
+                selected={dcFilters.vendor_name}
+                onChange={(values) => handleDcFilterChange("vendor_name", values)}
+                placeholder="Proveedor"
+                searchPlaceholder="Buscar proveedor..."
+                className="text-[#00244f] !border-[#00244f]/30 hover:bg-[#00244f]/10 hover:text-[#00244f] [&_span]:text-[#00244f]/70 [&_.lucide-chevrons-up-down]:text-[#00244f]/60"
+                data-testid="filter-dc-vendor"
+                filterMode={dcFilterModes.vendor_name}
+                onFilterModeChange={(mode) => handleDcFilterModeChange("vendor_name", mode)}
+              />
+            </div>
+
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={clearDcFilters}
+              disabled={!hasDcActiveFilters}
+              className="gap-1.5 text-[#00244f]/60 hover:text-[#00244f] shrink-0"
+              data-testid="button-clear-dc-filters"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              Limpiar
+            </Button>
+          </div>
+
+          {isLoadingDc ? (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <Skeleton className="h-28 w-full" />
+              <Skeleton className="h-28 w-full" />
+              <Skeleton className="h-28 w-full" />
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4" data-testid="kpi-dc-container">
+              <Card data-testid="kpi-dc-balance">
+                <CardContent className="p-5">
+                  <p className="text-xl font-bold text-[#00244f]/60 mb-2">Balance</p>
+                  <p className="text-3xl font-bold text-[#00244f]" data-testid="text-dc-balance-value">
+                    {formatCurrency(dcTotals?.balanceSum ?? 0)}
+                  </p>
+                </CardContent>
+              </Card>
+              <Card data-testid="kpi-dc-compras">
+                <CardContent className="p-5">
+                  <p className="text-xl font-bold text-[#00244f]/60 mb-2">Compras</p>
+                  <p className="text-3xl font-bold text-[#00244f]" data-testid="text-dc-compras-value">
+                    {formatCurrency(dcTotals?.comprasSum ?? 0)}
+                  </p>
+                </CardContent>
+              </Card>
+              <Card data-testid="kpi-dc-dias">
+                <CardContent className="p-5">
+                  <p className="text-xl font-bold text-[#00244f]/60 mb-2">Promedio Días</p>
+                  <p className="text-3xl font-bold text-[#00244f]" data-testid="text-dc-dias-value">
+                    {(dcTotals?.diasAvg ?? 0).toFixed(1)} <span className="text-lg font-semibold text-[#00244f]/60">días</span>
+                  </p>
+                </CardContent>
+              </Card>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    return (
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <h1
@@ -5701,7 +5953,8 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
         </>
       )}
     </div>
-  );
+    );
+  };
 
   return (
     <div className="flex flex-col md:flex-row flex-1 min-h-0 overflow-hidden">
