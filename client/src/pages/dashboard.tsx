@@ -3784,9 +3784,9 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                       <Loader2 className="h-6 w-6 animate-spin text-[#3274BA]" />
                     </div>
                   ) : (
-                    <div className="px-2 pb-2 overflow-x-auto">
+                    <div className="px-2 pb-2 overflow-auto max-h-[400px]">
                       <table className="w-full">
-                        <thead>
+                        <thead className="sticky top-0 bg-white z-10">
                           <tr className="border-b-2 border-[#e5edf9]">
                             <th className="text-left pl-4 pr-3 py-2 text-[#00244f]/60 text-xs font-semibold cursor-pointer select-none whitespace-nowrap" onClick={() => handleSort('fechaEmision')} data-testid="sort-bill-fechaEmision">
                               <div className="flex items-center gap-1">Fecha Emisión <SortIcon col="fechaEmision" /></div>
