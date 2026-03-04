@@ -3601,7 +3601,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                       </p>
                     </div>
                     <div className="p-5" data-testid="kpi-dc-compras">
-                      <p className="text-xl font-bold text-[#00244f]/60 mb-2">Compras</p>
+                      <p className="text-xl font-bold text-[#00244f]/60 mb-2">Real</p>
                       <p className="text-3xl font-bold text-[#00244f]" data-testid="text-dc-compras-value">
                         {formatCurrency(dcTotals?.comprasSum ?? 0)}
                       </p>
@@ -3711,7 +3711,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                               <div className="flex items-center justify-center gap-1">Balance <SortIcon col="balance" /></div>
                             </th>
                             <th className="text-center px-3 py-2 text-[#00244f]/60 text-sm font-semibold cursor-pointer select-none" onClick={() => handleSort('compras')}>
-                              <div className="flex items-center justify-center gap-1">Compras <SortIcon col="compras" /></div>
+                              <div className="flex items-center justify-center gap-1">Real <SortIcon col="compras" /></div>
                             </th>
                           </tr>
                         </thead>
@@ -3823,7 +3823,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                               <div className="flex items-center justify-center gap-1">Balance <SortIcon col="balance" /></div>
                             </th>
                             <th className="text-center px-3 py-2 text-[#00244f]/60 text-xs font-semibold cursor-pointer select-none whitespace-nowrap" onClick={() => handleSort('compras')} data-testid="sort-dcv-compras">
-                              <div className="flex items-center justify-center gap-1">Compras <SortIcon col="compras" /></div>
+                              <div className="flex items-center justify-center gap-1">Real <SortIcon col="compras" /></div>
                             </th>
                           </tr>
                         </thead>
