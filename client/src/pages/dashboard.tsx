@@ -3656,8 +3656,8 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                     <div className="px-2 flex-1">
                       <table className="w-full table-fixed">
                         <colgroup>
-                          <col style={{ width: '40%' }} />
-                          <col style={{ width: '20%' }} />
+                          <col style={{ width: '45%' }} />
+                          <col style={{ width: '15%' }} />
                           <col style={{ width: '20%' }} />
                           <col style={{ width: '20%' }} />
                         </colgroup>
@@ -3694,8 +3694,8 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                     <div className="px-2 mt-auto">
                       <table className="w-full table-fixed">
                         <colgroup>
-                          <col style={{ width: '40%' }} />
-                          <col style={{ width: '20%' }} />
+                          <col style={{ width: '45%' }} />
+                          <col style={{ width: '15%' }} />
                           <col style={{ width: '20%' }} />
                           <col style={{ width: '20%' }} />
                         </colgroup>
