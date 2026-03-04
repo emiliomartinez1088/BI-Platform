@@ -2715,7 +2715,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   });
 
   interface DcCategoriaRow { categoria: string; balance: number; compras: number; diasAvg: number }
-  interface DcVendorRow { vendor: string; balance: number; compras: number; diasAvg: number }
+  interface DcVendorRow { vendor: string; balance: number; compras: number; diasAvg: number; categorias: string[] }
 
   const { data: dcByCategoria, isLoading: isLoadingDcCategoria } = useQuery<DcCategoriaRow[]>({
     queryKey: ["/api/compras-gastos/dias-credito/by-categoria", debouncedDcFilters, debouncedDcFilterModes],
@@ -3610,6 +3610,8 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
               return 'bg-red-50';
             };
 
+            const vendors = dcByVendor || [];
+
             const renderTable = (
               title: string,
               categorias: string[],
@@ -3617,14 +3619,15 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
               setSortState: (fn: (prev: { key: DcCategoriaSortKey; dir: 'asc' | 'desc' }) => { key: DcCategoriaSortKey; dir: 'asc' | 'desc' }) => void,
               testId: string
             ) => {
+              const catSet = new Set(categorias);
               const rows = categorias.map(cat => {
                 const data = catMap.get(cat) ?? { balance: 0, compras: 0, diasAvg: 0 };
                 return { categoria: cat, ...data };
               });
               const totalBalance = rows.reduce((s, r) => s + r.balance, 0);
               const totalCompras = rows.reduce((s, r) => s + r.compras, 0);
-              const diasValues = rows.filter(r => r.diasAvg > 0);
-              const totalDiasAvg = diasValues.length > 0 ? diasValues.reduce((s, r) => s + r.diasAvg, 0) / diasValues.length : 0;
+              const matchingVendors = vendors.filter(v => v.diasAvg > 0 && v.categorias.some(c => catSet.has(c)));
+              const totalDiasAvg = matchingVendors.length > 0 ? matchingVendors.reduce((s, v) => s + v.diasAvg, 0) / matchingVendors.length : 0;
 
               const sortedRows = [...rows];
               if (sortState.key !== 'categoria') {

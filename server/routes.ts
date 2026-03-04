@@ -2757,14 +2757,16 @@ export async function registerRoutes(
     try {
       const creditoData = await fetchCreditoData();
       const filtered = applyDiasCreditoFilters(creditoData, req.query);
-      const vendorMap = new Map<string, { balance: number; compras: number; diasSum: number; diasCount: number }>();
+      const vendorMap = new Map<string, { balance: number; compras: number; diasSum: number; diasCount: number; categorias: Set<string> }>();
       for (const row of filtered) {
         const vendor = (row.vendor_name || "Sin proveedor").trim();
-        const entry = vendorMap.get(vendor) || { balance: 0, compras: 0, diasSum: 0, diasCount: 0 };
+        const entry = vendorMap.get(vendor) || { balance: 0, compras: 0, diasSum: 0, diasCount: 0, categorias: new Set<string>() };
         entry.balance += Number(row.balance) || 0;
         entry.compras += Number(row.compras) || 0;
         const dias = Number(row.dias) || 0;
         if (dias > 0) { entry.diasSum += dias; entry.diasCount++; }
+        const cat = (row.aux_categoria || "").trim();
+        if (cat) entry.categorias.add(cat);
         vendorMap.set(vendor, entry);
       }
       const result = [...vendorMap.entries()].map(([vendor, data]) => ({
@@ -2772,6 +2774,7 @@ export async function registerRoutes(
         balance: data.balance,
         compras: data.compras,
         diasAvg: data.diasCount > 0 ? data.diasSum / data.diasCount : 0,
+        categorias: [...data.categorias],
       }));
       result.sort((a, b) => b.balance - a.balance);
       res.json(result);
