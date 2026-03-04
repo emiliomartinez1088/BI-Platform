@@ -3692,7 +3692,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                   <CardContent className="p-4 flex flex-col flex-1">
                     <p className="text-xl font-bold text-[#00244f] mb-2">{title}</p>
                     <div className="overflow-y-auto thin-scrollbar flex-1">
-                      <table className="w-full text-xs">
+                      <table className="w-full text-sm">
                         <thead className="sticky top-0 bg-card z-10">
                           <tr className="border-b">
                             {([
@@ -3803,7 +3803,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                     </div>
                   ) : (
                     <div className="overflow-y-auto thin-scrollbar" style={{ height: '384px' }}>
-                      <table className="w-full text-xs">
+                      <table className="w-full text-sm">
                         <thead className="sticky top-0 bg-card z-10">
                           <tr className="border-b">
                             {([
@@ -3910,7 +3910,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                     </div>
                   ) : (
                     <div className="overflow-y-auto thin-scrollbar" style={{ height: '384px' }}>
-                      <table className="w-full text-xs">
+                      <table className="w-full text-sm">
                         <thead className="sticky top-0 bg-card z-10">
                           <tr className="border-b">
                             {columns.map(col => (
