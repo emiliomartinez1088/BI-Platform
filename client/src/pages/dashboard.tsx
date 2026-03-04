@@ -3697,7 +3697,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                           <tr className="border-b">
                             {([
                               { key: 'categoria' as DcCategoriaSortKey, label: 'Categoría', align: 'text-left pr-3' },
-                              { key: 'diasAvg' as DcCategoriaSortKey, label: 'Días promedio', align: 'text-right px-1.5' },
+                              { key: 'diasAvg' as DcCategoriaSortKey, label: 'Días promedio', align: 'text-center px-1.5' },
                               { key: 'balance' as DcCategoriaSortKey, label: 'Balance', align: 'text-right px-1.5' },
                               { key: 'compras' as DcCategoriaSortKey, label: 'Real', align: 'text-right pl-1.5' },
                             ]).map(col => (
@@ -3731,7 +3731,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                               data-testid={`row-dc-${testId}-${row.categoria}`}
                             >
                               <td className="py-1.5 pr-3 font-medium">{DC_CAT_LABELS[row.categoria] || row.categoria}</td>
-                              <td className={`py-1.5 px-1.5 text-right font-bold tabular-nums ${getDiasColor(row.diasAvg)}`}>
+                              <td className={`py-1.5 px-1.5 text-center font-bold tabular-nums ${getDiasColor(row.diasAvg)}`}>
                                 {row.diasAvg > 0 ? row.diasAvg.toFixed(1) : "—"}
                               </td>
                               <td className="py-1.5 px-1.5 text-right tabular-nums">{formatCurrency(row.balance)}</td>
@@ -3742,7 +3742,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                         <tfoot className="sticky bottom-0 bg-card border-t-2" data-testid={`row-dc-${testId}-totals`}>
                           <tr className="font-bold">
                             <td className="py-2 pr-3 text-[#00244f]">Total</td>
-                            <td className={`py-2 px-1.5 text-right tabular-nums ${getDiasColor(totalDiasAvg)}`}>
+                            <td className={`py-2 px-1.5 text-center tabular-nums ${getDiasColor(totalDiasAvg)}`}>
                               {totalDiasAvg > 0 ? totalDiasAvg.toFixed(1) : "—"}
                             </td>
                             <td className="py-2 px-1.5 text-right tabular-nums">{formatCurrency(totalBalance)}</td>
@@ -3832,7 +3832,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                             <tr key={idx} className="border-b last:border-0 hover:bg-[#f3f6fc] transition-colors" data-testid={`row-dcv-${row.vendor}`}>
                               <td className="py-1.5 pr-3 font-medium truncate max-w-[180px]">{row.vendor}</td>
                               <td className="py-1.5 px-1.5 text-muted-foreground">{row.categorias.map(c => DC_CAT_LABELS[c] || c).join(", ")}</td>
-                              <td className={`py-1.5 px-1.5 text-right font-bold tabular-nums ${getDiasColor(row.diasAvg)}`}>
+                              <td className={`py-1.5 px-1.5 text-center font-bold tabular-nums ${getDiasColor(row.diasAvg)}`}>
                                 {row.diasAvg > 0 ? row.diasAvg.toFixed(1) : "—"}
                               </td>
                               <td className="py-1.5 px-1.5 text-right tabular-nums">{formatCurrency(row.balance)}</td>
@@ -3850,7 +3850,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                             <tr className="font-bold">
                               <td className="py-2 pr-3 text-[#00244f]">Total</td>
                               <td className="py-2 px-1.5"></td>
-                              <td className={`py-2 px-1.5 text-right tabular-nums ${getDiasColor(totalDiasAvg)}`}>
+                              <td className={`py-2 px-1.5 text-center tabular-nums ${getDiasColor(totalDiasAvg)}`}>
                                 {totalDiasAvg > 0 ? totalDiasAvg.toFixed(1) : "—"}
                               </td>
                               <td className="py-2 px-1.5 text-right tabular-nums">{formatCurrency(totalBalance)}</td>
