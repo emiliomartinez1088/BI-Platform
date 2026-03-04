@@ -3565,7 +3565,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                       </p>
                     </div>
                     <div className="p-5" data-testid="kpi-dc-dias">
-                      <p className="text-xl font-bold text-[#00244f]/60 mb-2">Promedio días</p>
+                      <p className="text-xl font-bold text-[#00244f]/60 mb-2">Días promedio</p>
                       <p className={`text-3xl font-bold ${diasTextColor}`} data-testid="text-dc-dias-value">
                         {diasAvg.toFixed(1)} <span className="text-lg font-semibold text-[#00244f]/60">días</span>
                       </p>
