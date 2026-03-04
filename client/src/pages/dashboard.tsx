@@ -2378,7 +2378,7 @@ const DC_GASTOS_CATEGORIAS = [
 const FIXED_DC_CATEGORIAS = [...DC_COMPRAS_CATEGORIAS, ...DC_GASTOS_CATEGORIAS];
 
 const DC_CAT_LABELS: Record<string, string> = {
-  "Equipo de Computo y Mobiliario de Oficina": "Equipo y Mobiliario",
+  "Equipo de Computo y Mobiliario de Oficina": "Equipo de Computo y Mobiliario",
 };
 
 const DC_TARGET = 55;
@@ -3673,7 +3673,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                         </thead>
                         <tbody>
                           {sortedRows.map(row => (
-                            <tr key={row.categoria} className={`border-b border-[#e5edf9] ${getDiasBg(row.diasAvg)}`} data-testid={`row-dc-${testId}-${row.categoria}`}>
+                            <tr key={row.categoria} className="border-b border-[#e5edf9]" data-testid={`row-dc-${testId}-${row.categoria}`}>
                               <td className="px-4 py-2.5 text-[#00244f] font-medium text-sm">{DC_CAT_LABELS[row.categoria] || row.categoria}</td>
                               <td className={`px-3 py-2.5 text-center text-sm font-bold tabular-nums ${getDiasColor(row.diasAvg)}`}>
                                 {row.diasAvg > 0 ? row.diasAvg.toFixed(1) : "—"}
@@ -3682,6 +3682,12 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                               <td className="px-3 py-2.5 text-center text-[#00244f] text-sm font-medium">{formatCurrency(row.compras)}</td>
                             </tr>
                           ))}
+                        </tbody>
+                      </table>
+                    </div>
+                    <div className="px-2 mt-auto">
+                      <table className="w-full">
+                        <tbody>
                           <tr className="border-t-2 border-[#00244f]">
                             <td className="px-4 py-2.5 text-[#00244f] font-bold text-sm">Total</td>
                             <td className={`px-3 py-2.5 text-center text-sm font-bold tabular-nums ${getDiasColor(totalDiasAvg)}`}>
