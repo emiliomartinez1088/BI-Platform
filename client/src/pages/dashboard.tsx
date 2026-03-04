@@ -3687,81 +3687,66 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
 
               return (
                 <Card data-testid={testId} className="flex flex-col">
-                  <CardContent className="p-0 flex flex-col flex-1">
-                    <div className="px-4 pt-4 pb-2">
-                      <h3 className="text-lg font-bold text-[#00244f]">{title}</h3>
-                    </div>
-                    <div className="px-2 flex-1">
-                      <table className="w-full table-fixed">
-                        <colgroup>
-                          <col style={{ width: '45%' }} />
-                          <col style={{ width: '15%' }} />
-                          <col style={{ width: '20%' }} />
-                          <col style={{ width: '20%' }} />
-                        </colgroup>
-                        <thead>
-                          <tr className="border-b-2 border-[#e5edf9]">
-                            <th className="text-left pl-4 pr-3 py-2 text-[#00244f]/60 text-sm font-semibold cursor-pointer select-none" onClick={() => handleSort('categoria')}>
-                              <div className="flex items-center gap-1">Categoría <SortIcon col="categoria" /></div>
-                            </th>
-                            <th className="text-center px-3 py-2 text-[#00244f]/60 text-sm font-semibold cursor-pointer select-none" onClick={() => handleSort('diasAvg')}>
-                              <div className="flex items-center justify-center gap-1">Días promedio <SortIcon col="diasAvg" /></div>
-                            </th>
-                            <th className="text-center px-3 py-2 text-[#00244f]/60 text-sm font-semibold cursor-pointer select-none" onClick={() => handleSort('balance')}>
-                              <div className="flex items-center justify-center gap-1">Balance <SortIcon col="balance" /></div>
-                            </th>
-                            <th className="text-center px-3 py-2 text-[#00244f]/60 text-sm font-semibold cursor-pointer select-none" onClick={() => handleSort('compras')}>
-                              <div className="flex items-center justify-center gap-1">Real <SortIcon col="compras" /></div>
-                            </th>
+                  <CardContent className="p-4 flex flex-col flex-1">
+                    <p className="text-xl font-bold text-[#00244f] mb-2">{title}</p>
+                    <div className="overflow-y-auto thin-scrollbar flex-1">
+                      <table className="w-full text-xs">
+                        <thead className="sticky top-0 bg-card z-10">
+                          <tr className="border-b">
+                            {([
+                              { key: 'categoria' as DcCategoriaSortKey, label: 'Categoría', align: 'text-left pr-3' },
+                              { key: 'diasAvg' as DcCategoriaSortKey, label: 'Días promedio', align: 'text-right px-1.5' },
+                              { key: 'balance' as DcCategoriaSortKey, label: 'Balance', align: 'text-right px-1.5' },
+                              { key: 'compras' as DcCategoriaSortKey, label: 'Real', align: 'text-right pl-1.5' },
+                            ]).map(col => (
+                              <th
+                                key={col.key}
+                                className={`${col.align} py-1.5 font-semibold text-muted-foreground cursor-pointer select-none hover:text-foreground transition-colors`}
+                                onClick={() => handleSort(col.key)}
+                                data-testid={`th-dc-${testId}-${col.key}`}
+                              >
+                                <span className="inline-flex items-center gap-1">
+                                  {col.label}
+                                  {sortState.key === col.key && (sortState.dir === 'desc' ? <ArrowDown className="h-3 w-3" /> : <ArrowUp className="h-3 w-3" />)}
+                                </span>
+                              </th>
+                            ))}
                           </tr>
                         </thead>
                         <tbody>
                           {sortedRows.map(row => (
-                            <tr key={row.categoria} className="border-b border-[#e5edf9]" data-testid={`row-dc-${testId}-${row.categoria}`}>
-                              <td className="px-4 py-2.5 text-[#00244f] font-medium text-sm">
-                                <button
-                                  className={`text-left hover:underline cursor-pointer transition-colors ${dcFilters.aux_categoria.length === 1 && dcFilters.aux_categoria[0] === row.categoria ? 'text-[#3274BA] font-bold' : 'hover:text-[#3274BA]'}`}
-                                  onClick={() => {
-                                    if (dcFilters.aux_categoria.length === 1 && dcFilters.aux_categoria[0] === row.categoria) {
-                                      handleDcFilterChange("aux_categoria", []);
-                                    } else {
-                                      setDcFilterModes(prev => ({ ...prev, aux_categoria: "include" }));
-                                      handleDcFilterChange("aux_categoria", [row.categoria]);
-                                    }
-                                  }}
-                                  data-testid={`button-dc-filter-cat-${row.categoria}`}
-                                >
-                                  {DC_CAT_LABELS[row.categoria] || row.categoria}
-                                </button>
-                              </td>
-                              <td className={`px-3 py-2.5 text-center text-sm font-bold tabular-nums ${getDiasColor(row.diasAvg)}`}>
+                            <tr
+                              key={row.categoria}
+                              className={`border-b last:border-0 cursor-pointer transition-colors ${dcFilters.aux_categoria.length === 1 && dcFilters.aux_categoria[0] === row.categoria ? 'bg-[#e5edf9]' : 'hover:bg-[#f3f6fc]'}`}
+                              onClick={() => {
+                                if (dcFilters.aux_categoria.length === 1 && dcFilters.aux_categoria[0] === row.categoria) {
+                                  handleDcFilterChange("aux_categoria", []);
+                                } else {
+                                  setDcFilterModes(prev => ({ ...prev, aux_categoria: "include" }));
+                                  handleDcFilterChange("aux_categoria", [row.categoria]);
+                                }
+                              }}
+                              data-testid={`row-dc-${testId}-${row.categoria}`}
+                            >
+                              <td className="py-1.5 pr-3 font-medium">{DC_CAT_LABELS[row.categoria] || row.categoria}</td>
+                              <td className={`py-1.5 px-1.5 text-right font-bold tabular-nums ${getDiasColor(row.diasAvg)}`}>
                                 {row.diasAvg > 0 ? row.diasAvg.toFixed(1) : "—"}
                               </td>
-                              <td className="px-3 py-2.5 text-center text-[#00244f] text-sm font-medium">{formatCurrency(row.balance)}</td>
-                              <td className="px-3 py-2.5 text-center text-[#00244f] text-sm font-medium">{formatCurrency(row.compras)}</td>
+                              <td className="py-1.5 px-1.5 text-right tabular-nums">{formatCurrency(row.balance)}</td>
+                              <td className="py-1.5 pl-1.5 text-right tabular-nums">{formatCurrency(row.compras)}</td>
                             </tr>
                           ))}
                         </tbody>
-                      </table>
-                    </div>
-                    <div className="px-2 mt-auto">
-                      <table className="w-full table-fixed">
-                        <colgroup>
-                          <col style={{ width: '45%' }} />
-                          <col style={{ width: '15%' }} />
-                          <col style={{ width: '20%' }} />
-                          <col style={{ width: '20%' }} />
-                        </colgroup>
-                        <tbody>
-                          <tr className="border-t-2 border-[#00244f]">
-                            <td className="px-4 py-2.5 text-[#00244f] font-bold text-sm">Total</td>
-                            <td className={`px-3 py-2.5 text-center text-sm font-bold tabular-nums ${getDiasColor(totalDiasAvg)}`}>
+                        <tfoot className="sticky bottom-0 bg-card border-t-2" data-testid={`row-dc-${testId}-totals`}>
+                          <tr className="font-bold">
+                            <td className="py-2 pr-3 text-[#00244f]">Total</td>
+                            <td className={`py-2 px-1.5 text-right tabular-nums ${getDiasColor(totalDiasAvg)}`}>
                               {totalDiasAvg > 0 ? totalDiasAvg.toFixed(1) : "—"}
                             </td>
-                            <td className="px-3 py-2.5 text-center text-[#00244f] text-sm font-bold">{formatCurrency(totalBalance)}</td>
-                            <td className="px-3 py-2.5 text-center text-[#00244f] text-sm font-bold">{formatCurrency(totalCompras)}</td>
+                            <td className="py-2 px-1.5 text-right tabular-nums">{formatCurrency(totalBalance)}</td>
+                            <td className="py-2 pl-1.5 text-right tabular-nums">{formatCurrency(totalCompras)}</td>
                           </tr>
-                        </tbody>
+                        </tfoot>
                       </table>
                     </div>
                   </CardContent>
@@ -3804,66 +3789,73 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
             const vendorsWithDias = vendors.filter(v => v.diasAvg > 0);
             const totalDiasAvg = vendorsWithDias.length > 0 ? vendorsWithDias.reduce((s, v) => s + v.diasAvg, 0) / vendorsWithDias.length : 0;
 
-            const SortIcon = ({ col }: { col: DcVendorSortKey }) => {
-              if (dcVendorTableSort.key !== col) return null;
-              return dcVendorTableSort.dir === 'asc' ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />;
-            };
-
             return (
               <Card data-testid="table-dc-vendors" className="mt-6">
-                <CardContent className="p-0">
-                  <div className="px-4 pt-4 pb-2">
-                    <h3 className="text-lg font-bold text-[#00244f]">Días de Crédito por Proveedor</h3>
-                    <p className="text-sm text-[#00244f]/60">{vendors.length} proveedores</p>
-                  </div>
+                <CardContent className="p-4">
+                  <p className="text-xl font-bold text-[#00244f] mb-2">Días de Crédito por Proveedor</p>
                   {isLoadingDcVendor ? (
-                    <div className="flex items-center justify-center py-12">
-                      <Loader2 className="h-6 w-6 animate-spin text-[#3274BA]" />
+                    <div className="space-y-2">
+                      <Skeleton className="h-6 w-full" />
+                      <Skeleton className="h-5 w-full" />
+                      <Skeleton className="h-5 w-full" />
                     </div>
                   ) : (
-                    <div className="px-2 pb-2 overflow-auto max-h-[400px]">
-                      <table className="w-full">
-                        <thead className="sticky top-0 bg-white z-10">
-                          <tr className="border-b-2 border-[#e5edf9]">
-                            <th className="text-left pl-4 pr-3 py-2 text-[#00244f]/60 text-xs font-semibold cursor-pointer select-none whitespace-nowrap" onClick={() => handleSort('vendor')} data-testid="sort-dcv-vendor">
-                              <div className="flex items-center gap-1">Proveedor <SortIcon col="vendor" /></div>
-                            </th>
-                            <th className="text-left px-3 py-2 text-[#00244f]/60 text-xs font-semibold cursor-pointer select-none whitespace-nowrap" onClick={() => handleSort('categorias')} data-testid="sort-dcv-categoria">
-                              <div className="flex items-center gap-1">Categoría <SortIcon col="categorias" /></div>
-                            </th>
-                            <th className="text-center px-3 py-2 text-[#00244f]/60 text-xs font-semibold cursor-pointer select-none whitespace-nowrap" onClick={() => handleSort('diasAvg')} data-testid="sort-dcv-dias">
-                              <div className="flex items-center justify-center gap-1">Días promedio <SortIcon col="diasAvg" /></div>
-                            </th>
-                            <th className="text-center px-3 py-2 text-[#00244f]/60 text-xs font-semibold cursor-pointer select-none whitespace-nowrap" onClick={() => handleSort('balance')} data-testid="sort-dcv-balance">
-                              <div className="flex items-center justify-center gap-1">Balance <SortIcon col="balance" /></div>
-                            </th>
-                            <th className="text-center px-3 py-2 text-[#00244f]/60 text-xs font-semibold cursor-pointer select-none whitespace-nowrap" onClick={() => handleSort('compras')} data-testid="sort-dcv-compras">
-                              <div className="flex items-center justify-center gap-1">Real <SortIcon col="compras" /></div>
-                            </th>
+                    <div className="overflow-y-auto thin-scrollbar" style={{ height: '384px' }}>
+                      <table className="w-full text-xs">
+                        <thead className="sticky top-0 bg-card z-10">
+                          <tr className="border-b">
+                            {([
+                              { key: 'vendor' as DcVendorSortKey, label: 'Proveedor', align: 'text-left pr-3' },
+                              { key: 'categorias' as DcVendorSortKey, label: 'Categoría', align: 'text-left px-1.5' },
+                              { key: 'diasAvg' as DcVendorSortKey, label: 'Días promedio', align: 'text-right px-1.5' },
+                              { key: 'balance' as DcVendorSortKey, label: 'Balance', align: 'text-right px-1.5' },
+                              { key: 'compras' as DcVendorSortKey, label: 'Real', align: 'text-right pl-1.5' },
+                            ]).map(col => (
+                              <th
+                                key={col.key}
+                                className={`${col.align} py-1.5 font-semibold text-muted-foreground cursor-pointer select-none hover:text-foreground transition-colors`}
+                                onClick={() => handleSort(col.key)}
+                                data-testid={`th-dcv-${col.key}`}
+                              >
+                                <span className="inline-flex items-center gap-1">
+                                  {col.label}
+                                  {dcVendorTableSort.key === col.key && (dcVendorTableSort.dir === 'desc' ? <ArrowDown className="h-3 w-3" /> : <ArrowUp className="h-3 w-3" />)}
+                                </span>
+                              </th>
+                            ))}
                           </tr>
                         </thead>
                         <tbody>
-                          {sorted.map(row => (
-                            <tr key={row.vendor} className="border-b border-[#e5edf9] hover:bg-[#f3f6fc]/60 transition-colors" data-testid={`row-dcv-${row.vendor}`}>
-                              <td className="pl-4 pr-3 py-2 text-[#00244f] text-sm font-medium">{row.vendor}</td>
-                              <td className="px-3 py-2 text-[#00244f] text-sm">{row.categorias.map(c => DC_CAT_LABELS[c] || c).join(", ")}</td>
-                              <td className={`px-3 py-2 text-center text-sm font-bold tabular-nums ${getDiasColor(row.diasAvg)}`}>
+                          {sorted.map((row, idx) => (
+                            <tr key={idx} className="border-b last:border-0 hover:bg-[#f3f6fc] transition-colors" data-testid={`row-dcv-${row.vendor}`}>
+                              <td className="py-1.5 pr-3 font-medium truncate max-w-[180px]">{row.vendor}</td>
+                              <td className="py-1.5 px-1.5 text-muted-foreground">{row.categorias.map(c => DC_CAT_LABELS[c] || c).join(", ")}</td>
+                              <td className={`py-1.5 px-1.5 text-right font-bold tabular-nums ${getDiasColor(row.diasAvg)}`}>
                                 {row.diasAvg > 0 ? row.diasAvg.toFixed(1) : "—"}
                               </td>
-                              <td className="px-3 py-2 text-center text-[#00244f] text-sm font-medium tabular-nums">{formatCurrency(row.balance)}</td>
-                              <td className="px-3 py-2 text-center text-[#00244f] text-sm font-medium tabular-nums">{formatCurrency(row.compras)}</td>
+                              <td className="py-1.5 px-1.5 text-right tabular-nums">{formatCurrency(row.balance)}</td>
+                              <td className="py-1.5 pl-1.5 text-right tabular-nums">{formatCurrency(row.compras)}</td>
                             </tr>
                           ))}
-                          <tr className="border-t-2 border-[#00244f] sticky bottom-0 bg-white">
-                            <td className="pl-4 pr-3 py-2.5 text-[#00244f] font-bold text-sm">Total</td>
-                            <td className="px-3 py-2.5"></td>
-                            <td className={`px-3 py-2.5 text-center text-sm font-bold tabular-nums ${getDiasColor(totalDiasAvg)}`}>
-                              {totalDiasAvg > 0 ? totalDiasAvg.toFixed(1) : "—"}
-                            </td>
-                            <td className="px-3 py-2.5 text-center text-[#00244f] text-sm font-bold tabular-nums">{formatCurrency(totalBalance)}</td>
-                            <td className="px-3 py-2.5 text-center text-[#00244f] text-sm font-bold tabular-nums">{formatCurrency(totalCompras)}</td>
-                          </tr>
+                          {vendors.length === 0 && (
+                            <tr>
+                              <td colSpan={5} className="py-4 text-center text-muted-foreground">Sin datos para el periodo seleccionado</td>
+                            </tr>
+                          )}
                         </tbody>
+                        {vendors.length > 0 && (
+                          <tfoot className="sticky bottom-0 bg-card border-t-2" data-testid="row-dcv-totals">
+                            <tr className="font-bold">
+                              <td className="py-2 pr-3 text-[#00244f]">Total</td>
+                              <td className="py-2 px-1.5"></td>
+                              <td className={`py-2 px-1.5 text-right tabular-nums ${getDiasColor(totalDiasAvg)}`}>
+                                {totalDiasAvg > 0 ? totalDiasAvg.toFixed(1) : "—"}
+                              </td>
+                              <td className="py-2 px-1.5 text-right tabular-nums">{formatCurrency(totalBalance)}</td>
+                              <td className="py-2 pl-1.5 text-right tabular-nums">{formatCurrency(totalCompras)}</td>
+                            </tr>
+                          </tfoot>
+                        )}
                       </table>
                     </div>
                   )}
@@ -3890,68 +3882,73 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
             });
             const totalBalance = rows.reduce((s, r) => s + r.balance, 0);
 
-            const SortIcon = ({ col }: { col: keyof BillOpenRow }) => {
-              if (billsOpenSort.key !== col) return null;
-              return billsOpenSort.dir === 'asc' ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />;
-            };
+            type BillSortCol = { key: keyof BillOpenRow; label: string; align: string };
+            const columns: BillSortCol[] = [
+              { key: 'fechaEmision', label: 'Fecha Emisión', align: 'text-left pr-3' },
+              { key: 'folioBill', label: 'Folio', align: 'text-left px-1.5' },
+              { key: 'vendorName', label: 'Proveedor', align: 'text-left px-1.5' },
+              { key: 'auxCategoria', label: 'Categoría', align: 'text-left px-1.5' },
+              { key: 'sucursalNumaris', label: 'Sucursal', align: 'text-left px-1.5' },
+              { key: 'balance', label: 'Balance', align: 'text-right px-1.5' },
+              { key: 'billStatus', label: 'Estatus', align: 'text-right pl-1.5' },
+            ];
 
             return (
               <Card data-testid="table-bills-open" className="mt-6">
-                <CardContent className="p-0">
-                  <div className="px-4 pt-4 pb-2">
-                    <h3 className="text-lg font-bold text-[#00244f]">Facturas Pendientes</h3>
-                    <p className="text-sm text-[#00244f]/60">{rows.length} facturas &middot; Balance total: {formatCurrency(totalBalance)}</p>
+                <CardContent className="p-4">
+                  <div className="flex items-baseline gap-3 mb-2">
+                    <p className="text-xl font-bold text-[#00244f]">Facturas Pendientes</p>
+                    <span className="text-xs text-muted-foreground">{rows.length} facturas &middot; Balance total: {formatCurrency(totalBalance)}</span>
                   </div>
                   {isLoadingBillsOpen ? (
-                    <div className="flex items-center justify-center py-12">
-                      <Loader2 className="h-6 w-6 animate-spin text-[#3274BA]" />
+                    <div className="space-y-2">
+                      <Skeleton className="h-6 w-full" />
+                      <Skeleton className="h-5 w-full" />
+                      <Skeleton className="h-5 w-full" />
                     </div>
                   ) : (
-                    <div className="px-2 pb-2 overflow-auto max-h-[400px]">
-                      <table className="w-full">
-                        <thead className="sticky top-0 bg-white z-10">
-                          <tr className="border-b-2 border-[#e5edf9]">
-                            <th className="text-left pl-4 pr-3 py-2 text-[#00244f]/60 text-xs font-semibold cursor-pointer select-none whitespace-nowrap" onClick={() => handleSort('fechaEmision')} data-testid="sort-bill-fechaEmision">
-                              <div className="flex items-center gap-1">Fecha Emisión <SortIcon col="fechaEmision" /></div>
-                            </th>
-                            <th className="text-left px-3 py-2 text-[#00244f]/60 text-xs font-semibold cursor-pointer select-none whitespace-nowrap" onClick={() => handleSort('folioBill')} data-testid="sort-bill-folioBill">
-                              <div className="flex items-center gap-1">Folio <SortIcon col="folioBill" /></div>
-                            </th>
-                            <th className="text-left px-3 py-2 text-[#00244f]/60 text-xs font-semibold cursor-pointer select-none whitespace-nowrap" onClick={() => handleSort('vendorName')} data-testid="sort-bill-vendorName">
-                              <div className="flex items-center gap-1">Proveedor <SortIcon col="vendorName" /></div>
-                            </th>
-                            <th className="text-left px-3 py-2 text-[#00244f]/60 text-xs font-semibold cursor-pointer select-none whitespace-nowrap" onClick={() => handleSort('auxCategoria')} data-testid="sort-bill-auxCategoria">
-                              <div className="flex items-center gap-1">Categoría <SortIcon col="auxCategoria" /></div>
-                            </th>
-                            <th className="text-left px-3 py-2 text-[#00244f]/60 text-xs font-semibold cursor-pointer select-none whitespace-nowrap" onClick={() => handleSort('sucursalNumaris')} data-testid="sort-bill-sucursalNumaris">
-                              <div className="flex items-center gap-1">Sucursal <SortIcon col="sucursalNumaris" /></div>
-                            </th>
-                            <th className="text-center px-3 py-2 text-[#00244f]/60 text-xs font-semibold cursor-pointer select-none whitespace-nowrap" onClick={() => handleSort('balance')} data-testid="sort-bill-balance">
-                              <div className="flex items-center justify-center gap-1">Balance <SortIcon col="balance" /></div>
-                            </th>
-                            <th className="text-center px-3 py-2 text-[#00244f]/60 text-xs font-semibold cursor-pointer select-none whitespace-nowrap" onClick={() => handleSort('billStatus')} data-testid="sort-bill-billStatus">
-                              <div className="flex items-center justify-center gap-1">Estatus <SortIcon col="billStatus" /></div>
-                            </th>
+                    <div className="overflow-y-auto thin-scrollbar" style={{ height: '384px' }}>
+                      <table className="w-full text-xs">
+                        <thead className="sticky top-0 bg-card z-10">
+                          <tr className="border-b">
+                            {columns.map(col => (
+                              <th
+                                key={col.key}
+                                className={`${col.align} py-1.5 font-semibold text-muted-foreground cursor-pointer select-none hover:text-foreground transition-colors whitespace-nowrap`}
+                                onClick={() => handleSort(col.key)}
+                                data-testid={`th-bill-${col.key}`}
+                              >
+                                <span className="inline-flex items-center gap-1">
+                                  {col.label}
+                                  {billsOpenSort.key === col.key && (billsOpenSort.dir === 'desc' ? <ArrowDown className="h-3 w-3" /> : <ArrowUp className="h-3 w-3" />)}
+                                </span>
+                              </th>
+                            ))}
                           </tr>
                         </thead>
                         <tbody>
                           {sorted.map(row => (
-                            <tr key={row.id} className="border-b border-[#e5edf9] hover:bg-[#f3f6fc]/60 transition-colors" data-testid={`row-bill-${row.id}`}>
-                              <td className="pl-4 pr-3 py-2 text-[#00244f] text-sm whitespace-nowrap">
+                            <tr key={row.id} className="border-b last:border-0 hover:bg-[#f3f6fc] transition-colors" data-testid={`row-bill-${row.id}`}>
+                              <td className="py-1.5 pr-3 whitespace-nowrap">
                                 {row.fechaEmision ? new Date(row.fechaEmision + "T00:00:00").toLocaleDateString("es-MX", { day: "2-digit", month: "short", year: "numeric" }) : "—"}
                               </td>
-                              <td className="px-3 py-2 text-[#00244f] text-sm">{row.folioBill || "—"}</td>
-                              <td className="px-3 py-2 text-[#00244f] text-sm font-medium">{row.vendorName || "—"}</td>
-                              <td className="px-3 py-2 text-[#00244f] text-sm">{DC_CAT_LABELS[row.auxCategoria] || row.auxCategoria || "—"}</td>
-                              <td className="px-3 py-2 text-[#00244f] text-sm">{row.sucursalNumaris || "—"}</td>
-                              <td className="px-3 py-2 text-center text-[#00244f] text-sm font-medium tabular-nums">{formatCurrency(row.balance)}</td>
-                              <td className="px-3 py-2 text-center text-sm">
+                              <td className="py-1.5 px-1.5">{row.folioBill || "—"}</td>
+                              <td className="py-1.5 px-1.5 font-medium truncate max-w-[180px]">{row.vendorName || "—"}</td>
+                              <td className="py-1.5 px-1.5 text-muted-foreground">{DC_CAT_LABELS[row.auxCategoria] || row.auxCategoria || "—"}</td>
+                              <td className="py-1.5 px-1.5">{row.sucursalNumaris || "—"}</td>
+                              <td className="py-1.5 px-1.5 text-right tabular-nums font-medium">{formatCurrency(row.balance)}</td>
+                              <td className="py-1.5 pl-1.5 text-right">
                                 <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
                                   {row.billStatus}
                                 </span>
                               </td>
                             </tr>
                           ))}
+                          {rows.length === 0 && (
+                            <tr>
+                              <td colSpan={7} className="py-4 text-center text-muted-foreground">Sin facturas pendientes</td>
+                            </tr>
+                          )}
                         </tbody>
                       </table>
                     </div>
