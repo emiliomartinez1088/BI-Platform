@@ -2343,7 +2343,7 @@ const CATEGORIA_ORDER_COMPRAS: { key: string; label: string; icon: LucideIcon }[
 ];
 
 const CATEGORIA_ORDER_GASTOS: { key: string; label: string; icon: LucideIcon }[] = [
-  { key: "Equipo de Computo y Mobiliario de Oficina", label: "Equipo de Cómputo y Mobiliario de Oficina", icon: Monitor },
+  { key: "Equipo de Computo y Mobiliario de Oficina", label: "Equipo de Cómputo y Mobiliario", icon: Monitor },
   { key: "Gastos de Recursos Humanos", label: "Gastos de Recursos Humanos", icon: Users },
   { key: "Gastos de Logistica", label: "Gastos de Logística", icon: Truck },
   { key: "Gastos de Sistemas", label: "Gastos de Sistemas", icon: Server },
@@ -2432,7 +2432,7 @@ const categoriasKeyToLabel = Object.fromEntries(FIXED_CATEGORIAS_MAP.map(c => [c
 const categoriasLabelToKey = Object.fromEntries(FIXED_CATEGORIAS_MAP.map(c => [c.label, c.key]));
 
 const FIXED_CATEGORIAS_GASTOS_MAP: { key: string; label: string }[] = [
-  { key: "Equipo de Computo y Mobiliario de Oficina", label: "Equipo de Cómputo y Mobiliario de Oficina" },
+  { key: "Equipo de Computo y Mobiliario de Oficina", label: "Equipo de Cómputo y Mobiliario" },
   { key: "Gastos de Recursos Humanos", label: "Gastos de Recursos Humanos" },
   { key: "Gastos de Logistica", label: "Gastos de Logística" },
   { key: "Gastos de Sistemas", label: "Gastos de Sistemas" },
@@ -5262,7 +5262,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
             <Card data-testid="table-ecmo-grouped">
               <CardContent className="p-4">
                 <div className="flex items-center gap-2 mb-2 flex-wrap">
-                  <p className="text-xl font-bold text-[#00244f]">Gastos - Equipo de Cómputo y Mob. de Oficina</p>
+                  <p className="text-xl font-bold text-[#00244f]">Gastos - Equipo de Cómputo y Mobiliario</p>
                   {ecmoGrouped?.byCuenta && ecmoGrouped.byCuenta.length > 0 && (
                     <div className="inline-flex items-center gap-1 ml-auto">
                       <button
@@ -5401,7 +5401,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
             <Card data-testid="table-ecmo-items">
               <CardContent className="p-4">
                 <div className="flex items-center gap-2 mb-2 flex-wrap">
-                  <p className="text-xl font-bold text-[#00244f]">Items - Equipo de Cómputo</p>
+                  <p className="text-xl font-bold text-[#00244f]">Items - Equipo de Cómputo y Mobiliario</p>
                   {selectedEcmoVendors.map(v => (
                     <span key={v} className="inline-flex items-center gap-1 bg-[#e5edf9] text-[#00244f] text-xs font-medium px-2 py-0.5 rounded-md" data-testid={`badge-ecmo-item-vendor-${v}`}>
                       {v}
@@ -5487,7 +5487,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
           <Card data-testid="chart-ecmo-monthly">
             <CardContent className="p-4">
               <div className="flex items-center gap-2 mb-3 flex-wrap">
-                <p className="text-xl font-bold text-[#00244f]">Real vs Presupuesto - Equipo de Cómputo y Mobiliario de Oficina</p>
+                <p className="text-xl font-bold text-[#00244f]">Real vs Presupuesto - Equipo de Cómputo y Mobiliario</p>
                 {selectedEcmoVendors.length > 0 && (
                   <div className="flex items-center gap-1 flex-wrap">
                     {selectedEcmoVendors.map(v => (
