@@ -2769,7 +2769,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   const [billsOpenSort, setBillsOpenSort] = useState<{ key: keyof BillOpenRow; dir: 'asc' | 'desc' }>({ key: 'fechaEmision', dir: 'desc' });
 
   type DcVendorSortKey = 'vendor' | 'categorias' | 'diasAvg' | 'balance' | 'compras';
-  const [dcVendorTableSort, setDcVendorTableSort] = useState<{ key: DcVendorSortKey; dir: 'asc' | 'desc' }>({ key: 'vendor', dir: 'asc' });
+  const [dcVendorTableSort, setDcVendorTableSort] = useState<{ key: DcVendorSortKey; dir: 'asc' | 'desc' }>({ key: 'balance', dir: 'desc' });
 
   type DcCategoriaSortKey = 'categoria' | 'balance' | 'compras' | 'diasAvg';
   const [dcComprasSort, setDcComprasSort] = useState<{ key: DcCategoriaSortKey; dir: 'asc' | 'desc' }>({ key: 'categoria', dir: 'asc' });
