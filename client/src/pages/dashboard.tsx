@@ -2377,6 +2377,10 @@ const DC_GASTOS_CATEGORIAS = [
 
 const FIXED_DC_CATEGORIAS = [...DC_COMPRAS_CATEGORIAS, ...DC_GASTOS_CATEGORIAS];
 
+const DC_CAT_LABELS: Record<string, string> = {
+  "Equipo de Computo y Mobiliario de Oficina": "Equipo y Mobiliario",
+};
+
 const DC_TARGET = 55;
 
 interface DcFilters {
@@ -3603,12 +3607,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
               return 'text-red-500';
             };
 
-            const getDiasBg = (dias: number) => {
-              if (dias <= 0) return '';
-              if (dias >= DC_TARGET) return 'bg-green-50';
-              if (dias >= 45) return 'bg-yellow-50';
-              return 'bg-red-50';
-            };
+            const getDiasBg = (_dias: number) => '';;
 
             const vendors = dcByVendor || [];
 
@@ -3675,7 +3674,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                         <tbody>
                           {sortedRows.map(row => (
                             <tr key={row.categoria} className={`border-b border-[#e5edf9] ${getDiasBg(row.diasAvg)}`} data-testid={`row-dc-${testId}-${row.categoria}`}>
-                              <td className="px-4 py-2.5 text-[#00244f] font-medium text-sm">{row.categoria}</td>
+                              <td className="px-4 py-2.5 text-[#00244f] font-medium text-sm">{DC_CAT_LABELS[row.categoria] || row.categoria}</td>
                               <td className={`px-3 py-2.5 text-center text-sm font-bold tabular-nums ${getDiasColor(row.diasAvg)}`}>
                                 {row.diasAvg > 0 ? row.diasAvg.toFixed(1) : "—"}
                               </td>
@@ -3700,7 +3699,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
             };
 
             return (
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
                 {renderTable("Compras", DC_COMPRAS_CATEGORIAS, dcComprasSort, setDcComprasSort, "table-dc-compras")}
                 {renderTable("Gastos", DC_GASTOS_CATEGORIAS, dcGastosSort, setDcGastosSort, "table-dc-gastos")}
               </div>
