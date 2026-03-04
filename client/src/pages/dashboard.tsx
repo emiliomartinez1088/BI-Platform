@@ -3718,7 +3718,22 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                         <tbody>
                           {sortedRows.map(row => (
                             <tr key={row.categoria} className="border-b border-[#e5edf9]" data-testid={`row-dc-${testId}-${row.categoria}`}>
-                              <td className="px-4 py-2.5 text-[#00244f] font-medium text-sm">{DC_CAT_LABELS[row.categoria] || row.categoria}</td>
+                              <td className="px-4 py-2.5 text-[#00244f] font-medium text-sm">
+                                <button
+                                  className={`text-left hover:underline cursor-pointer transition-colors ${dcFilters.aux_categoria.length === 1 && dcFilters.aux_categoria[0] === row.categoria ? 'text-[#3274BA] font-bold' : 'hover:text-[#3274BA]'}`}
+                                  onClick={() => {
+                                    if (dcFilters.aux_categoria.length === 1 && dcFilters.aux_categoria[0] === row.categoria) {
+                                      handleDcFilterChange("aux_categoria", []);
+                                    } else {
+                                      setDcFilterModes(prev => ({ ...prev, aux_categoria: "include" }));
+                                      handleDcFilterChange("aux_categoria", [row.categoria]);
+                                    }
+                                  }}
+                                  data-testid={`button-dc-filter-cat-${row.categoria}`}
+                                >
+                                  {DC_CAT_LABELS[row.categoria] || row.categoria}
+                                </button>
+                              </td>
                               <td className={`px-3 py-2.5 text-center text-sm font-bold tabular-nums ${getDiasColor(row.diasAvg)}`}>
                                 {row.diasAvg > 0 ? row.diasAvg.toFixed(1) : "—"}
                               </td>
