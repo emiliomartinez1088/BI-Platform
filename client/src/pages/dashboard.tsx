@@ -2743,6 +2743,31 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
     enabled: activeTab === "dias-credito",
   });
 
+  interface BillOpenRow {
+    id: number;
+    fechaEmision: string | null;
+    folioBill: string;
+    folioFiscal: string;
+    billStatus: string;
+    vendorName: string;
+    sucursalNumaris: string;
+    balance: number;
+    auxCategoria: string;
+    dashboard: string;
+  }
+
+  const { data: billsOpen, isLoading: isLoadingBillsOpen } = useQuery<BillOpenRow[]>({
+    queryKey: ["/api/compras-gastos/bills-open"],
+    queryFn: async () => {
+      const res = await fetch("/api/compras-gastos/bills-open", { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch bills-open");
+      return res.json();
+    },
+    enabled: activeTab === "dias-credito",
+  });
+
+  const [billsOpenSort, setBillsOpenSort] = useState<{ key: keyof BillOpenRow; dir: 'asc' | 'desc' }>({ key: 'fechaEmision', dir: 'desc' });
+
   type DcCategoriaSortKey = 'categoria' | 'balance' | 'compras' | 'diasAvg';
   const [dcComprasSort, setDcComprasSort] = useState<{ key: DcCategoriaSortKey; dir: 'asc' | 'desc' }>({ key: 'categoria', dir: 'asc' });
   const [dcGastosSort, setDcGastosSort] = useState<{ key: DcCategoriaSortKey; dir: 'asc' | 'desc' }>({ key: 'categoria', dir: 'asc' });
@@ -3721,6 +3746,95 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                 {renderTable("Compras", DC_COMPRAS_CATEGORIAS, dcComprasSort, setDcComprasSort, "table-dc-compras")}
                 {renderTable("Gastos", DC_GASTOS_CATEGORIAS, dcGastosSort, setDcGastosSort, "table-dc-gastos")}
               </div>
+            );
+          })()}
+
+          {/* Facturas Pendientes */}
+          {(() => {
+            const rows = billsOpen || [];
+            const handleSort = (col: keyof BillOpenRow) => {
+              setBillsOpenSort(prev => prev.key === col ? { key: col, dir: prev.dir === 'asc' ? 'desc' : 'asc' } : { key: col, dir: 'asc' });
+            };
+            const sorted = [...rows].sort((a, b) => {
+              const key = billsOpenSort.key;
+              const dir = billsOpenSort.dir === 'asc' ? 1 : -1;
+              const av = a[key], bv = b[key];
+              if (av == null && bv == null) return 0;
+              if (av == null) return 1;
+              if (bv == null) return -1;
+              if (typeof av === 'number' && typeof bv === 'number') return (av - bv) * dir;
+              return String(av).localeCompare(String(bv)) * dir;
+            });
+            const totalBalance = rows.reduce((s, r) => s + r.balance, 0);
+
+            const SortIcon = ({ col }: { col: keyof BillOpenRow }) => {
+              if (billsOpenSort.key !== col) return null;
+              return billsOpenSort.dir === 'asc' ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />;
+            };
+
+            return (
+              <Card data-testid="table-bills-open" className="mt-6">
+                <CardContent className="p-0">
+                  <div className="px-4 pt-4 pb-2">
+                    <h3 className="text-lg font-bold text-[#00244f]">Facturas Pendientes</h3>
+                    <p className="text-sm text-[#00244f]/60">{rows.length} facturas &middot; Balance total: {formatCurrency(totalBalance)}</p>
+                  </div>
+                  {isLoadingBillsOpen ? (
+                    <div className="flex items-center justify-center py-12">
+                      <Loader2 className="h-6 w-6 animate-spin text-[#3274BA]" />
+                    </div>
+                  ) : (
+                    <div className="px-2 pb-2 overflow-x-auto">
+                      <table className="w-full">
+                        <thead>
+                          <tr className="border-b-2 border-[#e5edf9]">
+                            <th className="text-left pl-4 pr-3 py-2 text-[#00244f]/60 text-xs font-semibold cursor-pointer select-none whitespace-nowrap" onClick={() => handleSort('fechaEmision')} data-testid="sort-bill-fechaEmision">
+                              <div className="flex items-center gap-1">Fecha Emisión <SortIcon col="fechaEmision" /></div>
+                            </th>
+                            <th className="text-left px-3 py-2 text-[#00244f]/60 text-xs font-semibold cursor-pointer select-none whitespace-nowrap" onClick={() => handleSort('folioBill')} data-testid="sort-bill-folioBill">
+                              <div className="flex items-center gap-1">Folio <SortIcon col="folioBill" /></div>
+                            </th>
+                            <th className="text-left px-3 py-2 text-[#00244f]/60 text-xs font-semibold cursor-pointer select-none whitespace-nowrap" onClick={() => handleSort('vendorName')} data-testid="sort-bill-vendorName">
+                              <div className="flex items-center gap-1">Proveedor <SortIcon col="vendorName" /></div>
+                            </th>
+                            <th className="text-left px-3 py-2 text-[#00244f]/60 text-xs font-semibold cursor-pointer select-none whitespace-nowrap" onClick={() => handleSort('auxCategoria')} data-testid="sort-bill-auxCategoria">
+                              <div className="flex items-center gap-1">Categoría <SortIcon col="auxCategoria" /></div>
+                            </th>
+                            <th className="text-left px-3 py-2 text-[#00244f]/60 text-xs font-semibold cursor-pointer select-none whitespace-nowrap" onClick={() => handleSort('sucursalNumaris')} data-testid="sort-bill-sucursalNumaris">
+                              <div className="flex items-center gap-1">Sucursal <SortIcon col="sucursalNumaris" /></div>
+                            </th>
+                            <th className="text-center px-3 py-2 text-[#00244f]/60 text-xs font-semibold cursor-pointer select-none whitespace-nowrap" onClick={() => handleSort('balance')} data-testid="sort-bill-balance">
+                              <div className="flex items-center justify-center gap-1">Balance <SortIcon col="balance" /></div>
+                            </th>
+                            <th className="text-center px-3 py-2 text-[#00244f]/60 text-xs font-semibold cursor-pointer select-none whitespace-nowrap" onClick={() => handleSort('billStatus')} data-testid="sort-bill-billStatus">
+                              <div className="flex items-center justify-center gap-1">Estatus <SortIcon col="billStatus" /></div>
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {sorted.map(row => (
+                            <tr key={row.id} className="border-b border-[#e5edf9] hover:bg-[#f3f6fc]/60 transition-colors" data-testid={`row-bill-${row.id}`}>
+                              <td className="pl-4 pr-3 py-2 text-[#00244f] text-sm whitespace-nowrap">
+                                {row.fechaEmision ? new Date(row.fechaEmision + "T00:00:00").toLocaleDateString("es-MX", { day: "2-digit", month: "short", year: "numeric" }) : "—"}
+                              </td>
+                              <td className="px-3 py-2 text-[#00244f] text-sm">{row.folioBill || "—"}</td>
+                              <td className="px-3 py-2 text-[#00244f] text-sm font-medium">{row.vendorName || "—"}</td>
+                              <td className="px-3 py-2 text-[#00244f] text-sm">{DC_CAT_LABELS[row.auxCategoria] || row.auxCategoria || "—"}</td>
+                              <td className="px-3 py-2 text-[#00244f] text-sm">{row.sucursalNumaris || "—"}</td>
+                              <td className="px-3 py-2 text-center text-[#00244f] text-sm font-medium tabular-nums">{formatCurrency(row.balance)}</td>
+                              <td className="px-3 py-2 text-center text-sm">
+                                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                                  {row.billStatus}
+                                </span>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
             );
           })()}
         </div>

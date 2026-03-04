@@ -2784,6 +2784,28 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/compras-gastos/bills-open", isAuthenticated, async (req: any, res) => {
+    try {
+      const data = await fetchBillsOpenData();
+      const rows = data.map((r: any) => ({
+        id: r.id,
+        fechaEmision: r.fecha_emision || r.fecha_emision_factura || null,
+        folioBill: r.folio_bill || "",
+        folioFiscal: r.folio_fiscal || "",
+        billStatus: r.bill_status || "",
+        vendorName: (r.vendor_name || "").trim(),
+        sucursalNumaris: r.sucursal_numaris || "",
+        balance: typeof r.balance === "number" ? r.balance : parseFloat(String(r.balance || "0").replace(/[^\d.\-]/g, "")) || 0,
+        auxCategoria: (r.aux_categoria || "").trim(),
+        dashboard: r.dashboard || "",
+      }));
+      res.json(rows);
+    } catch (error) {
+      console.error("Error fetching bills-open:", error);
+      res.status(500).json({ message: "Failed to fetch bills-open data" });
+    }
+  });
+
   app.get("/api/compras-gastos/dias-credito/filter-options", isAuthenticated, async (req: any, res) => {
     try {
       const creditoData = await fetchCreditoData();
