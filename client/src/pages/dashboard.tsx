@@ -2768,6 +2768,9 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
 
   const [billsOpenSort, setBillsOpenSort] = useState<{ key: keyof BillOpenRow; dir: 'asc' | 'desc' }>({ key: 'fechaEmision', dir: 'desc' });
 
+  type DcVendorSortKey = 'vendor' | 'categorias' | 'diasAvg' | 'balance' | 'compras';
+  const [dcVendorTableSort, setDcVendorTableSort] = useState<{ key: DcVendorSortKey; dir: 'asc' | 'desc' }>({ key: 'vendor', dir: 'asc' });
+
   type DcCategoriaSortKey = 'categoria' | 'balance' | 'compras' | 'diasAvg';
   const [dcComprasSort, setDcComprasSort] = useState<{ key: DcCategoriaSortKey; dir: 'asc' | 'desc' }>({ key: 'categoria', dir: 'asc' });
   const [dcGastosSort, setDcGastosSort] = useState<{ key: DcCategoriaSortKey; dir: 'asc' | 'desc' }>({ key: 'categoria', dir: 'asc' });
@@ -3746,6 +3749,101 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                 {renderTable("Compras", DC_COMPRAS_CATEGORIAS, dcComprasSort, setDcComprasSort, "table-dc-compras")}
                 {renderTable("Gastos", DC_GASTOS_CATEGORIAS, dcGastosSort, setDcGastosSort, "table-dc-gastos")}
               </div>
+            );
+          })()}
+
+          {/* Días de Crédito por Proveedor */}
+          {(() => {
+            const vendors = dcByVendor || [];
+            const handleSort = (col: DcVendorSortKey) => {
+              setDcVendorTableSort(prev => prev.key === col ? { key: col, dir: prev.dir === 'asc' ? 'desc' : 'asc' } : { key: col, dir: 'asc' });
+            };
+            const getDiasColor = (dias: number) => {
+              if (dias <= 0) return '';
+              if (dias >= DC_TARGET) return 'text-green-600';
+              if (dias >= 45) return 'text-yellow-600';
+              return 'text-red-500';
+            };
+            const sorted = [...vendors].sort((a, b) => {
+              const key = dcVendorTableSort.key;
+              const dir = dcVendorTableSort.dir === 'asc' ? 1 : -1;
+              if (key === 'categorias') {
+                return ((a.categorias[0] || '').localeCompare(b.categorias[0] || '')) * dir;
+              }
+              const av = a[key], bv = b[key];
+              if (typeof av === 'number' && typeof bv === 'number') return (av - bv) * dir;
+              return String(av).localeCompare(String(bv)) * dir;
+            });
+            const totalBalance = vendors.reduce((s, r) => s + r.balance, 0);
+            const totalCompras = vendors.reduce((s, r) => s + r.compras, 0);
+            const vendorsWithDias = vendors.filter(v => v.diasAvg > 0);
+            const totalDiasAvg = vendorsWithDias.length > 0 ? vendorsWithDias.reduce((s, v) => s + v.diasAvg, 0) / vendorsWithDias.length : 0;
+
+            const SortIcon = ({ col }: { col: DcVendorSortKey }) => {
+              if (dcVendorTableSort.key !== col) return null;
+              return dcVendorTableSort.dir === 'asc' ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />;
+            };
+
+            return (
+              <Card data-testid="table-dc-vendors" className="mt-6">
+                <CardContent className="p-0">
+                  <div className="px-4 pt-4 pb-2">
+                    <h3 className="text-lg font-bold text-[#00244f]">Días de Crédito por Proveedor</h3>
+                    <p className="text-sm text-[#00244f]/60">{vendors.length} proveedores</p>
+                  </div>
+                  {isLoadingDcVendor ? (
+                    <div className="flex items-center justify-center py-12">
+                      <Loader2 className="h-6 w-6 animate-spin text-[#3274BA]" />
+                    </div>
+                  ) : (
+                    <div className="px-2 pb-2 overflow-auto max-h-[400px]">
+                      <table className="w-full">
+                        <thead className="sticky top-0 bg-white z-10">
+                          <tr className="border-b-2 border-[#e5edf9]">
+                            <th className="text-left pl-4 pr-3 py-2 text-[#00244f]/60 text-xs font-semibold cursor-pointer select-none whitespace-nowrap" onClick={() => handleSort('vendor')} data-testid="sort-dcv-vendor">
+                              <div className="flex items-center gap-1">Proveedor <SortIcon col="vendor" /></div>
+                            </th>
+                            <th className="text-left px-3 py-2 text-[#00244f]/60 text-xs font-semibold cursor-pointer select-none whitespace-nowrap" onClick={() => handleSort('categorias')} data-testid="sort-dcv-categoria">
+                              <div className="flex items-center gap-1">Categoría <SortIcon col="categorias" /></div>
+                            </th>
+                            <th className="text-center px-3 py-2 text-[#00244f]/60 text-xs font-semibold cursor-pointer select-none whitespace-nowrap" onClick={() => handleSort('diasAvg')} data-testid="sort-dcv-dias">
+                              <div className="flex items-center justify-center gap-1">Días promedio <SortIcon col="diasAvg" /></div>
+                            </th>
+                            <th className="text-center px-3 py-2 text-[#00244f]/60 text-xs font-semibold cursor-pointer select-none whitespace-nowrap" onClick={() => handleSort('balance')} data-testid="sort-dcv-balance">
+                              <div className="flex items-center justify-center gap-1">Balance <SortIcon col="balance" /></div>
+                            </th>
+                            <th className="text-center px-3 py-2 text-[#00244f]/60 text-xs font-semibold cursor-pointer select-none whitespace-nowrap" onClick={() => handleSort('compras')} data-testid="sort-dcv-compras">
+                              <div className="flex items-center justify-center gap-1">Compras <SortIcon col="compras" /></div>
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {sorted.map(row => (
+                            <tr key={row.vendor} className="border-b border-[#e5edf9] hover:bg-[#f3f6fc]/60 transition-colors" data-testid={`row-dcv-${row.vendor}`}>
+                              <td className="pl-4 pr-3 py-2 text-[#00244f] text-sm font-medium">{row.vendor}</td>
+                              <td className="px-3 py-2 text-[#00244f] text-sm">{row.categorias.map(c => DC_CAT_LABELS[c] || c).join(", ")}</td>
+                              <td className={`px-3 py-2 text-center text-sm font-bold tabular-nums ${getDiasColor(row.diasAvg)}`}>
+                                {row.diasAvg > 0 ? row.diasAvg.toFixed(1) : "—"}
+                              </td>
+                              <td className="px-3 py-2 text-center text-[#00244f] text-sm font-medium tabular-nums">{formatCurrency(row.balance)}</td>
+                              <td className="px-3 py-2 text-center text-[#00244f] text-sm font-medium tabular-nums">{formatCurrency(row.compras)}</td>
+                            </tr>
+                          ))}
+                          <tr className="border-t-2 border-[#00244f] sticky bottom-0 bg-white">
+                            <td className="pl-4 pr-3 py-2.5 text-[#00244f] font-bold text-sm">Total</td>
+                            <td className="px-3 py-2.5"></td>
+                            <td className={`px-3 py-2.5 text-center text-sm font-bold tabular-nums ${getDiasColor(totalDiasAvg)}`}>
+                              {totalDiasAvg > 0 ? totalDiasAvg.toFixed(1) : "—"}
+                            </td>
+                            <td className="px-3 py-2.5 text-center text-[#00244f] text-sm font-bold tabular-nums">{formatCurrency(totalBalance)}</td>
+                            <td className="px-3 py-2.5 text-center text-[#00244f] text-sm font-bold tabular-nums">{formatCurrency(totalCompras)}</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
             );
           })()}
 
