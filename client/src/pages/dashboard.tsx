@@ -3656,10 +3656,10 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                     <div className="px-2 flex-1">
                       <table className="w-full table-fixed">
                         <colgroup>
-                          <col style={{ width: '34%' }} />
-                          <col style={{ width: '22%' }} />
-                          <col style={{ width: '22%' }} />
-                          <col style={{ width: '22%' }} />
+                          <col style={{ width: '40%' }} />
+                          <col style={{ width: '20%' }} />
+                          <col style={{ width: '20%' }} />
+                          <col style={{ width: '20%' }} />
                         </colgroup>
                         <thead>
                           <tr className="border-b-2 border-[#e5edf9]">
@@ -3694,10 +3694,10 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                     <div className="px-2 mt-auto">
                       <table className="w-full table-fixed">
                         <colgroup>
-                          <col style={{ width: '34%' }} />
-                          <col style={{ width: '22%' }} />
-                          <col style={{ width: '22%' }} />
-                          <col style={{ width: '22%' }} />
+                          <col style={{ width: '40%' }} />
+                          <col style={{ width: '20%' }} />
+                          <col style={{ width: '20%' }} />
+                          <col style={{ width: '20%' }} />
                         </colgroup>
                         <tbody>
                           <tr className="border-t-2 border-[#00244f]">
