@@ -3654,7 +3654,13 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                       <h3 className="text-lg font-bold text-[#00244f]">{title}</h3>
                     </div>
                     <div className="px-2 flex-1">
-                      <table className="w-full">
+                      <table className="w-full table-fixed">
+                        <colgroup>
+                          <col style={{ width: '34%' }} />
+                          <col style={{ width: '22%' }} />
+                          <col style={{ width: '22%' }} />
+                          <col style={{ width: '22%' }} />
+                        </colgroup>
                         <thead>
                           <tr className="border-b-2 border-[#e5edf9]">
                             <th className="text-left pl-4 pr-3 py-2 text-[#00244f]/60 text-sm font-semibold cursor-pointer select-none" onClick={() => handleSort('categoria')}>
@@ -3686,7 +3692,13 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                       </table>
                     </div>
                     <div className="px-2 mt-auto">
-                      <table className="w-full">
+                      <table className="w-full table-fixed">
+                        <colgroup>
+                          <col style={{ width: '34%' }} />
+                          <col style={{ width: '22%' }} />
+                          <col style={{ width: '22%' }} />
+                          <col style={{ width: '22%' }} />
+                        </colgroup>
                         <tbody>
                           <tr className="border-t-2 border-[#00244f]">
                             <td className="px-4 py-2.5 text-[#00244f] font-bold text-sm">Total</td>
