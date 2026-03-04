@@ -3809,7 +3809,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                             {([
                               { key: 'vendor' as DcVendorSortKey, label: 'Proveedor', align: 'text-left pr-3' },
                               { key: 'categorias' as DcVendorSortKey, label: 'Categoría', align: 'text-left px-1.5' },
-                              { key: 'diasAvg' as DcVendorSortKey, label: 'Días promedio', align: 'text-right px-1.5' },
+                              { key: 'diasAvg' as DcVendorSortKey, label: 'Días promedio', align: 'text-center px-1.5' },
                               { key: 'balance' as DcVendorSortKey, label: 'Balance', align: 'text-right px-1.5' },
                               { key: 'compras' as DcVendorSortKey, label: 'Real', align: 'text-right pl-1.5' },
                             ]).map(col => (
