@@ -3868,7 +3868,10 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
 
           {/* Facturas Pendientes */}
           {(() => {
-            const rows = billsOpen || [];
+            const allBills = billsOpen || [];
+            const rows = dcFilters.aux_categoria.length > 0
+              ? allBills.filter(r => dcFilters.aux_categoria.includes(r.auxCategoria))
+              : allBills;
             const handleSort = (col: keyof BillOpenRow) => {
               setBillsOpenSort(prev => prev.key === col ? { key: col, dir: prev.dir === 'asc' ? 'desc' : 'asc' } : { key: col, dir: 'asc' });
             };
