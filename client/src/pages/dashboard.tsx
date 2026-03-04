@@ -327,6 +327,53 @@ async function exportInvoicesToExcel(data: InvoiceData[]) {
   XLSX.writeFile(wb, `ventas_factura_${today}.xlsx`);
 }
 
+function exportBillsOpenToCSV(data: { fechaEmision: string | null; folioBill: string; vendorName: string; auxCategoria: string; billStatus: string; sucursalNumaris: string; balance: number }[]) {
+  const headers = ["Fecha Emisión", "Folio", "Proveedor", "Categoría", "Estatus", "Sucursal", "Balance"];
+  const escapeCSV = (val: string) => {
+    if (val.includes(",") || val.includes('"') || val.includes("\n")) {
+      return `"${val.replace(/"/g, '""')}"`;
+    }
+    return val;
+  };
+  const rows = data.map(row => [
+    row.fechaEmision ? new Date(row.fechaEmision + "T00:00:00").toLocaleDateString("es-MX", { day: "2-digit", month: "2-digit", year: "numeric" }) : "",
+    row.folioBill || "",
+    row.vendorName || "",
+    row.auxCategoria || "",
+    row.billStatus || "",
+    row.sucursalNumaris || "",
+    String(row.balance || 0),
+  ].map(escapeCSV).join(","));
+  const csv = "\uFEFF" + [headers.join(","), ...rows].join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  const today = new Date().toISOString().slice(0, 10);
+  a.href = url;
+  a.download = `facturas_pendientes_${today}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+async function exportBillsOpenToExcel(data: { fechaEmision: string | null; folioBill: string; vendorName: string; auxCategoria: string; billStatus: string; sucursalNumaris: string; balance: number }[]) {
+  const XLSX = await import("xlsx");
+  const headers = ["Fecha Emisión", "Folio", "Proveedor", "Categoría", "Estatus", "Sucursal", "Balance"];
+  const rows = data.map(row => [
+    row.fechaEmision ? new Date(row.fechaEmision + "T00:00:00").toLocaleDateString("es-MX", { day: "2-digit", month: "2-digit", year: "numeric" }) : "",
+    row.folioBill || "",
+    row.vendorName || "",
+    row.auxCategoria || "",
+    row.billStatus || "",
+    row.sucursalNumaris || "",
+    row.balance || 0,
+  ]);
+  const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Facturas Pendientes");
+  const today = new Date().toISOString().slice(0, 10);
+  XLSX.writeFile(wb, `facturas_pendientes_${today}.xlsx`);
+}
+
 function formatCurrency(value: number): string {
   return new Intl.NumberFormat('es-MX', {
     style: 'currency',
@@ -3901,9 +3948,31 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
             return (
               <Card data-testid="table-bills-open" className="mt-6">
                 <CardContent className="p-4">
-                  <div className="flex items-baseline gap-3 mb-2">
+                  <div className="flex items-center gap-3 mb-2">
                     <p className="text-xl font-bold text-[#00244f]">Facturas Pendientes</p>
                     <span className="text-xs text-muted-foreground">{rows.length} facturas &middot; Balance total: {formatCurrency(totalBalance)}</span>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <button
+                          disabled={rows.length === 0}
+                          className="ml-auto inline-flex items-center justify-center p-1.5 rounded-md border border-[#e5edf9] text-[#013668] hover:bg-[#e5edf9] transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                          title="Exportar"
+                          data-testid="button-export-bills-open"
+                        >
+                          <Download className="h-4 w-4" />
+                        </button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem onClick={() => exportBillsOpenToCSV(sorted)} className="hover:!bg-[#013668] hover:!text-white focus:!bg-[#013668] focus:!text-white" data-testid="button-export-bills-csv">
+                          <File className="h-4 w-4" />
+                          CSV
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => exportBillsOpenToExcel(sorted)} className="hover:!bg-[#013668] hover:!text-white focus:!bg-[#013668] focus:!text-white" data-testid="button-export-bills-excel">
+                          <FileSpreadsheet className="h-4 w-4" />
+                          Excel
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </div>
                   {isLoadingBillsOpen ? (
                     <div className="space-y-2">
