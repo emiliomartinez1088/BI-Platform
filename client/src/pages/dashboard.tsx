@@ -3533,7 +3533,17 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
               />
 
               <MultiSelect
-                options={FIXED_DC_CATEGORIAS}
+                options={(() => {
+                  const sel = dcFilters.tipo_gasto;
+                  const mode = dcFilterModes.tipo_gasto;
+                  if (sel.length === 0) return FIXED_DC_CATEGORIAS;
+                  const includeCompras = mode === "include" ? sel.includes("Compras") : !sel.includes("Compras");
+                  const includeGastos = mode === "include" ? sel.includes("Gastos") : !sel.includes("Gastos");
+                  return [
+                    ...(includeCompras ? DC_COMPRAS_CATEGORIAS : []),
+                    ...(includeGastos ? DC_GASTOS_CATEGORIAS : []),
+                  ];
+                })()}
                 allOptions={FIXED_DC_CATEGORIAS}
                 selected={dcFilters.aux_categoria}
                 onChange={(values) => handleDcFilterChange("aux_categoria", values)}
