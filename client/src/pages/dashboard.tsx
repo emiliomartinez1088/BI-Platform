@@ -3599,14 +3599,14 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                       <p className="text-3xl font-bold text-[#00244f]" data-testid="text-dc-balance-value">
                         {formatCurrency(dcTotals?.balanceSum ?? 0)}
                       </p>
-                      <p className="text-xs text-[#00244f]/50 mt-1">Balance a fin de mes</p>
+                      <p className="text-xs font-medium text-[#00244f]/40 mt-2">Balance a fin de mes</p>
                     </div>
                     <div className="p-5" data-testid="kpi-dc-compras">
                       <p className="text-xl font-bold text-[#00244f]/60 mb-2">Real</p>
                       <p className="text-3xl font-bold text-[#00244f]" data-testid="text-dc-compras-value">
                         {formatCurrency(dcTotals?.comprasSum ?? 0)}
                       </p>
-                      <p className="text-xs text-[#00244f]/50 mt-1">Real con IVA del mes</p>
+                      <p className="text-xs font-medium text-[#00244f]/40 mt-2">Real con IVA del mes</p>
                     </div>
                     <div className="p-5" data-testid="kpi-dc-dias">
                       <p className="text-xl font-bold text-[#00244f]/60 mb-2">Días promedio</p>
