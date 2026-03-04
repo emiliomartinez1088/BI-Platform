@@ -3957,7 +3957,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                         </tbody>
                         <tfoot className="sticky bottom-0 bg-card border-t-2">
                           <tr className="font-bold">
-                            <td className="py-2 pr-3 text-[#00244f]" colSpan={6}>Total ({rows.length} facturas)</td>
+                            <td className="py-2 pr-3 text-[#00244f]" colSpan={6}>Total</td>
                             <td className="py-2 pl-1.5 text-right tabular-nums">{formatCurrency(totalBalance)}</td>
                           </tr>
                         </tfoot>
