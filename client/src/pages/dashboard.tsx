@@ -2360,17 +2360,22 @@ const FIXED_DC_TIPO_GASTO = ["Compras", "Gastos"];
 const dcTipoGastoToKey: Record<string, string> = { "Compras": "1", "Gastos": "2" };
 const dcTipoGastoFromKey: Record<string, string> = { "1": "Compras", "2": "Gastos" };
 
-const FIXED_DC_CATEGORIAS = [
+const DC_COMPRAS_CATEGORIAS = [
   "Equipos GPS",
   "Material",
-  "Paquetería",
+  "Paqueteria",
   "Costo Recurrente",
+];
+
+const DC_GASTOS_CATEGORIAS = [
   "Equipo de Computo y Mobiliario de Oficina",
   "Gastos de Recursos Humanos",
-  "Gastos de Logística",
+  "Gastos de Logistica",
   "Gastos de Sistemas",
   "Gastos de Oficina",
 ];
+
+const FIXED_DC_CATEGORIAS = [...DC_COMPRAS_CATEGORIAS, ...DC_GASTOS_CATEGORIAS];
 
 const DC_TARGET = 55;
 
@@ -2735,9 +2740,8 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   });
 
   type DcCategoriaSortKey = 'categoria' | 'balance' | 'compras' | 'diasAvg';
-  type DcVendorSortKey = 'vendor' | 'balance' | 'compras' | 'diasAvg';
-  const [dcCategoriaSort, setDcCategoriaSort] = useState<{ key: DcCategoriaSortKey; dir: 'asc' | 'desc' }>({ key: 'balance', dir: 'desc' });
-  const [dcVendorSort, setDcVendorSort] = useState<{ key: DcVendorSortKey; dir: 'asc' | 'desc' }>({ key: 'balance', dir: 'desc' });
+  const [dcComprasSort, setDcComprasSort] = useState<{ key: DcCategoriaSortKey; dir: 'asc' | 'desc' }>({ key: 'categoria', dir: 'asc' });
+  const [dcGastosSort, setDcGastosSort] = useState<{ key: DcCategoriaSortKey; dir: 'asc' | 'desc' }>({ key: 'categoria', dir: 'asc' });
 
   const lastMonthLabel = (() => {
     const lm = now.getMonth() === 0 ? 11 : now.getMonth() - 1;
@@ -3581,207 +3585,124 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
             );
           })()}
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {isLoadingDcCategoria ? (
-            <Skeleton className="h-64 w-full" />
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <Skeleton className="h-64 w-full" />
+              <Skeleton className="h-64 w-full" />
+            </div>
           ) : (() => {
             const catMap = new Map<string, { balance: number; compras: number; diasAvg: number }>();
             for (const row of dcByCategoria || []) {
               catMap.set(row.categoria, { balance: row.balance, compras: row.compras, diasAvg: row.diasAvg });
             }
-            const orderedRows = FIXED_DC_CATEGORIAS.map(cat => {
-              const data = catMap.get(cat) ?? { balance: 0, compras: 0, diasAvg: 0 };
-              return { categoria: cat, ...data };
-            });
-            const totalBalance = orderedRows.reduce((s, r) => s + r.balance, 0);
-            const totalCompras = orderedRows.reduce((s, r) => s + r.compras, 0);
-            const diasValues = orderedRows.filter(r => r.diasAvg > 0);
-            const totalDiasAvg = diasValues.length > 0 ? diasValues.reduce((s, r) => s + r.diasAvg, 0) / diasValues.length : 0;
-            const sortedRows = [...orderedRows];
-            if (dcCategoriaSort.key !== 'categoria') {
-              sortedRows.sort((a, b) => {
-                const av = a[dcCategoriaSort.key];
-                const bv = b[dcCategoriaSort.key];
-                return dcCategoriaSort.dir === 'asc' ? av - bv : bv - av;
+
+            const getDiasColor = (dias: number) => {
+              if (dias <= 0) return 'text-[#00244f]/40';
+              if (dias >= DC_TARGET) return 'text-green-600';
+              if (dias >= 45) return 'text-yellow-600';
+              return 'text-red-500';
+            };
+
+            const getDiasBg = (dias: number) => {
+              if (dias <= 0) return '';
+              if (dias >= DC_TARGET) return 'bg-green-50';
+              if (dias >= 45) return 'bg-yellow-50';
+              return 'bg-red-50';
+            };
+
+            const renderTable = (
+              title: string,
+              categorias: string[],
+              sortState: { key: DcCategoriaSortKey; dir: 'asc' | 'desc' },
+              setSortState: (fn: (prev: { key: DcCategoriaSortKey; dir: 'asc' | 'desc' }) => { key: DcCategoriaSortKey; dir: 'asc' | 'desc' }) => void,
+              testId: string
+            ) => {
+              const rows = categorias.map(cat => {
+                const data = catMap.get(cat) ?? { balance: 0, compras: 0, diasAvg: 0 };
+                return { categoria: cat, ...data };
               });
-            } else {
-              if (dcCategoriaSort.dir === 'desc') sortedRows.reverse();
-            }
+              const totalBalance = rows.reduce((s, r) => s + r.balance, 0);
+              const totalCompras = rows.reduce((s, r) => s + r.compras, 0);
+              const diasValues = rows.filter(r => r.diasAvg > 0);
+              const totalDiasAvg = diasValues.length > 0 ? diasValues.reduce((s, r) => s + r.diasAvg, 0) / diasValues.length : 0;
 
-            const handleCatSort = (key: DcCategoriaSortKey) => {
-              setDcCategoriaSort(prev => prev.key === key ? { key, dir: prev.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: 'desc' });
-            };
-            const SortIcon = ({ col }: { col: DcCategoriaSortKey }) => {
-              if (dcCategoriaSort.key !== col) return <ChevronsUpDown className="h-3 w-3 opacity-40" />;
-              return dcCategoriaSort.dir === 'asc' ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />;
-            };
+              const sortedRows = [...rows];
+              if (sortState.key !== 'categoria') {
+                sortedRows.sort((a, b) => {
+                  const av = a[sortState.key];
+                  const bv = b[sortState.key];
+                  return sortState.dir === 'asc' ? av - bv : bv - av;
+                });
+              } else {
+                if (sortState.dir === 'desc') sortedRows.reverse();
+              }
 
-            const maxDias = orderedRows.length > 0 ? Math.max(...orderedRows.map(r => r.diasAvg), DC_TARGET + 10) : DC_TARGET + 10;
-            const barScale = Math.max(maxDias * 1.15, DC_TARGET * 2);
-            const refLinePct = (DC_TARGET / barScale) * 100;
+              const handleSort = (key: DcCategoriaSortKey) => {
+                setSortState(prev => prev.key === key ? { key, dir: prev.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: 'desc' });
+              };
+              const SortIcon = ({ col }: { col: DcCategoriaSortKey }) => {
+                if (sortState.key !== col) return <ChevronsUpDown className="h-3 w-3 opacity-40" />;
+                return sortState.dir === 'asc' ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />;
+              };
 
-            return (
-              <Card data-testid="table-dc-categorias">
-                <CardContent className="p-2 overflow-x-auto">
-                  <table className="w-full">
-                    <thead>
-                      <tr className="border-b-2 border-[#e5edf9]">
-                        <th className="text-left pl-4 pr-4 py-2 text-[#00244f]/60 text-sm font-semibold cursor-pointer select-none" onClick={() => handleCatSort('categoria')} data-testid="sort-dc-cat-name">
-                          <div className="flex items-center gap-1">Categoría <SortIcon col="categoria" /></div>
-                        </th>
-                        <th className="text-left px-3 py-2 text-[#00244f]/60 text-sm font-semibold cursor-pointer select-none" onClick={() => handleCatSort('diasAvg')} data-testid="sort-dc-cat-dias">
-                          <div className="flex items-center gap-1">Días crédito <SortIcon col="diasAvg" /></div>
-                        </th>
-                        <th className="text-center px-3 py-2 text-[#00244f]/60 text-sm font-semibold cursor-pointer select-none" onClick={() => handleCatSort('balance')} data-testid="sort-dc-cat-balance">
-                          <div className="flex items-center justify-center gap-1">Balance <SortIcon col="balance" /></div>
-                        </th>
-                        <th className="text-center px-3 py-2 text-[#00244f]/60 text-sm font-semibold cursor-pointer select-none" onClick={() => handleCatSort('compras')} data-testid="sort-dc-cat-compras">
-                          <div className="flex items-center justify-center gap-1">Compras <SortIcon col="compras" /></div>
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {sortedRows.map(row => {
-                        const barPct = row.diasAvg > 0 ? Math.min((row.diasAvg / barScale) * 100, 100) : 0;
-                        const barColor = row.diasAvg >= DC_TARGET ? 'bg-green-500' : row.diasAvg >= 45 ? 'bg-yellow-500' : 'bg-red-500';
-                        return (
-                          <tr key={row.categoria} className="border-b border-[#e5edf9]" data-testid={`row-dc-cat-${row.categoria}`}>
-                            <td className="px-4 py-2.5 text-[#00244f] font-medium text-sm">{row.categoria}</td>
-                            <td className="px-3 py-2.5">
-                              {row.diasAvg > 0 ? (
-                                <div className="flex items-center gap-2">
-                                  <div className="relative flex-1 h-5 bg-gray-100 rounded overflow-hidden">
-                                    <div className={`h-full rounded ${barColor} transition-all duration-500`} style={{ width: `${barPct}%` }} />
-                                    <div className="absolute top-0 h-full border-l-2 border-dashed border-[#00244f]/40" style={{ left: `${refLinePct}%` }} />
-                                  </div>
-                                  <span className="text-sm font-semibold text-[#00244f] w-10 text-right tabular-nums">{row.diasAvg.toFixed(0)}</span>
-                                </div>
-                              ) : (
-                                <span className="text-sm text-[#00244f]/40">—</span>
-                              )}
-                            </td>
-                            <td className="px-3 py-2.5 text-center text-[#00244f] text-sm font-medium">{formatCurrency(row.balance)}</td>
-                            <td className="px-3 py-2.5 text-center text-[#00244f] text-sm font-medium">{formatCurrency(row.compras)}</td>
+              return (
+                <Card data-testid={testId} className="flex flex-col">
+                  <CardContent className="p-0 flex flex-col flex-1">
+                    <div className="px-4 pt-4 pb-2">
+                      <h3 className="text-lg font-bold text-[#00244f]">{title}</h3>
+                    </div>
+                    <div className="px-2 flex-1">
+                      <table className="w-full">
+                        <thead>
+                          <tr className="border-b-2 border-[#e5edf9]">
+                            <th className="text-left pl-4 pr-3 py-2 text-[#00244f]/60 text-sm font-semibold cursor-pointer select-none" onClick={() => handleSort('categoria')}>
+                              <div className="flex items-center gap-1">Categoría <SortIcon col="categoria" /></div>
+                            </th>
+                            <th className="text-center px-3 py-2 text-[#00244f]/60 text-sm font-semibold cursor-pointer select-none" onClick={() => handleSort('diasAvg')}>
+                              <div className="flex items-center justify-center gap-1">Días promedio <SortIcon col="diasAvg" /></div>
+                            </th>
+                            <th className="text-center px-3 py-2 text-[#00244f]/60 text-sm font-semibold cursor-pointer select-none" onClick={() => handleSort('balance')}>
+                              <div className="flex items-center justify-center gap-1">Balance <SortIcon col="balance" /></div>
+                            </th>
+                            <th className="text-center px-3 py-2 text-[#00244f]/60 text-sm font-semibold cursor-pointer select-none" onClick={() => handleSort('compras')}>
+                              <div className="flex items-center justify-center gap-1">Compras <SortIcon col="compras" /></div>
+                            </th>
                           </tr>
-                        );
-                      })}
-                      <tr className="border-t-2 border-[#00244f]">
-                        <td className="px-4 py-2.5 text-[#00244f] font-bold text-sm">Total</td>
-                        <td className="px-3 py-2.5 text-[#00244f] text-sm font-bold">{totalDiasAvg > 0 ? totalDiasAvg.toFixed(1) + " días" : "—"}</td>
-                        <td className="px-3 py-2.5 text-center text-[#00244f] text-sm font-bold">{formatCurrency(totalBalance)}</td>
-                        <td className="px-3 py-2.5 text-center text-[#00244f] text-sm font-bold">{formatCurrency(totalCompras)}</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                  <div className="flex items-center gap-3 px-4 pt-2 pb-1 text-xs text-[#00244f]/50">
-                    <span className="flex items-center gap-1"><span className="inline-block w-3 h-3 rounded bg-green-500" /> ≥ 55 días</span>
-                    <span className="flex items-center gap-1"><span className="inline-block w-3 h-3 rounded bg-yellow-500" /> 45–54 días</span>
-                    <span className="flex items-center gap-1"><span className="inline-block w-3 h-3 rounded bg-red-500" /> &lt; 45 días</span>
-                    <span className="flex items-center gap-1"><span className="inline-block w-3 h-0 border-t-2 border-dashed border-[#00244f]/40" style={{ width: 12 }} /> Objetivo (55)</span>
-                  </div>
-                </CardContent>
-              </Card>
-            );
-          })()}
-
-          {isLoadingDcVendor ? (
-            <Skeleton className="h-64 w-full" />
-          ) : (() => {
-            const rows = dcByVendor || [];
-            const sortedRows = [...rows];
-            if (dcVendorSort.key !== 'vendor') {
-              sortedRows.sort((a, b) => {
-                const av = a[dcVendorSort.key];
-                const bv = b[dcVendorSort.key];
-                return dcVendorSort.dir === 'asc' ? av - bv : bv - av;
-              });
-            } else {
-              sortedRows.sort((a, b) => dcVendorSort.dir === 'asc' ? a.vendor.localeCompare(b.vendor) : b.vendor.localeCompare(a.vendor));
-            }
-            const totalBalance = rows.reduce((s, r) => s + r.balance, 0);
-            const totalCompras = rows.reduce((s, r) => s + r.compras, 0);
-            const diasValues = rows.filter(r => r.diasAvg > 0);
-            const totalDiasAvg = diasValues.length > 0 ? diasValues.reduce((s, r) => s + r.diasAvg, 0) / diasValues.length : 0;
-
-            const handleVendorSort = (key: DcVendorSortKey) => {
-              setDcVendorSort(prev => prev.key === key ? { key, dir: prev.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: 'desc' });
+                        </thead>
+                        <tbody>
+                          {sortedRows.map(row => (
+                            <tr key={row.categoria} className={`border-b border-[#e5edf9] ${getDiasBg(row.diasAvg)}`} data-testid={`row-dc-${testId}-${row.categoria}`}>
+                              <td className="px-4 py-2.5 text-[#00244f] font-medium text-sm">{row.categoria}</td>
+                              <td className={`px-3 py-2.5 text-center text-sm font-bold tabular-nums ${getDiasColor(row.diasAvg)}`}>
+                                {row.diasAvg > 0 ? row.diasAvg.toFixed(1) : "—"}
+                              </td>
+                              <td className="px-3 py-2.5 text-center text-[#00244f] text-sm font-medium">{formatCurrency(row.balance)}</td>
+                              <td className="px-3 py-2.5 text-center text-[#00244f] text-sm font-medium">{formatCurrency(row.compras)}</td>
+                            </tr>
+                          ))}
+                          <tr className="border-t-2 border-[#00244f]">
+                            <td className="px-4 py-2.5 text-[#00244f] font-bold text-sm">Total</td>
+                            <td className={`px-3 py-2.5 text-center text-sm font-bold tabular-nums ${getDiasColor(totalDiasAvg)}`}>
+                              {totalDiasAvg > 0 ? totalDiasAvg.toFixed(1) : "—"}
+                            </td>
+                            <td className="px-3 py-2.5 text-center text-[#00244f] text-sm font-bold">{formatCurrency(totalBalance)}</td>
+                            <td className="px-3 py-2.5 text-center text-[#00244f] text-sm font-bold">{formatCurrency(totalCompras)}</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </CardContent>
+                </Card>
+              );
             };
-            const SortIcon = ({ col }: { col: DcVendorSortKey }) => {
-              if (dcVendorSort.key !== col) return <ChevronsUpDown className="h-3 w-3 opacity-40" />;
-              return dcVendorSort.dir === 'asc' ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />;
-            };
-
-            const maxVendorDias = rows.length > 0 ? Math.max(...rows.map(r => r.diasAvg), DC_TARGET + 10) : DC_TARGET + 10;
-            const vendorBarScale = Math.max(maxVendorDias * 1.15, DC_TARGET * 2);
-            const vendorRefPct = (DC_TARGET / vendorBarScale) * 100;
 
             return (
-              <Card data-testid="table-dc-vendors" className="flex flex-col">
-                <CardContent className="p-2 overflow-hidden flex flex-col">
-                  <div className="overflow-y-auto max-h-[480px]">
-                    <table className="w-full">
-                      <thead className="sticky top-0 bg-white z-20">
-                        <tr className="border-b-2 border-[#e5edf9]">
-                          <th className="text-left pl-4 pr-3 py-2 text-[#00244f]/60 text-sm font-semibold cursor-pointer select-none" onClick={() => handleVendorSort('vendor')} data-testid="sort-dc-vendor-name">
-                            <div className="flex items-center gap-1">Proveedor <SortIcon col="vendor" /></div>
-                          </th>
-                          <th className="text-left px-3 py-2 text-[#00244f]/60 text-sm font-semibold cursor-pointer select-none" onClick={() => handleVendorSort('diasAvg')} data-testid="sort-dc-vendor-dias">
-                            <div className="flex items-center gap-1">Días crédito <SortIcon col="diasAvg" /></div>
-                          </th>
-                          <th className="text-center px-3 py-2 text-[#00244f]/60 text-sm font-semibold cursor-pointer select-none" onClick={() => handleVendorSort('balance')} data-testid="sort-dc-vendor-balance">
-                            <div className="flex items-center justify-center gap-1">Balance <SortIcon col="balance" /></div>
-                          </th>
-                          <th className="text-center px-3 py-2 text-[#00244f]/60 text-sm font-semibold cursor-pointer select-none" onClick={() => handleVendorSort('compras')} data-testid="sort-dc-vendor-compras">
-                            <div className="flex items-center justify-center gap-1">Compras <SortIcon col="compras" /></div>
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {sortedRows.map((row, i) => {
-                          const vBarPct = row.diasAvg > 0 ? Math.min((row.diasAvg / vendorBarScale) * 100, 100) : 0;
-                          const vBarColor = row.diasAvg >= DC_TARGET ? 'bg-green-500' : row.diasAvg >= 45 ? 'bg-yellow-500' : 'bg-red-500';
-                          const rowBg = row.diasAvg <= 0 ? '' : row.diasAvg >= DC_TARGET ? 'bg-green-50' : row.diasAvg >= 45 ? 'bg-yellow-50' : 'bg-red-50';
-                          return (
-                            <tr key={row.vendor} className={`border-b border-[#e5edf9] ${rowBg}`} data-testid={`row-dc-vendor-${i}`}>
-                              <td className="px-4 py-2 text-[#00244f] font-medium text-sm truncate max-w-[200px]" title={row.vendor}>{row.vendor}</td>
-                              <td className="px-3 py-2">
-                                {row.diasAvg > 0 ? (
-                                  <div className="flex items-center gap-2">
-                                    <div className="relative flex-1 h-4 bg-gray-100 rounded overflow-hidden">
-                                      <div className={`h-full rounded ${vBarColor} transition-all duration-500`} style={{ width: `${vBarPct}%` }} />
-                                      <div className="absolute top-0 h-full border-l-2 border-dashed border-[#00244f]/40" style={{ left: `${vendorRefPct}%` }} />
-                                    </div>
-                                    <span className="text-xs font-semibold text-[#00244f] w-8 text-right tabular-nums">{row.diasAvg.toFixed(0)}</span>
-                                  </div>
-                                ) : (
-                                  <span className="text-sm text-[#00244f]/40">—</span>
-                                )}
-                              </td>
-                              <td className="px-3 py-2 text-center text-[#00244f] text-sm font-medium">{formatCurrency(row.balance)}</td>
-                              <td className="px-3 py-2 text-center text-[#00244f] text-sm font-medium">{formatCurrency(row.compras)}</td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
-                  <div className="border-t-2 border-[#00244f] px-2">
-                    <table className="w-full">
-                      <tbody>
-                        <tr>
-                          <td className="px-4 py-2.5 text-[#00244f] font-bold text-sm">Total</td>
-                          <td className="px-3 py-2.5 text-[#00244f] text-sm font-bold">{totalDiasAvg > 0 ? totalDiasAvg.toFixed(1) + " días" : "—"}</td>
-                          <td className="px-3 py-2.5 text-center text-[#00244f] text-sm font-bold">{formatCurrency(totalBalance)}</td>
-                          <td className="px-3 py-2.5 text-center text-[#00244f] text-sm font-bold">{formatCurrency(totalCompras)}</td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-                </CardContent>
-              </Card>
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+                {renderTable("Compras", DC_COMPRAS_CATEGORIAS, dcComprasSort, setDcComprasSort, "table-dc-compras")}
+                {renderTable("Gastos", DC_GASTOS_CATEGORIAS, dcGastosSort, setDcGastosSort, "table-dc-gastos")}
+              </div>
             );
           })()}
-          </div>
         </div>
       );
     }
