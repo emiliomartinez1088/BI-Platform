@@ -3893,9 +3893,9 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
               { key: 'folioBill', label: 'Folio', align: 'text-left px-1.5' },
               { key: 'vendorName', label: 'Proveedor', align: 'text-left px-1.5' },
               { key: 'auxCategoria', label: 'Categoría', align: 'text-left px-1.5' },
+              { key: 'billStatus', label: 'Estatus', align: 'text-left px-1.5' },
               { key: 'sucursalNumaris', label: 'Sucursal', align: 'text-left px-1.5' },
-              { key: 'balance', label: 'Balance', align: 'text-right px-1.5' },
-              { key: 'billStatus', label: 'Estatus', align: 'text-right pl-1.5' },
+              { key: 'balance', label: 'Balance', align: 'text-right pl-1.5' },
             ];
 
             return (
@@ -3940,13 +3940,13 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                               <td className="py-1.5 px-1.5">{row.folioBill || "—"}</td>
                               <td className="py-1.5 px-1.5 font-medium truncate max-w-[180px]">{row.vendorName || "—"}</td>
                               <td className="py-1.5 px-1.5 text-muted-foreground">{DC_CAT_LABELS[row.auxCategoria] || row.auxCategoria || "—"}</td>
-                              <td className="py-1.5 px-1.5">{row.sucursalNumaris || "—"}</td>
-                              <td className="py-1.5 px-1.5 text-right tabular-nums font-medium">{formatCurrency(row.balance)}</td>
-                              <td className="py-1.5 pl-1.5 text-right">
-                                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                              <td className="py-1.5 px-1.5">
+                                <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${row.billStatus === 'Overdue' ? 'bg-red-100 text-red-800' : 'bg-yellow-100 text-yellow-800'}`}>
                                   {row.billStatus}
                                 </span>
                               </td>
+                              <td className="py-1.5 px-1.5">{row.sucursalNumaris || "—"}</td>
+                              <td className="py-1.5 pl-1.5 text-right tabular-nums font-medium">{formatCurrency(row.balance)}</td>
                             </tr>
                           ))}
                           {rows.length === 0 && (
@@ -3955,6 +3955,12 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                             </tr>
                           )}
                         </tbody>
+                        <tfoot className="sticky bottom-0 bg-card border-t-2">
+                          <tr>
+                            <td className="py-1.5 pr-3 font-bold" colSpan={6}>Total ({rows.length} facturas)</td>
+                            <td className="py-1.5 pl-1.5 text-right tabular-nums font-bold">{formatCurrency(totalBalance)}</td>
+                          </tr>
+                        </tfoot>
                       </table>
                     </div>
                   )}
