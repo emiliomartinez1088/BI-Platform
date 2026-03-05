@@ -4738,12 +4738,12 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                           const { x, y, value } = props;
                           if (value == null) return null;
                           const text = Number(value).toFixed(1);
-                          const textW = text.length * 6 + 6;
-                          const textH = 14;
+                          const textW = text.length * 7.5 + 8;
+                          const textH = 18;
                           return (
                             <g>
                               <rect x={x - textW / 2} y={y - textH - 4} width={textW} height={textH} rx={3} fill="white" opacity={0.85} />
-                              <text x={x} y={y - 6} textAnchor="middle" fontSize={10} fill="#3274BA" fontFamily="Inter" fontWeight={600}>{text}</text>
+                              <text x={x} y={y - 7} textAnchor="middle" fontSize={13} fill="#3274BA" fontFamily="Inter" fontWeight={600}>{text}</text>
                             </g>
                           );
                         }} />
