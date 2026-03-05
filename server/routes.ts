@@ -2732,7 +2732,11 @@ export async function registerRoutes(
     const dashboardMode = query.dashboard_mode === "exclude" ? "exclude" : "include";
     const categoriaMode = query.aux_categoria_mode === "exclude" ? "exclude" : "include";
     const vendorMode = query.vendor_name_mode === "exclude" ? "exclude" : "include";
+    const startDate = query.startDate as string | undefined;
+    const endDate = query.endDate as string | undefined;
     return data.filter((row: any) => {
+      if (startDate && row.fecha && row.fecha < startDate) return false;
+      if (endDate && row.fecha && row.fecha > endDate) return false;
       if (dashboardFilter.length > 0) {
         const val = String(row.dashboard || "").trim();
         const match = dashboardFilter.includes(val);
