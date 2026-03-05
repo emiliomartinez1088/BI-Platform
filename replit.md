@@ -48,6 +48,11 @@ This is a Business Intelligence (BI) dashboard application designed for corporat
   - 5-minute server-side cache maintained for performance
   - Parsing helpers updated to handle native Supabase types (DATE, NUMERIC) alongside string fallbacks
   - Category "Rastreo Satelital y Telemática" renamed to "Costo Recurrente" in both data and frontend
+- **Dashboard card last-visited timestamps** (March 2026):
+  - Module page dashboard cards show "Visitado hace..." text based on user's last visit
+  - Backend endpoint `GET /api/activity/last-visits` queries `activity_log` for max `created_at` per dashboard
+  - Formatting: <1h → "hace un momento", 1-24h → "hace X horas", 1-7d → "hace X días", >7d → "el DD mmm"
+  - Guards for invalid/future timestamps
 - **User activity tracking** (February 2026):
   - `lastLoginAt` and `lastDashboardId` fields added to `users` table
   - `activity_log` table tracks login and dashboard_view events (userId, action, dashboardId, moduleId, timestamp)

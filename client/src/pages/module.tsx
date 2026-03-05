@@ -30,6 +30,30 @@ import ventasSetupPreview from "@assets/image_1771963469075.png";
 import capitalHumanoVacantesPreview from "@assets/image_1771257396004.png";
 import comprasGastosPreview from "@assets/image_1771963436285.png";
 
+function formatLastVisited(isoTimestamp: string): string | null {
+  const visited = new Date(isoTimestamp).getTime();
+  if (!isFinite(visited)) return null;
+  const now = Date.now();
+  const diffMs = now - visited;
+  if (diffMs < 0) return "Visitado hace un momento";
+  const diffHours = diffMs / (1000 * 60 * 60);
+  const diffDays = diffMs / (1000 * 60 * 60 * 24);
+
+  if (diffHours < 1) return "Visitado hace un momento";
+  if (diffHours < 24) {
+    const h = Math.floor(diffHours);
+    return `Visitado hace ${h} hora${h === 1 ? "" : "s"}`;
+  }
+  if (diffDays <= 7) {
+    const d = Math.floor(diffDays);
+    return `Visitado hace ${d} día${d === 1 ? "" : "s"}`;
+  }
+  const date = new Date(isoTimestamp);
+  const day = date.getDate();
+  const month = date.toLocaleDateString("es-MX", { month: "short" });
+  return `Visitado el ${day} ${month}`;
+}
+
 interface Dashboard {
   id: string;
   moduleId: string;
@@ -119,6 +143,7 @@ interface DashboardCardProps {
   dashboard: Dashboard;
   accentColor: string;
   moduleId: string;
+  lastVisited?: string | null;
 }
 
 function DashboardPreview({ dashboard, accentColor }: { dashboard: Dashboard; accentColor: string }) {
@@ -174,7 +199,7 @@ function DashboardPreview({ dashboard, accentColor }: { dashboard: Dashboard; ac
   );
 }
 
-function DashboardCard({ dashboard, accentColor, moduleId }: DashboardCardProps) {
+function DashboardCard({ dashboard, accentColor, moduleId, lastVisited }: DashboardCardProps) {
   const icon = dashboard.icon && dashboardIcons[dashboard.icon] 
     ? dashboardIcons[dashboard.icon] 
     : <LayoutDashboard className="h-5 w-5 text-white" />;
@@ -198,6 +223,11 @@ function DashboardCard({ dashboard, accentColor, moduleId }: DashboardCardProps)
               </div>
             </div>
           </div>
+          {lastVisited && formatLastVisited(lastVisited) && (
+            <p className="text-xs text-muted-foreground pl-12" data-testid={`text-last-visited-${dashboard.id}`}>
+              {formatLastVisited(lastVisited)}
+            </p>
+          )}
         </div>
       </Card>
     </Link>
@@ -220,6 +250,15 @@ export default function ModulePage() {
       return res.json();
     },
     enabled: !!moduleId,
+  });
+
+  const { data: lastVisits } = useQuery<Record<string, string>>({
+    queryKey: ["/api/activity/last-visits"],
+    queryFn: async () => {
+      const res = await fetch("/api/activity/last-visits", { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch last visits");
+      return res.json();
+    },
   });
 
   if (!module) {
@@ -289,6 +328,7 @@ export default function ModulePage() {
                   dashboard={dashboard}
                   accentColor={module.accentColor}
                   moduleId={moduleId}
+                  lastVisited={lastVisits?.[dashboard.id] || null}
                 />
               ))}
             </div>

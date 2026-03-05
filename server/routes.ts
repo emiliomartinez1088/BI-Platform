@@ -4,7 +4,7 @@ import { setupAuth, registerAuthRoutes, isAuthenticated } from "./replit_integra
 import { db, ensureDbConstraints } from "./db";
 import { modulePermissions, userRoles, dashboards, dashboardPermissions, adminNotifications, activityLog } from "@shared/schema";
 import { users } from "@shared/models/auth";
-import { eq, and, desc, asc, count } from "drizzle-orm";
+import { eq, and, desc, asc, count, max, sql } from "drizzle-orm";
 import { z } from "zod";
 import { supabase } from "./supabase";
 
@@ -1852,6 +1852,34 @@ export async function registerRoutes(
     } catch (error) {
       console.error("Error tracking dashboard view:", error);
       res.status(500).json({ message: "Failed to track activity" });
+    }
+  });
+
+  app.get("/api/activity/last-visits", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const rows = await db
+        .select({
+          dashboardId: activityLog.dashboardId,
+          lastVisit: max(activityLog.createdAt),
+        })
+        .from(activityLog)
+        .where(and(
+          eq(activityLog.userId, userId),
+          eq(activityLog.action, "dashboard_view"),
+        ))
+        .groupBy(activityLog.dashboardId);
+
+      const result: Record<string, string> = {};
+      for (const row of rows) {
+        if (row.dashboardId && row.lastVisit) {
+          result[row.dashboardId] = row.lastVisit.toISOString();
+        }
+      }
+      res.json(result);
+    } catch (error) {
+      console.error("Error fetching last visits:", error);
+      res.status(500).json({ message: "Failed to fetch last visits" });
     }
   });
 
