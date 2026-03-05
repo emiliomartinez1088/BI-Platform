@@ -193,16 +193,11 @@ function DashboardCard({ dashboard, accentColor, moduleId }: DashboardCardProps)
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center justify-between gap-2">
-                <CardTitle className="text-sm font-semibold tracking-tight truncate">{dashboard.name}</CardTitle>
+                <CardTitle className="text-base font-semibold tracking-tight truncate">{dashboard.name}</CardTitle>
                 <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200" />
               </div>
             </div>
           </div>
-          {dashboard.description && (
-            <CardDescription className="text-xs leading-relaxed line-clamp-2 pl-12">
-              {dashboard.description}
-            </CardDescription>
-          )}
         </div>
       </Card>
     </Link>
