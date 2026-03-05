@@ -4213,7 +4213,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
         vendor,
         count: d.count,
         total: d.totalMonto,
-        dias: Math.round(d.totalDias / d.count),
+        dias: parseFloat((d.totalDias / d.count).toFixed(1)),
       }));
       const sortedVendors = [...vendorRows].sort((a, b) => {
         const av = a[btVendorSort.key as keyof typeof a];
@@ -4356,7 +4356,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                       <div className="pl-5" data-testid="kpi-bt-dias">
                         <p className="text-xl font-bold text-[#00244f]/60 mb-2">Días de Crédito</p>
                         <p className={`text-3xl font-bold ${btTextColor}`} data-testid="text-bt-avg-dias">
-                          {avgDias} <span className="text-lg font-semibold text-[#00244f]/60">días</span>
+                          {avgDias.toFixed(1)} <span className="text-lg font-semibold text-[#00244f]/60">días</span>
                         </p>
                         <div className="flex items-center gap-3 mt-2">
                           <div className={`flex-1 h-2.5 rounded-full overflow-hidden ${btBarBg}`}>
@@ -4469,7 +4469,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                                   data-testid={`row-bt-cat-${row.categoria}`}
                                 >
                                   <td className="py-1.5 pr-3 font-medium truncate max-w-[180px]">{row.categoria}</td>
-                                  <td className="py-1.5 px-1.5 text-center tabular-nums">{row.dias}</td>
+                                  <td className="py-1.5 px-1.5 text-center tabular-nums">{row.dias.toFixed(1)}</td>
                                   <td className="py-1.5 px-1.5 text-center tabular-nums">{row.count}</td>
                                   <td className="py-1.5 pl-1.5 text-right tabular-nums">{formatCurrency(row.total)}</td>
                                 </tr>
@@ -4482,7 +4482,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                           <tfoot className="sticky bottom-0 bg-card border-t-2">
                             <tr className="font-bold">
                               <td className="py-2 pr-3 text-[#00244f]">Total ({sortedCategorias.length})</td>
-                              <td className="py-2 px-1.5 text-center tabular-nums">{avgDias}</td>
+                              <td className="py-2 px-1.5 text-center tabular-nums">{avgDias.toFixed(1)}</td>
                               <td className="py-2 px-1.5 text-center tabular-nums">{totalFacturas}</td>
                               <td className="py-2 pl-1.5 text-right tabular-nums">{formatCurrency(totalMonto)}</td>
                             </tr>
@@ -4540,7 +4540,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                                   data-testid={`row-bt-vendor-${row.vendor}`}
                                 >
                                   <td className="py-1.5 pr-3 font-medium truncate max-w-[180px]">{row.vendor}</td>
-                                  <td className="py-1.5 px-1.5 text-center tabular-nums">{row.dias}</td>
+                                  <td className="py-1.5 px-1.5 text-center tabular-nums">{row.dias.toFixed(1)}</td>
                                   <td className="py-1.5 px-1.5 text-center tabular-nums">{row.count}</td>
                                   <td className="py-1.5 pl-1.5 text-right tabular-nums">{formatCurrency(row.total)}</td>
                                 </tr>
@@ -4553,7 +4553,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                           <tfoot className="sticky bottom-0 bg-card border-t-2">
                             <tr className="font-bold">
                               <td className="py-2 pr-3 text-[#00244f]">Total ({sortedVendors.length})</td>
-                              <td className="py-2 px-1.5 text-center tabular-nums">{avgDias}</td>
+                              <td className="py-2 px-1.5 text-center tabular-nums">{avgDias.toFixed(1)}</td>
                               <td className="py-2 px-1.5 text-center tabular-nums">{totalFacturas}</td>
                               <td className="py-2 pl-1.5 text-right tabular-nums">{formatCurrency(totalMonto)}</td>
                             </tr>
