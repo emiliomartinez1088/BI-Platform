@@ -2878,10 +2878,16 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   const [btVendorFilter, setBtVendorFilter] = useState<string[]>([]);
   const [btSucursalFilter, setBtSucursalFilter] = useState<string[]>([]);
 
+  const btDateParams = new URLSearchParams();
+  if (dateRange.startDate) btDateParams.set("startDate", dateRange.startDate);
+  if (dateRange.endDate) btDateParams.set("endDate", dateRange.endDate);
+  const btDateQs = btDateParams.toString();
+
   const { data: btFilterOptions } = useQuery<{ vendor_name: string[]; sucursal_numaris: string[] }>({
-    queryKey: ["/api/compras-gastos/bills-total/filter-options"],
+    queryKey: ["/api/compras-gastos/bills-total/filter-options", btDateQs],
     queryFn: async () => {
-      const res = await fetch("/api/compras-gastos/bills-total/filter-options", { credentials: "include" });
+      const url = `/api/compras-gastos/bills-total/filter-options${btDateQs ? "?" + btDateQs : ""}`;
+      const res = await fetch(url, { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch bt filter options");
       return res.json();
     },
@@ -2889,6 +2895,8 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   });
 
   const btQueryParams = new URLSearchParams();
+  if (dateRange.startDate) btQueryParams.set("startDate", dateRange.startDate);
+  if (dateRange.endDate) btQueryParams.set("endDate", dateRange.endDate);
   if (btVendorFilter.length > 0) btQueryParams.set("vendor_name", btVendorFilter.join("|"));
   if (btSucursalFilter.length > 0) btQueryParams.set("sucursal_numaris", btSucursalFilter.join(","));
   const btQs = btQueryParams.toString();
@@ -4212,31 +4220,64 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
             </h1>
 
             <div className="flex items-center gap-2">
-              {btFilterOptions && (
-                <>
-                  <MultiSelect
-                    options={btFilterOptions.sucursal_numaris}
-                    allOptions={btFilterOptions.sucursal_numaris}
-                    selected={btSucursalFilter}
-                    onChange={setBtSucursalFilter}
-                    placeholder="Sucursal"
-                    searchPlaceholder="Buscar sucursal..."
-                    className="text-[#00244f] !border-[#00244f]/30 hover:bg-[#00244f]/10 hover:text-[#00244f] [&_span]:text-[#00244f]/70 [&_.lucide-chevrons-up-down]:text-[#00244f]/60"
-                    data-testid="filter-bt-sucursal"
-                  />
-                  <MultiSelect
-                    options={btFilterOptions.vendor_name}
-                    allOptions={btFilterOptions.vendor_name}
-                    selected={btVendorFilter}
-                    onChange={setBtVendorFilter}
-                    placeholder="Proveedor"
-                    searchPlaceholder="Buscar proveedor..."
-                    className="text-[#00244f] !border-[#00244f]/30 hover:bg-[#00244f]/10 hover:text-[#00244f] [&_span]:text-[#00244f]/70 [&_.lucide-chevrons-up-down]:text-[#00244f]/60"
-                    data-testid="filter-bt-vendor"
-                  />
-                </>
-              )}
+              {getComprasGastosPeriodOptions().map((opt) => (
+                <Button
+                  key={opt.id}
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setPeriod(opt.id)}
+                  className={period === opt.id ? "bg-[#00244f] text-white !border-[#00244f] hover:bg-[#00244f]/90 hover:text-white" : "text-[#00244f] !border-[#00244f]/30 hover:bg-[#00244f]/10 hover:text-[#00244f]"}
+                  data-testid={`period-bt-${opt.id}`}
+                >
+                  {opt.label}
+                </Button>
+              ))}
+
+              <MonthGridSelector
+                popoverOpen={popoverOpen}
+                setPopoverOpen={setPopoverOpen}
+                customStartMonth={customStartMonth}
+                customStartYear={customStartYear}
+                customEndMonth={customEndMonth}
+                customEndYear={customEndYear}
+                setCustomStartMonth={setCustomStartMonth}
+                setCustomStartYear={setCustomStartYear}
+                setCustomEndMonth={setCustomEndMonth}
+                setCustomEndYear={setCustomEndYear}
+                period={period}
+                setPeriod={setPeriod}
+                activeClassName="bg-[#00244f] text-white !border-[#00244f] hover:bg-[#00244f]/90 hover:text-white"
+                inactiveClassName="text-[#00244f] !border-[#00244f]/30 hover:bg-[#00244f]/10 hover:text-[#00244f]"
+                testIdPrefix="bt-"
+              />
             </div>
+          </div>
+
+          <div className="flex items-center gap-2 flex-wrap">
+            {btFilterOptions && (
+              <>
+                <MultiSelect
+                  options={btFilterOptions.sucursal_numaris}
+                  allOptions={btFilterOptions.sucursal_numaris}
+                  selected={btSucursalFilter}
+                  onChange={setBtSucursalFilter}
+                  placeholder="Sucursal"
+                  searchPlaceholder="Buscar sucursal..."
+                  className="text-[#00244f] !border-[#00244f]/30 hover:bg-[#00244f]/10 hover:text-[#00244f] [&_span]:text-[#00244f]/70 [&_.lucide-chevrons-up-down]:text-[#00244f]/60"
+                  data-testid="filter-bt-sucursal"
+                />
+                <MultiSelect
+                  options={btFilterOptions.vendor_name}
+                  allOptions={btFilterOptions.vendor_name}
+                  selected={btVendorFilter}
+                  onChange={setBtVendorFilter}
+                  placeholder="Proveedor"
+                  searchPlaceholder="Buscar proveedor..."
+                  className="text-[#00244f] !border-[#00244f]/30 hover:bg-[#00244f]/10 hover:text-[#00244f] [&_span]:text-[#00244f]/70 [&_.lucide-chevrons-up-down]:text-[#00244f]/60"
+                  data-testid="filter-bt-vendor"
+                />
+              </>
+            )}
           </div>
 
           <div className="grid grid-cols-3 gap-4">

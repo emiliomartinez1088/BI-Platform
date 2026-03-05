@@ -2851,6 +2851,8 @@ export async function registerRoutes(
       const data = await fetchBillsTotalData();
       const vendorFilter = req.query.vendor_name ? (req.query.vendor_name as string).split("|") : [];
       const sucursalFilter = req.query.sucursal_numaris ? (req.query.sucursal_numaris as string).split(",") : [];
+      const startDate = req.query.startDate as string | undefined;
+      const endDate = req.query.endDate as string | undefined;
 
       let filtered = data.map((r: any) => ({
         id: r.id,
@@ -2864,6 +2866,12 @@ export async function registerRoutes(
         fechaPago: r.fecha_pago || null,
       }));
 
+      if (startDate) {
+        filtered = filtered.filter(r => r.fechaPago && r.fechaPago >= startDate);
+      }
+      if (endDate) {
+        filtered = filtered.filter(r => r.fechaPago && r.fechaPago <= endDate);
+      }
       if (vendorFilter.length > 0) {
         filtered = filtered.filter(r => vendorFilter.includes(r.vendorName));
       }
@@ -2881,8 +2889,17 @@ export async function registerRoutes(
   app.get("/api/compras-gastos/bills-total/filter-options", isAuthenticated, async (req: any, res) => {
     try {
       const data = await fetchBillsTotalData();
-      const vendors = [...new Set(data.map((r: any) => (r.vendor_name || "").trim()).filter(Boolean))].sort();
-      const sucursales = [...new Set(data.map((r: any) => r.sucursal_numaris).filter(Boolean))].sort();
+      const startDate = req.query.startDate as string | undefined;
+      const endDate = req.query.endDate as string | undefined;
+      let filtered = data;
+      if (startDate) {
+        filtered = filtered.filter((r: any) => r.fecha_pago && r.fecha_pago >= startDate);
+      }
+      if (endDate) {
+        filtered = filtered.filter((r: any) => r.fecha_pago && r.fecha_pago <= endDate);
+      }
+      const vendors = [...new Set(filtered.map((r: any) => (r.vendor_name || "").trim()).filter(Boolean))].sort();
+      const sucursales = [...new Set(filtered.map((r: any) => r.sucursal_numaris).filter(Boolean))].sort();
       res.json({ vendor_name: vendors, sucursal_numaris: sucursales });
     } catch (error) {
       console.error("Error fetching bills-total filter options:", error);
