@@ -2878,7 +2878,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
     catFactura: string;
   }
 
-  const FIXED_BT_DASHBOARD = ["Compras", "Gastos y Otros"];
+  const FIXED_BT_DASHBOARD = ["Compras", "Gastos", "Otros"];
   const BT_COMPRAS_CATEGORIAS = ["Equipos GPS", "Material Instalación", "Material", "Paqueteria"];
   const BT_GASTOS_CATEGORIAS = ["Costo Recurrente", "Equipo de Computo y Mobiliario de Oficina", "Gastos de Recursos Humanos", "Gastos de Logistica", "Gastos de Sistemas", "Gastos de Oficina"];
   const BT_OTROS_CATEGORIAS = ["Otros"];
@@ -2891,11 +2891,10 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
 
   const btAvailableCategorias = (() => {
     if (btDashboardFilter.length === 0) return ALL_BT_CATEGORIAS;
-    const includeCompras = btDashboardFilter.includes("Compras");
-    const includeGastosOtros = btDashboardFilter.includes("Gastos y Otros");
     return [
-      ...(includeCompras ? BT_COMPRAS_CATEGORIAS : []),
-      ...(includeGastosOtros ? [...BT_GASTOS_CATEGORIAS, ...BT_OTROS_CATEGORIAS] : []),
+      ...(btDashboardFilter.includes("Compras") ? BT_COMPRAS_CATEGORIAS : []),
+      ...(btDashboardFilter.includes("Gastos") ? BT_GASTOS_CATEGORIAS : []),
+      ...(btDashboardFilter.includes("Otros") ? BT_OTROS_CATEGORIAS : []),
     ];
   })();
 
@@ -2911,10 +2910,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   if (dateRange.startDate) btQueryParams.set("startDate", dateRange.startDate);
   if (dateRange.endDate) btQueryParams.set("endDate", dateRange.endDate);
   if (btDashboardFilter.length > 0) {
-    const dashVals: string[] = [];
-    if (btDashboardFilter.includes("Compras")) dashVals.push("Compras");
-    if (btDashboardFilter.includes("Gastos y Otros")) { dashVals.push("Gastos"); dashVals.push("Otros"); }
-    btQueryParams.set("dashboard", dashVals.join(","));
+    btQueryParams.set("dashboard", btDashboardFilter.join(","));
   }
   if (btVendorFilter.length > 0) btQueryParams.set("vendor_name", btVendorFilter.join("|"));
   if (btCategoriaFilter.length > 0) btQueryParams.set("categoria", btCategoriaFilter.join(","));
