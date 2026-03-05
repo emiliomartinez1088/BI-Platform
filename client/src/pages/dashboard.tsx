@@ -4344,20 +4344,30 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                     <p className="text-xl font-bold text-[#00244f]/60 mb-2">Total Pagado</p>
                     <p className="text-3xl font-bold text-[#00244f]" data-testid="text-bt-total-monto">{formatCurrency(totalMonto)}</p>
                   </div>
-                  <div className="pl-5" data-testid="kpi-bt-dias">
-                    <p className="text-xl font-bold text-[#00244f]/60 mb-2">Días de Crédito</p>
-                    <p className="text-3xl font-bold text-[#00244f]" data-testid="text-bt-avg-dias">{avgDias} <span className="text-sm font-semibold text-[#00244f]/40">/ 55</span></p>
-                    <div className="mt-2">
-                      <div className="w-full h-2 bg-[#e5edf9] rounded-full overflow-hidden">
-                        <div
-                          className={`h-full rounded-full transition-all duration-500 ${avgDias >= 55 ? "bg-green-500" : avgDias >= 40 ? "bg-yellow-500" : "bg-red-500"}`}
-                          style={{ width: `${Math.min((avgDias / 55) * 100, 100)}%` }}
-                          data-testid="progress-bt-dias"
-                        />
+                  {(() => {
+                    const btBarPct = Math.min((avgDias / DC_TARGET) * 100, 100);
+                    const btBarColor = avgDias >= DC_TARGET ? "bg-green-500" : avgDias >= 45 ? "bg-yellow-500" : "bg-red-500";
+                    const btTextColor = avgDias >= DC_TARGET ? "text-green-600" : avgDias >= 45 ? "text-yellow-600" : "text-red-500";
+                    const btBarBg = avgDias >= DC_TARGET ? "bg-green-100" : avgDias >= 45 ? "bg-yellow-100" : "bg-red-100";
+                    return (
+                      <div className="pl-5" data-testid="kpi-bt-dias">
+                        <p className="text-xl font-bold text-[#00244f]/60 mb-2">Días de Crédito</p>
+                        <p className={`text-3xl font-bold ${btTextColor}`} data-testid="text-bt-avg-dias">
+                          {avgDias} <span className="text-lg font-semibold text-[#00244f]/60">días</span>
+                        </p>
+                        <div className="flex items-center gap-3 mt-2">
+                          <div className={`flex-1 h-2.5 rounded-full overflow-hidden ${btBarBg}`}>
+                            <div
+                              className={`h-full rounded-full transition-all duration-500 ${btBarColor}`}
+                              style={{ width: `${btBarPct}%` }}
+                              data-testid="progress-bt-dias"
+                            />
+                          </div>
+                          <span className="text-xs font-medium text-[#00244f]/40 whitespace-nowrap" data-testid="text-bt-dias-target">Objetivo: {DC_TARGET}</span>
+                        </div>
                       </div>
-                      <p className="text-xs text-[#00244f]/40 mt-1">{avgDias >= 55 ? "Objetivo alcanzado" : `Faltan ${55 - avgDias} días`}</p>
-                    </div>
-                  </div>
+                    );
+                  })()}
                 </div>
               )}
             </CardContent>
