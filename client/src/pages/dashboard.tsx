@@ -2561,7 +2561,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   const initialTab = (() => {
     const params = new URLSearchParams(window.location.search);
     const t = params.get("tab");
-    return t === "gastos" ? "gastos" : t === "dias-credito" ? "dias-credito" : "compras";
+    return t === "gastos" ? "gastos" : t === "dias-credito" ? "dias-credito" : t === "dias-credito-total" ? "dias-credito-total" : "compras";
   })();
   const [activeTab, setActiveTab] = useState<ComprasGastosTab>(initialTab);
   const handleSetActiveTab = (tab: ComprasGastosTab) => {
