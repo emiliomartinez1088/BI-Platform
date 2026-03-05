@@ -2965,8 +2965,8 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   type BtVendorSortKey = 'vendor' | 'dias' | 'total' | 'count';
   const [btVendorSort, setBtVendorSort] = useState<{ key: BtVendorSortKey; dir: 'asc' | 'desc' }>({ key: 'dias', dir: 'desc' });
 
-  type BtCategoriaSortKey = 'categoria' | 'dias' | 'total' | 'count';
-  const [btCategoriaSort, setBtCategoriaSort] = useState<{ key: BtCategoriaSortKey; dir: 'asc' | 'desc' }>({ key: 'dias', dir: 'desc' });
+  type BtCategoriaSortKey = 'categoria' | 'dias' | 'total' | 'count' | '_order';
+  const [btCategoriaSort, setBtCategoriaSort] = useState<{ key: BtCategoriaSortKey; dir: 'asc' | 'desc' }>({ key: '_order', dir: 'asc' });
 
   type DcVendorSortKey = 'vendor' | 'categorias' | 'diasAvg' | 'balance' | 'compras';
   const [dcVendorTableSort, setDcVendorTableSort] = useState<{ key: DcVendorSortKey; dir: 'asc' | 'desc' }>({ key: 'balance', dir: 'desc' });
@@ -4386,15 +4386,18 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
               entry.totalDias += r.dias;
               categoriaMap.set(c, entry);
             });
+            const btCategoriaOrder = new Map(ALL_BT_CATEGORIAS.map((c, i) => [c, i]));
             const categoriaRows = Array.from(categoriaMap.entries()).map(([categoria, d]) => ({
               categoria,
               count: d.count,
               total: d.totalMonto,
               dias: parseFloat((d.totalDias / d.count).toFixed(1)),
+              _order: btCategoriaOrder.get(categoria) ?? 999,
             }));
             const sortedCategorias = [...categoriaRows].sort((a, b) => {
-              const av = a[btCategoriaSort.key as keyof typeof a];
-              const bv = b[btCategoriaSort.key as keyof typeof b];
+              const key = btCategoriaSort.key as keyof typeof a;
+              const av = a[key];
+              const bv = b[key];
               if (typeof av === "number" && typeof bv === "number") return btCategoriaSort.dir === "asc" ? av - bv : bv - av;
               return btCategoriaSort.dir === "asc" ? String(av).localeCompare(String(bv)) : String(bv).localeCompare(String(av));
             });
@@ -4422,7 +4425,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                 <Card className="border-0 shadow-sm">
                   <CardContent className="pt-4">
                     <div className="flex items-center justify-between mb-3">
-                      <h3 className="text-sm font-semibold text-[#00244f]">Días Promedio - Categoría</h3>
+                      <p className="text-xl font-bold text-[#00244f]">Días Promedio - Categoría</p>
                     </div>
                     {isLoadingBillsTotal ? (
                       <div className="space-y-2">
@@ -4493,7 +4496,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                 <Card className="border-0 shadow-sm">
                   <CardContent className="pt-4">
                     <div className="flex items-center justify-between mb-3">
-                      <h3 className="text-sm font-semibold text-[#00244f]">Días Promedio - Proveedor</h3>
+                      <p className="text-xl font-bold text-[#00244f]">Días Promedio - Proveedor</p>
                     </div>
                     {isLoadingBillsTotal ? (
                       <div className="space-y-2">
