@@ -4480,7 +4480,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                           </tbody>
                           <tfoot className="sticky bottom-0 bg-card border-t-2">
                             <tr className="font-bold">
-                              <td className="py-2 pr-3 text-[#00244f]">Total ({sortedCategorias.length})</td>
+                              <td className="py-2 pr-3 text-[#00244f]">Total</td>
                               <td className={`py-2 px-1.5 text-center tabular-nums ${avgDias >= DC_TARGET ? "text-green-600" : avgDias >= 40 ? "text-yellow-600" : "text-red-500"}`}>{avgDias.toFixed(1)}</td>
                               <td className="py-2 px-1.5 text-center tabular-nums">{totalFacturas}</td>
                               <td className="py-2 pl-1.5 text-right tabular-nums">{formatCurrency(totalMonto)}</td>
@@ -4550,7 +4550,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                           </tbody>
                           <tfoot className="sticky bottom-0 bg-card border-t-2">
                             <tr className="font-bold">
-                              <td className="py-2 pr-3 text-[#00244f]">Total ({sortedVendors.length})</td>
+                              <td className="py-2 pr-3 text-[#00244f]">Total</td>
                               <td className={`py-2 px-1.5 text-center tabular-nums ${avgDias >= DC_TARGET ? "text-green-600" : avgDias >= 40 ? "text-yellow-600" : "text-red-500"}`}>{avgDias.toFixed(1)}</td>
                               <td className="py-2 px-1.5 text-center tabular-nums">{totalFacturas}</td>
                               <td className="py-2 pl-1.5 text-right tabular-nums">{formatCurrency(totalMonto)}</td>
