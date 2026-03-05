@@ -4326,43 +4326,34 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
             </Button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Card className="border-0 shadow-sm">
-              <CardContent className="pt-6">
-                <div className="grid grid-cols-2 divide-x divide-[#e5edf9]">
-                  <div className="pr-4">
-                    <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Facturas Pagadas</p>
-                    {isLoadingBillsTotal ? (
-                      <Skeleton className="h-10 w-20 mt-2" />
-                    ) : (
-                      <p className="text-4xl font-bold text-[#00244f] mt-2 tabular-nums" data-testid="text-bt-total-facturas">{totalFacturas.toLocaleString("es-MX")}</p>
-                    )}
-                  </div>
-                  <div className="pl-4">
-                    <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Monto Total Pagado</p>
-                    {isLoadingBillsTotal ? (
-                      <Skeleton className="h-10 w-32 mt-2" />
-                    ) : (
-                      <p className="text-4xl font-bold text-[#00244f] mt-2 tabular-nums" data-testid="text-bt-total-monto">{formatCurrency(totalMonto)}</p>
-                    )}
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-            <Card className="border-0 shadow-sm">
-              <CardContent className="pt-6">
-                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Promedio de Días</p>
-                {isLoadingBillsTotal ? (
-                  <Skeleton className="h-10 w-24 mt-2" />
-                ) : (
-                  <p className="text-4xl font-bold text-[#00244f] mt-2 tabular-nums" data-testid="text-bt-avg-dias">
-                    {avgDias} <span className="text-lg font-semibold text-[#00244f]/60">días</span>
-                  </p>
-                )}
-                <p className="text-xs font-medium text-[#00244f]/40 mt-2">Días promedio de pago</p>
-              </CardContent>
-            </Card>
-          </div>
+          {isLoadingBillsTotal ? (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <Skeleton className="h-28 w-full" />
+              <Skeleton className="h-28 w-full" />
+              <Skeleton className="h-28 w-full" />
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4" data-testid="kpi-bt-container">
+              <Card data-testid="kpi-bt-facturas">
+                <CardContent className="p-5">
+                  <p className="text-xl font-bold text-[#00244f]/60 mb-2">Facturas Pagadas</p>
+                  <p className="text-3xl font-bold text-[#00244f]" data-testid="text-bt-total-facturas">{totalFacturas.toLocaleString("es-MX")}</p>
+                </CardContent>
+              </Card>
+              <Card data-testid="kpi-bt-total">
+                <CardContent className="p-5">
+                  <p className="text-xl font-bold text-[#00244f]/60 mb-2">Total Pagado</p>
+                  <p className="text-3xl font-bold text-[#00244f]" data-testid="text-bt-total-monto">{formatCurrency(totalMonto)}</p>
+                </CardContent>
+              </Card>
+              <Card data-testid="kpi-bt-dias">
+                <CardContent className="p-5">
+                  <p className="text-xl font-bold text-[#00244f]/60 mb-2">Días de Crédito</p>
+                  <p className="text-3xl font-bold text-[#00244f]" data-testid="text-bt-avg-dias">{avgDias}</p>
+                </CardContent>
+              </Card>
+            </div>
+          )}
 
           <Card className="border-0 shadow-sm">
             <CardContent className="pt-4">
