@@ -4439,21 +4439,43 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
               return btCategoriaSort.dir === "asc" ? String(av).localeCompare(String(bv)) : String(bv).localeCompare(String(av));
             });
 
-            const handleCategoriaRowClick = (categoria: string) => {
-              if (btCategoriaFilter.length === 1 && btCategoriaFilter[0] === categoria && btFilterModes.categoria === "include") {
-                setBtCategoriaFilter([]);
+            const handleCategoriaRowClick = (categoria: string, e: React.MouseEvent) => {
+              const isCtrl = e.ctrlKey || e.metaKey;
+              if (isCtrl && btFilterModes.categoria === "include") {
+                const already = btCategoriaFilter.includes(categoria);
+                if (already) {
+                  const next = btCategoriaFilter.filter(c => c !== categoria);
+                  setBtCategoriaFilter(next);
+                } else {
+                  setBtCategoriaFilter([...btCategoriaFilter, categoria]);
+                }
               } else {
-                setBtCategoriaFilter([categoria]);
-                setBtFilterModes(prev => ({ ...prev, categoria: "include" }));
+                if (btCategoriaFilter.length === 1 && btCategoriaFilter[0] === categoria && btFilterModes.categoria === "include") {
+                  setBtCategoriaFilter([]);
+                } else {
+                  setBtCategoriaFilter([categoria]);
+                  setBtFilterModes(prev => ({ ...prev, categoria: "include" }));
+                }
               }
             };
 
-            const handleVendorRowClick = (vendor: string) => {
-              if (btVendorFilter.length === 1 && btVendorFilter[0] === vendor && btFilterModes.vendor_name === "include") {
-                setBtVendorFilter([]);
+            const handleVendorRowClick = (vendor: string, e: React.MouseEvent) => {
+              const isCtrl = e.ctrlKey || e.metaKey;
+              if (isCtrl && btFilterModes.vendor_name === "include") {
+                const already = btVendorFilter.includes(vendor);
+                if (already) {
+                  const next = btVendorFilter.filter(v => v !== vendor);
+                  setBtVendorFilter(next);
+                } else {
+                  setBtVendorFilter([...btVendorFilter, vendor]);
+                }
               } else {
-                setBtVendorFilter([vendor]);
-                setBtFilterModes(prev => ({ ...prev, vendor_name: "include" }));
+                if (btVendorFilter.length === 1 && btVendorFilter[0] === vendor && btFilterModes.vendor_name === "include") {
+                  setBtVendorFilter([]);
+                } else {
+                  setBtVendorFilter([vendor]);
+                  setBtFilterModes(prev => ({ ...prev, vendor_name: "include" }));
+                }
               }
             };
 
@@ -4495,13 +4517,13 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                           </thead>
                           <tbody>
                             {sortedCategorias.map(row => {
-                              const isActive = btCategoriaFilter.length === 1 && btCategoriaFilter[0] === row.categoria && btFilterModes.categoria === "include";
+                              const isActive = btCategoriaFilter.includes(row.categoria) && btFilterModes.categoria === "include";
                               const diasColor = row.dias >= DC_TARGET ? "text-green-600" : row.dias >= 40 ? "text-yellow-600" : "text-red-500";
                               return (
                                 <tr
                                   key={row.categoria}
                                   className={`border-b last:border-0 cursor-pointer transition-colors ${isActive ? "bg-[#e5edf9]" : "hover:bg-[#f3f6fc]"}`}
-                                  onClick={() => handleCategoriaRowClick(row.categoria)}
+                                  onClick={(e) => handleCategoriaRowClick(row.categoria, e)}
                                   data-testid={`row-bt-cat-${row.categoria}`}
                                 >
                                   <td className="py-1.5 pr-3 font-medium truncate max-w-[180px]">{row.categoria}</td>
@@ -4565,13 +4587,13 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                           </thead>
                           <tbody>
                             {sortedVendors.map(row => {
-                              const isActive = btVendorFilter.length === 1 && btVendorFilter[0] === row.vendor && btFilterModes.vendor_name === "include";
+                              const isActive = btVendorFilter.includes(row.vendor) && btFilterModes.vendor_name === "include";
                               const diasColor = row.dias >= DC_TARGET ? "text-green-600" : row.dias >= 40 ? "text-yellow-600" : "text-red-500";
                               return (
                                 <tr
                                   key={row.vendor}
                                   className={`border-b last:border-0 cursor-pointer transition-colors ${isActive ? "bg-[#e5edf9]" : "hover:bg-[#f3f6fc]"}`}
-                                  onClick={() => handleVendorRowClick(row.vendor)}
+                                  onClick={(e) => handleVendorRowClick(row.vendor, e)}
                                   data-testid={`row-bt-vendor-${row.vendor}`}
                                 >
                                   <td className="py-1.5 pr-3 font-medium truncate max-w-[180px]">{row.vendor}</td>
