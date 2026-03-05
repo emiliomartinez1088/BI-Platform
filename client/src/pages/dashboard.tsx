@@ -374,6 +374,53 @@ async function exportBillsOpenToExcel(data: { fechaEmision: string | null; folio
   XLSX.writeFile(wb, `facturas_pendientes_${today}.xlsx`);
 }
 
+function exportBillsTotalToCSV(data: { fechaEmision: string | null; folioBill: string; vendorName: string; sucursalNumaris: string; dias: number; total: number; fechaPago: string | null }[]) {
+  const headers = ["Fecha Emisión", "Folio", "Proveedor", "Sucursal", "Días", "Total", "Fecha Pago"];
+  const escapeCSV = (val: string) => {
+    if (val.includes(",") || val.includes('"') || val.includes("\n")) {
+      return `"${val.replace(/"/g, '""')}"`;
+    }
+    return val;
+  };
+  const rows = data.map(row => [
+    row.fechaEmision ? new Date(row.fechaEmision + "T00:00:00").toLocaleDateString("es-MX", { day: "2-digit", month: "2-digit", year: "numeric" }) : "",
+    escapeCSV(row.folioBill || ""),
+    escapeCSV(row.vendorName || ""),
+    escapeCSV(row.sucursalNumaris || ""),
+    String(row.dias),
+    String(row.total || 0),
+    row.fechaPago ? new Date(row.fechaPago + "T00:00:00").toLocaleDateString("es-MX", { day: "2-digit", month: "2-digit", year: "numeric" }) : "",
+  ]);
+  const csv = [headers.join(","), ...rows.map(r => r.join(","))].join("\n");
+  const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  const today = new Date().toISOString().slice(0, 10);
+  a.download = `dias_credito_pagadas_${today}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+async function exportBillsTotalToExcel(data: { fechaEmision: string | null; folioBill: string; vendorName: string; sucursalNumaris: string; dias: number; total: number; fechaPago: string | null }[]) {
+  const XLSX = await import("xlsx");
+  const headers = ["Fecha Emisión", "Folio", "Proveedor", "Sucursal", "Días", "Total", "Fecha Pago"];
+  const rows = data.map(row => [
+    row.fechaEmision ? new Date(row.fechaEmision + "T00:00:00").toLocaleDateString("es-MX", { day: "2-digit", month: "2-digit", year: "numeric" }) : "",
+    row.folioBill || "",
+    row.vendorName || "",
+    row.sucursalNumaris || "",
+    row.dias,
+    row.total || 0,
+    row.fechaPago ? new Date(row.fechaPago + "T00:00:00").toLocaleDateString("es-MX", { day: "2-digit", month: "2-digit", year: "numeric" }) : "",
+  ]);
+  const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Días Crédito Pagadas");
+  const today = new Date().toISOString().slice(0, 10);
+  XLSX.writeFile(wb, `dias_credito_pagadas_${today}.xlsx`);
+}
+
 function formatCurrency(value: number): string {
   return new Intl.NumberFormat('es-MX', {
     style: 'currency',
@@ -4088,6 +4135,361 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
               </Card>
             );
           })()}
+        </div>
+      );
+    }
+
+    if (activeTab === "dias-credito-total") {
+      const rows = billsTotal || [];
+      const avgDias = rows.length > 0 ? Math.round(rows.reduce((s, r) => s + r.dias, 0) / rows.length) : 0;
+      const totalMonto = rows.reduce((s, r) => s + r.total, 0);
+      const totalFacturas = rows.length;
+
+      const vendorMap = new Map<string, { count: number; totalMonto: number; totalDias: number }>();
+      rows.forEach(r => {
+        const v = r.vendorName || "Sin proveedor";
+        const entry = vendorMap.get(v) || { count: 0, totalMonto: 0, totalDias: 0 };
+        entry.count++;
+        entry.totalMonto += r.total;
+        entry.totalDias += r.dias;
+        vendorMap.set(v, entry);
+      });
+      const vendorRows = Array.from(vendorMap.entries()).map(([vendor, d]) => ({
+        vendor,
+        count: d.count,
+        total: d.totalMonto,
+        dias: Math.round(d.totalDias / d.count),
+      }));
+      const sortedVendors = [...vendorRows].sort((a, b) => {
+        const av = a[btVendorSort.key as keyof typeof a];
+        const bv = b[btVendorSort.key as keyof typeof b];
+        if (typeof av === "number" && typeof bv === "number") return btVendorSort.dir === "asc" ? av - bv : bv - av;
+        return btVendorSort.dir === "asc" ? String(av).localeCompare(String(bv)) : String(bv).localeCompare(String(av));
+      });
+
+      const sucursalMap = new Map<string, { count: number; totalMonto: number; totalDias: number }>();
+      rows.forEach(r => {
+        const s = r.sucursalNumaris || "Sin sucursal";
+        const entry = sucursalMap.get(s) || { count: 0, totalMonto: 0, totalDias: 0 };
+        entry.count++;
+        entry.totalMonto += r.total;
+        entry.totalDias += r.dias;
+        sucursalMap.set(s, entry);
+      });
+      const sucursalRows = Array.from(sucursalMap.entries()).map(([sucursal, d]) => ({
+        sucursal,
+        count: d.count,
+        total: d.totalMonto,
+        dias: Math.round(d.totalDias / d.count),
+      }));
+      const sortedSucursales = [...sucursalRows].sort((a, b) => {
+        const av = a[btSucursalSort.key as keyof typeof a];
+        const bv = b[btSucursalSort.key as keyof typeof b];
+        if (typeof av === "number" && typeof bv === "number") return btSucursalSort.dir === "asc" ? av - bv : bv - av;
+        return btSucursalSort.dir === "asc" ? String(av).localeCompare(String(bv)) : String(bv).localeCompare(String(av));
+      });
+
+      const sortedDetail = [...rows].sort((a, b) => {
+        const key = btDetailSort.key;
+        const av = a[key];
+        const bv = b[key];
+        if (av == null && bv == null) return 0;
+        if (av == null) return 1;
+        if (bv == null) return -1;
+        if (typeof av === "number" && typeof bv === "number") return btDetailSort.dir === "asc" ? av - bv : bv - av;
+        return btDetailSort.dir === "asc" ? String(av).localeCompare(String(bv)) : String(bv).localeCompare(String(av));
+      });
+
+      return (
+        <div className="space-y-6">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <h1
+              className="text-3xl lg:text-4xl tracking-tight text-[#00244f]"
+              style={{ fontFamily: "'Inter', sans-serif" }}
+              data-testid="text-bt-title"
+            >
+              Días Crédito <span className="font-bold">Pagadas</span>
+            </h1>
+
+            <div className="flex items-center gap-2">
+              {btFilterOptions && (
+                <>
+                  <MultiSelect
+                    options={btFilterOptions.sucursal_numaris}
+                    allOptions={btFilterOptions.sucursal_numaris}
+                    selected={btSucursalFilter}
+                    onChange={setBtSucursalFilter}
+                    placeholder="Sucursal"
+                    searchPlaceholder="Buscar sucursal..."
+                    className="text-[#00244f] !border-[#00244f]/30 hover:bg-[#00244f]/10 hover:text-[#00244f] [&_span]:text-[#00244f]/70 [&_.lucide-chevrons-up-down]:text-[#00244f]/60"
+                    data-testid="filter-bt-sucursal"
+                  />
+                  <MultiSelect
+                    options={btFilterOptions.vendor_name}
+                    allOptions={btFilterOptions.vendor_name}
+                    selected={btVendorFilter}
+                    onChange={setBtVendorFilter}
+                    placeholder="Proveedor"
+                    searchPlaceholder="Buscar proveedor..."
+                    className="text-[#00244f] !border-[#00244f]/30 hover:bg-[#00244f]/10 hover:text-[#00244f] [&_span]:text-[#00244f]/70 [&_.lucide-chevrons-up-down]:text-[#00244f]/60"
+                    data-testid="filter-bt-vendor"
+                  />
+                </>
+              )}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-3 gap-4">
+            <Card className="border-0 shadow-sm">
+              <CardContent className="pt-6">
+                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Promedio de Días</p>
+                {isLoadingBillsTotal ? (
+                  <Skeleton className="h-10 w-24 mt-2" />
+                ) : (
+                  <p className="text-4xl font-bold text-[#00244f] mt-2 tabular-nums" data-testid="text-bt-avg-dias">{avgDias}</p>
+                )}
+                <p className="text-xs font-medium text-[#00244f]/40 mt-2">Días promedio de pago</p>
+              </CardContent>
+            </Card>
+            <Card className="border-0 shadow-sm">
+              <CardContent className="pt-6">
+                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Total Pagado</p>
+                {isLoadingBillsTotal ? (
+                  <Skeleton className="h-10 w-32 mt-2" />
+                ) : (
+                  <p className="text-4xl font-bold text-[#00244f] mt-2 tabular-nums" data-testid="text-bt-total-monto">{formatCurrency(totalMonto)}</p>
+                )}
+              </CardContent>
+            </Card>
+            <Card className="border-0 shadow-sm">
+              <CardContent className="pt-6">
+                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Facturas</p>
+                {isLoadingBillsTotal ? (
+                  <Skeleton className="h-10 w-20 mt-2" />
+                ) : (
+                  <p className="text-4xl font-bold text-[#00244f] mt-2 tabular-nums" data-testid="text-bt-total-facturas">{totalFacturas.toLocaleString("es-MX")}</p>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <Card className="border-0 shadow-sm">
+              <CardContent className="pt-4">
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="text-sm font-semibold text-[#00244f]">Por Proveedor</h3>
+                </div>
+                {isLoadingBillsTotal ? (
+                  <div className="space-y-2">
+                    <Skeleton className="h-6 w-full" />
+                    <Skeleton className="h-5 w-full" />
+                    <Skeleton className="h-5 w-full" />
+                  </div>
+                ) : (
+                  <div className="overflow-y-auto thin-scrollbar" style={{ height: '384px' }}>
+                    <table className="w-full text-xs">
+                      <thead className="sticky top-0 bg-card z-10">
+                        <tr className="border-b">
+                          {([
+                            { key: 'vendor' as BtVendorSortKey, label: 'Proveedor', align: 'text-left' },
+                            { key: 'count' as BtVendorSortKey, label: 'Facturas', align: 'text-center' },
+                            { key: 'dias' as BtVendorSortKey, label: 'Días promedio', align: 'text-center' },
+                            { key: 'total' as BtVendorSortKey, label: 'Total', align: 'text-right' },
+                          ]).map(col => (
+                            <th
+                              key={col.key}
+                              className={`${col.align} py-1.5 font-semibold text-muted-foreground cursor-pointer select-none hover:text-foreground transition-colors whitespace-nowrap`}
+                              onClick={() => setBtVendorSort(prev => ({ key: col.key, dir: prev.key === col.key && prev.dir === 'desc' ? 'asc' : 'desc' }))}
+                              data-testid={`th-bt-vendor-${col.key}`}
+                            >
+                              <span className="inline-flex items-center gap-1">
+                                {col.label}
+                                {btVendorSort.key === col.key && (btVendorSort.dir === 'desc' ? <ArrowDown className="h-3 w-3" /> : <ArrowUp className="h-3 w-3" />)}
+                              </span>
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {sortedVendors.map(row => (
+                          <tr key={row.vendor} className="border-b last:border-0 hover:bg-[#f3f6fc] transition-colors" data-testid={`row-bt-vendor-${row.vendor}`}>
+                            <td className="py-1.5 pr-3 font-medium truncate max-w-[180px]">{row.vendor}</td>
+                            <td className="py-1.5 px-1.5 text-center tabular-nums">{row.count}</td>
+                            <td className="py-1.5 px-1.5 text-center tabular-nums">{row.dias}</td>
+                            <td className="py-1.5 pl-1.5 text-right tabular-nums">{formatCurrency(row.total)}</td>
+                          </tr>
+                        ))}
+                        {sortedVendors.length === 0 && (
+                          <tr><td colSpan={4} className="py-4 text-center text-muted-foreground">Sin datos</td></tr>
+                        )}
+                      </tbody>
+                      <tfoot className="sticky bottom-0 bg-card border-t-2">
+                        <tr className="font-bold">
+                          <td className="py-2 pr-3 text-[#00244f]">Total ({sortedVendors.length})</td>
+                          <td className="py-2 px-1.5 text-center tabular-nums">{totalFacturas}</td>
+                          <td className="py-2 px-1.5 text-center tabular-nums">{avgDias}</td>
+                          <td className="py-2 pl-1.5 text-right tabular-nums">{formatCurrency(totalMonto)}</td>
+                        </tr>
+                      </tfoot>
+                    </table>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            <Card className="border-0 shadow-sm">
+              <CardContent className="pt-4">
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="text-sm font-semibold text-[#00244f]">Por Sucursal</h3>
+                </div>
+                {isLoadingBillsTotal ? (
+                  <div className="space-y-2">
+                    <Skeleton className="h-6 w-full" />
+                    <Skeleton className="h-5 w-full" />
+                    <Skeleton className="h-5 w-full" />
+                  </div>
+                ) : (
+                  <div className="overflow-y-auto thin-scrollbar" style={{ height: '384px' }}>
+                    <table className="w-full text-xs">
+                      <thead className="sticky top-0 bg-card z-10">
+                        <tr className="border-b">
+                          {([
+                            { key: 'sucursal' as BtSucursalSortKey, label: 'Sucursal', align: 'text-left' },
+                            { key: 'count' as BtSucursalSortKey, label: 'Facturas', align: 'text-center' },
+                            { key: 'dias' as BtSucursalSortKey, label: 'Días promedio', align: 'text-center' },
+                            { key: 'total' as BtSucursalSortKey, label: 'Total', align: 'text-right' },
+                          ]).map(col => (
+                            <th
+                              key={col.key}
+                              className={`${col.align} py-1.5 font-semibold text-muted-foreground cursor-pointer select-none hover:text-foreground transition-colors whitespace-nowrap`}
+                              onClick={() => setBtSucursalSort(prev => ({ key: col.key, dir: prev.key === col.key && prev.dir === 'desc' ? 'asc' : 'desc' }))}
+                              data-testid={`th-bt-sucursal-${col.key}`}
+                            >
+                              <span className="inline-flex items-center gap-1">
+                                {col.label}
+                                {btSucursalSort.key === col.key && (btSucursalSort.dir === 'desc' ? <ArrowDown className="h-3 w-3" /> : <ArrowUp className="h-3 w-3" />)}
+                              </span>
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {sortedSucursales.map(row => (
+                          <tr key={row.sucursal} className="border-b last:border-0 hover:bg-[#f3f6fc] transition-colors" data-testid={`row-bt-sucursal-${row.sucursal}`}>
+                            <td className="py-1.5 pr-3 font-medium">{row.sucursal}</td>
+                            <td className="py-1.5 px-1.5 text-center tabular-nums">{row.count}</td>
+                            <td className="py-1.5 px-1.5 text-center tabular-nums">{row.dias}</td>
+                            <td className="py-1.5 pl-1.5 text-right tabular-nums">{formatCurrency(row.total)}</td>
+                          </tr>
+                        ))}
+                        {sortedSucursales.length === 0 && (
+                          <tr><td colSpan={4} className="py-4 text-center text-muted-foreground">Sin datos</td></tr>
+                        )}
+                      </tbody>
+                      <tfoot className="sticky bottom-0 bg-card border-t-2">
+                        <tr className="font-bold">
+                          <td className="py-2 pr-3 text-[#00244f]">Total ({sortedSucursales.length})</td>
+                          <td className="py-2 px-1.5 text-center tabular-nums">{totalFacturas}</td>
+                          <td className="py-2 px-1.5 text-center tabular-nums">{avgDias}</td>
+                          <td className="py-2 pl-1.5 text-right tabular-nums">{formatCurrency(totalMonto)}</td>
+                        </tr>
+                      </tfoot>
+                    </table>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+
+          <Card className="border-0 shadow-sm">
+            <CardContent className="pt-4">
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="text-sm font-semibold text-[#00244f]">Detalle de Facturas Pagadas</h3>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button className="inline-flex items-center justify-center p-1.5 rounded-md border border-[#e5edf9] text-[#013668] hover:bg-[#e5edf9]" data-testid="button-export-bt">
+                      <Download className="h-4 w-4" />
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem onClick={() => exportBillsTotalToCSV(sortedDetail)} className="hover:!bg-[#013668] hover:!text-white focus:!bg-[#013668] focus:!text-white" data-testid="button-export-bt-csv">
+                      <File className="h-4 w-4" />
+                      CSV
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => exportBillsTotalToExcel(sortedDetail)} className="hover:!bg-[#013668] hover:!text-white focus:!bg-[#013668] focus:!text-white" data-testid="button-export-bt-excel">
+                      <FileSpreadsheet className="h-4 w-4" />
+                      Excel
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
+              {isLoadingBillsTotal ? (
+                <div className="space-y-2">
+                  <Skeleton className="h-6 w-full" />
+                  <Skeleton className="h-5 w-full" />
+                  <Skeleton className="h-5 w-full" />
+                </div>
+              ) : (
+                <div className="overflow-y-auto thin-scrollbar" style={{ height: '384px' }}>
+                  <table className="w-full text-xs">
+                    <thead className="sticky top-0 bg-card z-10">
+                      <tr className="border-b">
+                        {([
+                          { key: 'fechaEmision' as BtDetailSortKey, label: 'Fecha Emisión', align: 'text-left' },
+                          { key: 'folioBill' as BtDetailSortKey, label: 'Folio', align: 'text-left' },
+                          { key: 'vendorName' as BtDetailSortKey, label: 'Proveedor', align: 'text-left' },
+                          { key: 'sucursalNumaris' as BtDetailSortKey, label: 'Sucursal', align: 'text-left' },
+                          { key: 'dias' as BtDetailSortKey, label: 'Días', align: 'text-center' },
+                          { key: 'total' as BtDetailSortKey, label: 'Total', align: 'text-right' },
+                          { key: 'fechaPago' as BtDetailSortKey, label: 'Fecha Pago', align: 'text-left' },
+                        ]).map(col => (
+                          <th
+                            key={col.key}
+                            className={`${col.align} py-1.5 font-semibold text-muted-foreground cursor-pointer select-none hover:text-foreground transition-colors whitespace-nowrap`}
+                            onClick={() => setBtDetailSort(prev => ({ key: col.key, dir: prev.key === col.key && prev.dir === 'desc' ? 'asc' : 'desc' }))}
+                            data-testid={`th-bt-detail-${col.key}`}
+                          >
+                            <span className="inline-flex items-center gap-1">
+                              {col.label}
+                              {btDetailSort.key === col.key && (btDetailSort.dir === 'desc' ? <ArrowDown className="h-3 w-3" /> : <ArrowUp className="h-3 w-3" />)}
+                            </span>
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {sortedDetail.map(row => (
+                        <tr key={row.id} className="border-b last:border-0 hover:bg-[#f3f6fc] transition-colors" data-testid={`row-bt-detail-${row.id}`}>
+                          <td className="py-1.5 pr-3 whitespace-nowrap">
+                            {row.fechaEmision ? new Date(row.fechaEmision + "T00:00:00").toLocaleDateString("es-MX", { day: "2-digit", month: "short", year: "numeric" }) : "—"}
+                          </td>
+                          <td className="py-1.5 px-1.5">{row.folioBill || "—"}</td>
+                          <td className="py-1.5 px-1.5 font-medium truncate max-w-[180px]">{row.vendorName || "—"}</td>
+                          <td className="py-1.5 px-1.5">{row.sucursalNumaris || "—"}</td>
+                          <td className="py-1.5 px-1.5 text-center tabular-nums">{row.dias}</td>
+                          <td className="py-1.5 pl-1.5 text-right tabular-nums">{formatCurrency(row.total)}</td>
+                          <td className="py-1.5 px-1.5 whitespace-nowrap">
+                            {row.fechaPago ? new Date(row.fechaPago + "T00:00:00").toLocaleDateString("es-MX", { day: "2-digit", month: "short", year: "numeric" }) : "—"}
+                          </td>
+                        </tr>
+                      ))}
+                      {rows.length === 0 && (
+                        <tr><td colSpan={7} className="py-4 text-center text-muted-foreground">Sin facturas</td></tr>
+                      )}
+                    </tbody>
+                    <tfoot className="sticky bottom-0 bg-card border-t-2">
+                      <tr className="font-bold">
+                        <td className="py-2 pr-3 text-[#00244f]" colSpan={4}>Total ({rows.length} facturas)</td>
+                        <td className="py-2 px-1.5 text-center tabular-nums">{avgDias}</td>
+                        <td className="py-2 pl-1.5 text-right tabular-nums">{formatCurrency(totalMonto)}</td>
+                        <td></td>
+                      </tr>
+                    </tfoot>
+                  </table>
+                </div>
+              )}
+            </CardContent>
+          </Card>
         </div>
       );
     }
