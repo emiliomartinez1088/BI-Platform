@@ -4346,9 +4346,9 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                   </div>
                   {(() => {
                     const btBarPct = Math.min((avgDias / DC_TARGET) * 100, 100);
-                    const btBarColor = avgDias >= DC_TARGET ? "bg-green-500" : avgDias >= 45 ? "bg-yellow-500" : "bg-red-500";
-                    const btTextColor = avgDias >= DC_TARGET ? "text-green-600" : avgDias >= 45 ? "text-yellow-600" : "text-red-500";
-                    const btBarBg = avgDias >= DC_TARGET ? "bg-green-100" : avgDias >= 45 ? "bg-yellow-100" : "bg-red-100";
+                    const btBarColor = avgDias >= DC_TARGET ? "bg-green-500" : avgDias >= 40 ? "bg-yellow-500" : "bg-red-500";
+                    const btTextColor = avgDias >= DC_TARGET ? "text-green-600" : avgDias >= 40 ? "text-yellow-600" : "text-red-500";
+                    const btBarBg = avgDias >= DC_TARGET ? "bg-green-100" : avgDias >= 40 ? "bg-yellow-100" : "bg-red-100";
                     return (
                       <div className="pl-5" data-testid="kpi-bt-dias">
                         <p className="text-xl font-bold text-[#00244f]/60 mb-2">Días de Crédito</p>
