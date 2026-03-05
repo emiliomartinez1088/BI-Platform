@@ -4731,19 +4731,19 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                       <Legend verticalAlign="bottom" align="center" iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12, fontFamily: 'Inter', paddingTop: 8, color: '#374151' }} />
                       <ReferenceLine yAxisId="right" y={DC_TARGET} stroke="#22c55e" strokeDasharray="6 4" strokeWidth={1.5} label={{ value: `Objetivo: ${DC_TARGET}d`, position: 'right', fontSize: 11, fill: '#22c55e', fontFamily: 'Inter', fontWeight: 600 }} />
                       <Bar yAxisId="left" dataKey="totalPagado" name="Total Pagado" fill="#00244f" radius={[4, 4, 0, 0]} animationDuration={800}>
-                        <LabelList dataKey="totalPagado" position="top" formatter={(v: number) => `$${v >= 1000000 ? `${(v / 1000000).toFixed(1)}M` : v >= 1000 ? `${(v / 1000).toFixed(0)}k` : v}`} style={{ fontSize: 10, fill: '#00244f', fontFamily: 'Inter', fontWeight: 600 }} />
+                        <LabelList dataKey="totalPagado" position="top" formatter={(v: number) => `$${v >= 1000000 ? `${(v / 1000000).toFixed(1)}M` : v >= 1000 ? `${(v / 1000).toFixed(0)}k` : v}`} style={{ fontSize: 11, fill: '#00244f', fontFamily: 'Inter', fontWeight: 600 }} />
                       </Bar>
                       <Line yAxisId="right" type="monotone" dataKey="diasPromedio" name="Días Promedio" stroke="#3274BA" strokeWidth={2} dot={{ r: 4, fill: '#3274BA', stroke: '#fff', strokeWidth: 2 }} activeDot={{ r: 6 }} animationDuration={800}>
                         <LabelList dataKey="diasPromedio" position="top" content={(props: any) => {
                           const { x, y, value } = props;
                           if (value == null) return null;
                           const text = Number(value).toFixed(1);
-                          const textW = text.length * 7.5 + 8;
-                          const textH = 18;
+                          const textW = text.length * 6.5 + 8;
+                          const textH = 16;
                           return (
                             <g>
                               <rect x={x - textW / 2} y={y - textH - 4} width={textW} height={textH} rx={3} fill="white" opacity={0.85} />
-                              <text x={x} y={y - 7} textAnchor="middle" fontSize={13} fill="#3274BA" fontFamily="Inter" fontWeight={600}>{text}</text>
+                              <text x={x} y={y - 7} textAnchor="middle" fontSize={11} fill="#3274BA" fontFamily="Inter" fontWeight={600}>{text}</text>
                             </g>
                           );
                         }} />
