@@ -2965,6 +2965,9 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   type BtVendorSortKey = 'vendor' | 'dias' | 'total' | 'count';
   const [btVendorSort, setBtVendorSort] = useState<{ key: BtVendorSortKey; dir: 'asc' | 'desc' }>({ key: 'dias', dir: 'desc' });
 
+  type BtCategoriaSortKey = 'categoria' | 'dias' | 'total' | 'count';
+  const [btCategoriaSort, setBtCategoriaSort] = useState<{ key: BtCategoriaSortKey; dir: 'asc' | 'desc' }>({ key: 'dias', dir: 'desc' });
+
   type DcVendorSortKey = 'vendor' | 'categorias' | 'diasAvg' | 'balance' | 'compras';
   const [dcVendorTableSort, setDcVendorTableSort] = useState<{ key: DcVendorSortKey; dir: 'asc' | 'desc' }>({ key: 'balance', dir: 'desc' });
 
@@ -4373,68 +4376,193 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
             </CardContent>
           </Card>
 
-          <Card className="border-0 shadow-sm">
-            <CardContent className="pt-4">
-              <div className="flex items-center justify-between mb-3">
-                <h3 className="text-sm font-semibold text-[#00244f]">Por Proveedor</h3>
+          {(() => {
+            const categoriaMap = new Map<string, { count: number; totalMonto: number; totalDias: number }>();
+            rows.forEach(r => {
+              const c = r.categoria || "Sin categoría";
+              const entry = categoriaMap.get(c) || { count: 0, totalMonto: 0, totalDias: 0 };
+              entry.count++;
+              entry.totalMonto += r.total;
+              entry.totalDias += r.dias;
+              categoriaMap.set(c, entry);
+            });
+            const categoriaRows = Array.from(categoriaMap.entries()).map(([categoria, d]) => ({
+              categoria,
+              count: d.count,
+              total: d.totalMonto,
+              dias: parseFloat((d.totalDias / d.count).toFixed(1)),
+            }));
+            const sortedCategorias = [...categoriaRows].sort((a, b) => {
+              const av = a[btCategoriaSort.key as keyof typeof a];
+              const bv = b[btCategoriaSort.key as keyof typeof b];
+              if (typeof av === "number" && typeof bv === "number") return btCategoriaSort.dir === "asc" ? av - bv : bv - av;
+              return btCategoriaSort.dir === "asc" ? String(av).localeCompare(String(bv)) : String(bv).localeCompare(String(av));
+            });
+
+            const handleCategoriaRowClick = (categoria: string) => {
+              if (btCategoriaFilter.length === 1 && btCategoriaFilter[0] === categoria && btFilterModes.categoria === "include") {
+                setBtCategoriaFilter([]);
+              } else {
+                setBtCategoriaFilter([categoria]);
+                setBtFilterModes(prev => ({ ...prev, categoria: "include" }));
+              }
+            };
+
+            const handleVendorRowClick = (vendor: string) => {
+              if (btVendorFilter.length === 1 && btVendorFilter[0] === vendor && btFilterModes.vendor_name === "include") {
+                setBtVendorFilter([]);
+              } else {
+                setBtVendorFilter([vendor]);
+                setBtFilterModes(prev => ({ ...prev, vendor_name: "include" }));
+              }
+            };
+
+            return (
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <Card className="border-0 shadow-sm">
+                  <CardContent className="pt-4">
+                    <div className="flex items-center justify-between mb-3">
+                      <h3 className="text-sm font-semibold text-[#00244f]">Días Promedio - Categoría</h3>
+                    </div>
+                    {isLoadingBillsTotal ? (
+                      <div className="space-y-2">
+                        <Skeleton className="h-6 w-full" />
+                        <Skeleton className="h-5 w-full" />
+                        <Skeleton className="h-5 w-full" />
+                      </div>
+                    ) : (
+                      <div className="overflow-y-auto thin-scrollbar" style={{ height: '384px' }}>
+                        <table className="w-full text-xs">
+                          <thead className="sticky top-0 bg-card z-10">
+                            <tr className="border-b">
+                              {([
+                                { key: 'categoria' as BtCategoriaSortKey, label: 'Categoría', align: 'text-left' },
+                                { key: 'dias' as BtCategoriaSortKey, label: 'Días Promedio', align: 'text-center' },
+                                { key: 'count' as BtCategoriaSortKey, label: 'Facturas', align: 'text-center' },
+                                { key: 'total' as BtCategoriaSortKey, label: 'Total', align: 'text-right' },
+                              ]).map(col => (
+                                <th
+                                  key={col.key}
+                                  className={`${col.align} py-1.5 font-semibold text-muted-foreground cursor-pointer select-none hover:text-foreground transition-colors whitespace-nowrap`}
+                                  onClick={() => setBtCategoriaSort(prev => ({ key: col.key, dir: prev.key === col.key && prev.dir === 'desc' ? 'asc' : 'desc' }))}
+                                  data-testid={`th-bt-cat-${col.key}`}
+                                >
+                                  <span className="inline-flex items-center gap-1">
+                                    {col.label}
+                                    {btCategoriaSort.key === col.key && (btCategoriaSort.dir === 'desc' ? <ArrowDown className="h-3 w-3" /> : <ArrowUp className="h-3 w-3" />)}
+                                  </span>
+                                </th>
+                              ))}
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {sortedCategorias.map(row => {
+                              const isActive = btCategoriaFilter.length === 1 && btCategoriaFilter[0] === row.categoria && btFilterModes.categoria === "include";
+                              return (
+                                <tr
+                                  key={row.categoria}
+                                  className={`border-b last:border-0 cursor-pointer transition-colors ${isActive ? "bg-[#3274BA]/10" : "hover:bg-[#f3f6fc]"}`}
+                                  onClick={() => handleCategoriaRowClick(row.categoria)}
+                                  data-testid={`row-bt-cat-${row.categoria}`}
+                                >
+                                  <td className="py-1.5 pr-3 font-medium truncate max-w-[180px]">{row.categoria}</td>
+                                  <td className="py-1.5 px-1.5 text-center tabular-nums">{row.dias}</td>
+                                  <td className="py-1.5 px-1.5 text-center tabular-nums">{row.count}</td>
+                                  <td className="py-1.5 pl-1.5 text-right tabular-nums">{formatCurrency(row.total)}</td>
+                                </tr>
+                              );
+                            })}
+                            {sortedCategorias.length === 0 && (
+                              <tr><td colSpan={4} className="py-4 text-center text-muted-foreground">Sin datos</td></tr>
+                            )}
+                          </tbody>
+                          <tfoot className="sticky bottom-0 bg-card border-t-2">
+                            <tr className="font-bold">
+                              <td className="py-2 pr-3 text-[#00244f]">Total ({sortedCategorias.length})</td>
+                              <td className="py-2 px-1.5 text-center tabular-nums">{avgDias}</td>
+                              <td className="py-2 px-1.5 text-center tabular-nums">{totalFacturas}</td>
+                              <td className="py-2 pl-1.5 text-right tabular-nums">{formatCurrency(totalMonto)}</td>
+                            </tr>
+                          </tfoot>
+                        </table>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+
+                <Card className="border-0 shadow-sm">
+                  <CardContent className="pt-4">
+                    <div className="flex items-center justify-between mb-3">
+                      <h3 className="text-sm font-semibold text-[#00244f]">Días Promedio - Proveedor</h3>
+                    </div>
+                    {isLoadingBillsTotal ? (
+                      <div className="space-y-2">
+                        <Skeleton className="h-6 w-full" />
+                        <Skeleton className="h-5 w-full" />
+                        <Skeleton className="h-5 w-full" />
+                      </div>
+                    ) : (
+                      <div className="overflow-y-auto thin-scrollbar" style={{ height: '384px' }}>
+                        <table className="w-full text-xs">
+                          <thead className="sticky top-0 bg-card z-10">
+                            <tr className="border-b">
+                              {([
+                                { key: 'vendor' as BtVendorSortKey, label: 'Proveedor', align: 'text-left' },
+                                { key: 'dias' as BtVendorSortKey, label: 'Días Promedio', align: 'text-center' },
+                                { key: 'count' as BtVendorSortKey, label: 'Facturas', align: 'text-center' },
+                                { key: 'total' as BtVendorSortKey, label: 'Total', align: 'text-right' },
+                              ]).map(col => (
+                                <th
+                                  key={col.key}
+                                  className={`${col.align} py-1.5 font-semibold text-muted-foreground cursor-pointer select-none hover:text-foreground transition-colors whitespace-nowrap`}
+                                  onClick={() => setBtVendorSort(prev => ({ key: col.key, dir: prev.key === col.key && prev.dir === 'desc' ? 'asc' : 'desc' }))}
+                                  data-testid={`th-bt-vendor-${col.key}`}
+                                >
+                                  <span className="inline-flex items-center gap-1">
+                                    {col.label}
+                                    {btVendorSort.key === col.key && (btVendorSort.dir === 'desc' ? <ArrowDown className="h-3 w-3" /> : <ArrowUp className="h-3 w-3" />)}
+                                  </span>
+                                </th>
+                              ))}
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {sortedVendors.map(row => {
+                              const isActive = btVendorFilter.length === 1 && btVendorFilter[0] === row.vendor && btFilterModes.vendor_name === "include";
+                              return (
+                                <tr
+                                  key={row.vendor}
+                                  className={`border-b last:border-0 cursor-pointer transition-colors ${isActive ? "bg-[#3274BA]/10" : "hover:bg-[#f3f6fc]"}`}
+                                  onClick={() => handleVendorRowClick(row.vendor)}
+                                  data-testid={`row-bt-vendor-${row.vendor}`}
+                                >
+                                  <td className="py-1.5 pr-3 font-medium truncate max-w-[180px]">{row.vendor}</td>
+                                  <td className="py-1.5 px-1.5 text-center tabular-nums">{row.dias}</td>
+                                  <td className="py-1.5 px-1.5 text-center tabular-nums">{row.count}</td>
+                                  <td className="py-1.5 pl-1.5 text-right tabular-nums">{formatCurrency(row.total)}</td>
+                                </tr>
+                              );
+                            })}
+                            {sortedVendors.length === 0 && (
+                              <tr><td colSpan={4} className="py-4 text-center text-muted-foreground">Sin datos</td></tr>
+                            )}
+                          </tbody>
+                          <tfoot className="sticky bottom-0 bg-card border-t-2">
+                            <tr className="font-bold">
+                              <td className="py-2 pr-3 text-[#00244f]">Total ({sortedVendors.length})</td>
+                              <td className="py-2 px-1.5 text-center tabular-nums">{avgDias}</td>
+                              <td className="py-2 px-1.5 text-center tabular-nums">{totalFacturas}</td>
+                              <td className="py-2 pl-1.5 text-right tabular-nums">{formatCurrency(totalMonto)}</td>
+                            </tr>
+                          </tfoot>
+                        </table>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
               </div>
-              {isLoadingBillsTotal ? (
-                <div className="space-y-2">
-                  <Skeleton className="h-6 w-full" />
-                  <Skeleton className="h-5 w-full" />
-                  <Skeleton className="h-5 w-full" />
-                </div>
-              ) : (
-                <div className="overflow-y-auto thin-scrollbar" style={{ height: '384px' }}>
-                  <table className="w-full text-xs">
-                    <thead className="sticky top-0 bg-card z-10">
-                      <tr className="border-b">
-                        {([
-                          { key: 'vendor' as BtVendorSortKey, label: 'Proveedor', align: 'text-left' },
-                          { key: 'count' as BtVendorSortKey, label: 'Facturas', align: 'text-center' },
-                          { key: 'dias' as BtVendorSortKey, label: 'Días promedio', align: 'text-center' },
-                          { key: 'total' as BtVendorSortKey, label: 'Total', align: 'text-right' },
-                        ]).map(col => (
-                          <th
-                            key={col.key}
-                            className={`${col.align} py-1.5 font-semibold text-muted-foreground cursor-pointer select-none hover:text-foreground transition-colors whitespace-nowrap`}
-                            onClick={() => setBtVendorSort(prev => ({ key: col.key, dir: prev.key === col.key && prev.dir === 'desc' ? 'asc' : 'desc' }))}
-                            data-testid={`th-bt-vendor-${col.key}`}
-                          >
-                            <span className="inline-flex items-center gap-1">
-                              {col.label}
-                              {btVendorSort.key === col.key && (btVendorSort.dir === 'desc' ? <ArrowDown className="h-3 w-3" /> : <ArrowUp className="h-3 w-3" />)}
-                            </span>
-                          </th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {sortedVendors.map(row => (
-                        <tr key={row.vendor} className="border-b last:border-0 hover:bg-[#f3f6fc] transition-colors" data-testid={`row-bt-vendor-${row.vendor}`}>
-                          <td className="py-1.5 pr-3 font-medium truncate max-w-[180px]">{row.vendor}</td>
-                          <td className="py-1.5 px-1.5 text-center tabular-nums">{row.count}</td>
-                          <td className="py-1.5 px-1.5 text-center tabular-nums">{row.dias}</td>
-                          <td className="py-1.5 pl-1.5 text-right tabular-nums">{formatCurrency(row.total)}</td>
-                        </tr>
-                      ))}
-                      {sortedVendors.length === 0 && (
-                        <tr><td colSpan={4} className="py-4 text-center text-muted-foreground">Sin datos</td></tr>
-                      )}
-                    </tbody>
-                    <tfoot className="sticky bottom-0 bg-card border-t-2">
-                      <tr className="font-bold">
-                        <td className="py-2 pr-3 text-[#00244f]">Total ({sortedVendors.length})</td>
-                        <td className="py-2 px-1.5 text-center tabular-nums">{totalFacturas}</td>
-                        <td className="py-2 px-1.5 text-center tabular-nums">{avgDias}</td>
-                        <td className="py-2 pl-1.5 text-right tabular-nums">{formatCurrency(totalMonto)}</td>
-                      </tr>
-                    </tfoot>
-                  </table>
-                </div>
-              )}
-            </CardContent>
-          </Card>
+            );
+          })()}
         </div>
       );
     }
