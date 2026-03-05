@@ -2940,6 +2940,19 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   }
   const btQs = btQueryParams.toString();
 
+  const btQsNoCat = (() => {
+    const p = new URLSearchParams(btQueryParams);
+    p.delete("categoria");
+    p.delete("categoria_mode");
+    return p.toString();
+  })();
+  const btQsNoVendor = (() => {
+    const p = new URLSearchParams(btQueryParams);
+    p.delete("vendor_name");
+    p.delete("vendor_name_mode");
+    return p.toString();
+  })();
+
   const { data: btFilterOptions } = useQuery<{ vendor_name: string[]; cat_factura: string[] }>({
     queryKey: ["/api/compras-gastos/bills-total/filter-options", btQs],
     queryFn: async () => {
@@ -2960,6 +2973,28 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
       return res.json();
     },
     enabled: activeTab === "dias-credito-total",
+  });
+
+  const { data: billsTotalNoCat } = useQuery<BillTotalRow[]>({
+    queryKey: ["/api/compras-gastos/bills-total", btQsNoCat, "no-cat"],
+    queryFn: async () => {
+      const url = `/api/compras-gastos/bills-total${btQsNoCat ? "?" + btQsNoCat : ""}`;
+      const res = await fetch(url, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch bills-total-no-cat");
+      return res.json();
+    },
+    enabled: activeTab === "dias-credito-total" && btCategoriaFilter.length > 0,
+  });
+
+  const { data: billsTotalNoVendor } = useQuery<BillTotalRow[]>({
+    queryKey: ["/api/compras-gastos/bills-total", btQsNoVendor, "no-vendor"],
+    queryFn: async () => {
+      const url = `/api/compras-gastos/bills-total${btQsNoVendor ? "?" + btQsNoVendor : ""}`;
+      const res = await fetch(url, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch bills-total-no-vendor");
+      return res.json();
+    },
+    enabled: activeTab === "dias-credito-total" && btVendorFilter.length > 0,
   });
 
   type BtVendorSortKey = 'vendor' | 'dias' | 'total' | 'count';
@@ -4200,8 +4235,9 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
       const totalMonto = rows.reduce((s, r) => s + r.total, 0);
       const totalFacturas = rows.length;
 
+      const vendorSourceRows = (btVendorFilter.length > 0 ? billsTotalNoVendor : null) || rows;
       const vendorMap = new Map<string, { count: number; totalMonto: number; totalDias: number }>();
-      rows.forEach(r => {
+      vendorSourceRows.forEach(r => {
         const v = r.vendorName || "Sin proveedor";
         const entry = vendorMap.get(v) || { count: 0, totalMonto: 0, totalDias: 0 };
         entry.count++;
@@ -4377,8 +4413,9 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
           </Card>
 
           {(() => {
+            const catSourceRows = (btCategoriaFilter.length > 0 ? billsTotalNoCat : null) || rows;
             const categoriaMap = new Map<string, { count: number; totalMonto: number; totalDias: number }>();
-            rows.forEach(r => {
+            catSourceRows.forEach(r => {
               const c = r.categoria || "Sin categoría";
               const entry = categoriaMap.get(c) || { count: 0, totalMonto: 0, totalDias: 0 };
               entry.count++;
