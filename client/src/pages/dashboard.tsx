@@ -4193,7 +4193,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
 
     if (activeTab === "dias-credito-total") {
       const rows = billsTotal || [];
-      const avgDias = rows.length > 0 ? Math.round(rows.reduce((s, r) => s + r.dias, 0) / rows.length) : 0;
+      const avgDias = rows.length > 0 ? parseFloat((rows.reduce((s, r) => s + r.dias, 0) / rows.length).toFixed(1)) : 0;
       const totalMonto = rows.reduce((s, r) => s + r.total, 0);
       const totalFacturas = rows.length;
 
