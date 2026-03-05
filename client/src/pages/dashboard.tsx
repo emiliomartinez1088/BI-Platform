@@ -10,7 +10,7 @@ import { MultiSelect, type FilterMode } from "@/components/ui/multi-select";
 import { useQuery } from "@tanstack/react-query";
 import { AppHeader } from "@/components/app-header";
 import { ArrowLeft, LayoutDashboard, DollarSign, Package, Calendar, TrendingUp, Target, Building2, UserPlus, ShieldCheck, RotateCcw, ArrowUp, ArrowDown, ShoppingCart, Receipt, MapPin, Wrench, Box, Truck, Satellite, Monitor, Users, CircleDot, Server, Briefcase, X, ChevronDown, ChevronLeft, ChevronRight, ChevronsDownUp, ChevronsUpDown, Info, Download, File, FileSpreadsheet, CalendarClock, Loader2, type LucideIcon } from "lucide-react";
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LabelList } from "recharts";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LabelList, ComposedChart, Line, ReferenceLine } from "recharts";
 
 interface FilterOptions {
   sector: string[];
@@ -4629,6 +4629,66 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
               </div>
             );
           })()}
+
+          <Card data-testid="chart-bt-trend">
+            <CardContent className="p-4">
+              <p className="text-xl font-bold text-[#00244f] mb-2">Tendencia Mensual</p>
+              {isLoadingBillsTotal ? (
+                <Skeleton className="h-[280px] w-full" />
+              ) : (() => {
+                const monthMap = new Map<string, { totalPagado: number; sumDias: number; count: number; label: string }>();
+                const r = billsTotal || [];
+                const monthNames = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+                r.forEach(row => {
+                  if (!row.fechaPago) return;
+                  const d = new Date(row.fechaPago + "T00:00:00");
+                  const label = `${monthNames[d.getMonth()]} ${String(d.getFullYear()).slice(2)}`;
+                  const sortKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+                  const entry = monthMap.get(sortKey) || { totalPagado: 0, sumDias: 0, count: 0, label };
+                  entry.totalPagado += row.total;
+                  entry.sumDias += row.dias;
+                  entry.count++;
+                  monthMap.set(sortKey, entry);
+                });
+                const chartData = Array.from(monthMap.entries())
+                  .sort((a, b) => a[0].localeCompare(b[0]))
+                  .map(([, v]) => ({
+                    month: v.label,
+                    totalPagado: v.totalPagado,
+                    diasPromedio: v.count > 0 ? parseFloat((v.sumDias / v.count).toFixed(1)) : 0,
+                  }));
+
+                if (chartData.length === 0) {
+                  return <div className="h-[280px] flex items-center justify-center text-muted-foreground">Sin datos</div>;
+                }
+
+                return (
+                  <ResponsiveContainer width="100%" height={280}>
+                    <ComposedChart data={chartData} margin={{ top: 20, right: 10, left: 0, bottom: 5 }} barCategoryGap="20%">
+                      <CartesianGrid strokeDasharray="3 3" stroke="#e5edf9" vertical={false} />
+                      <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#6b7280', fontFamily: 'Inter' }} axisLine={{ stroke: '#e5edf9' }} tickLine={false} />
+                      <YAxis yAxisId="left" tick={{ fontSize: 11, fill: '#6b7280', fontFamily: 'Inter' }} axisLine={false} tickLine={false} tickFormatter={(v) => v >= 1000000 ? `$${(v / 1000000).toFixed(1)}M` : v >= 1000 ? `$${(v / 1000).toFixed(0)}k` : `$${v}`} />
+                      <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 11, fill: '#6b7280', fontFamily: 'Inter' }} axisLine={false} tickLine={false} tickFormatter={(v) => `${v}d`} domain={[0, 'auto']} />
+                      <Tooltip
+                        formatter={(value: number, name: string) => {
+                          if (name === "Total Pagado") return formatCurrency(value);
+                          return `${value.toFixed(1)} días`;
+                        }}
+                        contentStyle={{ borderRadius: '8px', border: '1px solid #e5edf9', boxShadow: '0 4px 12px rgba(0,0,0,0.08)', fontFamily: 'Inter', fontSize: 12 }}
+                        cursor={{ fill: 'rgba(50,116,186,0.06)' }}
+                      />
+                      <Legend verticalAlign="bottom" align="center" iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12, fontFamily: 'Inter', paddingTop: 8, color: '#374151' }} />
+                      <ReferenceLine yAxisId="right" y={DC_TARGET} stroke="#22c55e" strokeDasharray="6 4" strokeWidth={1.5} label={{ value: `Objetivo: ${DC_TARGET}d`, position: 'right', fontSize: 11, fill: '#22c55e', fontFamily: 'Inter', fontWeight: 600 }} />
+                      <Bar yAxisId="left" dataKey="totalPagado" name="Total Pagado" fill="#00244f" radius={[4, 4, 0, 0]} animationDuration={800}>
+                        <LabelList dataKey="totalPagado" position="top" formatter={(v: number) => `$${v >= 1000000 ? `${(v / 1000000).toFixed(1)}M` : v >= 1000 ? `${(v / 1000).toFixed(0)}k` : v}`} style={{ fontSize: 10, fill: '#00244f', fontFamily: 'Inter', fontWeight: 600 }} />
+                      </Bar>
+                      <Line yAxisId="right" type="monotone" dataKey="diasPromedio" name="Días Promedio" stroke="#3274BA" strokeWidth={2} dot={{ r: 4, fill: '#3274BA', stroke: '#fff', strokeWidth: 2 }} activeDot={{ r: 6 }} animationDuration={800} />
+                    </ComposedChart>
+                  </ResponsiveContainer>
+                );
+              })()}
+            </CardContent>
+          </Card>
         </div>
       );
     }
