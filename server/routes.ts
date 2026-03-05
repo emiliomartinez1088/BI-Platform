@@ -2023,6 +2023,8 @@ export async function registerRoutes(
   let creditoCacheTimestamp = 0;
   let cachedBillsOpenData: any[] | null = null;
   let billsOpenCacheTimestamp = 0;
+  let cachedBillsTotalData: any[] | null = null;
+  let billsTotalCacheTimestamp = 0;
 
   async function fetchCreditoData(): Promise<any[]> {
     const now = Date.now();
@@ -2042,6 +2044,16 @@ export async function registerRoutes(
     cachedBillsOpenData = await fetchAllRows("compras_billsopen");
     billsOpenCacheTimestamp = now;
     return cachedBillsOpenData;
+  }
+
+  async function fetchBillsTotalData(): Promise<any[]> {
+    const now = Date.now();
+    if (cachedBillsTotalData && (now - billsTotalCacheTimestamp) < CACHE_TTL) {
+      return cachedBillsTotalData;
+    }
+    cachedBillsTotalData = await fetchAllRows("compras_billstotal");
+    billsTotalCacheTimestamp = now;
+    return cachedBillsTotalData;
   }
 
   function parseBudgetAmount(value: any): number {
@@ -2831,6 +2843,50 @@ export async function registerRoutes(
     } catch (error) {
       console.error("Error fetching bills-open:", error);
       res.status(500).json({ message: "Failed to fetch bills-open data" });
+    }
+  });
+
+  app.get("/api/compras-gastos/bills-total", isAuthenticated, async (req: any, res) => {
+    try {
+      const data = await fetchBillsTotalData();
+      const vendorFilter = req.query.vendor_name ? (req.query.vendor_name as string).split("|") : [];
+      const sucursalFilter = req.query.sucursal_numaris ? (req.query.sucursal_numaris as string).split(",") : [];
+
+      let filtered = data.map((r: any) => ({
+        id: r.id,
+        fechaEmision: r.fecha_emision || null,
+        folioBill: r.folio_bill || "",
+        vendorName: (r.vendor_name || "").trim(),
+        sucursalNumaris: r.sucursal_numaris || "",
+        subtotal: typeof r.subtotal === "number" ? r.subtotal : parseFloat(String(r.subtotal || "0").replace(/[^\d.\-]/g, "")) || 0,
+        total: typeof r.total === "number" ? r.total : parseFloat(String(r.total || "0").replace(/[^\d.\-]/g, "")) || 0,
+        dias: typeof r.dias === "number" ? r.dias : parseInt(String(r.dias || "0")) || 0,
+        fechaPago: r.fecha_pago || null,
+      }));
+
+      if (vendorFilter.length > 0) {
+        filtered = filtered.filter(r => vendorFilter.includes(r.vendorName));
+      }
+      if (sucursalFilter.length > 0) {
+        filtered = filtered.filter(r => sucursalFilter.includes(r.sucursalNumaris));
+      }
+
+      res.json(filtered);
+    } catch (error) {
+      console.error("Error fetching bills-total:", error);
+      res.status(500).json({ message: "Failed to fetch bills-total data" });
+    }
+  });
+
+  app.get("/api/compras-gastos/bills-total/filter-options", isAuthenticated, async (req: any, res) => {
+    try {
+      const data = await fetchBillsTotalData();
+      const vendors = [...new Set(data.map((r: any) => (r.vendor_name || "").trim()).filter(Boolean))].sort();
+      const sucursales = [...new Set(data.map((r: any) => r.sucursal_numaris).filter(Boolean))].sort();
+      res.json({ vendor_name: vendors, sucursal_numaris: sucursales });
+    } catch (error) {
+      console.error("Error fetching bills-total filter options:", error);
+      res.status(500).json({ message: "Failed to fetch filter options" });
     }
   });
 

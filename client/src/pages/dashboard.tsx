@@ -2351,7 +2351,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   );
 }
 
-type ComprasGastosTab = "compras" | "gastos" | "dias-credito";
+type ComprasGastosTab = "compras" | "gastos" | "dias-credito" | "dias-credito-total";
 type ComprasGastosPeriod = "this_month" | "last_month" | "ytd" | "year_2026" | "custom";
 
 function getComprasGastosPeriodOptions(): { id: ComprasGastosPeriod; label: string }[] {
@@ -2401,6 +2401,7 @@ const comprasGastosPages = [
   { id: "compras" as ComprasGastosTab, name: "Compras", icon: ShoppingCart },
   { id: "gastos" as ComprasGastosTab, name: "Gastos", icon: Receipt },
   { id: "dias-credito" as ComprasGastosTab, name: "Días Crédito", icon: CalendarClock },
+  { id: "dias-credito-total" as ComprasGastosTab, name: "Días Crédito", icon: CalendarClock },
 ];
 
 const FIXED_DC_TIPO_GASTO = ["Compras", "Gastos"];
@@ -2814,6 +2815,56 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   });
 
   const [billsOpenSort, setBillsOpenSort] = useState<{ key: keyof BillOpenRow; dir: 'asc' | 'desc' }>({ key: 'fechaEmision', dir: 'desc' });
+
+  interface BillTotalRow {
+    id: number;
+    fechaEmision: string | null;
+    folioBill: string;
+    vendorName: string;
+    sucursalNumaris: string;
+    subtotal: number;
+    total: number;
+    dias: number;
+    fechaPago: string | null;
+  }
+
+  const [btVendorFilter, setBtVendorFilter] = useState<string[]>([]);
+  const [btSucursalFilter, setBtSucursalFilter] = useState<string[]>([]);
+
+  const { data: btFilterOptions } = useQuery<{ vendor_name: string[]; sucursal_numaris: string[] }>({
+    queryKey: ["/api/compras-gastos/bills-total/filter-options"],
+    queryFn: async () => {
+      const res = await fetch("/api/compras-gastos/bills-total/filter-options", { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch bt filter options");
+      return res.json();
+    },
+    enabled: activeTab === "dias-credito-total",
+  });
+
+  const btQueryParams = new URLSearchParams();
+  if (btVendorFilter.length > 0) btQueryParams.set("vendor_name", btVendorFilter.join("|"));
+  if (btSucursalFilter.length > 0) btQueryParams.set("sucursal_numaris", btSucursalFilter.join(","));
+  const btQs = btQueryParams.toString();
+
+  const { data: billsTotal, isLoading: isLoadingBillsTotal } = useQuery<BillTotalRow[]>({
+    queryKey: ["/api/compras-gastos/bills-total", btQs],
+    queryFn: async () => {
+      const url = `/api/compras-gastos/bills-total${btQs ? "?" + btQs : ""}`;
+      const res = await fetch(url, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch bills-total");
+      return res.json();
+    },
+    enabled: activeTab === "dias-credito-total",
+  });
+
+  type BtVendorSortKey = 'vendor' | 'dias' | 'total' | 'count';
+  const [btVendorSort, setBtVendorSort] = useState<{ key: BtVendorSortKey; dir: 'asc' | 'desc' }>({ key: 'dias', dir: 'desc' });
+
+  type BtSucursalSortKey = 'sucursal' | 'dias' | 'total' | 'count';
+  const [btSucursalSort, setBtSucursalSort] = useState<{ key: BtSucursalSortKey; dir: 'asc' | 'desc' }>({ key: 'dias', dir: 'desc' });
+
+  type BtDetailSortKey = keyof BillTotalRow;
+  const [btDetailSort, setBtDetailSort] = useState<{ key: BtDetailSortKey; dir: 'asc' | 'desc' }>({ key: 'dias', dir: 'desc' });
 
   type DcVendorSortKey = 'vendor' | 'categorias' | 'diasAvg' | 'balance' | 'compras';
   const [dcVendorTableSort, setDcVendorTableSort] = useState<{ key: DcVendorSortKey; dir: 'asc' | 'desc' }>({ key: 'balance', dir: 'desc' });
