@@ -2879,8 +2879,8 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   }
 
   const FIXED_BT_DASHBOARD = ["Compras", "Gastos", "Otros"];
-  const BT_COMPRAS_CATEGORIAS = ["Equipos GPS", "Material Instalación", "Material", "Paqueteria"];
-  const BT_GASTOS_CATEGORIAS = ["Costo Recurrente", "Equipo de Computo y Mobiliario de Oficina", "Gastos de Recursos Humanos", "Gastos de Logistica", "Gastos de Sistemas", "Gastos de Oficina"];
+  const BT_COMPRAS_CATEGORIAS = ["Equipos GPS", "Material Instalación", "Material", "Paqueteria", "Costo Recurrente"];
+  const BT_GASTOS_CATEGORIAS = ["Equipo de Computo y Mobiliario de Oficina", "Gastos de Recursos Humanos", "Gastos de Logistica", "Gastos de Sistemas", "Gastos de Oficina"];
   const BT_OTROS_CATEGORIAS = ["Otros"];
   const ALL_BT_CATEGORIAS = [...BT_COMPRAS_CATEGORIAS, ...BT_GASTOS_CATEGORIAS, ...BT_OTROS_CATEGORIAS];
 
