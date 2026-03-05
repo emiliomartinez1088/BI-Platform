@@ -2611,6 +2611,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   const [selectedGpsVendors, setSelectedGpsVendors] = useState<string[]>([]);
   const [gpsChartPeriod, setGpsChartPeriod] = useState<"13m" | "year">("13m");
   const [comprasChartPeriod, setComprasChartPeriod] = useState<"13m" | "year">("13m");
+  const [btChartPeriod, setBtChartPeriod] = useState<"13m" | "year">("13m");
 
   const customRange = getMonthDateRange(customStartMonth, customStartYear, customEndMonth, customEndYear);
   const dateRange = period === "custom"
@@ -4632,7 +4633,27 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
 
           <Card data-testid="chart-bt-trend">
             <CardContent className="p-4">
-              <p className="text-xl font-bold text-[#00244f] mb-2">Tendencia Mensual</p>
+              <div className="flex items-center gap-2 mb-3 flex-wrap">
+                <p className="text-xl font-bold text-[#00244f]">Tendencia Mensual</p>
+                <div className="inline-flex rounded-md border border-[#e5edf9] overflow-visible ml-auto" data-testid="toggle-bt-chart-period">
+                  <button
+                    onClick={() => setBtChartPeriod("13m")}
+                    className={`px-3 py-1 text-xs font-medium transition-colors ${btChartPeriod === "13m" ? "bg-[#00244f] text-white" : "text-[#00244f] hover:bg-[#e5edf9]"}`}
+                    style={{ borderRadius: '5px 0 0 5px' }}
+                    data-testid="button-bt-chart-13m"
+                  >
+                    Últimos 13 meses
+                  </button>
+                  <button
+                    onClick={() => setBtChartPeriod("year")}
+                    className={`px-3 py-1 text-xs font-medium transition-colors ${btChartPeriod === "year" ? "bg-[#00244f] text-white" : "text-[#00244f] hover:bg-[#e5edf9]"}`}
+                    style={{ borderRadius: '0 5px 5px 0' }}
+                    data-testid="button-bt-chart-year"
+                  >
+                    Este Año ({new Date().getFullYear()})
+                  </button>
+                </div>
+              </div>
               {isLoadingBillsTotal ? (
                 <Skeleton className="h-[280px] w-full" />
               ) : (() => {
@@ -4650,13 +4671,24 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                   entry.count++;
                   monthMap.set(sortKey, entry);
                 });
-                const chartData = Array.from(monthMap.entries())
+                const now = new Date();
+                const allChartData = Array.from(monthMap.entries())
                   .sort((a, b) => a[0].localeCompare(b[0]))
-                  .map(([, v]) => ({
+                  .map(([key, v]) => ({
+                    sortKey: key,
                     month: v.label,
                     totalPagado: v.totalPagado,
                     diasPromedio: v.count > 0 ? parseFloat((v.sumDias / v.count).toFixed(1)) : 0,
                   }));
+                let chartData = allChartData;
+                if (btChartPeriod === "13m") {
+                  const cutoff = new Date(now.getFullYear(), now.getMonth() - 12, 1);
+                  const cutoffKey = `${cutoff.getFullYear()}-${String(cutoff.getMonth() + 1).padStart(2, "0")}`;
+                  chartData = allChartData.filter(d => d.sortKey >= cutoffKey);
+                } else {
+                  const yearPrefix = `${now.getFullYear()}-`;
+                  chartData = allChartData.filter(d => d.sortKey.startsWith(yearPrefix));
+                }
 
                 if (chartData.length === 0) {
                   return <div className="h-[280px] flex items-center justify-center text-muted-foreground">Sin datos</div>;
@@ -4682,7 +4714,9 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                       <Bar yAxisId="left" dataKey="totalPagado" name="Total Pagado" fill="#00244f" radius={[4, 4, 0, 0]} animationDuration={800}>
                         <LabelList dataKey="totalPagado" position="top" formatter={(v: number) => `$${v >= 1000000 ? `${(v / 1000000).toFixed(1)}M` : v >= 1000 ? `${(v / 1000).toFixed(0)}k` : v}`} style={{ fontSize: 10, fill: '#00244f', fontFamily: 'Inter', fontWeight: 600 }} />
                       </Bar>
-                      <Line yAxisId="right" type="monotone" dataKey="diasPromedio" name="Días Promedio" stroke="#3274BA" strokeWidth={2} dot={{ r: 4, fill: '#3274BA', stroke: '#fff', strokeWidth: 2 }} activeDot={{ r: 6 }} animationDuration={800} />
+                      <Line yAxisId="right" type="monotone" dataKey="diasPromedio" name="Días Promedio" stroke="#3274BA" strokeWidth={2} dot={{ r: 4, fill: '#3274BA', stroke: '#fff', strokeWidth: 2 }} activeDot={{ r: 6 }} animationDuration={800}>
+                        <LabelList dataKey="diasPromedio" position="top" formatter={(v: number) => `${v.toFixed(1)}`} style={{ fontSize: 10, fill: '#3274BA', fontFamily: 'Inter', fontWeight: 600 }} />
+                      </Line>
                     </ComposedChart>
                   </ResponsiveContainer>
                 );
