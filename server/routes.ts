@@ -2051,7 +2051,7 @@ export async function registerRoutes(
     if (cachedBillsTotalData && (now - billsTotalCacheTimestamp) < CACHE_TTL) {
       return cachedBillsTotalData;
     }
-    cachedBillsTotalData = await fetchAllRows("compras_billstotal");
+    cachedBillsTotalData = await fetchAllRows("compras_billspaid");
     billsTotalCacheTimestamp = now;
     return cachedBillsTotalData;
   }
