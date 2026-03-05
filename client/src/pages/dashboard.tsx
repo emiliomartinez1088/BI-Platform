@@ -4346,7 +4346,17 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                   </div>
                   <div className="pl-5" data-testid="kpi-bt-dias">
                     <p className="text-xl font-bold text-[#00244f]/60 mb-2">Días de Crédito</p>
-                    <p className="text-3xl font-bold text-[#00244f]" data-testid="text-bt-avg-dias">{avgDias}</p>
+                    <p className="text-3xl font-bold text-[#00244f]" data-testid="text-bt-avg-dias">{avgDias} <span className="text-sm font-semibold text-[#00244f]/40">/ 55</span></p>
+                    <div className="mt-2">
+                      <div className="w-full h-2 bg-[#e5edf9] rounded-full overflow-hidden">
+                        <div
+                          className={`h-full rounded-full transition-all duration-500 ${avgDias >= 55 ? "bg-green-500" : avgDias >= 40 ? "bg-yellow-500" : "bg-red-500"}`}
+                          style={{ width: `${Math.min((avgDias / 55) * 100, 100)}%` }}
+                          data-testid="progress-bt-dias"
+                        />
+                      </div>
+                      <p className="text-xs text-[#00244f]/40 mt-1">{avgDias >= 55 ? "Objetivo alcanzado" : `Faltan ${55 - avgDias} días`}</p>
+                    </div>
                   </div>
                 </div>
               )}
