@@ -2850,27 +2850,39 @@ export async function registerRoutes(
     const startDate = query.startDate as string | undefined;
     const endDate = query.endDate as string | undefined;
     const dashboardFilter = query.dashboard ? (query.dashboard as string).split(",") : [];
+    const dashboardMode = query.dashboard_mode === "exclude" ? "exclude" : "include";
     const vendorFilter = query.vendor_name ? (query.vendor_name as string).split("|") : [];
+    const vendorMode = query.vendor_name_mode === "exclude" ? "exclude" : "include";
     const categoriaFilter = query.categoria ? (query.categoria as string).split(",") : [];
+    const categoriaMode = query.categoria_mode === "exclude" ? "exclude" : "include";
     const catFacturaFilter = query.cat_factura ? (query.cat_factura as string).split(",") : [];
+    const catFacturaMode = query.cat_factura_mode === "exclude" ? "exclude" : "include";
     return data.filter((r: any) => {
       if (startDate && r.fecha_pago && r.fecha_pago < startDate) return false;
       if (endDate && r.fecha_pago && r.fecha_pago > endDate) return false;
       if (dashboardFilter.length > 0) {
         const val = (r.dashboard || "").trim();
-        if (!dashboardFilter.includes(val)) return false;
+        const match = dashboardFilter.includes(val);
+        if (dashboardMode === "include" && !match) return false;
+        if (dashboardMode === "exclude" && match) return false;
       }
       if (vendorFilter.length > 0) {
         const val = (r.vendor_name || "").trim();
-        if (!vendorFilter.includes(val)) return false;
+        const match = vendorFilter.includes(val);
+        if (vendorMode === "include" && !match) return false;
+        if (vendorMode === "exclude" && match) return false;
       }
       if (categoriaFilter.length > 0) {
         const val = (r.categoria || "").trim();
-        if (!categoriaFilter.includes(val)) return false;
+        const match = categoriaFilter.includes(val);
+        if (categoriaMode === "include" && !match) return false;
+        if (categoriaMode === "exclude" && match) return false;
       }
       if (catFacturaFilter.length > 0) {
         const val = (r.cat_factura || "").trim();
-        if (!catFacturaFilter.includes(val)) return false;
+        const match = catFacturaFilter.includes(val);
+        if (catFacturaMode === "include" && !match) return false;
+        if (catFacturaMode === "exclude" && match) return false;
       }
       return true;
     });

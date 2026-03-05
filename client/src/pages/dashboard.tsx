@@ -2889,6 +2889,17 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   const [btCategoriaFilter, setBtCategoriaFilter] = useState<string[]>([]);
   const [btCatFacturaFilter, setBtCatFacturaFilter] = useState<string[]>([]);
 
+  const [btFilterModes, setBtFilterModes] = useState<{
+    dashboard: FilterMode;
+    vendor_name: FilterMode;
+    categoria: FilterMode;
+    cat_factura: FilterMode;
+  }>({ dashboard: "include", vendor_name: "include", categoria: "include", cat_factura: "include" });
+
+  const handleBtFilterModeChange = (key: keyof typeof btFilterModes, mode: FilterMode) => {
+    setBtFilterModes(prev => ({ ...prev, [key]: mode }));
+  };
+
   const btAvailableCategorias = (() => {
     if (btDashboardFilter.length === 0) return ALL_BT_CATEGORIAS;
     return [
@@ -2898,12 +2909,14 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
     ];
   })();
 
-  const hasBtActiveFilters = btDashboardFilter.length > 0 || btVendorFilter.length > 0 || btCategoriaFilter.length > 0 || btCatFacturaFilter.length > 0;
+  const hasBtActiveFilters = btDashboardFilter.length > 0 || btVendorFilter.length > 0 || btCategoriaFilter.length > 0 || btCatFacturaFilter.length > 0 ||
+    btFilterModes.dashboard === "exclude" || btFilterModes.vendor_name === "exclude" || btFilterModes.categoria === "exclude" || btFilterModes.cat_factura === "exclude";
   const clearBtFilters = () => {
     setBtDashboardFilter([]);
     setBtVendorFilter([]);
     setBtCategoriaFilter([]);
     setBtCatFacturaFilter([]);
+    setBtFilterModes({ dashboard: "include", vendor_name: "include", categoria: "include", cat_factura: "include" });
   };
 
   const btQueryParams = new URLSearchParams();
@@ -2911,10 +2924,20 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   if (dateRange.endDate) btQueryParams.set("endDate", dateRange.endDate);
   if (btDashboardFilter.length > 0) {
     btQueryParams.set("dashboard", btDashboardFilter.join(","));
+    if (btFilterModes.dashboard === "exclude") btQueryParams.set("dashboard_mode", "exclude");
   }
-  if (btVendorFilter.length > 0) btQueryParams.set("vendor_name", btVendorFilter.join("|"));
-  if (btCategoriaFilter.length > 0) btQueryParams.set("categoria", btCategoriaFilter.join(","));
-  if (btCatFacturaFilter.length > 0) btQueryParams.set("cat_factura", btCatFacturaFilter.join(","));
+  if (btVendorFilter.length > 0) {
+    btQueryParams.set("vendor_name", btVendorFilter.join("|"));
+    if (btFilterModes.vendor_name === "exclude") btQueryParams.set("vendor_name_mode", "exclude");
+  }
+  if (btCategoriaFilter.length > 0) {
+    btQueryParams.set("categoria", btCategoriaFilter.join(","));
+    if (btFilterModes.categoria === "exclude") btQueryParams.set("categoria_mode", "exclude");
+  }
+  if (btCatFacturaFilter.length > 0) {
+    btQueryParams.set("cat_factura", btCatFacturaFilter.join(","));
+    if (btFilterModes.cat_factura === "exclude") btQueryParams.set("cat_factura_mode", "exclude");
+  }
   const btQs = btQueryParams.toString();
 
   const { data: btFilterOptions } = useQuery<{ vendor_name: string[]; cat_factura: string[] }>({
@@ -4249,6 +4272,8 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
               onChange={setBtDashboardFilter}
               placeholder="Dashboard"
               searchPlaceholder="Buscar..."
+              filterMode={btFilterModes.dashboard}
+              onFilterModeChange={(mode) => handleBtFilterModeChange("dashboard", mode)}
               className="text-[#00244f] !border-[#00244f]/30 hover:bg-[#00244f]/10 hover:text-[#00244f] [&_span]:text-[#00244f]/70 [&_.lucide-chevrons-up-down]:text-[#00244f]/60"
               data-testid="filter-bt-dashboard"
             />
@@ -4259,6 +4284,8 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
               onChange={setBtVendorFilter}
               placeholder="Proveedor"
               searchPlaceholder="Buscar proveedor..."
+              filterMode={btFilterModes.vendor_name}
+              onFilterModeChange={(mode) => handleBtFilterModeChange("vendor_name", mode)}
               className="text-[#00244f] !border-[#00244f]/30 hover:bg-[#00244f]/10 hover:text-[#00244f] [&_span]:text-[#00244f]/70 [&_.lucide-chevrons-up-down]:text-[#00244f]/60"
               data-testid="filter-bt-vendor"
             />
@@ -4269,6 +4296,8 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
               onChange={setBtCategoriaFilter}
               placeholder="Categoría"
               searchPlaceholder="Buscar categoría..."
+              filterMode={btFilterModes.categoria}
+              onFilterModeChange={(mode) => handleBtFilterModeChange("categoria", mode)}
               className="text-[#00244f] !border-[#00244f]/30 hover:bg-[#00244f]/10 hover:text-[#00244f] [&_span]:text-[#00244f]/70 [&_.lucide-chevrons-up-down]:text-[#00244f]/60"
               data-testid="filter-bt-categoria"
             />
@@ -4279,6 +4308,8 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
               onChange={setBtCatFacturaFilter}
               placeholder="Cat. Factura"
               searchPlaceholder="Buscar..."
+              filterMode={btFilterModes.cat_factura}
+              onFilterModeChange={(mode) => handleBtFilterModeChange("cat_factura", mode)}
               className="text-[#00244f] !border-[#00244f]/30 hover:bg-[#00244f]/10 hover:text-[#00244f] [&_span]:text-[#00244f]/70 [&_.lucide-chevrons-up-down]:text-[#00244f]/60"
               data-testid="filter-bt-cat-factura"
             />
