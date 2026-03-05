@@ -2963,7 +2963,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   });
 
   type BtVendorSortKey = 'vendor' | 'dias' | 'total' | 'count';
-  const [btVendorSort, setBtVendorSort] = useState<{ key: BtVendorSortKey; dir: 'asc' | 'desc' }>({ key: 'dias', dir: 'desc' });
+  const [btVendorSort, setBtVendorSort] = useState<{ key: BtVendorSortKey; dir: 'asc' | 'desc' }>({ key: 'total', dir: 'desc' });
 
   type BtCategoriaSortKey = 'categoria' | 'dias' | 'total' | 'count' | '_order';
   const [btCategoriaSort, setBtCategoriaSort] = useState<{ key: BtCategoriaSortKey; dir: 'asc' | 'desc' }>({ key: '_order', dir: 'asc' });
