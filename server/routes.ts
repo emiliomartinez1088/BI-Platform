@@ -2732,11 +2732,7 @@ export async function registerRoutes(
     const dashboardMode = query.dashboard_mode === "exclude" ? "exclude" : "include";
     const categoriaMode = query.aux_categoria_mode === "exclude" ? "exclude" : "include";
     const vendorMode = query.vendor_name_mode === "exclude" ? "exclude" : "include";
-    const startDate = query.startDate as string | undefined;
-    const endDate = query.endDate as string | undefined;
     return data.filter((row: any) => {
-      if (startDate && row.fecha && row.fecha < startDate) return false;
-      if (endDate && row.fecha && row.fecha > endDate) return false;
       if (dashboardFilter.length > 0) {
         const val = String(row.dashboard || "").trim();
         const match = dashboardFilter.includes(val);
@@ -2850,15 +2846,42 @@ export async function registerRoutes(
     }
   });
 
+  function applyBillsPaidFilters(data: any[], query: any): any[] {
+    const startDate = query.startDate as string | undefined;
+    const endDate = query.endDate as string | undefined;
+    const dashboardFilter = query.dashboard ? (query.dashboard as string).split(",") : [];
+    const vendorFilter = query.vendor_name ? (query.vendor_name as string).split("|") : [];
+    const categoriaFilter = query.categoria ? (query.categoria as string).split(",") : [];
+    const catFacturaFilter = query.cat_factura ? (query.cat_factura as string).split(",") : [];
+    return data.filter((r: any) => {
+      if (startDate && r.fecha_pago && r.fecha_pago < startDate) return false;
+      if (endDate && r.fecha_pago && r.fecha_pago > endDate) return false;
+      if (dashboardFilter.length > 0) {
+        const val = (r.dashboard || "").trim();
+        if (!dashboardFilter.includes(val)) return false;
+      }
+      if (vendorFilter.length > 0) {
+        const val = (r.vendor_name || "").trim();
+        if (!vendorFilter.includes(val)) return false;
+      }
+      if (categoriaFilter.length > 0) {
+        const val = (r.categoria || "").trim();
+        if (!categoriaFilter.includes(val)) return false;
+      }
+      if (catFacturaFilter.length > 0) {
+        const val = (r.cat_factura || "").trim();
+        if (!catFacturaFilter.includes(val)) return false;
+      }
+      return true;
+    });
+  }
+
   app.get("/api/compras-gastos/bills-total", isAuthenticated, async (req: any, res) => {
     try {
       const data = await fetchBillsTotalData();
-      const vendorFilter = req.query.vendor_name ? (req.query.vendor_name as string).split("|") : [];
-      const sucursalFilter = req.query.sucursal_numaris ? (req.query.sucursal_numaris as string).split(",") : [];
-      const startDate = req.query.startDate as string | undefined;
-      const endDate = req.query.endDate as string | undefined;
+      const filtered = applyBillsPaidFilters(data, req.query);
 
-      let filtered = data.map((r: any) => ({
+      const rows = filtered.map((r: any) => ({
         id: r.id,
         fechaEmision: r.fecha_emision || null,
         folioBill: r.folio_bill || "",
@@ -2868,22 +2891,12 @@ export async function registerRoutes(
         total: typeof r.total === "number" ? r.total : parseFloat(String(r.total || "0").replace(/[^\d.\-]/g, "")) || 0,
         dias: typeof r.dias === "number" ? r.dias : parseInt(String(r.dias || "0")) || 0,
         fechaPago: r.fecha_pago || null,
+        dashboard: (r.dashboard || "").trim(),
+        categoria: (r.categoria || "").trim(),
+        catFactura: (r.cat_factura || "").trim(),
       }));
 
-      if (startDate) {
-        filtered = filtered.filter(r => r.fechaPago && r.fechaPago >= startDate);
-      }
-      if (endDate) {
-        filtered = filtered.filter(r => r.fechaPago && r.fechaPago <= endDate);
-      }
-      if (vendorFilter.length > 0) {
-        filtered = filtered.filter(r => vendorFilter.includes(r.vendorName));
-      }
-      if (sucursalFilter.length > 0) {
-        filtered = filtered.filter(r => sucursalFilter.includes(r.sucursalNumaris));
-      }
-
-      res.json(filtered);
+      res.json(rows);
     } catch (error) {
       console.error("Error fetching bills-total:", error);
       res.status(500).json({ message: "Failed to fetch bills-total data" });
@@ -2893,18 +2906,34 @@ export async function registerRoutes(
   app.get("/api/compras-gastos/bills-total/filter-options", isAuthenticated, async (req: any, res) => {
     try {
       const data = await fetchBillsTotalData();
-      const startDate = req.query.startDate as string | undefined;
-      const endDate = req.query.endDate as string | undefined;
-      let filtered = data;
-      if (startDate) {
-        filtered = filtered.filter((r: any) => r.fecha_pago && r.fecha_pago >= startDate);
-      }
-      if (endDate) {
-        filtered = filtered.filter((r: any) => r.fecha_pago && r.fecha_pago <= endDate);
-      }
-      const vendors = [...new Set(filtered.map((r: any) => (r.vendor_name || "").trim()).filter(Boolean))].sort();
-      const sucursales = [...new Set(filtered.map((r: any) => r.sucursal_numaris).filter(Boolean))].sort();
-      res.json({ vendor_name: vendors, sucursal_numaris: sucursales });
+      const applyOtherFilters = (excludeField: string) => {
+        const startDate = req.query.startDate as string | undefined;
+        const endDate = req.query.endDate as string | undefined;
+        const dashboardFilter = req.query.dashboard ? (req.query.dashboard as string).split(",") : [];
+        const vendorFilter = req.query.vendor_name ? (req.query.vendor_name as string).split("|") : [];
+        const categoriaFilter = req.query.categoria ? (req.query.categoria as string).split(",") : [];
+        const catFacturaFilter = req.query.cat_factura ? (req.query.cat_factura as string).split(",") : [];
+        return data.filter((r: any) => {
+          if (startDate && r.fecha_pago && r.fecha_pago < startDate) return false;
+          if (endDate && r.fecha_pago && r.fecha_pago > endDate) return false;
+          if (excludeField !== "dashboard" && dashboardFilter.length > 0) {
+            if (!dashboardFilter.includes((r.dashboard || "").trim())) return false;
+          }
+          if (excludeField !== "vendor_name" && vendorFilter.length > 0) {
+            if (!vendorFilter.includes((r.vendor_name || "").trim())) return false;
+          }
+          if (excludeField !== "categoria" && categoriaFilter.length > 0) {
+            if (!categoriaFilter.includes((r.categoria || "").trim())) return false;
+          }
+          if (excludeField !== "cat_factura" && catFacturaFilter.length > 0) {
+            if (!catFacturaFilter.includes((r.cat_factura || "").trim())) return false;
+          }
+          return true;
+        });
+      };
+      const vendors = [...new Set(applyOtherFilters("vendor_name").map((r: any) => (r.vendor_name || "").trim()).filter(Boolean))].sort();
+      const catFacturas = [...new Set(applyOtherFilters("cat_factura").map((r: any) => (r.cat_factura || "").trim()).filter(Boolean))].sort();
+      res.json({ vendor_name: vendors, cat_factura: catFacturas });
     } catch (error) {
       console.error("Error fetching bills-total filter options:", error);
       res.status(500).json({ message: "Failed to fetch filter options" });
