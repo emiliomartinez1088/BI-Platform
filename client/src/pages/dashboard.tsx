@@ -4326,34 +4326,32 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
             </Button>
           </div>
 
-          {isLoadingBillsTotal ? (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <Skeleton className="h-28 w-full" />
-              <Skeleton className="h-28 w-full" />
-              <Skeleton className="h-28 w-full" />
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4" data-testid="kpi-bt-container">
-              <Card data-testid="kpi-bt-facturas">
-                <CardContent className="p-5">
-                  <p className="text-xl font-bold text-[#00244f]/60 mb-2">Facturas Pagadas</p>
-                  <p className="text-3xl font-bold text-[#00244f]" data-testid="text-bt-total-facturas">{totalFacturas.toLocaleString("es-MX")}</p>
-                </CardContent>
-              </Card>
-              <Card data-testid="kpi-bt-total">
-                <CardContent className="p-5">
-                  <p className="text-xl font-bold text-[#00244f]/60 mb-2">Total Pagado</p>
-                  <p className="text-3xl font-bold text-[#00244f]" data-testid="text-bt-total-monto">{formatCurrency(totalMonto)}</p>
-                </CardContent>
-              </Card>
-              <Card data-testid="kpi-bt-dias">
-                <CardContent className="p-5">
-                  <p className="text-xl font-bold text-[#00244f]/60 mb-2">Días de Crédito</p>
-                  <p className="text-3xl font-bold text-[#00244f]" data-testid="text-bt-avg-dias">{avgDias}</p>
-                </CardContent>
-              </Card>
-            </div>
-          )}
+          <Card data-testid="kpi-bt-container">
+            <CardContent className="p-5">
+              {isLoadingBillsTotal ? (
+                <div className="grid grid-cols-3 gap-4">
+                  <Skeleton className="h-16 w-full" />
+                  <Skeleton className="h-16 w-full" />
+                  <Skeleton className="h-16 w-full" />
+                </div>
+              ) : (
+                <div className="grid grid-cols-3 divide-x divide-[#e5edf9]">
+                  <div className="pr-5" data-testid="kpi-bt-facturas">
+                    <p className="text-xl font-bold text-[#00244f]/60 mb-2">Facturas Pagadas</p>
+                    <p className="text-3xl font-bold text-[#00244f]" data-testid="text-bt-total-facturas">{totalFacturas.toLocaleString("es-MX")}</p>
+                  </div>
+                  <div className="px-5" data-testid="kpi-bt-total">
+                    <p className="text-xl font-bold text-[#00244f]/60 mb-2">Total Pagado</p>
+                    <p className="text-3xl font-bold text-[#00244f]" data-testid="text-bt-total-monto">{formatCurrency(totalMonto)}</p>
+                  </div>
+                  <div className="pl-5" data-testid="kpi-bt-dias">
+                    <p className="text-xl font-bold text-[#00244f]/60 mb-2">Días de Crédito</p>
+                    <p className="text-3xl font-bold text-[#00244f]" data-testid="text-bt-avg-dias">{avgDias}</p>
+                  </div>
+                </div>
+              )}
+            </CardContent>
+          </Card>
 
           <Card className="border-0 shadow-sm">
             <CardContent className="pt-4">
