@@ -2448,7 +2448,7 @@ const comprasGastosPages = [
   { id: "compras" as ComprasGastosTab, name: "Compras", icon: ShoppingCart },
   { id: "gastos" as ComprasGastosTab, name: "Gastos", icon: Receipt },
   { id: "dias-credito" as ComprasGastosTab, name: "Días Crédito", icon: CalendarClock },
-  { id: "dias-credito-total" as ComprasGastosTab, name: "Días Crédito", icon: CalendarClock },
+  { id: "dias-credito-total" as ComprasGastosTab, name: "Días de Crédito", icon: CalendarClock },
 ];
 
 const FIXED_DC_TIPO_GASTO = ["Compras", "Gastos"];
@@ -4230,7 +4230,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
               style={{ fontFamily: "'Inter', sans-serif" }}
               data-testid="text-bt-title"
             >
-              Días <span className="font-bold">Crédito</span>
+              Días de <span className="font-bold">Crédito</span>
             </h1>
 
             <div className="flex items-center gap-2">
