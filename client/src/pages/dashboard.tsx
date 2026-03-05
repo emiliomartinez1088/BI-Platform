@@ -4341,8 +4341,14 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
               data-testid="filter-bt-categoria"
             />
             <MultiSelect
-              options={btFilterOptions?.cat_factura || []}
-              allOptions={btFilterOptions?.cat_factura || []}
+              options={[...( btFilterOptions?.cat_factura || [])].sort((a, b) => {
+                const order = ["< $10k", "$10k – $50k", "$50k – $200k", "> $200k"];
+                return (order.indexOf(a) === -1 ? 99 : order.indexOf(a)) - (order.indexOf(b) === -1 ? 99 : order.indexOf(b));
+              })}
+              allOptions={[...(btFilterOptions?.cat_factura || [])].sort((a, b) => {
+                const order = ["< $10k", "$10k – $50k", "$50k – $200k", "> $200k"];
+                return (order.indexOf(a) === -1 ? 99 : order.indexOf(a)) - (order.indexOf(b) === -1 ? 99 : order.indexOf(b));
+              })}
               selected={btCatFacturaFilter}
               onChange={setBtCatFacturaFilter}
               placeholder="Cat. Factura"
