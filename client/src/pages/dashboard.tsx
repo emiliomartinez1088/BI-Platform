@@ -4202,23 +4202,77 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
 
       return (
         <div className="space-y-6">
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div className="flex items-center justify-between gap-3">
             <h1
-              className="text-3xl lg:text-4xl tracking-tight text-[#00244f]"
+              className="text-3xl lg:text-4xl tracking-tight text-[#00244f] shrink-0"
               style={{ fontFamily: "'Inter', sans-serif" }}
               data-testid="text-bt-title"
             >
               Días <span className="font-bold">Crédito</span>
             </h1>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <MultiSelect
+                options={FIXED_BT_DASHBOARD}
+                allOptions={FIXED_BT_DASHBOARD}
+                selected={btDashboardFilter}
+                onChange={setBtDashboardFilter}
+                placeholder="Dashboard"
+                searchPlaceholder="Buscar..."
+                className="text-[#00244f] !border-[#00244f]/30 hover:bg-[#00244f]/10 hover:text-[#00244f] [&_span]:text-[#00244f]/70 [&_.lucide-chevrons-up-down]:text-[#00244f]/60"
+                data-testid="filter-bt-dashboard"
+              />
+              <MultiSelect
+                options={btFilterOptions?.vendor_name || []}
+                allOptions={btFilterOptions?.vendor_name || []}
+                selected={btVendorFilter}
+                onChange={setBtVendorFilter}
+                placeholder="Proveedor"
+                searchPlaceholder="Buscar proveedor..."
+                className="text-[#00244f] !border-[#00244f]/30 hover:bg-[#00244f]/10 hover:text-[#00244f] [&_span]:text-[#00244f]/70 [&_.lucide-chevrons-up-down]:text-[#00244f]/60"
+                data-testid="filter-bt-vendor"
+              />
+              <MultiSelect
+                options={btAvailableCategorias}
+                allOptions={ALL_BT_CATEGORIAS}
+                selected={btCategoriaFilter}
+                onChange={setBtCategoriaFilter}
+                placeholder="Categoría"
+                searchPlaceholder="Buscar categoría..."
+                className="text-[#00244f] !border-[#00244f]/30 hover:bg-[#00244f]/10 hover:text-[#00244f] [&_span]:text-[#00244f]/70 [&_.lucide-chevrons-up-down]:text-[#00244f]/60"
+                data-testid="filter-bt-categoria"
+              />
+              <MultiSelect
+                options={btFilterOptions?.cat_factura || []}
+                allOptions={btFilterOptions?.cat_factura || []}
+                selected={btCatFacturaFilter}
+                onChange={setBtCatFacturaFilter}
+                placeholder="Cat. Factura"
+                searchPlaceholder="Buscar..."
+                className="text-[#00244f] !border-[#00244f]/30 hover:bg-[#00244f]/10 hover:text-[#00244f] [&_span]:text-[#00244f]/70 [&_.lucide-chevrons-up-down]:text-[#00244f]/60"
+                data-testid="filter-bt-cat-factura"
+              />
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={clearBtFilters}
+                disabled={!hasBtActiveFilters}
+                className="gap-1.5 text-[#00244f]/60 hover:text-[#00244f] shrink-0"
+                data-testid="button-clear-bt-filters"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                Limpiar
+              </Button>
+
+              <div className="w-px h-6 bg-[#00244f]/15 shrink-0" />
+
               {getComprasGastosPeriodOptions().map((opt) => (
                 <Button
                   key={opt.id}
                   variant="ghost"
                   size="sm"
                   onClick={() => setPeriod(opt.id)}
-                  className={period === opt.id ? "bg-[#00244f] text-white !border-[#00244f] hover:bg-[#00244f]/90 hover:text-white" : "text-[#00244f] !border-[#00244f]/30 hover:bg-[#00244f]/10 hover:text-[#00244f]"}
+                  className={`shrink-0 ${period === opt.id ? "bg-[#00244f] text-white !border-[#00244f] hover:bg-[#00244f]/90 hover:text-white" : "text-[#00244f] !border-[#00244f]/30 hover:bg-[#00244f]/10 hover:text-[#00244f]"}`}
                   data-testid={`period-bt-${opt.id}`}
                 >
                   {opt.label}
@@ -4243,60 +4297,6 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                 testIdPrefix="bt-"
               />
             </div>
-          </div>
-
-          <div className="flex items-center gap-2 flex-wrap">
-            <MultiSelect
-              options={FIXED_BT_DASHBOARD}
-              allOptions={FIXED_BT_DASHBOARD}
-              selected={btDashboardFilter}
-              onChange={setBtDashboardFilter}
-              placeholder="Dashboard"
-              searchPlaceholder="Buscar..."
-              className="text-[#00244f] !border-[#00244f]/30 hover:bg-[#00244f]/10 hover:text-[#00244f] [&_span]:text-[#00244f]/70 [&_.lucide-chevrons-up-down]:text-[#00244f]/60"
-              data-testid="filter-bt-dashboard"
-            />
-            <MultiSelect
-              options={btFilterOptions?.vendor_name || []}
-              allOptions={btFilterOptions?.vendor_name || []}
-              selected={btVendorFilter}
-              onChange={setBtVendorFilter}
-              placeholder="Proveedor"
-              searchPlaceholder="Buscar proveedor..."
-              className="text-[#00244f] !border-[#00244f]/30 hover:bg-[#00244f]/10 hover:text-[#00244f] [&_span]:text-[#00244f]/70 [&_.lucide-chevrons-up-down]:text-[#00244f]/60"
-              data-testid="filter-bt-vendor"
-            />
-            <MultiSelect
-              options={btAvailableCategorias}
-              allOptions={ALL_BT_CATEGORIAS}
-              selected={btCategoriaFilter}
-              onChange={setBtCategoriaFilter}
-              placeholder="Categoría"
-              searchPlaceholder="Buscar categoría..."
-              className="text-[#00244f] !border-[#00244f]/30 hover:bg-[#00244f]/10 hover:text-[#00244f] [&_span]:text-[#00244f]/70 [&_.lucide-chevrons-up-down]:text-[#00244f]/60"
-              data-testid="filter-bt-categoria"
-            />
-            <MultiSelect
-              options={btFilterOptions?.cat_factura || []}
-              allOptions={btFilterOptions?.cat_factura || []}
-              selected={btCatFacturaFilter}
-              onChange={setBtCatFacturaFilter}
-              placeholder="Cat. Factura"
-              searchPlaceholder="Buscar..."
-              className="text-[#00244f] !border-[#00244f]/30 hover:bg-[#00244f]/10 hover:text-[#00244f] [&_span]:text-[#00244f]/70 [&_.lucide-chevrons-up-down]:text-[#00244f]/60"
-              data-testid="filter-bt-cat-factura"
-            />
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={clearBtFilters}
-              disabled={!hasBtActiveFilters}
-              className="gap-1.5 text-[#00244f]/60 hover:text-[#00244f] shrink-0"
-              data-testid="button-clear-bt-filters"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              Limpiar
-            </Button>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
