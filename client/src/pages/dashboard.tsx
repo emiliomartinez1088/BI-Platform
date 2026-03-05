@@ -4702,7 +4702,8 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                 if (btChartPeriod === "13m") {
                   const cutoff = new Date(now.getFullYear(), now.getMonth() - 12, 1);
                   const cutoffKey = `${cutoff.getFullYear()}-${String(cutoff.getMonth() + 1).padStart(2, "0")}`;
-                  chartData = allChartData.filter(d => d.sortKey >= cutoffKey);
+                  const currentKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+                  chartData = allChartData.filter(d => d.sortKey >= cutoffKey && d.sortKey <= currentKey);
                 } else {
                   const yearPrefix = `${now.getFullYear()}-`;
                   chartData = allChartData.filter(d => d.sortKey.startsWith(yearPrefix));
