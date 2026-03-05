@@ -2976,6 +2976,24 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
     enabled: activeTab === "dias-credito-total",
   });
 
+  const btQsChart = (() => {
+    const p = new URLSearchParams(btQueryParams);
+    p.delete("startDate");
+    p.delete("endDate");
+    return p.toString();
+  })();
+
+  const { data: billsTotalChart, isLoading: isLoadingBillsTotalChart } = useQuery<BillTotalRow[]>({
+    queryKey: ["/api/compras-gastos/bills-total", btQsChart, "chart"],
+    queryFn: async () => {
+      const url = `/api/compras-gastos/bills-total${btQsChart ? "?" + btQsChart : ""}`;
+      const res = await fetch(url, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch bills-total-chart");
+      return res.json();
+    },
+    enabled: activeTab === "dias-credito-total",
+  });
+
   const { data: billsTotalNoCat } = useQuery<BillTotalRow[]>({
     queryKey: ["/api/compras-gastos/bills-total", btQsNoCat, "no-cat"],
     queryFn: async () => {
@@ -4654,11 +4672,11 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                   </button>
                 </div>
               </div>
-              {isLoadingBillsTotal ? (
+              {isLoadingBillsTotalChart ? (
                 <Skeleton className="h-[280px] w-full" />
               ) : (() => {
                 const monthMap = new Map<string, { totalPagado: number; sumDias: number; count: number; label: string }>();
-                const r = billsTotal || [];
+                const r = billsTotalChart || [];
                 const monthNames = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
                 r.forEach(row => {
                   if (!row.fechaPago) return;
