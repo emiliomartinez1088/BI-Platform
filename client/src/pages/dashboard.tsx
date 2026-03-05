@@ -4422,11 +4422,9 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
 
             return (
               <div className="grid grid-cols-1 lg:grid-cols-[2fr_3fr] gap-4">
-                <Card className="border-0 shadow-sm">
-                  <CardContent className="pt-4">
-                    <div className="flex items-center justify-between mb-3">
-                      <p className="text-xl font-bold text-[#00244f]">Días Promedio - Categoría</p>
-                    </div>
+                <Card data-testid="table-bt-categoria">
+                  <CardContent className="p-4">
+                    <p className="text-xl font-bold text-[#00244f] mb-2">Días Promedio - Categoría</p>
                     {isLoadingBillsTotal ? (
                       <div className="space-y-2">
                         <Skeleton className="h-6 w-full" />
@@ -4439,14 +4437,14 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                           <thead className="sticky top-0 bg-card z-10">
                             <tr className="border-b">
                               {([
-                                { key: 'categoria' as BtCategoriaSortKey, label: 'Categoría', align: 'text-left' },
-                                { key: 'dias' as BtCategoriaSortKey, label: 'Días Promedio', align: 'text-center' },
-                                { key: 'count' as BtCategoriaSortKey, label: 'Facturas', align: 'text-center' },
-                                { key: 'total' as BtCategoriaSortKey, label: 'Total', align: 'text-right' },
+                                { key: 'categoria' as BtCategoriaSortKey, label: 'Categoría', align: 'text-left pr-3' },
+                                { key: 'dias' as BtCategoriaSortKey, label: 'Días Promedio', align: 'text-center px-1.5' },
+                                { key: 'count' as BtCategoriaSortKey, label: 'Facturas', align: 'text-center px-1.5' },
+                                { key: 'total' as BtCategoriaSortKey, label: 'Total', align: 'text-right pl-1.5' },
                               ]).map(col => (
                                 <th
                                   key={col.key}
-                                  className={`${col.align} py-1.5 font-semibold text-muted-foreground cursor-pointer select-none hover:text-foreground transition-colors whitespace-nowrap`}
+                                  className={`${col.align} py-1.5 font-semibold text-muted-foreground cursor-pointer select-none hover:text-foreground transition-colors`}
                                   onClick={() => setBtCategoriaSort(prev => ({ key: col.key, dir: prev.key === col.key && prev.dir === 'desc' ? 'asc' : 'desc' }))}
                                   data-testid={`th-bt-cat-${col.key}`}
                                 >
@@ -4461,15 +4459,16 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                           <tbody>
                             {sortedCategorias.map(row => {
                               const isActive = btCategoriaFilter.length === 1 && btCategoriaFilter[0] === row.categoria && btFilterModes.categoria === "include";
+                              const diasColor = row.dias >= DC_TARGET ? "text-green-600" : row.dias >= 40 ? "text-yellow-600" : "text-red-500";
                               return (
                                 <tr
                                   key={row.categoria}
-                                  className={`border-b last:border-0 cursor-pointer transition-colors ${isActive ? "bg-[#3274BA]/10" : "hover:bg-[#f3f6fc]"}`}
+                                  className={`border-b last:border-0 cursor-pointer transition-colors ${isActive ? "bg-[#e5edf9]" : "hover:bg-[#f3f6fc]"}`}
                                   onClick={() => handleCategoriaRowClick(row.categoria)}
                                   data-testid={`row-bt-cat-${row.categoria}`}
                                 >
                                   <td className="py-1.5 pr-3 font-medium truncate max-w-[180px]">{row.categoria}</td>
-                                  <td className="py-1.5 px-1.5 text-center tabular-nums">{row.dias.toFixed(1)}</td>
+                                  <td className={`py-1.5 px-1.5 text-center tabular-nums font-bold ${diasColor}`}>{row.dias.toFixed(1)}</td>
                                   <td className="py-1.5 px-1.5 text-center tabular-nums">{row.count}</td>
                                   <td className="py-1.5 pl-1.5 text-right tabular-nums">{formatCurrency(row.total)}</td>
                                 </tr>
@@ -4482,7 +4481,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                           <tfoot className="sticky bottom-0 bg-card border-t-2">
                             <tr className="font-bold">
                               <td className="py-2 pr-3 text-[#00244f]">Total ({sortedCategorias.length})</td>
-                              <td className="py-2 px-1.5 text-center tabular-nums">{avgDias.toFixed(1)}</td>
+                              <td className={`py-2 px-1.5 text-center tabular-nums ${avgDias >= DC_TARGET ? "text-green-600" : avgDias >= 40 ? "text-yellow-600" : "text-red-500"}`}>{avgDias.toFixed(1)}</td>
                               <td className="py-2 px-1.5 text-center tabular-nums">{totalFacturas}</td>
                               <td className="py-2 pl-1.5 text-right tabular-nums">{formatCurrency(totalMonto)}</td>
                             </tr>
@@ -4493,11 +4492,9 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                   </CardContent>
                 </Card>
 
-                <Card className="border-0 shadow-sm">
-                  <CardContent className="pt-4">
-                    <div className="flex items-center justify-between mb-3">
-                      <p className="text-xl font-bold text-[#00244f]">Días Promedio - Proveedor</p>
-                    </div>
+                <Card data-testid="table-bt-vendor">
+                  <CardContent className="p-4">
+                    <p className="text-xl font-bold text-[#00244f] mb-2">Días Promedio - Proveedor</p>
                     {isLoadingBillsTotal ? (
                       <div className="space-y-2">
                         <Skeleton className="h-6 w-full" />
@@ -4510,14 +4507,14 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                           <thead className="sticky top-0 bg-card z-10">
                             <tr className="border-b">
                               {([
-                                { key: 'vendor' as BtVendorSortKey, label: 'Proveedor', align: 'text-left' },
-                                { key: 'dias' as BtVendorSortKey, label: 'Días Promedio', align: 'text-center' },
-                                { key: 'count' as BtVendorSortKey, label: 'Facturas', align: 'text-center' },
-                                { key: 'total' as BtVendorSortKey, label: 'Total', align: 'text-right' },
+                                { key: 'vendor' as BtVendorSortKey, label: 'Proveedor', align: 'text-left pr-3' },
+                                { key: 'dias' as BtVendorSortKey, label: 'Días Promedio', align: 'text-center px-1.5' },
+                                { key: 'count' as BtVendorSortKey, label: 'Facturas', align: 'text-center px-1.5' },
+                                { key: 'total' as BtVendorSortKey, label: 'Total', align: 'text-right pl-1.5' },
                               ]).map(col => (
                                 <th
                                   key={col.key}
-                                  className={`${col.align} py-1.5 font-semibold text-muted-foreground cursor-pointer select-none hover:text-foreground transition-colors whitespace-nowrap`}
+                                  className={`${col.align} py-1.5 font-semibold text-muted-foreground cursor-pointer select-none hover:text-foreground transition-colors`}
                                   onClick={() => setBtVendorSort(prev => ({ key: col.key, dir: prev.key === col.key && prev.dir === 'desc' ? 'asc' : 'desc' }))}
                                   data-testid={`th-bt-vendor-${col.key}`}
                                 >
@@ -4532,15 +4529,16 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                           <tbody>
                             {sortedVendors.map(row => {
                               const isActive = btVendorFilter.length === 1 && btVendorFilter[0] === row.vendor && btFilterModes.vendor_name === "include";
+                              const diasColor = row.dias >= DC_TARGET ? "text-green-600" : row.dias >= 40 ? "text-yellow-600" : "text-red-500";
                               return (
                                 <tr
                                   key={row.vendor}
-                                  className={`border-b last:border-0 cursor-pointer transition-colors ${isActive ? "bg-[#3274BA]/10" : "hover:bg-[#f3f6fc]"}`}
+                                  className={`border-b last:border-0 cursor-pointer transition-colors ${isActive ? "bg-[#e5edf9]" : "hover:bg-[#f3f6fc]"}`}
                                   onClick={() => handleVendorRowClick(row.vendor)}
                                   data-testid={`row-bt-vendor-${row.vendor}`}
                                 >
                                   <td className="py-1.5 pr-3 font-medium truncate max-w-[180px]">{row.vendor}</td>
-                                  <td className="py-1.5 px-1.5 text-center tabular-nums">{row.dias.toFixed(1)}</td>
+                                  <td className={`py-1.5 px-1.5 text-center tabular-nums font-bold ${diasColor}`}>{row.dias.toFixed(1)}</td>
                                   <td className="py-1.5 px-1.5 text-center tabular-nums">{row.count}</td>
                                   <td className="py-1.5 pl-1.5 text-right tabular-nums">{formatCurrency(row.total)}</td>
                                 </tr>
@@ -4553,7 +4551,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                           <tfoot className="sticky bottom-0 bg-card border-t-2">
                             <tr className="font-bold">
                               <td className="py-2 pr-3 text-[#00244f]">Total ({sortedVendors.length})</td>
-                              <td className="py-2 px-1.5 text-center tabular-nums">{avgDias.toFixed(1)}</td>
+                              <td className={`py-2 px-1.5 text-center tabular-nums ${avgDias >= DC_TARGET ? "text-green-600" : avgDias >= 40 ? "text-yellow-600" : "text-red-500"}`}>{avgDias.toFixed(1)}</td>
                               <td className="py-2 px-1.5 text-center tabular-nums">{totalFacturas}</td>
                               <td className="py-2 pl-1.5 text-right tabular-nums">{formatCurrency(totalMonto)}</td>
                             </tr>
