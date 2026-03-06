@@ -2469,7 +2469,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   );
 }
 
-type ComprasGastosTab = "compras" | "gastos" | "dias-credito-total";
+type ComprasGastosTab = "compras" | "gastos" | "dias-credito";
 type ComprasGastosPeriod = "this_month" | "last_month" | "ytd" | "year_2026" | "custom";
 
 function getComprasGastosPeriodOptions(): { id: ComprasGastosPeriod; label: string }[] {
@@ -2518,7 +2518,7 @@ const CATEGORIA_ORDER_GASTOS: { key: string; label: string; icon: LucideIcon }[]
 const comprasGastosPages = [
   { id: "compras" as ComprasGastosTab, name: "Compras", icon: ShoppingCart },
   { id: "gastos" as ComprasGastosTab, name: "Gastos", icon: Receipt },
-  { id: "dias-credito-total" as ComprasGastosTab, name: "Días de Crédito", icon: CalendarClock },
+  { id: "dias-credito" as ComprasGastosTab, name: "Días de Crédito", icon: CalendarClock },
 ];
 
 
@@ -2607,7 +2607,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   const initialTab = (() => {
     const params = new URLSearchParams(window.location.search);
     const t = params.get("tab");
-    return t === "gastos" ? "gastos" : t === "dias-credito-total" ? "dias-credito-total" : "compras";
+    return t === "gastos" ? "gastos" : t === "dias-credito" ? "dias-credito" : "compras";
   })();
   const [activeTab, setActiveTab] = useState<ComprasGastosTab>(initialTab);
   const handleSetActiveTab = (tab: ComprasGastosTab) => {
@@ -2870,7 +2870,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
       if (!res.ok) throw new Error("Failed to fetch bt filter options");
       return res.json();
     },
-    enabled: activeTab === "dias-credito-total",
+    enabled: activeTab === "dias-credito",
   });
 
   const { data: billsTotal, isLoading: isLoadingBillsTotal } = useQuery<BillTotalRow[]>({
@@ -2881,7 +2881,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
       if (!res.ok) throw new Error("Failed to fetch bills-total");
       return res.json();
     },
-    enabled: activeTab === "dias-credito-total",
+    enabled: activeTab === "dias-credito",
   });
 
   const btQsChart = (() => {
@@ -2899,7 +2899,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
       if (!res.ok) throw new Error("Failed to fetch bills-total-chart");
       return res.json();
     },
-    enabled: activeTab === "dias-credito-total",
+    enabled: activeTab === "dias-credito",
   });
 
   const { data: billsTotalNoCat } = useQuery<BillTotalRow[]>({
@@ -2910,7 +2910,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
       if (!res.ok) throw new Error("Failed to fetch bills-total-no-cat");
       return res.json();
     },
-    enabled: activeTab === "dias-credito-total" && btCategoriaFilter.length > 0,
+    enabled: activeTab === "dias-credito" && btCategoriaFilter.length > 0,
   });
 
   const { data: billsTotalNoVendor } = useQuery<BillTotalRow[]>({
@@ -2921,7 +2921,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
       if (!res.ok) throw new Error("Failed to fetch bills-total-no-vendor");
       return res.json();
     },
-    enabled: activeTab === "dias-credito-total" && btVendorFilter.length > 0,
+    enabled: activeTab === "dias-credito" && btVendorFilter.length > 0,
   });
 
   type BtVendorSortKey = 'vendor' | 'dias' | 'total' | 'count';
@@ -3648,7 +3648,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
     : <>{tabLabel} <span className="font-bold">Numaris</span></>;
 
   const renderPageContent = () => {
-    if (activeTab === "dias-credito-total") {
+    if (activeTab === "dias-credito") {
       const rows = billsTotal || [];
       const avgDias = rows.length > 0 ? parseFloat((rows.reduce((s, r) => s + r.dias, 0) / rows.length).toFixed(1)) : 0;
       const totalMonto = rows.reduce((s, r) => s + r.total, 0);
