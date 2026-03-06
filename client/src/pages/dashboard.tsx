@@ -1058,9 +1058,6 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
     if (debounceTimer.current) clearTimeout(debounceTimer.current);
   };
 
-  const hasClienteFilter = debouncedFilters.company_name.length > 0;
-  const showCuota = !hasClienteFilter;
-
   const isSubPage = activePage === "nuevos-negocios" || activePage === "postventa";
   const pageLabel = activePage === "nuevos-negocios" ? "Nuevos Negocios" : activePage === "postventa" ? "Postventa" : "Numaris";
 
@@ -1293,33 +1290,29 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                           {formatNumber(totals?.setupTotal || 0)}
                         </p>
                       </div>
-                      {showCuota && (
-                        <div className="text-right">
-                          <p className="text-xs text-muted-foreground mb-0.5">Cuota</p>
-                          <p className="text-xl font-semibold text-muted-foreground" data-testid="text-setup-cuota">
-                            {formatNumber(totals?.cuotasSetup || 0)}
-                          </p>
-                        </div>
-                      )}
+                      <div className="text-right">
+                        <p className="text-xs text-muted-foreground mb-0.5">Cuota</p>
+                        <p className="text-xl font-semibold text-muted-foreground" data-testid="text-setup-cuota">
+                          {formatNumber(totals?.cuotasSetup || 0)}
+                        </p>
+                      </div>
                     </div>
 
-                    {showCuota && (
-                      <div className="space-y-1">
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs font-medium text-muted-foreground">Avance</span>
-                          <span className={`text-sm font-bold ${totals?.setupPercent == null ? 'text-muted-foreground' : totals.setupPercent >= 100 ? 'text-green-600' : totals.setupPercent >= 75 ? 'text-yellow-600' : 'text-red-500'}`} data-testid="text-setup-percent">
-                            {totals?.setupPercent == null ? '-' : `${totals.setupPercent.toFixed(1)}%`}
-                          </span>
-                        </div>
-                        <div className="h-3 w-full rounded-full bg-muted overflow-hidden">
-                          <div
-                            className={`h-full rounded-full transition-all duration-500 ${totals?.setupPercent == null ? 'bg-muted' : totals.setupPercent >= 100 ? 'bg-green-500' : totals.setupPercent >= 75 ? 'bg-yellow-500' : 'bg-red-400'}`}
-                            style={{ width: `${totals?.setupPercent == null ? 0 : Math.min(totals.setupPercent, 100)}%` }}
-                            data-testid="bar-setup-progress"
-                          />
-                        </div>
+                    <div className="space-y-1">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-medium text-muted-foreground">Avance</span>
+                        <span className={`text-sm font-bold ${totals?.setupPercent == null ? 'text-muted-foreground' : totals.setupPercent >= 100 ? 'text-green-600' : totals.setupPercent >= 75 ? 'text-yellow-600' : 'text-red-500'}`} data-testid="text-setup-percent">
+                          {totals?.setupPercent == null ? '-' : `${totals.setupPercent.toFixed(1)}%`}
+                        </span>
                       </div>
-                    )}
+                      <div className="h-3 w-full rounded-full bg-muted overflow-hidden">
+                        <div
+                          className={`h-full rounded-full transition-all duration-500 ${totals?.setupPercent == null ? 'bg-muted' : totals.setupPercent >= 100 ? 'bg-green-500' : totals.setupPercent >= 75 ? 'bg-yellow-500' : 'bg-red-400'}`}
+                          style={{ width: `${totals?.setupPercent == null ? 0 : Math.min(totals.setupPercent, 100)}%` }}
+                          data-testid="bar-setup-progress"
+                        />
+                      </div>
+                    </div>
                   </CardContent>
                 </Card>
 
@@ -1334,33 +1327,29 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                           {formatCurrency(totals?.montoTotal || 0)}
                         </p>
                       </div>
-                      {showCuota && (
-                        <div className="text-right">
-                          <p className="text-xs text-muted-foreground mb-0.5">Cuota</p>
-                          <p className="text-xl font-semibold text-muted-foreground" data-testid="text-monto-cuota">
-                            {formatCurrency(totals?.cuotasMonto || 0)}
-                          </p>
-                        </div>
-                      )}
+                      <div className="text-right">
+                        <p className="text-xs text-muted-foreground mb-0.5">Cuota</p>
+                        <p className="text-xl font-semibold text-muted-foreground" data-testid="text-monto-cuota">
+                          {formatCurrency(totals?.cuotasMonto || 0)}
+                        </p>
+                      </div>
                     </div>
 
-                    {showCuota && (
-                      <div className="space-y-1">
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs font-medium text-muted-foreground">Avance</span>
-                          <span className={`text-sm font-bold ${totals?.montoPercent == null ? 'text-muted-foreground' : totals.montoPercent >= 100 ? 'text-green-600' : totals.montoPercent >= 75 ? 'text-yellow-600' : 'text-red-500'}`} data-testid="text-monto-percent">
-                            {totals?.montoPercent == null ? '-' : `${totals.montoPercent.toFixed(1)}%`}
-                          </span>
-                        </div>
-                        <div className="h-3 w-full rounded-full bg-muted overflow-hidden">
-                          <div
-                            className={`h-full rounded-full transition-all duration-500 ${totals?.montoPercent == null ? 'bg-muted' : totals.montoPercent >= 100 ? 'bg-green-500' : totals.montoPercent >= 75 ? 'bg-yellow-500' : 'bg-red-400'}`}
-                            style={{ width: `${totals?.montoPercent == null ? 0 : Math.min(totals.montoPercent, 100)}%` }}
-                            data-testid="bar-monto-progress"
-                          />
-                        </div>
+                    <div className="space-y-1">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-medium text-muted-foreground">Avance</span>
+                        <span className={`text-sm font-bold ${totals?.montoPercent == null ? 'text-muted-foreground' : totals.montoPercent >= 100 ? 'text-green-600' : totals.montoPercent >= 75 ? 'text-yellow-600' : 'text-red-500'}`} data-testid="text-monto-percent">
+                          {totals?.montoPercent == null ? '-' : `${totals.montoPercent.toFixed(1)}%`}
+                        </span>
                       </div>
-                    )}
+                      <div className="h-3 w-full rounded-full bg-muted overflow-hidden">
+                        <div
+                          className={`h-full rounded-full transition-all duration-500 ${totals?.montoPercent == null ? 'bg-muted' : totals.montoPercent >= 100 ? 'bg-green-500' : totals.montoPercent >= 75 ? 'bg-yellow-500' : 'bg-red-400'}`}
+                          style={{ width: `${totals?.montoPercent == null ? 0 : Math.min(totals.montoPercent, 100)}%` }}
+                          data-testid="bar-monto-progress"
+                        />
+                      </div>
+                    </div>
                   </CardContent>
                 </Card>
               </div>
@@ -1408,19 +1397,17 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                             <tr key={idx} className="border-b" data-testid={`row-setup-responsable-${idx}`}>
                               <td className="py-1.5 pr-3 font-medium truncate max-w-[140px]">{row.responsable}</td>
                               <td className="py-1.5 px-1.5 text-right tabular-nums">{formatNumber(row.setupFacturado)}</td>
-                              {showCuota && <td className="py-1.5 px-1.5 text-right tabular-nums text-muted-foreground">{formatNumber(row.setupCuota)}</td>}
-                              {showCuota && (
-                                <td className="py-1.5 pl-1.5 text-right">
-                                  <span className={`font-bold tabular-nums ${row.setupAvance == null ? 'text-muted-foreground' : row.setupAvance >= 100 ? 'text-green-600' : row.setupAvance >= 75 ? 'text-yellow-600' : 'text-red-500'}`}>
-                                    {row.setupAvance == null ? '-' : `${row.setupAvance.toFixed(1)}%`}
-                                  </span>
-                                </td>
-                              )}
+                              <td className="py-1.5 px-1.5 text-right tabular-nums text-muted-foreground">{formatNumber(row.setupCuota)}</td>
+                              <td className="py-1.5 pl-1.5 text-right">
+                                <span className={`font-bold tabular-nums ${row.setupAvance == null ? 'text-muted-foreground' : row.setupAvance >= 100 ? 'text-green-600' : row.setupAvance >= 75 ? 'text-yellow-600' : 'text-red-500'}`}>
+                                  {row.setupAvance == null ? '-' : `${row.setupAvance.toFixed(1)}%`}
+                                </span>
+                              </td>
                             </tr>
                           ))}
                           {(!byResponsable || byResponsable.length === 0) && (
                             <tr>
-                              <td colSpan={showCuota ? 4 : 2} className="py-4 text-center text-muted-foreground">Sin datos para el periodo seleccionado</td>
+                              <td colSpan={4} className="py-4 text-center text-muted-foreground">Sin datos para el periodo seleccionado</td>
                             </tr>
                           )}
                         </tbody>
@@ -1433,14 +1420,12 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                               <tr className="font-bold">
                                 <td className="py-2 pr-3 text-[#013668]">Total</td>
                                 <td className="py-2 px-1.5 text-right tabular-nums">{formatNumber(totalFacturado)}</td>
-                                {showCuota && <td className="py-2 px-1.5 text-right tabular-nums text-muted-foreground">{formatNumber(totalCuota)}</td>}
-                                {showCuota && (
-                                  <td className="py-2 pl-1.5 text-right">
-                                    <span className={`tabular-nums ${totalAvance == null ? 'text-muted-foreground' : totalAvance >= 100 ? 'text-green-600' : totalAvance >= 75 ? 'text-yellow-600' : 'text-red-500'}`}>
-                                      {totalAvance == null ? '-' : `${totalAvance.toFixed(1)}%`}
-                                    </span>
-                                  </td>
-                                )}
+                                <td className="py-2 px-1.5 text-right tabular-nums text-muted-foreground">{formatNumber(totalCuota)}</td>
+                                <td className="py-2 pl-1.5 text-right">
+                                  <span className={`tabular-nums ${totalAvance == null ? 'text-muted-foreground' : totalAvance >= 100 ? 'text-green-600' : totalAvance >= 75 ? 'text-yellow-600' : 'text-red-500'}`}>
+                                    {totalAvance == null ? '-' : `${totalAvance.toFixed(1)}%`}
+                                  </span>
+                                </td>
                               </tr>
                             </tfoot>
                           );
@@ -1491,14 +1476,12 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                             <tr key={idx} className="border-b" data-testid={`row-monto-responsable-${idx}`}>
                               <td className="py-1.5 pr-3 font-medium truncate max-w-[140px]">{row.responsable}</td>
                               <td className="py-1.5 px-1.5 text-right tabular-nums">{formatCurrency(row.montoFacturado)}</td>
-                              {showCuota && <td className="py-1.5 px-1.5 text-right tabular-nums text-muted-foreground">{formatCurrency(row.montoCuota)}</td>}
-                              {showCuota && (
-                                <td className="py-1.5 pl-1.5 text-right">
+                              <td className="py-1.5 px-1.5 text-right tabular-nums text-muted-foreground">{formatCurrency(row.montoCuota)}</td>
+                              <td className="py-1.5 pl-1.5 text-right">
                                 <span className={`font-bold tabular-nums ${row.montoAvance == null ? 'text-muted-foreground' : row.montoAvance >= 100 ? 'text-green-600' : row.montoAvance >= 75 ? 'text-yellow-600' : 'text-red-500'}`}>
                                   {row.montoAvance == null ? '-' : `${row.montoAvance.toFixed(1)}%`}
                                 </span>
                               </td>
-                              )}
                             </tr>
                           ))}
                           {(!byResponsable || byResponsable.length === 0) && (
@@ -1688,14 +1671,12 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                               <tr key={idx} className="border-b" data-testid={`row-sector-setup-${idx}`}>
                                 <td className="py-1.5 pr-3 font-medium truncate max-w-[140px]">{row.sector}</td>
                                 <td className="py-1.5 px-1.5 text-right tabular-nums">{formatNumber(row.setupFacturado)}</td>
-                                {showCuota && <td className="py-1.5 px-1.5 text-right tabular-nums text-muted-foreground">{formatNumber(row.setupCuota)}</td>}
-                                {showCuota && (
-                                  <td className="py-1.5 pl-1.5 text-right">
+                                <td className="py-1.5 px-1.5 text-right tabular-nums text-muted-foreground">{formatNumber(row.setupCuota)}</td>
+                                <td className="py-1.5 pl-1.5 text-right">
                                   <span className={`font-bold tabular-nums ${row.setupAvance == null ? 'text-muted-foreground' : row.setupAvance >= 100 ? 'text-green-600' : row.setupAvance >= 75 ? 'text-yellow-600' : 'text-red-500'}`}>
                                     {row.setupAvance == null ? '-' : `${row.setupAvance.toFixed(1)}%`}
                                   </span>
                                 </td>
-                                )}
                               </tr>
                             ))}
                             {(!bySector || bySector.length === 0) && (
@@ -1794,14 +1775,12 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                               <tr key={idx} className="border-b" data-testid={`row-sector-monto-${idx}`}>
                                 <td className="py-1.5 pr-3 font-medium truncate max-w-[140px]">{row.sector}</td>
                                 <td className="py-1.5 px-1.5 text-right tabular-nums">{formatCurrency(row.montoFacturado)}</td>
-                                {showCuota && <td className="py-1.5 px-1.5 text-right tabular-nums text-muted-foreground">{formatCurrency(row.montoCuota)}</td>}
-                                {showCuota && (
-                                  <td className="py-1.5 pl-1.5 text-right">
+                                <td className="py-1.5 px-1.5 text-right tabular-nums text-muted-foreground">{formatCurrency(row.montoCuota)}</td>
+                                <td className="py-1.5 pl-1.5 text-right">
                                   <span className={`font-bold tabular-nums ${row.montoAvance == null ? 'text-muted-foreground' : row.montoAvance >= 100 ? 'text-green-600' : row.montoAvance >= 75 ? 'text-yellow-600' : 'text-red-500'}`}>
                                     {row.montoAvance == null ? '-' : `${row.montoAvance.toFixed(1)}%`}
                                   </span>
                                 </td>
-                                )}
                               </tr>
                             ))}
                             {(!bySector || bySector.length === 0) && (
@@ -1902,14 +1881,12 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                               <tr key={idx} className="border-b" data-testid={`row-sub-sector-setup-${idx}`}>
                                 <td className="py-1.5 pr-3 font-medium truncate max-w-[140px]">{row.subSector}</td>
                                 <td className="py-1.5 px-1.5 text-right tabular-nums">{formatNumber(row.setupFacturado)}</td>
-                                {showCuota && <td className="py-1.5 px-1.5 text-right tabular-nums text-muted-foreground">{formatNumber(row.setupCuota)}</td>}
-                                {showCuota && (
-                                  <td className="py-1.5 pl-1.5 text-right">
+                                <td className="py-1.5 px-1.5 text-right tabular-nums text-muted-foreground">{formatNumber(row.setupCuota)}</td>
+                                <td className="py-1.5 pl-1.5 text-right">
                                   <span className={`font-bold tabular-nums ${row.setupAvance == null ? 'text-muted-foreground' : row.setupAvance >= 100 ? 'text-green-600' : row.setupAvance >= 75 ? 'text-yellow-600' : 'text-red-500'}`}>
                                     {row.setupAvance == null ? '-' : `${row.setupAvance.toFixed(1)}%`}
                                   </span>
                                 </td>
-                                )}
                               </tr>
                             ))}
                             {(!bySubSector || bySubSector.length === 0) && (
@@ -1985,14 +1962,12 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                               <tr key={idx} className="border-b" data-testid={`row-sub-sector-monto-${idx}`}>
                                 <td className="py-1.5 pr-3 font-medium truncate max-w-[140px]">{row.subSector}</td>
                                 <td className="py-1.5 px-1.5 text-right tabular-nums">{formatCurrency(row.montoFacturado)}</td>
-                                {showCuota && <td className="py-1.5 px-1.5 text-right tabular-nums text-muted-foreground">{formatCurrency(row.montoCuota)}</td>}
-                                {showCuota && (
-                                  <td className="py-1.5 pl-1.5 text-right">
+                                <td className="py-1.5 px-1.5 text-right tabular-nums text-muted-foreground">{formatCurrency(row.montoCuota)}</td>
+                                <td className="py-1.5 pl-1.5 text-right">
                                   <span className={`font-bold tabular-nums ${row.montoAvance == null ? 'text-muted-foreground' : row.montoAvance >= 100 ? 'text-green-600' : row.montoAvance >= 75 ? 'text-yellow-600' : 'text-red-500'}`}>
                                     {row.montoAvance == null ? '-' : `${row.montoAvance.toFixed(1)}%`}
                                   </span>
                                 </td>
-                                )}
                               </tr>
                             ))}
                             {(!bySubSector || bySubSector.length === 0) && (
@@ -2070,14 +2045,12 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                               <tr key={idx} className="border-b" data-testid={`row-categoria-setup-${idx}`}>
                                 <td className="py-1.5 pr-3 font-medium truncate max-w-[140px]">{row.categoria}</td>
                                 <td className="py-1.5 px-1.5 text-right tabular-nums">{formatNumber(row.setupFacturado)}</td>
-                                {showCuota && <td className="py-1.5 px-1.5 text-right tabular-nums text-muted-foreground">{formatNumber(row.setupCuota)}</td>}
-                                {showCuota && (
-                                  <td className="py-1.5 pl-1.5 text-right">
+                                <td className="py-1.5 px-1.5 text-right tabular-nums text-muted-foreground">{formatNumber(row.setupCuota)}</td>
+                                <td className="py-1.5 pl-1.5 text-right">
                                   <span className={`font-bold tabular-nums ${row.setupAvance == null ? 'text-muted-foreground' : row.setupAvance >= 100 ? 'text-green-600' : row.setupAvance >= 75 ? 'text-yellow-600' : 'text-red-500'}`}>
                                     {row.setupAvance == null ? '-' : `${row.setupAvance.toFixed(1)}%`}
                                   </span>
                                 </td>
-                                )}
                               </tr>
                             ))}
                             {(!byCategoria || byCategoria.length === 0) && (
@@ -2153,14 +2126,12 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                               <tr key={idx} className="border-b" data-testid={`row-categoria-monto-${idx}`}>
                                 <td className="py-1.5 pr-3 font-medium truncate max-w-[140px]">{row.categoria}</td>
                                 <td className="py-1.5 px-1.5 text-right tabular-nums">{formatCurrency(row.montoFacturado)}</td>
-                                {showCuota && <td className="py-1.5 px-1.5 text-right tabular-nums text-muted-foreground">{formatCurrency(row.montoCuota)}</td>}
-                                {showCuota && (
-                                  <td className="py-1.5 pl-1.5 text-right">
+                                <td className="py-1.5 px-1.5 text-right tabular-nums text-muted-foreground">{formatCurrency(row.montoCuota)}</td>
+                                <td className="py-1.5 pl-1.5 text-right">
                                   <span className={`font-bold tabular-nums ${row.montoAvance == null ? 'text-muted-foreground' : row.montoAvance >= 100 ? 'text-green-600' : row.montoAvance >= 75 ? 'text-yellow-600' : 'text-red-500'}`}>
                                     {row.montoAvance == null ? '-' : `${row.montoAvance.toFixed(1)}%`}
                                   </span>
                                 </td>
-                                )}
                               </tr>
                             ))}
                             {(!byCategoria || byCategoria.length === 0) && (
