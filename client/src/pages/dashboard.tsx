@@ -20,6 +20,7 @@ interface FilterOptions {
   sub_sector: string[];
   subcategoria: string[];
   company_name: string[];
+  team_comercial: string[];
 }
 
 interface Filters {
@@ -29,6 +30,7 @@ interface Filters {
   marca_numaris: string[];
   company_name: string[];
   subcategoria: string[];
+  team_comercial: string[];
 }
 
 interface FilterModes {
@@ -38,6 +40,7 @@ interface FilterModes {
   marca_numaris: FilterMode;
   company_name: FilterMode;
   subcategoria: FilterMode;
+  team_comercial: FilterMode;
 }
 
 const defaultFilterModes: FilterModes = {
@@ -47,6 +50,7 @@ const defaultFilterModes: FilterModes = {
   marca_numaris: "include",
   company_name: "include",
   subcategoria: "include",
+  team_comercial: "include",
 };
 
 interface Dashboard {
@@ -769,6 +773,7 @@ const defaultFilters: Filters = {
   marca_numaris: [],
   company_name: [],
   subcategoria: [],
+  team_comercial: [],
 };
 
 function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
@@ -803,6 +808,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
     responsable: filters.responsable.length > 0 ? filterModes.responsable : "include",
     company_name: filters.company_name.length > 0 ? filterModes.company_name : "include",
     subcategoria: filters.subcategoria.length > 0 ? filterModes.subcategoria : "include",
+    team_comercial: filters.team_comercial.length > 0 ? filterModes.team_comercial : "include",
   };
 
   useEffect(() => {
@@ -870,6 +876,10 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
     if (debouncedFilters.subcategoria.length > 0) {
       params.set("subcategoria", debouncedFilters.subcategoria.join(","));
       if (debouncedFilterModes.subcategoria === "exclude") params.set("subcategoria_mode", "exclude");
+    }
+    if (debouncedFilters.team_comercial.length > 0) {
+      params.set("team_comercial", debouncedFilters.team_comercial.join(","));
+      if (debouncedFilterModes.team_comercial === "exclude") params.set("team_comercial_mode", "exclude");
     }
   };
 
@@ -1031,12 +1041,14 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
     filters.responsable.length > 0 ||
     filters.company_name.length > 0 ||
     filters.subcategoria.length > 0 ||
+    filters.team_comercial.length > 0 ||
     filterModes.marca_numaris === "exclude" ||
     filterModes.unidad_negocio === "exclude" ||
     filterModes.sector === "exclude" ||
     filterModes.responsable === "exclude" ||
     filterModes.company_name === "exclude" ||
-    filterModes.subcategoria === "exclude";
+    filterModes.subcategoria === "exclude" ||
+    filterModes.team_comercial === "exclude";
 
   const clearAllFilters = () => {
     setFilters({ ...defaultFilters });
@@ -1052,7 +1064,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   const renderFilterRow = (suffix: string) => (
     <div className="space-y-3">
       <div className="flex flex-col md:flex-row gap-3">
-        <div className={`grid grid-cols-2 ${isSubPage ? 'md:grid-cols-3' : 'md:grid-cols-4'} gap-3 flex-1`}>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 flex-1">
           <MultiSelect
             options={MARCA_NUMARIS_OPTIONS}
             allOptions={MARCA_NUMARIS_OPTIONS}
@@ -1077,6 +1089,20 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
               data-testid={`filter-unidad-negocio-${suffix}`}
               filterMode={filterModes.unidad_negocio}
               onFilterModeChange={(mode) => handleFilterModeChange("unidad_negocio", mode)}
+            />
+          )}
+          {activePage === "nuevos-negocios" && (
+            <MultiSelect
+              options={filterOptions?.team_comercial || []}
+              allOptions={allFilterOptions?.team_comercial || []}
+              selected={filters.team_comercial}
+              onChange={(values) => handleFilterChange("team_comercial", values)}
+              placeholder="Team Comercial"
+              searchPlaceholder="Buscar team..."
+              className="text-[#013668] !border-[#013668]/30 hover:bg-[#013668]/10 hover:text-[#013668] [&_span]:text-[#013668]/70 [&_.lucide-chevrons-up-down]:text-[#013668]/60"
+              data-testid={`filter-team-comercial-${suffix}`}
+              filterMode={filterModes.team_comercial}
+              onFilterModeChange={(mode) => handleFilterModeChange("team_comercial", mode)}
             />
           )}
           <MultiSelect
@@ -1118,7 +1144,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
         </Button>
       </div>
       <div className="flex flex-col md:flex-row gap-3">
-        <div className={`grid grid-cols-2 ${isSubPage ? 'md:grid-cols-3' : 'md:grid-cols-4'} gap-3 flex-1`}>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 flex-1">
           <MultiSelect
             options={SECTOR_OPTIONS}
             allOptions={SECTOR_OPTIONS}
