@@ -104,8 +104,8 @@ const allModules = [
   },
   {
     id: "cmi",
-    title: "CMI",
-    description: "Centro de Monitoreo Inteligente, custodias y atención a robos",
+    title: "Monitoreo",
+    description: "Central de monitoreo reactivo, custodias y atención a eventos",
     icon: <Monitor className="h-5 w-5 text-white" />,
     href: "/cmi",
     accentColor: "bg-primary"

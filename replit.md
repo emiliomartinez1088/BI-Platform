@@ -173,7 +173,7 @@ The application has 11 business modules:
 4. Cobranza - Collections tracking
 5. Almacén - Warehouse/inventory
 6. Finanzas - Finance and budgeting
-7. CMI - Balanced Scorecard
+7. CMI (Monitoreo) - Central de Monitoreo Reactivo (embedded iframe: monitoreo-numaris.replit.app)
 8. Marketing - Campaigns and ROI
 9. Capital Humano - HR and payroll
 10. Sistemas - IT infrastructure

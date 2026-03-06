@@ -103,7 +103,7 @@ const moduleInfo: Record<string, { title: string; icon: ReactNode; accentColor: 
     accentColor: "bg-secondary"
   },
   cmi: {
-    title: "CMI",
+    title: "Monitoreo",
     icon: <Monitor className="h-6 w-6 text-white" />,
     accentColor: "bg-primary"
   },
@@ -137,6 +137,7 @@ const dashboardIcons: Record<string, ReactNode> = {
   DollarSign: <DollarSign className="h-5 w-5 text-white" />,
   TrendingUp: <TrendingUp className="h-5 w-5 text-white" />,
   LayoutDashboard: <LayoutDashboard className="h-5 w-5 text-white" />,
+  Monitor: <Monitor className="h-5 w-5 text-white" />,
 };
 
 interface DashboardCardProps {

@@ -65,7 +65,7 @@ const allModules = [
   { id: "cobranza", name: "Cobranza" },
   { id: "almacen", name: "Almacén" },
   { id: "finanzas", name: "Finanzas" },
-  { id: "cmi", name: "CMI" },
+  { id: "cmi", name: "Monitoreo" },
   { id: "marketing", name: "Marketing" },
   { id: "capital-humano", name: "Capital Humano" },
   { id: "sistemas", name: "Sistemas" },

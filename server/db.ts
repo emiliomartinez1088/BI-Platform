@@ -50,6 +50,15 @@ const SEED_DASHBOARDS = [
     order: 1,
     embedUrl: "https://lookerstudio.google.com/embed/u/0/reporting/9e8ea638-c4b3-47f2-8c36-13e8b5efa2a8/page/p_ox3sv9xw0d",
   },
+  {
+    id: "monitoreo-reactivo",
+    moduleId: "cmi",
+    name: "Central de Monitoreo Reactivo",
+    description: "Monitoreo reactivo de custodias y atención a eventos",
+    icon: "Monitor",
+    order: 1,
+    embedUrl: "https://monitoreo-numaris.replit.app/",
+  },
 ];
 
 async function seedDashboards() {
