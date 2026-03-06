@@ -48,6 +48,11 @@ This is a Business Intelligence (BI) dashboard application designed for corporat
   - 5-minute server-side cache maintained for performance
   - Parsing helpers updated to handle native Supabase types (DATE, NUMERIC) alongside string fallbacks
   - Category "Rastreo Satelital y Telemática" renamed to "Costo Recurrente" in both data and frontend
+- **Ventas filter rename: Empresa Numaris → Marca Numaris** (March 2026):
+  - Supabase column `marca_numaris` replaces `empresa_numaris` in all backend queries and frontend state
+  - Fixed options: "Servicios Financieros y Flotas", "Distribución y Última Milla", "Administración de Activos", "Sin asignar"
+  - Backend `applyMarcaFilter` queries `marca_numaris` column; all route handlers updated
+  - Frontend filter, invoice table column, and unassigned clients table column renamed
 - **Dashboard card last-visited timestamps** (March 2026):
   - Module page dashboard cards show "Visitado hace..." text based on user's last visit
   - Backend endpoint `GET /api/activity/last-visits` queries `activity_log` for max `created_at` per dashboard

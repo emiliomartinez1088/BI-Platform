@@ -16,7 +16,7 @@ interface FilterOptions {
   sector: string[];
   unidad_negocio: string[];
   responsable: string[];
-  empresa_numaris: string[];
+  marca_numaris: string[];
   sub_sector: string[];
   subcategoria: string[];
 }
@@ -25,21 +25,21 @@ interface Filters {
   sector: string[];
   unidad_negocio: string[];
   responsable: string[];
-  empresa_numaris: string[];
+  marca_numaris: string[];
 }
 
 interface FilterModes {
   sector: FilterMode;
   unidad_negocio: FilterMode;
   responsable: FilterMode;
-  empresa_numaris: FilterMode;
+  marca_numaris: FilterMode;
 }
 
 const defaultFilterModes: FilterModes = {
   sector: "include",
   unidad_negocio: "include",
   responsable: "include",
-  empresa_numaris: "include",
+  marca_numaris: "include",
 };
 
 interface Dashboard {
@@ -71,7 +71,7 @@ interface InvoiceData {
   fecha_emision: string;
   invoice_number: string;
   company_name: string;
-  empresa_numaris: string;
+  marca_numaris: string;
   total_quantity: number;
   sub_total: number;
   unidad_negocio: string;
@@ -82,7 +82,7 @@ interface UnassignedClientData {
   company_name: string;
   unidad_negocio: string;
   responsable: string;
-  empresa_numaris: string;
+  marca_numaris: string;
   sector: string;
   total_quantity: number;
   sub_total: number;
@@ -145,8 +145,8 @@ type SubSectorMontoSortKey = 'subSector' | 'montoFacturado' | 'montoCuota' | 'mo
 type CategoriaSetupSortKey = 'categoria' | 'setupFacturado' | 'setupCuota' | 'setupAvance';
 type CategoriaMontoSortKey = 'categoria' | 'montoFacturado' | 'montoCuota' | 'montoAvance';
 type ClientSortKey = 'company_name' | 'total_quantity' | 'sub_total';
-type InvoiceSortKey = 'fecha_emision' | 'invoice_number' | 'company_name' | 'empresa_numaris' | 'total_quantity' | 'sub_total' | 'unidad_negocio' | 'responsable';
-type UnassignedSortKey = 'company_name' | 'unidad_negocio' | 'responsable' | 'empresa_numaris' | 'sector' | 'total_quantity' | 'sub_total';
+type InvoiceSortKey = 'fecha_emision' | 'invoice_number' | 'company_name' | 'marca_numaris' | 'total_quantity' | 'sub_total' | 'unidad_negocio' | 'responsable';
+type UnassignedSortKey = 'company_name' | 'unidad_negocio' | 'responsable' | 'marca_numaris' | 'sector' | 'total_quantity' | 'sub_total';
 type SortDir = 'asc' | 'desc';
 
 function sortResponsable<T extends SetupSortKey | MontoSortKey>(
@@ -751,7 +751,7 @@ interface RevenueSetupDashboardProps {
   dashboardName: string;
 }
 
-const EMPRESA_NUMARIS_OPTIONS = ["Tecnocontrol", "Easytrack", "Sfleet", "Sin asignar"];
+const MARCA_NUMARIS_OPTIONS = ["Servicios Financieros y Flotas", "Distribución y Última Milla", "Administración de Activos", "Sin asignar"];
 const UNIDAD_NEGOCIO_OPTIONS = ["Nuevos Negocios", "Postventa"];
 const SECTOR_OPTIONS = ["Transporte Pesado", "Logística y Distribución", "Movilidad", "Servicios Financieros", "Integradores de Servicio", "Sin asignar"];
 
@@ -759,7 +759,7 @@ const defaultFilters: Filters = {
   sector: [],
   unidad_negocio: [],
   responsable: [],
-  empresa_numaris: [],
+  marca_numaris: [],
 };
 
 function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
@@ -788,7 +788,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const effectiveFilterModes: FilterModes = {
-    empresa_numaris: filters.empresa_numaris.length > 0 ? filterModes.empresa_numaris : "include",
+    marca_numaris: filters.marca_numaris.length > 0 ? filterModes.marca_numaris : "include",
     unidad_negocio: filters.unidad_negocio.length > 0 ? filterModes.unidad_negocio : "include",
     sector: filters.sector.length > 0 ? filterModes.sector : "include",
     responsable: filters.responsable.length > 0 ? filterModes.responsable : "include",
@@ -801,7 +801,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
       setDebouncedFilterModes(effectiveFilterModes);
     }, 400);
     return () => { if (debounceTimer.current) clearTimeout(debounceTimer.current); };
-  }, [filters, effectiveFilterModes.empresa_numaris, effectiveFilterModes.unidad_negocio, effectiveFilterModes.sector, effectiveFilterModes.responsable]);
+  }, [filters, effectiveFilterModes.marca_numaris, effectiveFilterModes.unidad_negocio, effectiveFilterModes.sector, effectiveFilterModes.responsable]);
 
   const [customStartMonth, setCustomStartMonth] = useState<number>(now.getMonth());
   const [customStartYear, setCustomStartYear] = useState<number>(now.getFullYear());
@@ -836,9 +836,9 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   const appendFilterParams = (params: URLSearchParams, includeDate = true) => {
     if (includeDate && dateRange.startDate) params.set("startDate", dateRange.startDate);
     if (includeDate && dateRange.endDate) params.set("endDate", dateRange.endDate);
-    if (debouncedFilters.empresa_numaris.length > 0) {
-      params.set("empresa_numaris", debouncedFilters.empresa_numaris.join(","));
-      if (debouncedFilterModes.empresa_numaris === "exclude") params.set("empresa_numaris_mode", "exclude");
+    if (debouncedFilters.marca_numaris.length > 0) {
+      params.set("marca_numaris", debouncedFilters.marca_numaris.join(","));
+      if (debouncedFilterModes.marca_numaris === "exclude") params.set("marca_numaris_mode", "exclude");
     }
     if (effectiveUnidadNegocio.length > 0) {
       params.set("unidad_negocio", effectiveUnidadNegocio.join(","));
@@ -985,7 +985,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
   const unassignedQueryString = unassignedQueryParams.toString();
 
   const { data: unassignedClients, isLoading: isLoadingUnassigned } = useQuery<UnassignedClientData[]>({
-    queryKey: ["/api/revenue/unassigned-clients", period, debouncedFilters.sector, debouncedFilters.empresa_numaris, debouncedFilterModes, effectiveUnidadNegocio, customStartMonth, customStartYear, customEndMonth, customEndYear, activePage],
+    queryKey: ["/api/revenue/unassigned-clients", period, debouncedFilters.sector, debouncedFilters.marca_numaris, debouncedFilterModes, effectiveUnidadNegocio, customStartMonth, customStartYear, customEndMonth, customEndYear, activePage],
     queryFn: async () => {
       const url = unassignedQueryString ? `/api/revenue/unassigned-clients?${unassignedQueryString}` : "/api/revenue/unassigned-clients";
       const res = await fetch(url, { credentials: "include" });
@@ -1006,11 +1006,11 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
     }
   };
 
-  const hasActiveFilters = filters.empresa_numaris.length > 0 ||
+  const hasActiveFilters = filters.marca_numaris.length > 0 ||
     filters.unidad_negocio.length > 0 ||
     filters.sector.length > 0 ||
     filters.responsable.length > 0 ||
-    filterModes.empresa_numaris === "exclude" ||
+    filterModes.marca_numaris === "exclude" ||
     filterModes.unidad_negocio === "exclude" ||
     filterModes.sector === "exclude" ||
     filterModes.responsable === "exclude";
@@ -1030,16 +1030,16 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
     <div className="flex flex-col md:flex-row gap-3">
       <div className={`grid grid-cols-2 ${isSubPage ? 'md:grid-cols-3' : 'md:grid-cols-4'} gap-3 flex-1`}>
         <MultiSelect
-          options={EMPRESA_NUMARIS_OPTIONS}
-          allOptions={EMPRESA_NUMARIS_OPTIONS}
-          selected={filters.empresa_numaris}
-          onChange={(values) => handleFilterChange("empresa_numaris", values)}
-          placeholder="Empresa Numaris"
-          searchPlaceholder="Buscar empresa..."
+          options={MARCA_NUMARIS_OPTIONS}
+          allOptions={MARCA_NUMARIS_OPTIONS}
+          selected={filters.marca_numaris}
+          onChange={(values) => handleFilterChange("marca_numaris", values)}
+          placeholder="Marca Numaris"
+          searchPlaceholder="Buscar marca..."
           className="text-[#013668] !border-[#013668]/30 hover:bg-[#013668]/10 hover:text-[#013668] [&_span]:text-[#013668]/70 [&_.lucide-chevrons-up-down]:text-[#013668]/60"
-          data-testid={`filter-empresa-numaris-${suffix}`}
-          filterMode={filterModes.empresa_numaris}
-          onFilterModeChange={(mode) => handleFilterModeChange("empresa_numaris", mode)}
+          data-testid={`filter-marca-numaris-${suffix}`}
+          filterMode={filterModes.marca_numaris}
+          onFilterModeChange={(mode) => handleFilterModeChange("marca_numaris", mode)}
         />
         {!isSubPage && (
           <MultiSelect
@@ -2284,7 +2284,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                               { key: 'company_name' as UnassignedSortKey, label: 'Cliente', align: 'text-left pr-3' },
                               { key: 'unidad_negocio' as UnassignedSortKey, label: 'Unidad de Negocio', align: 'text-left px-1.5' },
                               { key: 'responsable' as UnassignedSortKey, label: 'Responsable', align: 'text-left px-1.5' },
-                              { key: 'empresa_numaris' as UnassignedSortKey, label: 'Empresa Numaris', align: 'text-left px-1.5' },
+                              { key: 'marca_numaris' as UnassignedSortKey, label: 'Marca Numaris', align: 'text-left px-1.5' },
                               { key: 'sector' as UnassignedSortKey, label: 'Sector', align: 'text-left px-1.5' },
                               { key: 'total_quantity' as UnassignedSortKey, label: 'Cantidad', align: 'text-right px-1.5' },
                               { key: 'sub_total' as UnassignedSortKey, label: 'Subtotal', align: 'text-right pl-1.5' },
@@ -2309,7 +2309,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                               <td className="py-1.5 pr-3 font-medium truncate max-w-[180px]" title={row.company_name}>{row.company_name}</td>
                               <td className="py-1.5 px-1.5 truncate max-w-[140px]">{row.unidad_negocio || '-'}</td>
                               <td className="py-1.5 px-1.5 truncate max-w-[140px] text-muted-foreground italic">{row.responsable || 'Sin asignar'}</td>
-                              <td className="py-1.5 px-1.5 truncate max-w-[140px]">{row.empresa_numaris || '-'}</td>
+                              <td className="py-1.5 px-1.5 truncate max-w-[140px]">{row.marca_numaris || '-'}</td>
                               <td className="py-1.5 px-1.5 truncate max-w-[140px]">{row.sector || '-'}</td>
                               <td className="py-1.5 px-1.5 text-right tabular-nums">{formatNumber(Number(row.total_quantity) || 0)}</td>
                               <td className="py-1.5 pl-1.5 text-right tabular-nums">{formatCurrency(Number(row.sub_total) || 0)}</td>
