@@ -1086,6 +1086,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
             onChange={(values) => handleFilterChange("company_name", values)}
             placeholder="Cliente"
             searchPlaceholder="Buscar cliente..."
+            popoverClassName="max-w-[300px]"
             className="text-[#013668] !border-[#013668]/30 hover:bg-[#013668]/10 hover:text-[#013668] [&_span]:text-[#013668]/70 [&_.lucide-chevrons-up-down]:text-[#013668]/60"
             data-testid={`filter-company-name-${suffix}`}
             filterMode={filterModes.company_name}
