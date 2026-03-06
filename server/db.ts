@@ -53,7 +53,7 @@ const SEED_DASHBOARDS = [
   {
     id: "monitoreo-reactivo",
     moduleId: "cmi",
-    name: "Central de Monitoreo Reactivo",
+    name: "Monitoreo Reactivo",
     description: "Monitoreo reactivo de custodias y atención a eventos",
     icon: "Monitor",
     order: 1,

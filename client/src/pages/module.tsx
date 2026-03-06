@@ -29,6 +29,7 @@ import ventasEstadisticaPreview from "@assets/image_1770740897884.png";
 import ventasSetupPreview from "@assets/image_1771963469075.png";
 import capitalHumanoVacantesPreview from "@assets/image_1771257396004.png";
 import comprasGastosPreview from "@assets/image_1771963436285.png";
+import monitoreoReactivoPreview from "@assets/image_1772840754575.png";
 
 function formatLastVisited(isoTimestamp: string): string | null {
   const visited = new Date(isoTimestamp).getTime();
@@ -69,6 +70,7 @@ const dashboardPreviewImages: Record<string, string> = {
   "ventas-setup": ventasSetupPreview,
   "vacantes-headcount": capitalHumanoVacantesPreview,
   "compras-gastos": comprasGastosPreview,
+  "monitoreo-reactivo": monitoreoReactivoPreview,
 };
 
 const moduleInfo: Record<string, { title: string; icon: ReactNode; accentColor: string }> = {
