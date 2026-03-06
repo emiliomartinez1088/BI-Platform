@@ -81,6 +81,11 @@ This is a Business Intelligence (BI) dashboard application designed for corporat
   - Admin panel shows per-user: active/inactive indicator (24h threshold), relative last login time, last dashboard visited
   - Admin panel filters: module filter, dashboard filter (contextual to module), search, and dynamic user counter
   - "Agregar usuario" (CreateUserDialog) removed from admin panel
+- **Removed "Días Crédito" tab from Compras module** (March 2026):
+  - Deleted the `dias-credito` tab (Compras module had 4 tabs, now has 3: Compras, Gastos, Días de Crédito)
+  - Removed backend: 4 API routes (`dias-credito/totals`, `by-categoria`, `by-vendor`, `filter-options`), `bills-open` route, `fetchCreditoData`/`fetchBillsOpenData` cache functions, `applyDiasCreditoFilters` helper
+  - Removed frontend: DcFilters/DcFilterModes interfaces, all dc-prefixed state/queries, BillOpenRow interface, billsOpen query, export functions (CSV/Excel for bills-open), render block (~500 lines)
+  - Kept: `dias-credito-total` tab ("Días de Crédito"), `DC_TARGET` constant, bills-total routes and data
 - **Supabase pagination fix** (February 2026):
   - Removed `.order('fecha_emision')` from aggregation-only Supabase queries (totals, by-responsable, by-sector, by-sub-sector, by-categoria, clients, unassigned-clients)
   - Root cause: Supabase unstable sort on non-unique `fecha_emision` caused rows to be skipped/duplicated across paginated pages (1000-row pages), resulting in incorrect totals

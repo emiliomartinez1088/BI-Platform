@@ -2096,32 +2096,8 @@ export async function registerRoutes(
     return cachedBudgetData;
   }
 
-  let cachedCreditoData: any[] | null = null;
-  let creditoCacheTimestamp = 0;
-  let cachedBillsOpenData: any[] | null = null;
-  let billsOpenCacheTimestamp = 0;
   let cachedBillsTotalData: any[] | null = null;
   let billsTotalCacheTimestamp = 0;
-
-  async function fetchCreditoData(): Promise<any[]> {
-    const now = Date.now();
-    if (cachedCreditoData && (now - creditoCacheTimestamp) < CACHE_TTL) {
-      return cachedCreditoData;
-    }
-    cachedCreditoData = await fetchAllRows("compras_credito");
-    creditoCacheTimestamp = now;
-    return cachedCreditoData;
-  }
-
-  async function fetchBillsOpenData(): Promise<any[]> {
-    const now = Date.now();
-    if (cachedBillsOpenData && (now - billsOpenCacheTimestamp) < CACHE_TTL) {
-      return cachedBillsOpenData;
-    }
-    cachedBillsOpenData = await fetchAllRows("compras_billsopen");
-    billsOpenCacheTimestamp = now;
-    return cachedBillsOpenData;
-  }
 
   async function fetchBillsTotalData(): Promise<any[]> {
     const now = Date.now();
@@ -2802,127 +2778,6 @@ export async function registerRoutes(
     }
   });
 
-  function applyDiasCreditoFilters(data: any[], query: any): any[] {
-    const dashboardFilter = query.dashboard ? (query.dashboard as string).split(",") : [];
-    const categoriaFilter = query.aux_categoria ? (query.aux_categoria as string).split(",") : [];
-    const vendorFilter = query.vendor_name ? (query.vendor_name as string).split("|") : [];
-    const dashboardMode = query.dashboard_mode === "exclude" ? "exclude" : "include";
-    const categoriaMode = query.aux_categoria_mode === "exclude" ? "exclude" : "include";
-    const vendorMode = query.vendor_name_mode === "exclude" ? "exclude" : "include";
-    return data.filter((row: any) => {
-      if (dashboardFilter.length > 0) {
-        const val = String(row.dashboard || "").trim();
-        const match = dashboardFilter.includes(val);
-        if (dashboardMode === "exclude" ? match : !match) return false;
-      }
-      if (categoriaFilter.length > 0) {
-        const val = (row.aux_categoria || "").trim();
-        const match = categoriaFilter.includes(val);
-        if (categoriaMode === "exclude" ? match : !match) return false;
-      }
-      if (vendorFilter.length > 0) {
-        const match = matchesVendorFilterGlobal(row.vendor_name, vendorFilter);
-        if (vendorMode === "exclude" ? match : !match) return false;
-      }
-      return true;
-    });
-  }
-
-  app.get("/api/compras-gastos/dias-credito/totals", isAuthenticated, async (req: any, res) => {
-    try {
-      const creditoData = await fetchCreditoData();
-      const filtered = applyDiasCreditoFilters(creditoData, req.query);
-      const balanceSum = filtered.reduce((sum: number, row: any) => sum + (Number(row.balance) || 0), 0);
-      const comprasSum = filtered.reduce((sum: number, row: any) => sum + (Number(row.compras) || 0), 0);
-      const diasValues = filtered.map((row: any) => Number(row.dias) || 0).filter(d => d > 0);
-      const diasAvg = diasValues.length > 0 ? diasValues.reduce((s, d) => s + d, 0) / diasValues.length : 0;
-      res.json({ balanceSum, comprasSum, diasAvg, rowCount: filtered.length });
-    } catch (error) {
-      console.error("Error fetching dias-credito totals:", error);
-      res.status(500).json({ message: "Failed to fetch dias-credito totals" });
-    }
-  });
-
-  app.get("/api/compras-gastos/dias-credito/by-categoria", isAuthenticated, async (req: any, res) => {
-    try {
-      const creditoData = await fetchCreditoData();
-      const filtered = applyDiasCreditoFilters(creditoData, req.query);
-      const catMap = new Map<string, { balance: number; compras: number; diasSum: number; diasCount: number }>();
-      for (const row of filtered) {
-        const cat = (row.aux_categoria || "Sin categoría").trim();
-        const entry = catMap.get(cat) || { balance: 0, compras: 0, diasSum: 0, diasCount: 0 };
-        entry.balance += Number(row.balance) || 0;
-        entry.compras += Number(row.compras) || 0;
-        const dias = Number(row.dias) || 0;
-        if (dias > 0) { entry.diasSum += dias; entry.diasCount++; }
-        catMap.set(cat, entry);
-      }
-      const result = [...catMap.entries()].map(([categoria, data]) => ({
-        categoria,
-        balance: data.balance,
-        compras: data.compras,
-        diasAvg: data.diasCount > 0 ? data.diasSum / data.diasCount : 0,
-      }));
-      res.json(result);
-    } catch (error) {
-      console.error("Error fetching dias-credito by-categoria:", error);
-      res.status(500).json({ message: "Failed to fetch dias-credito by-categoria" });
-    }
-  });
-
-  app.get("/api/compras-gastos/dias-credito/by-vendor", isAuthenticated, async (req: any, res) => {
-    try {
-      const creditoData = await fetchCreditoData();
-      const filtered = applyDiasCreditoFilters(creditoData, req.query);
-      const vendorMap = new Map<string, { balance: number; compras: number; diasSum: number; diasCount: number; categorias: Set<string> }>();
-      for (const row of filtered) {
-        const vendor = (row.vendor_name || "Sin proveedor").trim();
-        const entry = vendorMap.get(vendor) || { balance: 0, compras: 0, diasSum: 0, diasCount: 0, categorias: new Set<string>() };
-        entry.balance += Number(row.balance) || 0;
-        entry.compras += Number(row.compras) || 0;
-        const dias = Number(row.dias) || 0;
-        if (dias > 0) { entry.diasSum += dias; entry.diasCount++; }
-        const cat = (row.aux_categoria || "").trim();
-        if (cat) entry.categorias.add(cat);
-        vendorMap.set(vendor, entry);
-      }
-      const result = [...vendorMap.entries()].map(([vendor, data]) => ({
-        vendor,
-        balance: data.balance,
-        compras: data.compras,
-        diasAvg: data.diasCount > 0 ? data.diasSum / data.diasCount : 0,
-        categorias: [...data.categorias],
-      }));
-      result.sort((a, b) => b.balance - a.balance);
-      res.json(result);
-    } catch (error) {
-      console.error("Error fetching dias-credito by-vendor:", error);
-      res.status(500).json({ message: "Failed to fetch dias-credito by-vendor" });
-    }
-  });
-
-  app.get("/api/compras-gastos/bills-open", isAuthenticated, async (req: any, res) => {
-    try {
-      const data = await fetchBillsOpenData();
-      const rows = data.map((r: any) => ({
-        id: r.id,
-        fechaEmision: r.fecha_emision || r.fecha_emision_factura || null,
-        folioBill: r.folio_bill || "",
-        folioFiscal: r.folio_fiscal || "",
-        billStatus: r.bill_status || "",
-        vendorName: (r.vendor_name || "").trim(),
-        sucursalNumaris: r.sucursal_numaris || "",
-        balance: typeof r.balance === "number" ? r.balance : parseFloat(String(r.balance || "0").replace(/[^\d.\-]/g, "")) || 0,
-        auxCategoria: (r.aux_categoria || "").trim(),
-        dashboard: r.dashboard || "",
-      }));
-      res.json(rows);
-    } catch (error) {
-      console.error("Error fetching bills-open:", error);
-      res.status(500).json({ message: "Failed to fetch bills-open data" });
-    }
-  });
-
   function applyBillsPaidFilters(data: any[], query: any): any[] {
     const startDate = query.startDate as string | undefined;
     const endDate = query.endDate as string | undefined;
@@ -3026,42 +2881,6 @@ export async function registerRoutes(
     } catch (error) {
       console.error("Error fetching bills-total filter options:", error);
       res.status(500).json({ message: "Failed to fetch filter options" });
-    }
-  });
-
-  app.get("/api/compras-gastos/dias-credito/filter-options", isAuthenticated, async (req: any, res) => {
-    try {
-      const creditoData = await fetchCreditoData();
-      const applyOtherFilters = (excludeField: string) => {
-        const dashboardFilter = req.query.dashboard ? (req.query.dashboard as string).split(",") : [];
-        const categoriaFilter = req.query.aux_categoria ? (req.query.aux_categoria as string).split(",") : [];
-        const vendorFilter = req.query.vendor_name ? (req.query.vendor_name as string).split("|") : [];
-        const dashboardMode = req.query.dashboard_mode === "exclude" ? "exclude" : "include";
-        const categoriaMode = req.query.aux_categoria_mode === "exclude" ? "exclude" : "include";
-        const vendorMode = req.query.vendor_name_mode === "exclude" ? "exclude" : "include";
-        return creditoData.filter((row: any) => {
-          if (excludeField !== "dashboard" && dashboardFilter.length > 0) {
-            const val = String(row.dashboard || "").trim();
-            const match = dashboardFilter.includes(val);
-            if (dashboardMode === "exclude" ? match : !match) return false;
-          }
-          if (excludeField !== "aux_categoria" && categoriaFilter.length > 0) {
-            const val = (row.aux_categoria || "").trim();
-            const match = categoriaFilter.includes(val);
-            if (categoriaMode === "exclude" ? match : !match) return false;
-          }
-          if (excludeField !== "vendor_name" && vendorFilter.length > 0) {
-            const match = matchesVendorFilterGlobal(row.vendor_name, vendorFilter);
-            if (vendorMode === "exclude" ? match : !match) return false;
-          }
-          return true;
-        });
-      };
-      const vendorOptions = [...new Set(applyOtherFilters("vendor_name").map((r: any) => (r.vendor_name || "").trim()).filter(Boolean))].sort();
-      res.json({ vendor_name: vendorOptions });
-    } catch (error) {
-      console.error("Error fetching dias-credito filter options:", error);
-      res.status(500).json({ message: "Failed to fetch dias-credito filter options" });
     }
   });
 
