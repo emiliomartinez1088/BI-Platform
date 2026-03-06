@@ -1080,17 +1080,16 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
             />
           )}
           <MultiSelect
-            options={SECTOR_OPTIONS}
-            allOptions={SECTOR_OPTIONS}
-            selected={filters.sector}
-            onChange={(values) => handleFilterChange("sector", values)}
-            placeholder="Sector"
-            searchPlaceholder="Buscar sector..."
-            popoverClassName="max-w-[300px]"
+            options={filterOptions?.company_name || []}
+            allOptions={allFilterOptions?.company_name || []}
+            selected={filters.company_name}
+            onChange={(values) => handleFilterChange("company_name", values)}
+            placeholder="Cliente"
+            searchPlaceholder="Buscar cliente..."
             className="text-[#013668] !border-[#013668]/30 hover:bg-[#013668]/10 hover:text-[#013668] [&_span]:text-[#013668]/70 [&_.lucide-chevrons-up-down]:text-[#013668]/60"
-            data-testid={`filter-sector-${suffix}`}
-            filterMode={filterModes.sector}
-            onFilterModeChange={(mode) => handleFilterModeChange("sector", mode)}
+            data-testid={`filter-company-name-${suffix}`}
+            filterMode={filterModes.company_name}
+            onFilterModeChange={(mode) => handleFilterModeChange("company_name", mode)}
           />
           <MultiSelect
             options={filterOptions?.responsable || []}
@@ -1118,26 +1117,27 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
         </Button>
       </div>
       <div className="flex flex-col md:flex-row gap-3">
-        <div className="grid grid-cols-2 gap-3 flex-1">
+        <div className={`grid grid-cols-2 ${isSubPage ? 'md:grid-cols-3' : 'md:grid-cols-4'} gap-3 flex-1`}>
           <MultiSelect
-            options={filterOptions?.company_name || []}
-            allOptions={allFilterOptions?.company_name || []}
-            selected={filters.company_name}
-            onChange={(values) => handleFilterChange("company_name", values)}
-            placeholder="Cliente"
-            searchPlaceholder="Buscar cliente..."
+            options={SECTOR_OPTIONS}
+            allOptions={SECTOR_OPTIONS}
+            selected={filters.sector}
+            onChange={(values) => handleFilterChange("sector", values)}
+            placeholder="Sector"
+            searchPlaceholder="Buscar sector..."
+            popoverClassName="max-w-[300px]"
             className="text-[#013668] !border-[#013668]/30 hover:bg-[#013668]/10 hover:text-[#013668] [&_span]:text-[#013668]/70 [&_.lucide-chevrons-up-down]:text-[#013668]/60"
-            data-testid={`filter-company-name-${suffix}`}
-            filterMode={filterModes.company_name}
-            onFilterModeChange={(mode) => handleFilterModeChange("company_name", mode)}
+            data-testid={`filter-sector-${suffix}`}
+            filterMode={filterModes.sector}
+            onFilterModeChange={(mode) => handleFilterModeChange("sector", mode)}
           />
           <MultiSelect
             options={filterOptions?.subcategoria || []}
             allOptions={allFilterOptions?.subcategoria || []}
             selected={filters.subcategoria}
             onChange={(values) => handleFilterChange("subcategoria", values)}
-            placeholder="Subcategoría"
-            searchPlaceholder="Buscar subcategoría..."
+            placeholder="Categoría"
+            searchPlaceholder="Buscar categoría..."
             className="text-[#013668] !border-[#013668]/30 hover:bg-[#013668]/10 hover:text-[#013668] [&_span]:text-[#013668]/70 [&_.lucide-chevrons-up-down]:text-[#013668]/60"
             data-testid={`filter-subcategoria-${suffix}`}
             filterMode={filterModes.subcategoria}
