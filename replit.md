@@ -53,6 +53,12 @@ This is a Business Intelligence (BI) dashboard application designed for corporat
   - Fixed options: "Servicios Financieros y Flotas", "Distribución y Última Milla", "Administración de Activos", "Sin asignar"
   - Backend `applyMarcaFilter` queries `marca_numaris` column; all route handlers updated
   - Frontend filter, invoice table column, and unassigned clients table column renamed
+- **Ventas Cliente and Subcategoría filters** (March 2026):
+  - Added `company_name` (Cliente) and `subcategoria` (Subcategoría) as multi-select filters
+  - Second filter row below existing 4 filters with dynamic options from filter-options API
+  - Backend: `applyCompanyNameFilter` (numaris-only) and `applySubcategoriaFilter` (shared) applied across all revenue endpoints
+  - Filter-options returns `company_name` (numaris-only) and `subcategoria` (shared) with cross-filtering
+  - Frontend: Filters/FilterModes interfaces extended, appendFilterParams sends params, Limpiar clears all
 - **Dashboard card last-visited timestamps** (March 2026):
   - Module page dashboard cards show "Visitado hace..." text based on user's last visit
   - Backend endpoint `GET /api/activity/last-visits` queries `activity_log` for max `created_at` per dashboard

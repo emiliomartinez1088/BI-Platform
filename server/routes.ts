@@ -562,12 +562,16 @@ export async function registerRoutes(
   const applySectorFilter = (query: any, sectors: string[], mode: string = "include") => applyNullableFilter(query, 'sector', sectors, mode);
   const applyMarcaFilter = (query: any, marcas: string[], mode: string = "include") => applyNullableFilter(query, 'marca_numaris', marcas, mode);
   const applyResponsableFilter = (query: any, responsables: string[], mode: string = "include") => applyNullableFilter(query, 'responsable', responsables, mode);
+  const applyCompanyNameFilter = (query: any, companies: string[], mode: string = "include") => applyNullableFilter(query, 'company_name', companies, mode);
+  const applySubcategoriaFilter = (query: any, subcategorias: string[], mode: string = "include") => applyNullableFilter(query, 'subcategoria', subcategorias, mode);
 
   const parseFilterModes = (query: any) => ({
     sectorMode: (query.sector_mode as string) || "include",
     unidadNegocioMode: (query.unidad_negocio_mode as string) || "include",
     responsableMode: (query.responsable_mode as string) || "include",
     marcaNumarisMode: (query.marca_numaris_mode as string) || "include",
+    companyNameMode: (query.company_name_mode as string) || "include",
+    subcategoriaMode: (query.subcategoria_mode as string) || "include",
   });
 
   app.get("/api/revenue/totals", isAuthenticated, async (req: any, res) => {
@@ -576,13 +580,15 @@ export async function registerRoutes(
         return res.status(500).json({ message: "Supabase connection not configured" });
       }
 
-      const { startDate, endDate, sector, unidad_negocio, responsable, marca_numaris } = req.query;
+      const { startDate, endDate, sector, unidad_negocio, responsable, marca_numaris, company_name: companyNameParam, subcategoria: subcategoriaParam } = req.query;
 
       const sectors = sector ? (sector as string).split(",") : [];
       const unidadNegocios = unidad_negocio ? (unidad_negocio as string).split(",") : [];
       const responsables = responsable ? (responsable as string).split(",") : [];
       const marcasNumaris = marca_numaris ? (marca_numaris as string).split(",") : [];
-      const { sectorMode, unidadNegocioMode, responsableMode, marcaNumarisMode } = parseFilterModes(req.query);
+      const companyNames = companyNameParam ? (companyNameParam as string).split(",") : [];
+      const subcategorias = subcategoriaParam ? (subcategoriaParam as string).split(",") : [];
+      const { sectorMode, unidadNegocioMode, responsableMode, marcaNumarisMode, companyNameMode, subcategoriaMode } = parseFilterModes(req.query);
 
       console.log("Filters:", { startDate, endDate, sectors, unidadNegocios, responsables, marcasNumaris });
 
@@ -618,6 +624,8 @@ export async function registerRoutes(
           query = applyResponsableFilter(query, responsables, responsableMode);
         }
         query = applyMarcaFilter(query, marcasNumaris, marcaNumarisMode);
+        if (companyNames.length > 0) query = applyCompanyNameFilter(query, companyNames, companyNameMode);
+        if (subcategorias.length > 0) query = applySubcategoriaFilter(query, subcategorias, subcategoriaMode);
 
         const { data, error } = await query;
 
@@ -664,6 +672,7 @@ export async function registerRoutes(
           query = applyResponsableFilter(query, responsables, responsableMode);
         }
         query = applyMarcaFilter(query, marcasNumaris, marcaNumarisMode);
+        if (subcategorias.length > 0) query = applySubcategoriaFilter(query, subcategorias, subcategoriaMode);
 
         const { data, error } = await query;
 
@@ -731,13 +740,15 @@ export async function registerRoutes(
         return res.status(500).json({ message: "Supabase connection not configured" });
       }
 
-      const { startDate, endDate, sector, unidad_negocio, responsable, marca_numaris } = req.query;
+      const { startDate, endDate, sector, unidad_negocio, responsable, marca_numaris, company_name: companyNameParam, subcategoria: subcategoriaParam } = req.query;
 
       const sectors = sector ? (sector as string).split(",") : [];
       const unidadNegocios = unidad_negocio ? (unidad_negocio as string).split(",") : [];
       const responsables = responsable ? (responsable as string).split(",") : [];
       const marcasNumaris = marca_numaris ? (marca_numaris as string).split(",") : [];
-      const { sectorMode, unidadNegocioMode, responsableMode, marcaNumarisMode } = parseFilterModes(req.query);
+      const companyNames = companyNameParam ? (companyNameParam as string).split(",") : [];
+      const subcategorias = subcategoriaParam ? (subcategoriaParam as string).split(",") : [];
+      const { sectorMode, unidadNegocioMode, responsableMode, marcaNumarisMode, companyNameMode, subcategoriaMode } = parseFilterModes(req.query);
 
       const pageSize = 1000;
 
@@ -763,6 +774,8 @@ export async function registerRoutes(
         }
         if (responsables.length > 0) query = applyResponsableFilter(query, responsables, responsableMode);
         query = applyMarcaFilter(query, marcasNumaris, marcaNumarisMode);
+        if (companyNames.length > 0) query = applyCompanyNameFilter(query, companyNames, companyNameMode);
+        if (subcategorias.length > 0) query = applySubcategoriaFilter(query, subcategorias, subcategoriaMode);
 
         const { data, error } = await query;
         if (error) {
@@ -800,6 +813,7 @@ export async function registerRoutes(
         }
         if (responsables.length > 0) query = applyResponsableFilter(query, responsables, responsableMode);
         query = applyMarcaFilter(query, marcasNumaris, marcaNumarisMode);
+        if (subcategorias.length > 0) query = applySubcategoriaFilter(query, subcategorias, subcategoriaMode);
 
         const { data, error } = await query;
         if (error) {
@@ -860,13 +874,15 @@ export async function registerRoutes(
         return res.status(500).json({ message: "Supabase connection not configured" });
       }
 
-      const { startDate, endDate, sector, unidad_negocio, responsable, marca_numaris } = req.query;
+      const { startDate, endDate, sector, unidad_negocio, responsable, marca_numaris, company_name: companyNameParam, subcategoria: subcategoriaParam } = req.query;
 
       const sectors = sector ? (sector as string).split(",") : [];
       const unidadNegocios = unidad_negocio ? (unidad_negocio as string).split(",") : [];
       const responsables = responsable ? (responsable as string).split(",") : [];
       const marcasNumaris = marca_numaris ? (marca_numaris as string).split(",") : [];
-      const { sectorMode, unidadNegocioMode, responsableMode, marcaNumarisMode } = parseFilterModes(req.query);
+      const companyNames = companyNameParam ? (companyNameParam as string).split(",") : [];
+      const subcategorias = subcategoriaParam ? (subcategoriaParam as string).split(",") : [];
+      const { sectorMode, unidadNegocioMode, responsableMode, marcaNumarisMode, companyNameMode, subcategoriaMode } = parseFilterModes(req.query);
 
       const pageSize = 1000;
 
@@ -892,6 +908,8 @@ export async function registerRoutes(
         }
         if (responsables.length > 0) query = applyResponsableFilter(query, responsables, responsableMode);
         query = applyMarcaFilter(query, marcasNumaris, marcaNumarisMode);
+        if (companyNames.length > 0) query = applyCompanyNameFilter(query, companyNames, companyNameMode);
+        if (subcategorias.length > 0) query = applySubcategoriaFilter(query, subcategorias, subcategoriaMode);
 
         const { data, error } = await query;
         if (error) {
@@ -929,6 +947,7 @@ export async function registerRoutes(
         }
         if (responsables.length > 0) query = applyResponsableFilter(query, responsables, responsableMode);
         query = applyMarcaFilter(query, marcasNumaris, marcaNumarisMode);
+        if (subcategorias.length > 0) query = applySubcategoriaFilter(query, subcategorias, subcategoriaMode);
 
         const { data, error } = await query;
         if (error) {
@@ -989,13 +1008,15 @@ export async function registerRoutes(
         return res.status(500).json({ message: "Supabase connection not configured" });
       }
 
-      const { startDate, endDate, sector, unidad_negocio, responsable, marca_numaris } = req.query;
+      const { startDate, endDate, sector, unidad_negocio, responsable, marca_numaris, company_name: companyNameParam, subcategoria: subcategoriaParam } = req.query;
 
       const sectors = sector ? (sector as string).split(",") : [];
       const unidadNegocios = unidad_negocio ? (unidad_negocio as string).split(",") : [];
       const responsables = responsable ? (responsable as string).split(",") : [];
       const marcasNumaris = marca_numaris ? (marca_numaris as string).split(",") : [];
-      const { sectorMode, unidadNegocioMode, responsableMode, marcaNumarisMode } = parseFilterModes(req.query);
+      const companyNames = companyNameParam ? (companyNameParam as string).split(",") : [];
+      const subcategorias = subcategoriaParam ? (subcategoriaParam as string).split(",") : [];
+      const { sectorMode, unidadNegocioMode, responsableMode, marcaNumarisMode, companyNameMode, subcategoriaMode } = parseFilterModes(req.query);
 
       const pageSize = 1000;
 
@@ -1021,6 +1042,8 @@ export async function registerRoutes(
         }
         if (responsables.length > 0) query = applyResponsableFilter(query, responsables, responsableMode);
         query = applyMarcaFilter(query, marcasNumaris, marcaNumarisMode);
+        if (companyNames.length > 0) query = applyCompanyNameFilter(query, companyNames, companyNameMode);
+        if (subcategorias.length > 0) query = applySubcategoriaFilter(query, subcategorias, subcategoriaMode);
 
         const { data, error } = await query;
         if (error) {
@@ -1058,6 +1081,7 @@ export async function registerRoutes(
         }
         if (responsables.length > 0) query = applyResponsableFilter(query, responsables, responsableMode);
         query = applyMarcaFilter(query, marcasNumaris, marcaNumarisMode);
+        if (subcategorias.length > 0) query = applySubcategoriaFilter(query, subcategorias, subcategoriaMode);
 
         const { data, error } = await query;
         if (error) {
@@ -1118,13 +1142,15 @@ export async function registerRoutes(
         return res.status(500).json({ message: "Supabase connection not configured" });
       }
 
-      const { startDate, endDate, sector, unidad_negocio, responsable, marca_numaris } = req.query;
+      const { startDate, endDate, sector, unidad_negocio, responsable, marca_numaris, company_name: companyNameParam, subcategoria: subcategoriaParam } = req.query;
 
       const sectors = sector ? (sector as string).split(",") : [];
       const unidadNegocios = unidad_negocio ? (unidad_negocio as string).split(",") : [];
       const responsables = responsable ? (responsable as string).split(",") : [];
       const marcasNumaris = marca_numaris ? (marca_numaris as string).split(",") : [];
-      const { sectorMode, unidadNegocioMode, responsableMode, marcaNumarisMode } = parseFilterModes(req.query);
+      const companyNames = companyNameParam ? (companyNameParam as string).split(",") : [];
+      const subcategorias = subcategoriaParam ? (subcategoriaParam as string).split(",") : [];
+      const { sectorMode, unidadNegocioMode, responsableMode, marcaNumarisMode, companyNameMode, subcategoriaMode } = parseFilterModes(req.query);
 
       const pageSize = 1000;
 
@@ -1150,6 +1176,8 @@ export async function registerRoutes(
         }
         if (responsables.length > 0) query = applyResponsableFilter(query, responsables, responsableMode);
         query = applyMarcaFilter(query, marcasNumaris, marcaNumarisMode);
+        if (companyNames.length > 0) query = applyCompanyNameFilter(query, companyNames, companyNameMode);
+        if (subcategorias.length > 0) query = applySubcategoriaFilter(query, subcategorias, subcategoriaMode);
 
         const { data, error } = await query;
         if (error) {
@@ -1187,6 +1215,7 @@ export async function registerRoutes(
         }
         if (responsables.length > 0) query = applyResponsableFilter(query, responsables, responsableMode);
         query = applyMarcaFilter(query, marcasNumaris, marcaNumarisMode);
+        if (subcategorias.length > 0) query = applySubcategoriaFilter(query, subcategorias, subcategoriaMode);
 
         const { data, error } = await query;
         if (error) {
@@ -1247,13 +1276,15 @@ export async function registerRoutes(
         return res.status(500).json({ message: "Supabase connection not configured" });
       }
 
-      const { startDate, endDate, sector, unidad_negocio, responsable, marca_numaris } = req.query;
+      const { startDate, endDate, sector, unidad_negocio, responsable, marca_numaris, company_name: companyNameParam, subcategoria: subcategoriaParam } = req.query;
 
       const sectors = sector ? (sector as string).split(",") : [];
       const unidadNegocios = unidad_negocio ? (unidad_negocio as string).split(",") : [];
       const responsables = responsable ? (responsable as string).split(",") : [];
       const marcasNumaris = marca_numaris ? (marca_numaris as string).split(",") : [];
-      const { sectorMode, unidadNegocioMode, responsableMode, marcaNumarisMode } = parseFilterModes(req.query);
+      const companyNames = companyNameParam ? (companyNameParam as string).split(",") : [];
+      const subcategorias = subcategoriaParam ? (subcategoriaParam as string).split(",") : [];
+      const { sectorMode, unidadNegocioMode, responsableMode, marcaNumarisMode, companyNameMode, subcategoriaMode } = parseFilterModes(req.query);
 
       const pageSize = 1000;
       let allData: any[] = [];
@@ -1278,6 +1309,8 @@ export async function registerRoutes(
         }
         if (responsables.length > 0) query = applyResponsableFilter(query, responsables, responsableMode);
         query = applyMarcaFilter(query, marcasNumaris, marcaNumarisMode);
+        if (companyNames.length > 0) query = applyCompanyNameFilter(query, companyNames, companyNameMode);
+        if (subcategorias.length > 0) query = applySubcategoriaFilter(query, subcategorias, subcategoriaMode);
 
         const { data, error } = await query;
         if (error) {
@@ -1319,13 +1352,15 @@ export async function registerRoutes(
         return res.status(500).json({ message: "Supabase connection not configured" });
       }
 
-      const { startDate, endDate, sector, unidad_negocio, responsable, marca_numaris, company_name } = req.query;
+      const { startDate, endDate, sector, unidad_negocio, responsable, marca_numaris, company_name: companyNameParam, subcategoria: subcategoriaParam } = req.query;
 
       const sectors = sector ? (sector as string).split(",") : [];
       const unidadNegocios = unidad_negocio ? (unidad_negocio as string).split(",") : [];
       const responsables = responsable ? (responsable as string).split(",") : [];
       const marcasNumaris = marca_numaris ? (marca_numaris as string).split(",") : [];
-      const { sectorMode, unidadNegocioMode, responsableMode, marcaNumarisMode } = parseFilterModes(req.query);
+      const companyNames = companyNameParam ? (companyNameParam as string).split(",") : [];
+      const subcategorias = subcategoriaParam ? (subcategoriaParam as string).split(",") : [];
+      const { sectorMode, unidadNegocioMode, responsableMode, marcaNumarisMode, companyNameMode, subcategoriaMode } = parseFilterModes(req.query);
 
       const pageSize = 1000;
       let allData: any[] = [];
@@ -1352,7 +1387,8 @@ export async function registerRoutes(
         }
         if (responsables.length > 0) query = applyResponsableFilter(query, responsables, responsableMode);
         query = applyMarcaFilter(query, marcasNumaris, marcaNumarisMode);
-        if (company_name) query = query.eq('company_name', company_name as string);
+        if (companyNames.length > 0) query = applyCompanyNameFilter(query, companyNames, companyNameMode);
+        if (subcategorias.length > 0) query = applySubcategoriaFilter(query, subcategorias, subcategoriaMode);
 
         const { data, error } = await query;
         if (error) {
@@ -1406,12 +1442,14 @@ export async function registerRoutes(
         return res.status(500).json({ message: "Supabase connection not configured" });
       }
 
-      const { startDate, endDate, sector, unidad_negocio, marca_numaris } = req.query;
+      const { startDate, endDate, sector, unidad_negocio, marca_numaris, company_name: companyNameParam, subcategoria: subcategoriaParam } = req.query;
 
       const sectors = sector ? (sector as string).split(",") : [];
       const unidadNegocios = unidad_negocio ? (unidad_negocio as string).split(",") : [];
       const marcasNumaris = marca_numaris ? (marca_numaris as string).split(",") : [];
-      const { sectorMode, unidadNegocioMode, marcaNumarisMode } = parseFilterModes(req.query);
+      const companyNames = companyNameParam ? (companyNameParam as string).split(",") : [];
+      const subcategorias = subcategoriaParam ? (subcategoriaParam as string).split(",") : [];
+      const { sectorMode, unidadNegocioMode, marcaNumarisMode, companyNameMode, subcategoriaMode } = parseFilterModes(req.query);
 
       const pageSize = 1000;
       let allData: any[] = [];
@@ -1436,6 +1474,8 @@ export async function registerRoutes(
           }
         }
         query = applyMarcaFilter(query, marcasNumaris, marcaNumarisMode);
+        if (companyNames.length > 0) query = applyCompanyNameFilter(query, companyNames, companyNameMode);
+        if (subcategorias.length > 0) query = applySubcategoriaFilter(query, subcategorias, subcategoriaMode);
 
         const { data, error } = await query;
         if (error) {
@@ -1489,16 +1529,18 @@ export async function registerRoutes(
         return res.status(500).json({ message: "Supabase connection not configured" });
       }
 
-      const { marca_numaris, unidad_negocio, sector, responsable, startDate, endDate } = req.query;
+      const { marca_numaris, unidad_negocio, sector, responsable, startDate, endDate, company_name: companyNameParam, subcategoria: subcategoriaParam } = req.query;
 
       const marcasNumaris = marca_numaris ? (marca_numaris as string).split(",") : [];
       const unidadNegocios = unidad_negocio ? (unidad_negocio as string).split(",") : [];
       const sectors = sector ? (sector as string).split(",") : [];
       const responsables = responsable ? (responsable as string).split(",") : [];
-      const { sectorMode, unidadNegocioMode, responsableMode, marcaNumarisMode } = parseFilterModes(req.query);
+      const companyNames = companyNameParam ? (companyNameParam as string).split(",") : [];
+      const subcategorias = subcategoriaParam ? (subcategoriaParam as string).split(",") : [];
+      const { sectorMode, unidadNegocioMode, responsableMode, marcaNumarisMode, companyNameMode, subcategoriaMode } = parseFilterModes(req.query);
 
-      const sharedFields = ['unidad_negocio', 'responsable', 'marca_numaris'];
-      const numarisOnlyFields = ['sector'];
+      const sharedFields = ['unidad_negocio', 'responsable', 'marca_numaris', 'subcategoria'];
+      const numarisOnlyFields = ['sector', 'company_name'];
       const allFields = [...numarisOnlyFields, ...sharedFields];
 
       const options: Record<string, string[]> = {};
@@ -1526,6 +1568,12 @@ export async function registerRoutes(
         }
         if (field !== 'responsable' && responsables.length > 0) {
           query = applyResponsableFilter(query, responsables, responsableMode);
+        }
+        if (table === 'numaris' && field !== 'company_name' && companyNames.length > 0) {
+          query = applyCompanyNameFilter(query, companyNames, companyNameMode);
+        }
+        if (field !== 'subcategoria' && subcategorias.length > 0) {
+          query = applySubcategoriaFilter(query, subcategorias, subcategoriaMode);
         }
         return query;
       };
@@ -1586,7 +1634,7 @@ export async function registerRoutes(
         const uniqueValues = [...new Set([...numarisValues, ...cuotaValues])] as string[];
         options[field] = uniqueValues.sort();
 
-        if (field === 'sector' || field === 'marca_numaris' || field === 'responsable') {
+        if (field === 'sector' || field === 'marca_numaris' || field === 'responsable' || field === 'company_name' || field === 'subcategoria') {
           const numarisHasEmpty = await checkHasNullOrEmpty('revenue_numaris', field, 'numaris');
           const cuotaHasEmpty = await checkHasNullOrEmpty('revenue_cuota', field, 'cuota');
           if (numarisHasEmpty || cuotaHasEmpty) {
@@ -1608,13 +1656,15 @@ export async function registerRoutes(
         return res.status(500).json({ message: "Supabase connection not configured" });
       }
 
-      const { sector, unidad_negocio, responsable, marca_numaris, chartPeriod } = req.query;
+      const { sector, unidad_negocio, responsable, marca_numaris, chartPeriod, company_name: companyNameParam, subcategoria: subcategoriaParam } = req.query;
 
       const sectors = sector ? (sector as string).split(",") : [];
       const unidadNegocios = unidad_negocio ? (unidad_negocio as string).split(",") : [];
       const responsables = responsable ? (responsable as string).split(",") : [];
       const marcasNumaris = marca_numaris ? (marca_numaris as string).split(",") : [];
-      const { sectorMode, unidadNegocioMode, responsableMode, marcaNumarisMode } = parseFilterModes(req.query);
+      const companyNames = companyNameParam ? (companyNameParam as string).split(",") : [];
+      const subcategorias = subcategoriaParam ? (subcategoriaParam as string).split(",") : [];
+      const { sectorMode, unidadNegocioMode, responsableMode, marcaNumarisMode, companyNameMode, subcategoriaMode } = parseFilterModes(req.query);
 
       const now = new Date();
       const isCuatrimestreMode = chartPeriod === "cuatrimestre";
@@ -1652,6 +1702,8 @@ export async function registerRoutes(
         }
         if (responsables.length > 0) query = applyResponsableFilter(query, responsables, responsableMode);
         query = applyMarcaFilter(query, marcasNumaris, marcaNumarisMode);
+        if (companyNames.length > 0) query = applyCompanyNameFilter(query, companyNames, companyNameMode);
+        if (subcategorias.length > 0) query = applySubcategoriaFilter(query, subcategorias, subcategoriaMode);
 
         const { data, error } = await query;
         if (error) {
@@ -1689,6 +1741,7 @@ export async function registerRoutes(
         }
         if (responsables.length > 0) query = applyResponsableFilter(query, responsables, responsableMode);
         query = applyMarcaFilter(query, marcasNumaris, marcaNumarisMode);
+        if (subcategorias.length > 0) query = applySubcategoriaFilter(query, subcategorias, subcategoriaMode);
 
         const { data, error } = await query;
         if (error) {
