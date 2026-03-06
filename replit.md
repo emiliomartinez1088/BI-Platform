@@ -64,6 +64,10 @@ This is a Business Intelligence (BI) dashboard application designed for corporat
   - Backend: `applyTeamComercialFilter` (numaris-only) applied across all revenue endpoints; added to filter-options `numarisOnlyFields`
   - Nuevos Negocios subpage now shows 4-column filter grid (matching Numaris layout) with Team Comercial in place of Unidad de Negocio
   - Postventa subpage keeps 3 visible filters in 4-column grid (empty 4th slot)
+- **Ventas filter layout per subpage** (March 2026):
+  - Nuevos Negocios Row 1: Marca Numaris, Cliente, Team Comercial, Responsable; Row 2: Sector, Categoría
+  - Postventa: Single row only: Marca Numaris, Cliente, Sector, Responsable (no second row)
+  - Numaris (main): Row 1: Marca Numaris, Unidad de Negocio, Cliente, Responsable; Row 2: Sector, Categoría
 - **Dashboard card last-visited timestamps** (March 2026):
   - Module page dashboard cards show "Visitado hace..." text based on user's last visit
   - Backend endpoint `GET /api/activity/last-visits` queries `activity_log` for max `created_at` per dashboard

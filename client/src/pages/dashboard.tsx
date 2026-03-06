@@ -1091,6 +1091,21 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
               onFilterModeChange={(mode) => handleFilterModeChange("unidad_negocio", mode)}
             />
           )}
+          {isSubPage && (
+            <MultiSelect
+              options={filterOptions?.company_name || []}
+              allOptions={allFilterOptions?.company_name || []}
+              selected={filters.company_name}
+              onChange={(values) => handleFilterChange("company_name", values)}
+              placeholder="Cliente"
+              searchPlaceholder="Buscar cliente..."
+              popoverClassName="max-w-[400px]"
+              className="text-[#013668] !border-[#013668]/30 hover:bg-[#013668]/10 hover:text-[#013668] [&_span]:text-[#013668]/70 [&_.lucide-chevrons-up-down]:text-[#013668]/60"
+              data-testid={`filter-company-name-sub-${suffix}`}
+              filterMode={filterModes.company_name}
+              onFilterModeChange={(mode) => handleFilterModeChange("company_name", mode)}
+            />
+          )}
           {activePage === "nuevos-negocios" && (
             <MultiSelect
               options={filterOptions?.team_comercial || []}
@@ -1105,19 +1120,36 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
               onFilterModeChange={(mode) => handleFilterModeChange("team_comercial", mode)}
             />
           )}
-          <MultiSelect
-            options={filterOptions?.company_name || []}
-            allOptions={allFilterOptions?.company_name || []}
-            selected={filters.company_name}
-            onChange={(values) => handleFilterChange("company_name", values)}
-            placeholder="Cliente"
-            searchPlaceholder="Buscar cliente..."
-            popoverClassName="max-w-[400px]"
-            className="text-[#013668] !border-[#013668]/30 hover:bg-[#013668]/10 hover:text-[#013668] [&_span]:text-[#013668]/70 [&_.lucide-chevrons-up-down]:text-[#013668]/60"
-            data-testid={`filter-company-name-${suffix}`}
-            filterMode={filterModes.company_name}
-            onFilterModeChange={(mode) => handleFilterModeChange("company_name", mode)}
-          />
+          {activePage === "postventa" && (
+            <MultiSelect
+              options={SECTOR_OPTIONS}
+              allOptions={SECTOR_OPTIONS}
+              selected={filters.sector}
+              onChange={(values) => handleFilterChange("sector", values)}
+              placeholder="Sector"
+              searchPlaceholder="Buscar sector..."
+              popoverClassName="max-w-[300px]"
+              className="text-[#013668] !border-[#013668]/30 hover:bg-[#013668]/10 hover:text-[#013668] [&_span]:text-[#013668]/70 [&_.lucide-chevrons-up-down]:text-[#013668]/60"
+              data-testid={`filter-sector-pv-${suffix}`}
+              filterMode={filterModes.sector}
+              onFilterModeChange={(mode) => handleFilterModeChange("sector", mode)}
+            />
+          )}
+          {!isSubPage && (
+            <MultiSelect
+              options={filterOptions?.company_name || []}
+              allOptions={allFilterOptions?.company_name || []}
+              selected={filters.company_name}
+              onChange={(values) => handleFilterChange("company_name", values)}
+              placeholder="Cliente"
+              searchPlaceholder="Buscar cliente..."
+              popoverClassName="max-w-[400px]"
+              className="text-[#013668] !border-[#013668]/30 hover:bg-[#013668]/10 hover:text-[#013668] [&_span]:text-[#013668]/70 [&_.lucide-chevrons-up-down]:text-[#013668]/60"
+              data-testid={`filter-company-name-${suffix}`}
+              filterMode={filterModes.company_name}
+              onFilterModeChange={(mode) => handleFilterModeChange("company_name", mode)}
+            />
+          )}
           <MultiSelect
             options={filterOptions?.responsable || []}
             allOptions={allFilterOptions?.responsable || []}
@@ -1143,35 +1175,37 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
           Limpiar
         </Button>
       </div>
-      <div className="flex flex-col md:flex-row gap-3">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 flex-1">
-          <MultiSelect
-            options={SECTOR_OPTIONS}
-            allOptions={SECTOR_OPTIONS}
-            selected={filters.sector}
-            onChange={(values) => handleFilterChange("sector", values)}
-            placeholder="Sector"
-            searchPlaceholder="Buscar sector..."
-            popoverClassName="max-w-[300px]"
-            className="text-[#013668] !border-[#013668]/30 hover:bg-[#013668]/10 hover:text-[#013668] [&_span]:text-[#013668]/70 [&_.lucide-chevrons-up-down]:text-[#013668]/60"
-            data-testid={`filter-sector-${suffix}`}
-            filterMode={filterModes.sector}
-            onFilterModeChange={(mode) => handleFilterModeChange("sector", mode)}
-          />
-          <MultiSelect
-            options={filterOptions?.subcategoria || []}
-            allOptions={allFilterOptions?.subcategoria || []}
-            selected={filters.subcategoria}
-            onChange={(values) => handleFilterChange("subcategoria", values)}
-            placeholder="Categoría"
-            searchPlaceholder="Buscar categoría..."
-            className="text-[#013668] !border-[#013668]/30 hover:bg-[#013668]/10 hover:text-[#013668] [&_span]:text-[#013668]/70 [&_.lucide-chevrons-up-down]:text-[#013668]/60"
-            data-testid={`filter-subcategoria-${suffix}`}
-            filterMode={filterModes.subcategoria}
-            onFilterModeChange={(mode) => handleFilterModeChange("subcategoria", mode)}
-          />
+      {activePage !== "postventa" && (
+        <div className="flex flex-col md:flex-row gap-3">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 flex-1">
+            <MultiSelect
+              options={SECTOR_OPTIONS}
+              allOptions={SECTOR_OPTIONS}
+              selected={filters.sector}
+              onChange={(values) => handleFilterChange("sector", values)}
+              placeholder="Sector"
+              searchPlaceholder="Buscar sector..."
+              popoverClassName="max-w-[300px]"
+              className="text-[#013668] !border-[#013668]/30 hover:bg-[#013668]/10 hover:text-[#013668] [&_span]:text-[#013668]/70 [&_.lucide-chevrons-up-down]:text-[#013668]/60"
+              data-testid={`filter-sector-${suffix}`}
+              filterMode={filterModes.sector}
+              onFilterModeChange={(mode) => handleFilterModeChange("sector", mode)}
+            />
+            <MultiSelect
+              options={filterOptions?.subcategoria || []}
+              allOptions={allFilterOptions?.subcategoria || []}
+              selected={filters.subcategoria}
+              onChange={(values) => handleFilterChange("subcategoria", values)}
+              placeholder="Categoría"
+              searchPlaceholder="Buscar categoría..."
+              className="text-[#013668] !border-[#013668]/30 hover:bg-[#013668]/10 hover:text-[#013668] [&_span]:text-[#013668]/70 [&_.lucide-chevrons-up-down]:text-[#013668]/60"
+              data-testid={`filter-subcategoria-${suffix}`}
+              filterMode={filterModes.subcategoria}
+              onFilterModeChange={(mode) => handleFilterModeChange("subcategoria", mode)}
+            />
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 
