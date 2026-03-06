@@ -1520,7 +1520,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
             <Card data-testid="card-chart-setup">
               <CardContent className="p-4">
                 <div className="flex items-center gap-2 mb-3 flex-wrap">
-                  <p className="text-xl font-bold text-[#013668]">Facturado vs Cuota - Setup</p>
+                  <p className="text-xl font-bold text-[#013668]">{filters.company_name.length > 0 ? "Facturado - Setup" : "Facturado vs Cuota - Setup"}</p>
                   <div className="inline-flex rounded-md border border-[#e5edf9] overflow-visible ml-auto" data-testid="toggle-setup-chart-period">
                     <button
                       onClick={() => setRevenueChartPeriod("cuatrimestre")}
@@ -1564,9 +1564,11 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                       <Bar dataKey="setupFacturado" name="Facturado" fill="#0059b2" radius={[4, 4, 0, 0]} animationDuration={800}>
                         <LabelList dataKey="setupFacturado" position="top" formatter={(v: number) => formatNumber(v)} style={{ fontSize: 11, fill: '#0059b2', fontFamily: 'Inter', fontWeight: 600 }} />
                       </Bar>
-                      <Bar dataKey="setupCuota" name="Cuota" fill="#013668" radius={[4, 4, 0, 0]} animationDuration={800}>
-                        <LabelList dataKey="setupCuota" position="top" formatter={(v: number) => formatNumber(v)} style={{ fontSize: 11, fill: '#013668', fontFamily: 'Inter', fontWeight: 600 }} />
-                      </Bar>
+                      {filters.company_name.length === 0 && (
+                        <Bar dataKey="setupCuota" name="Cuota" fill="#013668" radius={[4, 4, 0, 0]} animationDuration={800}>
+                          <LabelList dataKey="setupCuota" position="top" formatter={(v: number) => formatNumber(v)} style={{ fontSize: 11, fill: '#013668', fontFamily: 'Inter', fontWeight: 600 }} />
+                        </Bar>
+                      )}
                     </BarChart>
                   </ResponsiveContainer>
                 )}
@@ -1576,7 +1578,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
             <Card data-testid="card-chart-monto">
               <CardContent className="p-4">
                 <div className="flex items-center gap-2 mb-3 flex-wrap">
-                  <p className="text-xl font-bold text-[#013668]">Facturado vs Cuota - Monto Total</p>
+                  <p className="text-xl font-bold text-[#013668]">{filters.company_name.length > 0 ? "Facturado - Monto Total" : "Facturado vs Cuota - Monto Total"}</p>
                   <div className="inline-flex rounded-md border border-[#e5edf9] overflow-visible ml-auto" data-testid="toggle-monto-chart-period">
                     <button
                       onClick={() => setRevenueChartPeriod("cuatrimestre")}
@@ -1620,9 +1622,11 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                       <Bar dataKey="montoFacturado" name="Facturado" fill="#0059b2" radius={[4, 4, 0, 0]} animationDuration={800}>
                         <LabelList dataKey="montoFacturado" position="top" formatter={(v: number) => `$${v >= 1000000 ? `${(v / 1000000).toFixed(1)}M` : v >= 1000 ? `${(v / 1000).toFixed(0)}k` : v}`} style={{ fontSize: 11, fill: '#0059b2', fontFamily: 'Inter', fontWeight: 600 }} />
                       </Bar>
-                      <Bar dataKey="montoCuota" name="Cuota" fill="#013668" radius={[4, 4, 0, 0]} animationDuration={800}>
-                        <LabelList dataKey="montoCuota" position="top" formatter={(v: number) => `$${v >= 1000000 ? `${(v / 1000000).toFixed(1)}M` : v >= 1000 ? `${(v / 1000).toFixed(0)}k` : v}`} style={{ fontSize: 11, fill: '#013668', fontFamily: 'Inter', fontWeight: 600 }} />
-                      </Bar>
+                      {filters.company_name.length === 0 && (
+                        <Bar dataKey="montoCuota" name="Cuota" fill="#013668" radius={[4, 4, 0, 0]} animationDuration={800}>
+                          <LabelList dataKey="montoCuota" position="top" formatter={(v: number) => `$${v >= 1000000 ? `${(v / 1000000).toFixed(1)}M` : v >= 1000 ? `${(v / 1000).toFixed(0)}k` : v}`} style={{ fontSize: 11, fill: '#013668', fontFamily: 'Inter', fontWeight: 600 }} />
+                        </Bar>
+                      )}
                     </BarChart>
                   </ResponsiveContainer>
                 )}
