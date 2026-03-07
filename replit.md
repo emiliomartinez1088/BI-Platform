@@ -80,7 +80,7 @@ This is a Business Intelligence (BI) dashboard application designed for corporat
   - Dashboard page sends fire-and-forget POST to `/api/activity/dashboard-view` on load
   - Admin panel shows per-user: active/inactive indicator (24h threshold), relative last login time, last dashboard visited
   - Admin panel filters: module filter, dashboard filter (contextual to module), search, and dynamic user counter
-  - "Agregar usuario" (CreateUserDialog) removed from admin panel
+  - "Agregar usuario" (CreateUserDialog) re-added to admin panel with full profile fields (email, name, photo, role, modules, dashboards)
 - **Removed "Días Crédito" tab from Compras module** (March 2026):
   - Deleted the `dias-credito` tab (Compras module had 4 tabs, now has 3: Compras, Gastos, Días de Crédito)
   - Removed backend: 4 API routes (`dias-credito/totals`, `by-categoria`, `by-vendor`, `filter-options`), `bills-open` route, `fetchCreditoData`/`fetchBillsOpenData` cache functions, `applyDiasCreditoFilters` helper

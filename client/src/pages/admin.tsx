@@ -13,7 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { ArrowLeft, Save, Users, ShieldCheck, ChevronDown, ChevronRight, Trash2, Bell, Search } from "lucide-react";
+import { ArrowLeft, Save, Users, ShieldCheck, ChevronDown, ChevronRight, Trash2, Bell, Search, UserPlus } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -410,6 +410,319 @@ function UserEditDialog({ user, allDashboards, onSave }: { user: UserWithPermiss
   );
 }
 
+function CreateUserDialog({ allDashboards, onSuccess }: { allDashboards: Dashboard[]; onSuccess: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [email, setEmail] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [profileImageUrl, setProfileImageUrl] = useState("");
+  const [selectedModules, setSelectedModules] = useState<string[]>([]);
+  const [selectedDashboards, setSelectedDashboards] = useState<string[]>([]);
+  const [selectedRole, setSelectedRole] = useState("colaborador");
+  const [expandedModules, setExpandedModules] = useState<Set<string>>(new Set(allModules.map(m => m.id)));
+  const { toast } = useToast();
+
+  const dashboardsByModule = allDashboards.reduce((acc, d) => {
+    if (!acc[d.moduleId]) acc[d.moduleId] = [];
+    acc[d.moduleId].push(d);
+    return acc;
+  }, {} as Record<string, Dashboard[]>);
+
+  const createMutation = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("POST", "/api/admin/users", {
+        email,
+        firstName,
+        lastName,
+        profileImageUrl,
+        modules: selectedModules,
+        dashboardIds: selectedDashboards,
+        role: selectedRole,
+      });
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.message || "Error al crear usuario");
+      }
+      return res.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Usuario creado",
+        description: `${firstName || email} ha sido agregado al sistema.`,
+      });
+      setOpen(false);
+      resetFields();
+      onSuccess();
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const resetFields = () => {
+    setEmail("");
+    setFirstName("");
+    setLastName("");
+    setProfileImageUrl("");
+    setSelectedModules([]);
+    setSelectedDashboards([]);
+    setSelectedRole("colaborador");
+    setExpandedModules(new Set(allModules.map(m => m.id)));
+  };
+
+  const toggleModule = (moduleId: string) => {
+    setSelectedModules(prev => {
+      const newModules = prev.includes(moduleId)
+        ? prev.filter(m => m !== moduleId)
+        : [...prev, moduleId];
+      if (!newModules.includes(moduleId)) {
+        const moduleDashboardIds = (dashboardsByModule[moduleId] || []).map(d => d.id);
+        setSelectedDashboards(sd => sd.filter(id => !moduleDashboardIds.includes(id)));
+      }
+      return newModules;
+    });
+  };
+
+  const toggleDashboard = (dashboardId: string) => {
+    setSelectedDashboards(prev =>
+      prev.includes(dashboardId)
+        ? prev.filter(d => d !== dashboardId)
+        : [...prev, dashboardId]
+    );
+  };
+
+  const toggleExpandModule = (moduleId: string) => {
+    setExpandedModules(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(moduleId)) {
+        newSet.delete(moduleId);
+      } else {
+        newSet.add(moduleId);
+      }
+      return newSet;
+    });
+  };
+
+  const selectAll = () => {
+    setSelectedModules(allModules.map(m => m.id));
+    setSelectedDashboards(allDashboards.map(d => d.id));
+  };
+
+  const deselectAll = () => {
+    setSelectedModules([]);
+    setSelectedDashboards([]);
+  };
+
+  const getInitials = () => {
+    const first = firstName?.[0] || "";
+    const last = lastName?.[0] || "";
+    return (first + last).toUpperCase() || email?.[0]?.toUpperCase() || "U";
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={(isOpen) => {
+      setOpen(isOpen);
+      if (!isOpen) resetFields();
+    }}>
+      <DialogTrigger asChild>
+        <Button size="sm" data-testid="button-add-user">
+          <UserPlus className="h-4 w-4 mr-2" />
+          Agregar usuario
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="max-w-3xl">
+        <DialogHeader>
+          <DialogTitle>Agregar usuario</DialogTitle>
+          <DialogDescription>
+            Crea un nuevo usuario con permisos preconfigurados. Cuando inicie sesión con este correo, los permisos se aplicarán automáticamente.
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="space-y-4">
+            <div className="flex items-center gap-3">
+              <Avatar className="h-10 w-10">
+                <AvatarImage src={profileImageUrl || ""} />
+                <AvatarFallback className="bg-[#013668] text-white">
+                  {getInitials()}
+                </AvatarFallback>
+              </Avatar>
+              <div>
+                <p className="font-medium text-sm">{firstName || lastName ? `${firstName} ${lastName}`.trim() : email || "Nuevo usuario"}</p>
+                <p className="text-xs text-muted-foreground">{email || "correo@ejemplo.com"}</p>
+              </div>
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-sm font-medium">Correo electrónico *</label>
+              <Input
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="usuario@numaris.com"
+                type="email"
+                data-testid="input-create-email"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1">
+                <label className="text-sm font-medium">Nombre</label>
+                <Input
+                  value={firstName}
+                  onChange={(e) => setFirstName(e.target.value)}
+                  placeholder="Nombre"
+                  data-testid="input-create-firstname"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-sm font-medium">Apellido</label>
+                <Input
+                  value={lastName}
+                  onChange={(e) => setLastName(e.target.value)}
+                  placeholder="Apellido"
+                  data-testid="input-create-lastname"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-sm font-medium">Foto de perfil (URL)</label>
+              <Input
+                value={profileImageUrl}
+                onChange={(e) => setProfileImageUrl(e.target.value)}
+                placeholder="https://ejemplo.com/foto.jpg"
+                data-testid="input-create-profile-image"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-sm font-medium">Rol</label>
+              <Select value={selectedRole} onValueChange={setSelectedRole}>
+                <SelectTrigger data-testid="select-create-role">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="colaborador">Colaborador</SelectItem>
+                  <SelectItem value="direccion">Dirección</SelectItem>
+                  <SelectItem value="admin">Administrador</SelectItem>
+                </SelectContent>
+              </Select>
+              {selectedRole === "admin" && (
+                <p className="text-xs text-muted-foreground">
+                  Los administradores tienen acceso a todos los módulos, dashboards y al panel de administración.
+                </p>
+              )}
+              {selectedRole === "direccion" && (
+                <p className="text-xs text-muted-foreground">
+                  Dirección tiene acceso a todos los módulos y dashboards, sin acceso al panel de administración.
+                </p>
+              )}
+            </div>
+          </div>
+
+          {selectedRole === "colaborador" && (
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <label className="text-sm font-medium">Módulos y Dashboards</label>
+                <div className="flex gap-2">
+                  <Button variant="ghost" size="sm" onClick={selectAll} className="text-xs">
+                    Todos
+                  </Button>
+                  <Button variant="ghost" size="sm" onClick={deselectAll} className="text-xs">
+                    Ninguno
+                  </Button>
+                </div>
+              </div>
+              <div className="space-y-0.5 max-h-[340px] overflow-y-auto border rounded-md p-2">
+                {allModules.map((module) => {
+                  const moduleDashboards = dashboardsByModule[module.id] || [];
+                  const hasDashboards = moduleDashboards.length > 0;
+                  const isExpanded = expandedModules.has(module.id);
+                  const isModuleSelected = selectedModules.includes(module.id);
+
+                  return (
+                    <div key={module.id}>
+                      <div className="flex items-center gap-2 py-1.5 px-2 rounded-md hover:bg-muted">
+                        {hasDashboards ? (
+                          <button
+                            type="button"
+                            onClick={() => toggleExpandModule(module.id)}
+                            className="p-0.5 hover:bg-muted-foreground/10 rounded"
+                          >
+                            {isExpanded ? (
+                              <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
+                            ) : (
+                              <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />
+                            )}
+                          </button>
+                        ) : (
+                          <div className="w-4" />
+                        )}
+                        <Checkbox
+                          checked={isModuleSelected}
+                          onCheckedChange={() => toggleModule(module.id)}
+                          data-testid={`checkbox-create-module-${module.id}`}
+                        />
+                        <span className="text-sm">{module.name}</span>
+                        {hasDashboards && (
+                          <Badge variant="outline" className="ml-auto">
+                            {moduleDashboards.length}
+                          </Badge>
+                        )}
+                      </div>
+                      {hasDashboards && isExpanded && isModuleSelected && (
+                        <div className="ml-8 space-y-0.5 border-l-2 border-muted pl-3">
+                          {moduleDashboards.map((dashboard) => (
+                            <label
+                              key={dashboard.id}
+                              className="flex items-center gap-2 py-1 px-2 rounded-md hover:bg-muted cursor-pointer"
+                            >
+                              <Checkbox
+                                checked={selectedDashboards.includes(dashboard.id)}
+                                onCheckedChange={() => toggleDashboard(dashboard.id)}
+                                data-testid={`checkbox-create-dashboard-${dashboard.id}`}
+                              />
+                              <span className="text-sm">{dashboard.name}</span>
+                            </label>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+
+        <DialogFooter>
+          <Button variant="outline" onClick={() => { setOpen(false); resetFields(); }}>
+            Cancelar
+          </Button>
+          <Button
+            onClick={() => createMutation.mutate()}
+            disabled={!email.trim() || createMutation.isPending}
+            data-testid="button-create-user-submit"
+          >
+            {createMutation.isPending ? (
+              "Creando..."
+            ) : (
+              <>
+                <UserPlus className="h-4 w-4 mr-2" />
+                Crear usuario
+              </>
+            )}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 function DeleteUserDialog({ user, currentUserId, onSuccess }: { 
   user: UserWithPermissions; 
   currentUserId: string;
@@ -715,6 +1028,7 @@ export default function Admin() {
                 Gestiona los permisos y roles de cada usuario del sistema.
               </p>
             </div>
+            <CreateUserDialog allDashboards={allDashboards} onSuccess={() => refetch()} />
           </div>
 
           <div className="mb-6 flex flex-col sm:flex-row sm:items-center gap-3">
