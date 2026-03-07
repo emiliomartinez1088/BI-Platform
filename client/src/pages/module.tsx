@@ -23,7 +23,8 @@ import {
   LayoutDashboard,
   Wrench,
   Keyboard,
-  TrendingUp
+  TrendingUp,
+  Van
 } from "lucide-react";
 import ventasEstadisticaPreview from "@assets/image_1770740897884.png";
 import ventasSetupPreview from "@assets/image_1772843900938.png";
@@ -140,6 +141,7 @@ const dashboardIcons: Record<string, ReactNode> = {
   TrendingUp: <TrendingUp className="h-5 w-5 text-white" />,
   LayoutDashboard: <LayoutDashboard className="h-5 w-5 text-white" />,
   Monitor: <Monitor className="h-5 w-5 text-white" />,
+  Van: <Van className="h-5 w-5 text-white" />,
 };
 
 interface DashboardCardProps {
