@@ -26,7 +26,7 @@ import {
   TrendingUp
 } from "lucide-react";
 import ventasEstadisticaPreview from "@assets/image_1770740897884.png";
-import ventasSetupPreview from "@assets/image_1771963469075.png";
+import ventasSetupPreview from "@assets/image_1772843900938.png";
 import capitalHumanoVacantesPreview from "@assets/image_1771257396004.png";
 import comprasGastosPreview from "@assets/image_1771963436285.png";
 import monitoreoReactivoPreview from "@assets/image_1772840754575.png";
