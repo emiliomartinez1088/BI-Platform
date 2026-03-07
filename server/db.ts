@@ -55,7 +55,7 @@ const SEED_DASHBOARDS = [
     moduleId: "cmi",
     name: "Monitoreo Reactivo",
     description: "Monitoreo reactivo de custodias y atención a eventos",
-    icon: "Monitor",
+    icon: "Van",
     order: 1,
     embedUrl: "https://monitoreo-numaris.replit.app/",
   },
