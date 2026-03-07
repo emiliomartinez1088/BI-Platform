@@ -61,7 +61,7 @@ This is a Business Intelligence (BI) dashboard application designed for corporat
   - Frontend: Filters/FilterModes interfaces extended, appendFilterParams sends params, Limpiar clears all
 - **Ventas Team Comercial filter** (March 2026):
   - Added `team_comercial` multi-select filter, visible only on Nuevos Negocios subpage
-  - Backend: `applyTeamComercialFilter` (numaris-only) applied across all revenue endpoints; added to filter-options `numarisOnlyFields`
+  - Backend: `applyTeamComercialFilter` applied across all revenue endpoints including `revenue_cuota` queries; `team_comercial` is a shared field in filter-options (fetched from both tables)
   - Nuevos Negocios subpage now shows 4-column filter grid (matching Numaris layout) with Team Comercial in place of Unidad de Negocio
   - Postventa subpage keeps 3 visible filters in 4-column grid (empty 4th slot)
 - **Ventas filter layout per subpage** (March 2026):

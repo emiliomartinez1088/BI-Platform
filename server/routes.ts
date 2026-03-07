@@ -677,6 +677,7 @@ export async function registerRoutes(
         }
         query = applyMarcaFilter(query, marcasNumaris, marcaNumarisMode);
         if (subcategorias.length > 0) query = applySubcategoriaFilter(query, subcategorias, subcategoriaMode);
+        if (teamsComercial.length > 0) query = applyTeamComercialFilter(query, teamsComercial, teamComercialMode);
 
         const { data, error } = await query;
 
@@ -820,6 +821,7 @@ export async function registerRoutes(
         if (responsables.length > 0) query = applyResponsableFilter(query, responsables, responsableMode);
         query = applyMarcaFilter(query, marcasNumaris, marcaNumarisMode);
         if (subcategorias.length > 0) query = applySubcategoriaFilter(query, subcategorias, subcategoriaMode);
+        if (teamsComercial.length > 0) query = applyTeamComercialFilter(query, teamsComercial, teamComercialMode);
 
         const { data, error } = await query;
         if (error) {
@@ -956,6 +958,7 @@ export async function registerRoutes(
         if (responsables.length > 0) query = applyResponsableFilter(query, responsables, responsableMode);
         query = applyMarcaFilter(query, marcasNumaris, marcaNumarisMode);
         if (subcategorias.length > 0) query = applySubcategoriaFilter(query, subcategorias, subcategoriaMode);
+        if (teamsComercial.length > 0) query = applyTeamComercialFilter(query, teamsComercial, teamComercialMode);
 
         const { data, error } = await query;
         if (error) {
@@ -1092,6 +1095,7 @@ export async function registerRoutes(
         if (responsables.length > 0) query = applyResponsableFilter(query, responsables, responsableMode);
         query = applyMarcaFilter(query, marcasNumaris, marcaNumarisMode);
         if (subcategorias.length > 0) query = applySubcategoriaFilter(query, subcategorias, subcategoriaMode);
+        if (teamsComercial.length > 0) query = applyTeamComercialFilter(query, teamsComercial, teamComercialMode);
 
         const { data, error } = await query;
         if (error) {
@@ -1228,6 +1232,7 @@ export async function registerRoutes(
         if (responsables.length > 0) query = applyResponsableFilter(query, responsables, responsableMode);
         query = applyMarcaFilter(query, marcasNumaris, marcaNumarisMode);
         if (subcategorias.length > 0) query = applySubcategoriaFilter(query, subcategorias, subcategoriaMode);
+        if (teamsComercial.length > 0) query = applyTeamComercialFilter(query, teamsComercial, teamComercialMode);
 
         const { data, error } = await query;
         if (error) {
@@ -1558,8 +1563,8 @@ export async function registerRoutes(
       const teamsComercial = teamComercialParam ? (teamComercialParam as string).split(",") : [];
       const { sectorMode, unidadNegocioMode, responsableMode, marcaNumarisMode, companyNameMode, subcategoriaMode, teamComercialMode } = parseFilterModes(req.query);
 
-      const sharedFields = ['unidad_negocio', 'responsable', 'marca_numaris', 'subcategoria'];
-      const numarisOnlyFields = ['sector', 'company_name', 'team_comercial'];
+      const sharedFields = ['unidad_negocio', 'responsable', 'marca_numaris', 'subcategoria', 'team_comercial'];
+      const numarisOnlyFields = ['sector', 'company_name'];
       const allFields = [...numarisOnlyFields, ...sharedFields];
 
       const options: Record<string, string[]> = {};
@@ -1594,7 +1599,7 @@ export async function registerRoutes(
         if (field !== 'subcategoria' && subcategorias.length > 0) {
           query = applySubcategoriaFilter(query, subcategorias, subcategoriaMode);
         }
-        if (table === 'numaris' && field !== 'team_comercial' && teamsComercial.length > 0) {
+        if (field !== 'team_comercial' && teamsComercial.length > 0) {
           query = applyTeamComercialFilter(query, teamsComercial, teamComercialMode);
         }
         return query;
@@ -1766,6 +1771,7 @@ export async function registerRoutes(
         if (responsables.length > 0) query = applyResponsableFilter(query, responsables, responsableMode);
         query = applyMarcaFilter(query, marcasNumaris, marcaNumarisMode);
         if (subcategorias.length > 0) query = applySubcategoriaFilter(query, subcategorias, subcategoriaMode);
+        if (teamsComercial.length > 0) query = applyTeamComercialFilter(query, teamsComercial, teamComercialMode);
 
         const { data, error } = await query;
         if (error) {
