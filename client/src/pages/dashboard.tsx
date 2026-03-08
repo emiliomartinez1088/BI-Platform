@@ -4052,7 +4052,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
           <Card data-testid="chart-bt-trend">
             <CardContent className="p-4">
               <div className="flex items-center gap-2 mb-3 flex-wrap">
-                <p className="text-xl font-bold text-[#00244f]">Total Pagado y Días de Crédito</p>
+                <p className="text-xl font-bold text-[#00244f]">Total Pagado y Días Promedio</p>
                 <div className="inline-flex rounded-md border border-[#e5edf9] overflow-visible ml-auto" data-testid="toggle-bt-chart-period">
                   <button
                     onClick={() => setBtChartPeriod("13m")}
