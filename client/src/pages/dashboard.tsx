@@ -4133,7 +4133,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                       <Bar yAxisId="left" dataKey="totalPagado" name="Total Pagado" fill="#00244f" radius={[4, 4, 0, 0]} animationDuration={800}>
                         <LabelList dataKey="totalPagado" position="top" formatter={(v: number) => `$${v >= 1000000 ? `${(v / 1000000).toFixed(1)}M` : v >= 1000 ? `${(v / 1000).toFixed(0)}k` : v}`} style={{ fontSize: 11, fill: '#00244f', fontFamily: 'Inter', fontWeight: 600 }} />
                       </Bar>
-                      <Line yAxisId="right" type="monotone" dataKey="diasPromedio" name="Días Promedio" stroke="#3274BA" strokeWidth={2} dot={{ r: 4, fill: '#3274BA', stroke: '#fff', strokeWidth: 2 }} activeDot={{ r: 6 }} animationDuration={800}>
+                      <Line yAxisId="right" type="monotone" dataKey="diasPromedio" name="Días Promedio" stroke="#6b7280" strokeWidth={2} dot={{ r: 4, fill: '#6b7280', stroke: '#fff', strokeWidth: 2 }} activeDot={{ r: 6 }} animationDuration={800}>
                         <LabelList dataKey="diasPromedio" position="top" content={(props: any) => {
                           const { x, y, value } = props;
                           if (value == null) return null;
@@ -4143,7 +4143,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                           return (
                             <g>
                               <rect x={x - textW / 2} y={y - textH - 4} width={textW} height={textH} rx={3} fill="white" opacity={0.85} />
-                              <text x={x} y={y - 7} textAnchor="middle" fontSize={11} fill="#3274BA" fontFamily="Inter" fontWeight={600}>{text}</text>
+                              <text x={x} y={y - 7} textAnchor="middle" fontSize={11} fill="#6b7280" fontFamily="Inter" fontWeight={600}>{text}</text>
                             </g>
                           );
                         }} />
