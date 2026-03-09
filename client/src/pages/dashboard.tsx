@@ -6910,6 +6910,7 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
   const [marcaSort, setMarcaSort] = useState<{ key: string; dir: 'asc' | 'desc' }>({ key: 'altas', dir: 'desc' });
   const [deptoSort, setDeptoSort] = useState<{ key: string; dir: 'asc' | 'desc' }>({ key: 'altas', dir: 'desc' });
   const [selectedMarca, setSelectedMarca] = useState<string | null>(null);
+  const [selectedDepto, setSelectedDepto] = useState<string | null>(null);
 
   const customRange = getMonthDateRange(customStartMonth, customStartYear, customEndMonth, customEndYear);
   const dateRange = period === "custom"
@@ -6924,9 +6925,10 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
 
   const totalsParams = new URLSearchParams(baseParams);
   if (selectedMarca) totalsParams.set("marca", selectedMarca);
+  if (selectedDepto) totalsParams.set("departamento", selectedDepto);
 
   const { data: totals, isLoading } = useQuery<{ altas: number; bajas: number }>({
-    queryKey: ["/api/altas-bajas/totals", dateRange.startDate, dateRange.endDate, selectedMarca],
+    queryKey: ["/api/altas-bajas/totals", dateRange.startDate, dateRange.endDate, selectedMarca, selectedDepto],
     queryFn: async () => {
       const res = await fetch(`/api/altas-bajas/totals?${totalsParams.toString()}`, { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch");
@@ -6936,14 +6938,16 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
 
   const breakdownParams = new URLSearchParams(baseParams);
   if (selectedMarca) breakdownParams.set("marca", selectedMarca);
+  if (selectedDepto) breakdownParams.set("departamento", selectedDepto);
 
   const monthlyParams = new URLSearchParams();
   monthlyParams.set("startDate", "2026-01-01");
   monthlyParams.set("endDate", "2026-12-31");
   if (selectedMarca) monthlyParams.set("marca", selectedMarca);
+  if (selectedDepto) monthlyParams.set("departamento", selectedDepto);
 
   const { data: monthlyData, isLoading: monthlyLoading } = useQuery<{ month: string; label: string; altas: number; bajas: number }[]>({
-    queryKey: ["/api/altas-bajas/monthly", "2026-01-01", "2026-12-31", selectedMarca],
+    queryKey: ["/api/altas-bajas/monthly", "2026-01-01", "2026-12-31", selectedMarca, selectedDepto],
     queryFn: async () => {
       const res = await fetch(`/api/altas-bajas/monthly?${monthlyParams.toString()}`, { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch");
@@ -6955,7 +6959,7 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
     byMarca: { marca: string; altas: number; bajas: number; neto: number }[];
     byDepartamento: { departamento: string; altas: number; bajas: number; neto: number }[];
   }>({
-    queryKey: ["/api/altas-bajas/breakdown", dateRange.startDate, dateRange.endDate, selectedMarca],
+    queryKey: ["/api/altas-bajas/breakdown", dateRange.startDate, dateRange.endDate, selectedMarca, selectedDepto],
     queryFn: async () => {
       const res = await fetch(`/api/altas-bajas/breakdown?${breakdownParams.toString()}`, { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch");
@@ -7141,7 +7145,12 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
                     </thead>
                     <tbody>
                       {sortedDepto.map((row, i) => (
-                        <tr key={row.departamento} className={i % 2 === 0 ? "bg-white/50" : ""}>
+                        <tr
+                          key={row.departamento}
+                          className={`cursor-pointer transition-colors ${selectedDepto === row.departamento ? "bg-[#245fa5]/10" : i % 2 === 0 ? "bg-white/50 hover:bg-[#245fa5]/5" : "hover:bg-[#245fa5]/5"}`}
+                          onClick={() => setSelectedDepto(selectedDepto === row.departamento ? null : row.departamento)}
+                          data-testid={`row-depto-${row.departamento}`}
+                        >
                           <td className="py-2 pr-2 font-medium">{row.departamento}</td>
                           <td className="py-2 px-2 text-right" style={{ color: '#245fa5' }}>{row.altas}</td>
                           <td className="py-2 px-2 text-right" style={{ color: '#c0392b' }}>{row.bajas}</td>

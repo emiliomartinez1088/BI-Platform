@@ -2993,6 +2993,7 @@ export async function registerRoutes(
       const endDate = req.query.endDate as string | undefined;
 
       const marca = req.query.marca as string | undefined;
+      const departamento = req.query.departamento as string | undefined;
       const [altasRows, bajasRows] = await Promise.all([fetchAltasData(), fetchBajasData()]);
 
       let altasCount = 0;
@@ -3002,6 +3003,7 @@ export async function registerRoutes(
         if (startDate && fecha < startDate) continue;
         if (endDate && fecha > endDate) continue;
         if (marca && (row.marca_numaris || "").trim() !== marca) continue;
+        if (departamento && (row.departamento || "").trim() !== departamento) continue;
         altasCount++;
       }
 
@@ -3012,6 +3014,7 @@ export async function registerRoutes(
         if (startDate && fecha < startDate) continue;
         if (endDate && fecha > endDate) continue;
         if (marca && (row.marca_numaris || "").trim() !== marca) continue;
+        if (departamento && (row.departamento || "").trim() !== departamento) continue;
         bajasCount++;
       }
 
@@ -3027,6 +3030,7 @@ export async function registerRoutes(
       const startDate = req.query.startDate as string | undefined;
       const endDate = req.query.endDate as string | undefined;
       const marca = req.query.marca as string | undefined;
+      const departamento = req.query.departamento as string | undefined;
       const [altasRows, bajasRows] = await Promise.all([fetchAltasData(), fetchBajasData()]);
 
       const altasMap: Record<string, number> = {};
@@ -3038,6 +3042,7 @@ export async function registerRoutes(
         if (startDate && fecha < startDate) continue;
         if (endDate && fecha > endDate) continue;
         if (marca && (row.marca_numaris || "").trim() !== marca) continue;
+        if (departamento && (row.departamento || "").trim() !== departamento) continue;
         const monthKey = fecha.substring(0, 7);
         altasMap[monthKey] = (altasMap[monthKey] || 0) + 1;
       }
@@ -3048,6 +3053,7 @@ export async function registerRoutes(
         if (startDate && fecha < startDate) continue;
         if (endDate && fecha > endDate) continue;
         if (marca && (row.marca_numaris || "").trim() !== marca) continue;
+        if (departamento && (row.departamento || "").trim() !== departamento) continue;
         const monthKey = fecha.substring(0, 7);
         bajasMap[monthKey] = (bajasMap[monthKey] || 0) + 1;
       }
@@ -3089,6 +3095,7 @@ export async function registerRoutes(
       const endDate = req.query.endDate as string | undefined;
 
       const marcaFilter = req.query.marca as string | undefined;
+      const deptoFilter = req.query.departamento as string | undefined;
       const [altasRows, bajasRows] = await Promise.all([fetchAltasData(), fetchBajasData()]);
 
       const marcaAltas: Record<string, number> = {};
@@ -3103,7 +3110,9 @@ export async function registerRoutes(
         if (endDate && fecha > endDate) continue;
         const marca = (row.marca_numaris || "Sin asignar").trim();
         const depto = (row.departamento || "Sin asignar").trim();
-        marcaAltas[marca] = (marcaAltas[marca] || 0) + 1;
+        if (!deptoFilter || depto === deptoFilter) {
+          marcaAltas[marca] = (marcaAltas[marca] || 0) + 1;
+        }
         if (!marcaFilter || marca === marcaFilter) {
           deptoAltas[depto] = (deptoAltas[depto] || 0) + 1;
         }
@@ -3116,7 +3125,9 @@ export async function registerRoutes(
         if (endDate && fecha > endDate) continue;
         const marca = (row.marca_numaris || "Sin asignar").trim();
         const depto = (row.departamento || "Sin asignar").trim();
-        marcaBajas[marca] = (marcaBajas[marca] || 0) + 1;
+        if (!deptoFilter || depto === deptoFilter) {
+          marcaBajas[marca] = (marcaBajas[marca] || 0) + 1;
+        }
         if (!marcaFilter || marca === marcaFilter) {
           deptoBajas[depto] = (deptoBajas[depto] || 0) + 1;
         }
