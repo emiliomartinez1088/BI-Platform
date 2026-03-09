@@ -4381,7 +4381,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                               data-testid={`btn-quadrant-${q.id}`}
                             >
                               <div className="flex items-center justify-between gap-2">
-                                <p className={`text-xs font-medium ${isActive ? "text-white/90" : "text-[#00244f]/60"}`}>{q.label}</p>
+                                <p className={`text-xs font-medium ${isActive ? "text-white/90" : "text-[#00244f]/60"}`}>Q{q.id}: {q.label}</p>
                                 <p className={`text-sm font-bold tabular-nums shrink-0 ${isActive ? "text-white" : "text-[#00244f]"}`} data-testid={`text-quadrant-count-${q.id}`}>{q.vendors.length}</p>
                               </div>
                             </button>
