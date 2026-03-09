@@ -2932,6 +2932,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
 
   type BtFacturaSortKey = 'folioBill' | 'vendorName' | 'categoria' | 'dashboard' | 'fechaPago' | 'dias' | 'total';
   const [btFacturaSort, setBtFacturaSort] = useState<{ key: BtFacturaSortKey; dir: 'asc' | 'desc' }>({ key: 'fechaPago', dir: 'desc' });
+  const [expandedQuadrant, setExpandedQuadrant] = useState<number | null>(null);
 
   const lastMonthLabel = (() => {
     const lm = now.getMonth() === 0 ? 11 : now.getMonth() - 1;
@@ -4287,6 +4288,8 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                   if (scatterData.length === 0) {
                     return <div className="h-[300px] flex items-center justify-center text-muted-foreground">Sin datos</div>;
                   }
+                  const scatterAvgDias = scatterData.length > 0 ? scatterData.reduce((s, d) => s + d.diasPromedio, 0) / scatterData.length : 0;
+                  const scatterAvgTotal = scatterData.length > 0 ? scatterData.reduce((s, d) => s + d.totalPagado, 0) / scatterData.length : 0;
                   return (
                     <ResponsiveContainer width="100%" height={300}>
                       <ScatterChart margin={{ top: 10, right: 10, left: 0, bottom: 5 }}>
@@ -4311,6 +4314,8 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                           tickFormatter={(v: number) => v >= 1000000 ? `$${(v / 1000000).toFixed(1)}M` : v >= 1000 ? `$${(v / 1000).toFixed(0)}k` : `$${v}`}
                         />
                         <ZAxis range={[60, 60]} />
+                        <ReferenceLine x={scatterAvgDias} yAxisId={0} stroke="#9ca3af" strokeDasharray="6 4" strokeWidth={1} />
+                        <ReferenceLine y={scatterAvgTotal} yAxisId={0} stroke="#9ca3af" strokeDasharray="6 4" strokeWidth={1} />
                         <Tooltip
                           content={({ active, payload }) => {
                             if (!active || !payload || payload.length === 0) return null;
@@ -4332,7 +4337,85 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                 })()}
               </CardContent>
             </Card>
-            <div />
+            <Card data-testid="table-bt-quadrants">
+              <CardContent className="p-4">
+                <p className="text-xl font-bold text-[#00244f] mb-2">Cuadrantes</p>
+                {isLoadingBillsTotal ? (
+                  <div className="space-y-2">
+                    <Skeleton className="h-6 w-full" />
+                    <Skeleton className="h-5 w-full" />
+                    <Skeleton className="h-5 w-full" />
+                    <Skeleton className="h-5 w-full" />
+                  </div>
+                ) : (() => {
+                  const qData = vendorRows.map(v => ({
+                    vendor: v.vendor,
+                    dias: Math.max(0, v.dias),
+                    total: v.total,
+                  }));
+                  const qAvgDias = qData.length > 0 ? qData.reduce((s, d) => s + d.dias, 0) / qData.length : 0;
+                  const qAvgTotal = qData.length > 0 ? qData.reduce((s, d) => s + d.total, 0) / qData.length : 0;
+                  const quadrants = [
+                    { id: 1, label: "Alto pago, pago lento", desc: `≥ ${qAvgDias.toFixed(0)}d, ≥ ${formatCurrency(qAvgTotal)}`, vendors: qData.filter(d => d.dias >= qAvgDias && d.total >= qAvgTotal) },
+                    { id: 2, label: "Alto pago, pago rápido", desc: `< ${qAvgDias.toFixed(0)}d, ≥ ${formatCurrency(qAvgTotal)}`, vendors: qData.filter(d => d.dias < qAvgDias && d.total >= qAvgTotal) },
+                    { id: 3, label: "Bajo pago, pago rápido", desc: `< ${qAvgDias.toFixed(0)}d, < ${formatCurrency(qAvgTotal)}`, vendors: qData.filter(d => d.dias < qAvgDias && d.total < qAvgTotal) },
+                    { id: 4, label: "Bajo pago, pago lento", desc: `≥ ${qAvgDias.toFixed(0)}d, < ${formatCurrency(qAvgTotal)}`, vendors: qData.filter(d => d.dias >= qAvgDias && d.total < qAvgTotal) },
+                  ];
+                  return (
+                    <div>
+                      <p className="text-xs font-medium text-[#00244f]/40 mb-3" data-testid="text-quadrant-avg">
+                        Promedio: {qAvgDias.toFixed(1)} días / {formatCurrency(qAvgTotal)}
+                      </p>
+                      <table className="w-full text-xs">
+                        <thead>
+                          <tr className="border-b">
+                            <th className="text-left py-1.5 pr-3 font-semibold text-muted-foreground">Cuadrante</th>
+                            <th className="text-right py-1.5 pl-3 font-semibold text-muted-foreground">Proveedores</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {quadrants.map(q => (
+                            <Fragment key={q.id}>
+                              <tr
+                                className={`border-b last:border-0 cursor-pointer transition-colors ${expandedQuadrant === q.id ? "bg-[#e5edf9]" : "hover:bg-[#f3f6fc]"}`}
+                                onClick={() => setExpandedQuadrant(prev => prev === q.id ? null : q.id)}
+                                data-testid={`row-quadrant-${q.id}`}
+                              >
+                                <td className="py-2 pr-3">
+                                  <div className="flex items-center gap-2">
+                                    <ChevronDown className={`h-3 w-3 text-muted-foreground transition-transform ${expandedQuadrant === q.id ? "rotate-180" : ""}`} />
+                                    <div>
+                                      <p className="font-medium text-[#00244f]">Q{q.id}: {q.label}</p>
+                                      <p className="text-[10px] text-[#00244f]/40 mt-0.5">{q.desc}</p>
+                                    </div>
+                                  </div>
+                                </td>
+                                <td className="py-2 pl-3 text-right font-bold text-[#00244f] tabular-nums" data-testid={`text-quadrant-count-${q.id}`}>{q.vendors.length}</td>
+                              </tr>
+                              {expandedQuadrant === q.id && q.vendors.length > 0 && (
+                                <tr>
+                                  <td colSpan={2} className="py-1 px-6 bg-[#f3f6fc]">
+                                    <div className="flex flex-wrap gap-x-4 gap-y-1 py-1">
+                                      {q.vendors
+                                        .sort((a, b) => b.total - a.total)
+                                        .map(v => (
+                                          <span key={v.vendor} className="text-[11px] text-[#00244f]/70" data-testid={`text-quadrant-vendor-${q.id}-${v.vendor}`}>
+                                            {v.vendor} <span className="text-[#00244f]/40">({v.dias.toFixed(0)}d · {formatCurrency(v.total)})</span>
+                                          </span>
+                                        ))}
+                                    </div>
+                                  </td>
+                                </tr>
+                              )}
+                            </Fragment>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  );
+                })()}
+              </CardContent>
+            </Card>
           </div>
         </div>
       );
