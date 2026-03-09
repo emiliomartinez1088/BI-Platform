@@ -4388,7 +4388,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                           );
                         })}
                       </div>
-                      <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '200px' }}>
+                      <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '180px' }}>
                         <table className="w-full text-[11px]">
                           <thead className="sticky top-0 bg-card z-10">
                             <tr className="border-b">
