@@ -7248,7 +7248,7 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
             {detailLoading ? (
               <div className="space-y-1.5">{[1,2,3,4,5].map(i => <Skeleton key={i} className="h-6 w-full" />)}</div>
             ) : altasDetail && altasDetail.length > 0 ? (
-              <div className="overflow-auto thin-scrollbar" style={{ maxHeight: 350 }}>
+              <div className="overflow-auto thin-scrollbar" style={{ height: 350 }}>
                 <table className="w-full text-xs" data-testid="table-altas-detail">
                   <thead className="sticky top-0 bg-white z-10">
                     <tr className="border-b">
@@ -7323,7 +7323,7 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
             {bajasDetailLoading ? (
               <div className="space-y-1.5">{[1,2,3,4,5].map(i => <Skeleton key={i} className="h-6 w-full" />)}</div>
             ) : bajasDetail && bajasDetail.length > 0 ? (
-              <div className="overflow-auto thin-scrollbar" style={{ maxHeight: 350 }}>
+              <div className="overflow-auto thin-scrollbar" style={{ height: 350 }}>
                 <table className="w-full text-xs" data-testid="table-bajas-detail">
                   <thead className="sticky top-0 bg-white z-10">
                     <tr className="border-b">
