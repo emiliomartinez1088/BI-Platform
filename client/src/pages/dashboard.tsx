@@ -7030,42 +7030,35 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-6">
-          <Card className="border-0 shadow-sm" data-testid="card-altas-count">
-            <CardContent className="p-6">
-              <div className="flex items-center gap-3 mb-2">
-                <div className="w-10 h-10 rounded-lg flex items-center justify-center" style={{ backgroundColor: '#245fa520' }}>
-                  <UserPlus className="h-5 w-5" style={{ color: '#245fa5' }} />
-                </div>
-                <p className="text-sm font-medium text-muted-foreground">Altas</p>
+        <div className="flex items-center gap-8 bg-white/80 rounded-xl px-6 py-4 shadow-sm" data-testid="stat-bar-altas-bajas">
+          {isLoading ? (
+            <div className="flex items-center gap-8 w-full">
+              <Skeleton className="h-8 w-24" />
+              <Skeleton className="h-8 w-24" />
+              <Skeleton className="h-8 w-24" />
+            </div>
+          ) : (
+            <>
+              <div className="flex items-center gap-2.5">
+                <UserPlus className="h-4.5 w-4.5" style={{ color: '#245fa5' }} />
+                <span className="text-sm text-muted-foreground">Altas</span>
+                <span className="text-2xl font-bold" style={{ color: '#245fa5' }} data-testid="text-altas-value">{totals?.altas ?? 0}</span>
               </div>
-              {isLoading ? (
-                <Skeleton className="h-10 w-20 mt-2" />
-              ) : (
-                <p className="text-4xl font-bold mt-2" style={{ color: '#245fa5' }} data-testid="text-altas-value">
-                  {totals?.altas ?? 0}
-                </p>
-              )}
-            </CardContent>
-          </Card>
-
-          <Card className="border-0 shadow-sm" data-testid="card-bajas-count">
-            <CardContent className="p-6">
-              <div className="flex items-center gap-3 mb-2">
-                <div className="w-10 h-10 rounded-lg flex items-center justify-center" style={{ backgroundColor: '#c0392b20' }}>
-                  <ArrowDown className="h-5 w-5" style={{ color: '#c0392b' }} />
-                </div>
-                <p className="text-sm font-medium text-muted-foreground">Bajas</p>
+              <div className="w-px h-8 bg-gray-200" />
+              <div className="flex items-center gap-2.5">
+                <ArrowDown className="h-4.5 w-4.5" style={{ color: '#c0392b' }} />
+                <span className="text-sm text-muted-foreground">Bajas</span>
+                <span className="text-2xl font-bold" style={{ color: '#c0392b' }} data-testid="text-bajas-value">{totals?.bajas ?? 0}</span>
               </div>
-              {isLoading ? (
-                <Skeleton className="h-10 w-20 mt-2" />
-              ) : (
-                <p className="text-4xl font-bold mt-2" style={{ color: '#c0392b' }} data-testid="text-bajas-value">
-                  {totals?.bajas ?? 0}
-                </p>
-              )}
-            </CardContent>
-          </Card>
+              <div className="w-px h-8 bg-gray-200" />
+              <div className="flex items-center gap-2.5">
+                <span className="text-sm text-muted-foreground">Variación Neta</span>
+                <span className="text-2xl font-bold" style={{ color: (totals?.altas ?? 0) - (totals?.bajas ?? 0) >= 0 ? '#27ae60' : '#c0392b' }} data-testid="text-neto-value">
+                  {((totals?.altas ?? 0) - (totals?.bajas ?? 0)) > 0 ? '+' : ''}{(totals?.altas ?? 0) - (totals?.bajas ?? 0)}
+                </span>
+              </div>
+            </>
+          )}
         </div>
 
         <div className="grid grid-cols-2 gap-6">
