@@ -3840,6 +3840,32 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
             </CardContent>
           </Card>
 
+          <Card data-testid="kpi-bt-gt55-container">
+            <CardContent className="p-5">
+              {isLoadingBillsTotal ? (
+                <div className="grid grid-cols-2 gap-4">
+                  <Skeleton className="h-16 w-full" />
+                  <Skeleton className="h-16 w-full" />
+                </div>
+              ) : (() => {
+                const gt55Count = rows.filter(r => r.dias > DC_TARGET).length;
+                const gt55Pct = totalFacturas > 0 ? parseFloat((gt55Count / totalFacturas * 100).toFixed(1)) : 0;
+                return (
+                  <div className="grid grid-cols-2 divide-x divide-[#e5edf9]">
+                    <div className="pr-5" data-testid="kpi-bt-gt55-count">
+                      <p className="text-xl font-bold text-[#00244f]/60 mb-2">Facturas pagadas &gt; {DC_TARGET} días</p>
+                      <p className="text-3xl font-bold text-[#00244f]" data-testid="text-bt-gt55-count">{gt55Count.toLocaleString("es-MX")}</p>
+                    </div>
+                    <div className="pl-5" data-testid="kpi-bt-gt55-pct">
+                      <p className="text-xl font-bold text-[#00244f]/60 mb-2">% Facturas pagadas &gt; {DC_TARGET} días</p>
+                      <p className="text-3xl font-bold text-[#00244f]" data-testid="text-bt-gt55-pct">{gt55Pct.toFixed(1)}%</p>
+                    </div>
+                  </div>
+                );
+              })()}
+            </CardContent>
+          </Card>
+
           {(() => {
             const catSourceRows = (btCategoriaFilter.length > 0 ? billsTotalNoCat : null) || rows;
             const categoriaMap = new Map<string, { count: number; totalMonto: number; totalDias: number }>();
