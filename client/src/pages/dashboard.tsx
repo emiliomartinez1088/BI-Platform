@@ -11,6 +11,17 @@ import { useQuery } from "@tanstack/react-query";
 import { AppHeader } from "@/components/app-header";
 import { ArrowLeft, LayoutDashboard, DollarSign, Package, Calendar, TrendingUp, Target, Building2, UserPlus, ShieldCheck, RotateCcw, ArrowUp, ArrowDown, ShoppingCart, Receipt, MapPin, Wrench, Box, Truck, Satellite, Monitor, Users, CircleDot, Server, Briefcase, X, ChevronDown, ChevronLeft, ChevronRight, ChevronsDownUp, ChevronsUpDown, Info, Download, File, FileSpreadsheet, CalendarClock, Loader2, type LucideIcon } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LabelList, ComposedChart, Line, ReferenceLine, ScatterChart, Scatter, ZAxis } from "recharts";
+import iconTecnocontrol from "@assets/icono-tecnocontrol_1773095215869.png";
+import iconEasytrack from "@assets/icono-easytrack_1773095248621.png";
+import iconTraffilog from "@assets/Traffilog-icono-color_1773095267951.png";
+import iconSfleet from "@assets/icono-sfleet-claro_1773095285491.png";
+
+const MARCA_ICONS: Record<string, string> = {
+  "Servicios Financieros y Flotas": iconTecnocontrol,
+  "Distribución y Última Milla": iconEasytrack,
+  "Transporte Pesado y Pasajeros": iconTraffilog,
+  "Administración de Activos": iconSfleet,
+};
 
 interface FilterOptions {
   sector: string[];
@@ -7075,7 +7086,12 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
                           onClick={() => setSelectedMarca(selectedMarca === row.marca ? null : row.marca)}
                           data-testid={`row-marca-${row.marca}`}
                         >
-                          <td className="py-2 pr-2 font-medium">{row.marca}</td>
+                          <td className="py-2 pr-2 font-medium">
+                            <span className="inline-flex items-center gap-2">
+                              {MARCA_ICONS[row.marca] && <img src={MARCA_ICONS[row.marca]} alt="" className="h-5 w-5 object-contain" />}
+                              {row.marca}
+                            </span>
+                          </td>
                           <td className="py-2 px-2 text-right" style={{ color: '#245fa5' }}>{row.altas}</td>
                           <td className="py-2 px-2 text-right" style={{ color: '#c0392b' }}>{row.bajas}</td>
                           <td className="py-2 pl-2 text-right font-semibold" style={{ color: row.neto > 0 ? '#27ae60' : row.neto < 0 ? '#c0392b' : '#64748b' }}>
