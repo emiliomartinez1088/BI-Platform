@@ -2932,7 +2932,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
 
   type BtFacturaSortKey = 'folioBill' | 'vendorName' | 'categoria' | 'dashboard' | 'fechaPago' | 'dias' | 'total';
   const [btFacturaSort, setBtFacturaSort] = useState<{ key: BtFacturaSortKey; dir: 'asc' | 'desc' }>({ key: 'fechaPago', dir: 'desc' });
-  const [expandedQuadrant, setExpandedQuadrant] = useState<number | null>(null);
+  const [selectedQuadrant, setSelectedQuadrant] = useState<number | null>(null);
 
   const lastMonthLabel = (() => {
     const lm = now.getMonth() === 0 ? 11 : now.getMonth() - 1;
@@ -4356,74 +4356,62 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                   const qAvgDias = qData.length > 0 ? qData.reduce((s, d) => s + d.dias, 0) / qData.length : 0;
                   const qAvgTotal = qData.length > 0 ? qData.reduce((s, d) => s + d.total, 0) / qData.length : 0;
                   const quadrants = [
-                    { id: 1, label: "Monto alto, pago lento", desc: `≥ ${qAvgDias.toFixed(0)}d, ≥ ${formatCurrency(qAvgTotal)}`, vendors: qData.filter(d => d.dias >= qAvgDias && d.total >= qAvgTotal) },
-                    { id: 2, label: "Monto alto, pago rápido", desc: `< ${qAvgDias.toFixed(0)}d, ≥ ${formatCurrency(qAvgTotal)}`, vendors: qData.filter(d => d.dias < qAvgDias && d.total >= qAvgTotal) },
-                    { id: 3, label: "Monto bajo, pago rápido", desc: `< ${qAvgDias.toFixed(0)}d, < ${formatCurrency(qAvgTotal)}`, vendors: qData.filter(d => d.dias < qAvgDias && d.total < qAvgTotal) },
-                    { id: 4, label: "Monto bajo, pago lento", desc: `≥ ${qAvgDias.toFixed(0)}d, < ${formatCurrency(qAvgTotal)}`, vendors: qData.filter(d => d.dias >= qAvgDias && d.total < qAvgTotal) },
+                    { id: 1, label: "Monto alto, pago lento", vendors: qData.filter(d => d.dias >= qAvgDias && d.total >= qAvgTotal) },
+                    { id: 2, label: "Monto alto, pago rápido", vendors: qData.filter(d => d.dias < qAvgDias && d.total >= qAvgTotal) },
+                    { id: 3, label: "Monto bajo, pago rápido", vendors: qData.filter(d => d.dias < qAvgDias && d.total < qAvgTotal) },
+                    { id: 4, label: "Monto bajo, pago lento", vendors: qData.filter(d => d.dias >= qAvgDias && d.total < qAvgTotal) },
                   ];
+                  const filteredVendors = selectedQuadrant != null
+                    ? (quadrants.find(q => q.id === selectedQuadrant)?.vendors || [])
+                    : qData;
+                  const sortedFilteredVendors = [...filteredVendors].sort((a, b) => b.total - a.total);
                   return (
                     <div>
                       <p className="text-xs font-medium text-[#00244f]/40 mb-3" data-testid="text-quadrant-avg">
                         Promedio: {qAvgDias.toFixed(1)} días / {formatCurrency(qAvgTotal)}
                       </p>
-                      <table className="w-full text-xs">
-                        <thead>
-                          <tr className="border-b">
-                            <th className="text-left py-1.5 pr-3 font-semibold text-muted-foreground">Cuadrante</th>
-                            <th className="text-right py-1.5 pl-3 font-semibold text-muted-foreground">Proveedores</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {quadrants.map(q => (
-                            <Fragment key={q.id}>
-                              <tr
-                                className={`border-b last:border-0 cursor-pointer transition-colors ${expandedQuadrant === q.id ? "bg-[#e5edf9]" : "hover:bg-[#f3f6fc]"}`}
-                                onClick={() => setExpandedQuadrant(prev => prev === q.id ? null : q.id)}
-                                data-testid={`row-quadrant-${q.id}`}
-                              >
-                                <td className="py-2 pr-3">
-                                  <div className="flex items-center gap-2">
-                                    <ChevronDown className={`h-3 w-3 text-muted-foreground transition-transform ${expandedQuadrant === q.id ? "rotate-180" : ""}`} />
-                                    <div>
-                                      <p className="font-medium text-[#00244f]">Q{q.id}: {q.label}</p>
-                                      <p className="text-[10px] text-[#00244f]/40 mt-0.5">{q.desc}</p>
-                                    </div>
-                                  </div>
-                                </td>
-                                <td className="py-2 pl-3 text-right font-bold text-[#00244f] tabular-nums" data-testid={`text-quadrant-count-${q.id}`}>{q.vendors.length}</td>
+                      <div className="grid grid-cols-2 gap-2 mb-3">
+                        {quadrants.map(q => {
+                          const isActive = selectedQuadrant === q.id;
+                          return (
+                            <button
+                              key={q.id}
+                              className={`px-3 py-2 rounded-lg text-left transition-colors ${isActive ? "bg-[#00244f] text-white" : "bg-[#f3f6fc] text-[#00244f] hover:bg-[#e5edf9]"}`}
+                              onClick={() => setSelectedQuadrant(prev => prev === q.id ? null : q.id)}
+                              data-testid={`btn-quadrant-${q.id}`}
+                            >
+                              <div className="flex items-center justify-between">
+                                <p className={`text-[11px] font-medium ${isActive ? "text-white/80" : "text-[#00244f]/60"}`}>Q{q.id}</p>
+                                <p className={`text-sm font-bold tabular-nums ${isActive ? "text-white" : "text-[#00244f]"}`} data-testid={`text-quadrant-count-${q.id}`}>{q.vendors.length}</p>
+                              </div>
+                              <p className={`text-[10px] mt-0.5 ${isActive ? "text-white/70" : "text-[#00244f]/40"}`}>{q.label}</p>
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '200px' }}>
+                        <table className="w-full text-[11px]">
+                          <thead className="sticky top-0 bg-card z-10">
+                            <tr className="border-b">
+                              <th className="text-left py-1.5 pr-3 font-semibold text-muted-foreground">Proveedor</th>
+                              <th className="text-center py-1.5 px-1.5 font-semibold text-muted-foreground">Días</th>
+                              <th className="text-right py-1.5 pl-1.5 font-semibold text-muted-foreground">Total</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {sortedFilteredVendors.map(v => (
+                              <tr key={v.vendor} className="border-b last:border-0 hover:bg-[#f3f6fc] transition-colors" data-testid={`row-quadrant-vendor-${v.vendor}`}>
+                                <td className="py-1.5 pr-3 font-medium text-[#00244f]/70 truncate max-w-[160px]">{v.vendor}</td>
+                                <td className="py-1.5 px-1.5 text-center tabular-nums text-[#00244f]/70">{v.dias.toFixed(0)}</td>
+                                <td className="py-1.5 pl-1.5 text-right tabular-nums text-[#00244f]/70">{formatCurrency(v.total)}</td>
                               </tr>
-                              {expandedQuadrant === q.id && q.vendors.length > 0 && (
-                                <tr>
-                                  <td colSpan={2} className="py-1 bg-[#f3f6fc]">
-                                    <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '180px' }}>
-                                      <table className="w-full text-[11px]">
-                                        <thead>
-                                          <tr>
-                                            <th className="text-left py-1 px-3 font-semibold text-[#00244f]/50">Proveedor</th>
-                                            <th className="text-center py-1 px-1.5 font-semibold text-[#00244f]/50">Días</th>
-                                            <th className="text-right py-1 px-3 font-semibold text-[#00244f]/50">Total</th>
-                                          </tr>
-                                        </thead>
-                                        <tbody>
-                                          {q.vendors
-                                            .sort((a, b) => b.total - a.total)
-                                            .map(v => (
-                                              <tr key={v.vendor} className="border-t border-[#e5edf9]" data-testid={`row-quadrant-vendor-${q.id}-${v.vendor}`}>
-                                                <td className="py-1 px-3 text-[#00244f]/70 truncate max-w-[160px]">{v.vendor}</td>
-                                                <td className="py-1 px-1.5 text-center tabular-nums text-[#00244f]/70">{v.dias.toFixed(0)}</td>
-                                                <td className="py-1 px-3 text-right tabular-nums text-[#00244f]/70">{formatCurrency(v.total)}</td>
-                                              </tr>
-                                            ))}
-                                        </tbody>
-                                      </table>
-                                    </div>
-                                  </td>
-                                </tr>
-                              )}
-                            </Fragment>
-                          ))}
-                        </tbody>
-                      </table>
+                            ))}
+                            {sortedFilteredVendors.length === 0 && (
+                              <tr><td colSpan={3} className="py-4 text-center text-muted-foreground">Sin proveedores</td></tr>
+                            )}
+                          </tbody>
+                        </table>
+                      </div>
                     </div>
                   );
                 })()}
