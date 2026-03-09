@@ -3803,10 +3803,24 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                 </div>
               ) : (
                 <div className="grid grid-cols-3 divide-x divide-[#e5edf9]">
-                  <div className="pr-5" data-testid="kpi-bt-facturas">
-                    <p className="text-xl font-bold text-[#00244f]/60 mb-2">Facturas Pagadas</p>
-                    <p className="text-3xl font-bold text-[#00244f]" data-testid="text-bt-total-facturas">{totalFacturas.toLocaleString("es-MX")}</p>
-                  </div>
+                  {(() => {
+                    const gt55Count = rows.filter(r => r.dias > DC_TARGET).length;
+                    const gt55Pct = totalFacturas > 0 ? parseFloat((gt55Count / totalFacturas * 100).toFixed(1)) : 0;
+                    return (
+                      <div className="pr-5" data-testid="kpi-bt-facturas">
+                        <p className="text-xl font-bold text-[#00244f]/60 mb-2">Facturas Pagadas</p>
+                        <div className="flex items-baseline gap-3">
+                          <p className="text-3xl font-bold text-[#00244f]" data-testid="text-bt-total-facturas">{totalFacturas.toLocaleString("es-MX")}</p>
+                          <span className="inline-flex items-center gap-1 rounded-full bg-[#00244f]/8 px-2.5 py-0.5 text-xs font-semibold text-[#00244f]/70" data-testid="badge-bt-gt55-count">
+                            &gt;{DC_TARGET}d: {gt55Count}
+                          </span>
+                          <span className="inline-flex items-center gap-1 rounded-full bg-[#00244f]/8 px-2.5 py-0.5 text-xs font-semibold text-[#00244f]/70" data-testid="badge-bt-gt55-pct">
+                            {gt55Pct.toFixed(1)}%
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })()}
                   <div className="px-5" data-testid="kpi-bt-total">
                     <p className="text-xl font-bold text-[#00244f]/60 mb-2">Total Pagado</p>
                     <p className="text-3xl font-bold text-[#00244f]" data-testid="text-bt-total-monto">{formatCurrency(totalMonto)}</p>
@@ -3837,32 +3851,6 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                   })()}
                 </div>
               )}
-            </CardContent>
-          </Card>
-
-          <Card data-testid="kpi-bt-gt55-container">
-            <CardContent className="p-5">
-              {isLoadingBillsTotal ? (
-                <div className="grid grid-cols-2 gap-4">
-                  <Skeleton className="h-16 w-full" />
-                  <Skeleton className="h-16 w-full" />
-                </div>
-              ) : (() => {
-                const gt55Count = rows.filter(r => r.dias > DC_TARGET).length;
-                const gt55Pct = totalFacturas > 0 ? parseFloat((gt55Count / totalFacturas * 100).toFixed(1)) : 0;
-                return (
-                  <div className="grid grid-cols-2 divide-x divide-[#e5edf9]">
-                    <div className="pr-5" data-testid="kpi-bt-gt55-count">
-                      <p className="text-xl font-bold text-[#00244f]/60 mb-2">Facturas pagadas &gt; {DC_TARGET} días</p>
-                      <p className="text-3xl font-bold text-[#00244f]" data-testid="text-bt-gt55-count">{gt55Count.toLocaleString("es-MX")}</p>
-                    </div>
-                    <div className="pl-5" data-testid="kpi-bt-gt55-pct">
-                      <p className="text-xl font-bold text-[#00244f]/60 mb-2">% Facturas pagadas &gt; {DC_TARGET} días</p>
-                      <p className="text-3xl font-bold text-[#00244f]" data-testid="text-bt-gt55-pct">{gt55Pct.toFixed(1)}%</p>
-                    </div>
-                  </div>
-                );
-              })()}
             </CardContent>
           </Card>
 
