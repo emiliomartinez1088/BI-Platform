@@ -6930,7 +6930,7 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
           </h1>
 
           <div className="flex items-center gap-2">
-            {getComprasGastosPeriodOptions().filter(opt => opt.id !== "last_month").map((opt) => (
+            {getComprasGastosPeriodOptions().filter(opt => opt.id !== "last_month" && opt.id !== "year_2026").map((opt) => (
               <Button
                 key={opt.id}
                 variant="ghost"
