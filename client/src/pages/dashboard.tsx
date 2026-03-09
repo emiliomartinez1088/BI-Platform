@@ -4278,7 +4278,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
               <CardContent className="p-4">
                 <p className="text-xl font-bold text-[#00244f] mb-2">Total Pagado y Días Promedio - Proveedor</p>
                 {isLoadingBillsTotal ? (
-                  <Skeleton className="h-[300px] w-full" />
+                  <Skeleton className="h-[340px] w-full" />
                 ) : (() => {
                   const scatterData = vendorRows.map(v => ({
                     vendor: v.vendor,
@@ -4286,12 +4286,12 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                     totalPagado: v.total,
                   }));
                   if (scatterData.length === 0) {
-                    return <div className="h-[300px] flex items-center justify-center text-muted-foreground">Sin datos</div>;
+                    return <div className="h-[340px] flex items-center justify-center text-muted-foreground">Sin datos</div>;
                   }
                   const scatterAvgDias = scatterData.length > 0 ? scatterData.reduce((s, d) => s + d.diasPromedio, 0) / scatterData.length : 0;
                   const scatterAvgTotal = scatterData.length > 0 ? scatterData.reduce((s, d) => s + d.totalPagado, 0) / scatterData.length : 0;
                   return (
-                    <ResponsiveContainer width="100%" height={300}>
+                    <ResponsiveContainer width="100%" height={340}>
                       <ScatterChart margin={{ top: 10, right: 10, left: 0, bottom: 5 }}>
                         <CartesianGrid strokeDasharray="3 3" stroke="#e5edf9" />
                         <XAxis
@@ -4388,7 +4388,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                           );
                         })}
                       </div>
-                      <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '180px' }}>
+                      <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '220px' }}>
                         <table className="w-full text-[11px]">
                           <thead className="sticky top-0 bg-card z-10">
                             <tr className="border-b">
