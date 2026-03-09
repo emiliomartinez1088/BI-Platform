@@ -6953,7 +6953,7 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
   };
 
   return (
-    <div className="flex-1 p-6 overflow-auto min-w-0" style={{ background: 'linear-gradient(90deg, #e5edf9, #e1eaf8, #dce7f7, #d8e4f6, #d4e1f4, #cfdff3, #cbdcf2, #c6d9f1)' }}>
+    <div className="flex-1 p-6 overflow-auto min-w-0" style={{ background: 'linear-gradient(90deg, #f3f6fc, #f0f4fb, #ecf1fb, #e9effa, #e5edf9)' }}>
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <h1
@@ -7039,7 +7039,7 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
         <div className="grid grid-cols-2 gap-6">
           <Card className="border-0 shadow-sm" data-testid="card-by-marca">
             <CardContent className="p-4">
-              <h3 className="text-sm font-semibold text-[#245fa5] mb-3">Por Marca Numaris</h3>
+              <h3 className="text-sm font-semibold text-[#245fa5] mb-3">Marca Numaris</h3>
               {breakdownLoading ? (
                 <div className="space-y-2">{[1,2,3].map(i => <Skeleton key={i} className="h-8 w-full" />)}</div>
               ) : (
@@ -7084,7 +7084,7 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
 
           <Card className="border-0 shadow-sm" data-testid="card-by-departamento">
             <CardContent className="p-4">
-              <h3 className="text-sm font-semibold text-[#245fa5] mb-3">Por Departamento</h3>
+              <h3 className="text-sm font-semibold text-[#245fa5] mb-3">Departamento</h3>
               {breakdownLoading ? (
                 <div className="space-y-2">{[1,2,3].map(i => <Skeleton key={i} className="h-8 w-full" />)}</div>
               ) : (
@@ -7258,7 +7258,7 @@ export default function DashboardPage() {
 
   if (isAltasBajas) {
     return (
-      <div className="h-screen flex flex-col overflow-hidden" style={{ background: 'linear-gradient(90deg, #e5edf9, #e1eaf8, #dce7f7, #d8e4f6, #d4e1f4, #cfdff3, #cbdcf2, #c6d9f1)' }}>
+      <div className="h-screen flex flex-col overflow-hidden" style={{ background: 'linear-gradient(90deg, #f3f6fc, #f0f4fb, #ecf1fb, #e9effa, #e5edf9)' }}>
         <AppHeader showBackButton backHref={`/${moduleId}`} />
 
         <main className="flex-1 flex min-h-0 overflow-hidden">
