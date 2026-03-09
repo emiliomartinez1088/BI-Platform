@@ -32,7 +32,7 @@ import ventasSetupPreview from "@assets/image_1772843900938.png";
 import capitalHumanoVacantesPreview from "@assets/image_1771257396004.png";
 import comprasGastosPreview from "@assets/image_1771963436285.png";
 import monitoreoReactivoPreview from "@assets/image_1772840754575.png";
-import altasBajasPreview from "@assets/image_1773098737588.png";
+import altasBajasPreview from "@assets/image_1773099019166.png";
 
 function formatLastVisited(isoTimestamp: string): string | null {
   const visited = new Date(isoTimestamp).getTime();
