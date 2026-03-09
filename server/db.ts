@@ -55,7 +55,7 @@ const SEED_DASHBOARDS = [
     moduleId: "capital-humano",
     name: "Altas y Bajas",
     description: "Registro de altas y bajas de personal",
-    icon: "UserPlus",
+    icon: "FileUser",
     order: 2,
     embedUrl: null,
   },
