@@ -3041,10 +3041,11 @@ export async function registerRoutes(
         if (startDate && fecha < startDate) continue;
         if (endDate && fecha > endDate) continue;
         const marca = (row.marca_numaris || "Sin asignar").trim();
-        if (marcaFilter && marca !== marcaFilter) continue;
         const depto = (row.departamento || "Sin asignar").trim();
         marcaAltas[marca] = (marcaAltas[marca] || 0) + 1;
-        deptoAltas[depto] = (deptoAltas[depto] || 0) + 1;
+        if (!marcaFilter || marca === marcaFilter) {
+          deptoAltas[depto] = (deptoAltas[depto] || 0) + 1;
+        }
       }
 
       for (const row of bajasRows) {
@@ -3053,10 +3054,11 @@ export async function registerRoutes(
         if (startDate && fecha < startDate) continue;
         if (endDate && fecha > endDate) continue;
         const marca = (row.marca_numaris || "Sin asignar").trim();
-        if (marcaFilter && marca !== marcaFilter) continue;
         const depto = (row.departamento || "Sin asignar").trim();
         marcaBajas[marca] = (marcaBajas[marca] || 0) + 1;
-        deptoBajas[depto] = (deptoBajas[depto] || 0) + 1;
+        if (!marcaFilter || marca === marcaFilter) {
+          deptoBajas[depto] = (deptoBajas[depto] || 0) + 1;
+        }
       }
 
       const allMarcas = new Set([...Object.keys(marcaAltas), ...Object.keys(marcaBajas)]);

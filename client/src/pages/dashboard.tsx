@@ -6907,19 +6907,24 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
     ? { startDate: `${now.getFullYear()}-01-01`, endDate: `${now.getFullYear()}-12-31` }
     : getDateRange(period);
 
-  const queryParams = new URLSearchParams();
-  if (dateRange.startDate) queryParams.set("startDate", dateRange.startDate);
-  if (dateRange.endDate) queryParams.set("endDate", dateRange.endDate);
-  if (selectedMarca) queryParams.set("marca", selectedMarca);
+  const baseParams = new URLSearchParams();
+  if (dateRange.startDate) baseParams.set("startDate", dateRange.startDate);
+  if (dateRange.endDate) baseParams.set("endDate", dateRange.endDate);
+
+  const totalsParams = new URLSearchParams(baseParams);
+  if (selectedMarca) totalsParams.set("marca", selectedMarca);
 
   const { data: totals, isLoading } = useQuery<{ altas: number; bajas: number }>({
     queryKey: ["/api/altas-bajas/totals", dateRange.startDate, dateRange.endDate, selectedMarca],
     queryFn: async () => {
-      const res = await fetch(`/api/altas-bajas/totals?${queryParams.toString()}`, { credentials: "include" });
+      const res = await fetch(`/api/altas-bajas/totals?${totalsParams.toString()}`, { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch");
       return res.json();
     },
   });
+
+  const breakdownParams = new URLSearchParams(baseParams);
+  if (selectedMarca) breakdownParams.set("marca", selectedMarca);
 
   const { data: breakdown, isLoading: breakdownLoading } = useQuery<{
     byMarca: { marca: string; altas: number; bajas: number; neto: number }[];
@@ -6927,7 +6932,7 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
   }>({
     queryKey: ["/api/altas-bajas/breakdown", dateRange.startDate, dateRange.endDate, selectedMarca],
     queryFn: async () => {
-      const res = await fetch(`/api/altas-bajas/breakdown?${queryParams.toString()}`, { credentials: "include" });
+      const res = await fetch(`/api/altas-bajas/breakdown?${breakdownParams.toString()}`, { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch");
       return res.json();
     },
@@ -7041,14 +7046,6 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
         <div className="grid grid-cols-2 gap-6">
           <Card className="border-0 shadow-sm" data-testid="card-by-marca">
             <CardContent className="p-4">
-              {selectedMarca && (
-                <div className="flex items-center gap-2 mb-3">
-                  <span className="text-xs font-medium text-[#245fa5] bg-[#245fa5]/10 px-2 py-1 rounded">{selectedMarca}</span>
-                  <button onClick={() => setSelectedMarca(null)} className="text-muted-foreground hover:text-foreground" data-testid="btn-clear-marca">
-                    <X className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              )}
               {breakdownLoading ? (
                 <div className="space-y-2">{[1,2,3].map(i => <Skeleton key={i} className="h-8 w-full" />)}</div>
               ) : (
