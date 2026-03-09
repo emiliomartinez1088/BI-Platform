@@ -4376,15 +4376,14 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                           return (
                             <button
                               key={q.id}
-                              className={`px-3 py-2 rounded-lg text-left transition-colors ${isActive ? "bg-[#00244f] text-white" : "bg-[#f3f6fc] text-[#00244f] hover:bg-[#e5edf9]"}`}
+                              className={`px-2.5 py-1.5 rounded-lg text-left transition-colors ${isActive ? "bg-[#00244f] text-white" : "bg-[#f3f6fc] text-[#00244f] hover:bg-[#e5edf9]"}`}
                               onClick={() => setSelectedQuadrant(prev => prev === q.id ? null : q.id)}
                               data-testid={`btn-quadrant-${q.id}`}
                             >
-                              <div className="flex items-center justify-between">
-                                <p className={`text-[11px] font-medium ${isActive ? "text-white/80" : "text-[#00244f]/60"}`}>Q{q.id}</p>
-                                <p className={`text-sm font-bold tabular-nums ${isActive ? "text-white" : "text-[#00244f]"}`} data-testid={`text-quadrant-count-${q.id}`}>{q.vendors.length}</p>
+                              <div className="flex items-center justify-between gap-2">
+                                <p className={`text-xs font-medium ${isActive ? "text-white/90" : "text-[#00244f]/60"}`}>{q.label}</p>
+                                <p className={`text-sm font-bold tabular-nums shrink-0 ${isActive ? "text-white" : "text-[#00244f]"}`} data-testid={`text-quadrant-count-${q.id}`}>{q.vendors.length}</p>
                               </div>
-                              <p className={`text-[10px] mt-0.5 ${isActive ? "text-white/70" : "text-[#00244f]/40"}`}>{q.label}</p>
                             </button>
                           );
                         })}
