@@ -2906,5 +2906,118 @@ export async function registerRoutes(
     }
   });
 
+  // --- Altas y Bajas (Capital Humano) ---
+  let cachedAltasData: any[] | null = null;
+  let altasCacheTimestamp = 0;
+  let cachedBajasData: any[] | null = null;
+  let bajasCacheTimestamp = 0;
+  const AB_SHEET_ID = "1gSNet8Cug7w-BC-xd4LnbIPABkDZD9e5QkVENaa_VOA";
+
+  async function fetchGoogleSheetCSV(sheetName: string): Promise<any[]> {
+    const url = `https://docs.google.com/spreadsheets/d/${AB_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheetName)}`;
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`Failed to fetch sheet ${sheetName}: ${response.statusText}`);
+    const text = await response.text();
+    const lines = text.split("\n");
+    if (lines.length < 2) return [];
+    const headers = parseCSVLine(lines[0]);
+    const rows: any[] = [];
+    for (let i = 1; i < lines.length; i++) {
+      const line = lines[i].trim();
+      if (!line) continue;
+      const values = parseCSVLine(line);
+      const row: any = {};
+      headers.forEach((h: string, idx: number) => {
+        row[h] = values[idx] || "";
+      });
+      rows.push(row);
+    }
+    return rows;
+  }
+
+  function parseCSVLine(line: string): string[] {
+    const result: string[] = [];
+    let current = "";
+    let inQuotes = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (inQuotes) {
+        if (ch === '"') {
+          if (i + 1 < line.length && line[i + 1] === '"') {
+            current += '"';
+            i++;
+          } else {
+            inQuotes = false;
+          }
+        } else {
+          current += ch;
+        }
+      } else {
+        if (ch === '"') {
+          inQuotes = true;
+        } else if (ch === ',') {
+          result.push(current.trim());
+          current = "";
+        } else {
+          current += ch;
+        }
+      }
+    }
+    result.push(current.trim());
+    return result;
+  }
+
+  async function fetchAltasData(): Promise<any[]> {
+    const now = Date.now();
+    if (cachedAltasData && (now - altasCacheTimestamp) < CACHE_TTL) {
+      return cachedAltasData;
+    }
+    cachedAltasData = await fetchGoogleSheetCSV("altas_bi");
+    altasCacheTimestamp = now;
+    return cachedAltasData;
+  }
+
+  async function fetchBajasData(): Promise<any[]> {
+    const now = Date.now();
+    if (cachedBajasData && (now - bajasCacheTimestamp) < CACHE_TTL) {
+      return cachedBajasData;
+    }
+    cachedBajasData = await fetchGoogleSheetCSV("bajas_bi");
+    bajasCacheTimestamp = now;
+    return cachedBajasData;
+  }
+
+  app.get("/api/altas-bajas/totals", isAuthenticated, async (req: any, res) => {
+    try {
+      const startDate = req.query.startDate as string | undefined;
+      const endDate = req.query.endDate as string | undefined;
+
+      const [altasRows, bajasRows] = await Promise.all([fetchAltasData(), fetchBajasData()]);
+
+      let altasCount = 0;
+      for (const row of altasRows) {
+        const fecha = row.fecha_ingreso;
+        if (!fecha) continue;
+        if (startDate && fecha < startDate) continue;
+        if (endDate && fecha > endDate) continue;
+        altasCount++;
+      }
+
+      let bajasCount = 0;
+      for (const row of bajasRows) {
+        const fecha = row.fecha_baja;
+        if (!fecha) continue;
+        if (startDate && fecha < startDate) continue;
+        if (endDate && fecha > endDate) continue;
+        bajasCount++;
+      }
+
+      res.json({ altas: altasCount, bajas: bajasCount });
+    } catch (error) {
+      console.error("Error fetching altas-bajas totals:", error);
+      res.status(500).json({ message: "Failed to fetch altas-bajas totals" });
+    }
+  });
+
   return httpServer;
 }

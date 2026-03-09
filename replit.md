@@ -90,8 +90,12 @@ This is a Business Intelligence (BI) dashboard application designed for corporat
   - New dashboard in Capital Humano module (`id: "altas-bajas"`)
   - Gradient background: `linear-gradient(90deg, #e5edf9 → #c6d9f1)`
   - Title color: `#245fa5`
-  - Reuses period filter system from Compras y Gastos (`ComprasGastosPeriod`, `MonthGridSelector`)
+  - Reuses period filter system from Compras y Gastos (`ComprasGastosPeriod`, `MonthGridSelector`), except `last_month` button removed
   - Component: `AltasBajasDashboard` in `client/src/pages/dashboard.tsx`
+  - Data source: Google Sheets CSV (id: `1gSNet8Cug7w-BC-xd4LnbIPABkDZD9e5QkVENaa_VOA`, sheets: `altas_bi`, `bajas_bi`)
+  - Backend: 5-min cache, `GET /api/altas-bajas/totals?startDate=&endDate=` returns `{ altas, bajas }` counts
+  - Altas filtered by `fecha_ingreso`, bajas by `fecha_baja`
+  - KPI cards: Altas (blue `#245fa5`), Bajas (red `#c0392b`)
 - **Supabase pagination fix** (February 2026):
   - Removed `.order('fecha_emision')` from aggregation-only Supabase queries (totals, by-responsable, by-sector, by-sub-sector, by-categoria, clients, unassigned-clients)
   - Root cause: Supabase unstable sort on non-unique `fecha_emision` caused rows to be skipped/duplicated across paginated pages (1000-row pages), resulting in incorrect totals

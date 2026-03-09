@@ -6897,6 +6897,26 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
   const [customEndYear, setCustomEndYear] = useState<number>(now.getFullYear());
   const [popoverOpen, setPopoverOpen] = useState(false);
 
+  const customRange = getMonthDateRange(customStartMonth, customStartYear, customEndMonth, customEndYear);
+  const dateRange = period === "custom"
+    ? customRange
+    : period === "year_2026"
+    ? { startDate: `${now.getFullYear()}-01-01`, endDate: `${now.getFullYear()}-12-31` }
+    : getDateRange(period);
+
+  const queryParams = new URLSearchParams();
+  if (dateRange.startDate) queryParams.set("startDate", dateRange.startDate);
+  if (dateRange.endDate) queryParams.set("endDate", dateRange.endDate);
+
+  const { data: totals, isLoading } = useQuery<{ altas: number; bajas: number }>({
+    queryKey: ["/api/altas-bajas/totals", dateRange.startDate, dateRange.endDate],
+    queryFn: async () => {
+      const res = await fetch(`/api/altas-bajas/totals?${queryParams.toString()}`, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch");
+      return res.json();
+    },
+  });
+
   return (
     <div className="flex-1 p-6 overflow-auto min-w-0" style={{ background: 'linear-gradient(90deg, #e5edf9, #e1eaf8, #dce7f7, #d8e4f6, #d4e1f4, #cfdff3, #cbdcf2, #c6d9f1)' }}>
       <div className="space-y-6">
@@ -6910,7 +6930,7 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
           </h1>
 
           <div className="flex items-center gap-2">
-            {getComprasGastosPeriodOptions().map((opt) => (
+            {getComprasGastosPeriodOptions().filter(opt => opt.id !== "last_month").map((opt) => (
               <Button
                 key={opt.id}
                 variant="ghost"
@@ -6941,6 +6961,44 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
               testIdPrefix="ab-"
             />
           </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-6">
+          <Card className="border-0 shadow-sm" data-testid="card-altas-count">
+            <CardContent className="p-6">
+              <div className="flex items-center gap-3 mb-2">
+                <div className="w-10 h-10 rounded-lg flex items-center justify-center" style={{ backgroundColor: '#245fa520' }}>
+                  <UserPlus className="h-5 w-5" style={{ color: '#245fa5' }} />
+                </div>
+                <p className="text-sm font-medium text-muted-foreground">Altas</p>
+              </div>
+              {isLoading ? (
+                <Skeleton className="h-10 w-20 mt-2" />
+              ) : (
+                <p className="text-4xl font-bold mt-2" style={{ color: '#245fa5' }} data-testid="text-altas-value">
+                  {totals?.altas ?? 0}
+                </p>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card className="border-0 shadow-sm" data-testid="card-bajas-count">
+            <CardContent className="p-6">
+              <div className="flex items-center gap-3 mb-2">
+                <div className="w-10 h-10 rounded-lg flex items-center justify-center" style={{ backgroundColor: '#c0392b20' }}>
+                  <ArrowDown className="h-5 w-5" style={{ color: '#c0392b' }} />
+                </div>
+                <p className="text-sm font-medium text-muted-foreground">Bajas</p>
+              </div>
+              {isLoading ? (
+                <Skeleton className="h-10 w-20 mt-2" />
+              ) : (
+                <p className="text-4xl font-bold mt-2" style={{ color: '#c0392b' }} data-testid="text-bajas-value">
+                  {totals?.bajas ?? 0}
+                </p>
+              )}
+            </CardContent>
+          </Card>
         </div>
       </div>
     </div>
