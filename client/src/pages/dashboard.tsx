@@ -4281,7 +4281,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                 ) : (() => {
                   const scatterData = vendorRows.map(v => ({
                     vendor: v.vendor,
-                    diasPromedio: v.dias,
+                    diasPromedio: Math.max(0, v.dias),
                     totalPagado: v.total,
                   }));
                   if (scatterData.length === 0) {
