@@ -97,7 +97,7 @@ export async function registerRoutes(
         .where(eq(activityLog.action, "dashboard_view"))
         .groupBy(activityLog.userId);
       const lastDashVisitMap = Object.fromEntries(
-        lastDashViewRows.map(r => [r.userId, r.lastVisit])
+        lastDashViewRows.map(r => [r.userId, r.lastVisit ? r.lastVisit.replace(' ', 'T') + 'Z' : null])
       );
 
       const usersWithDetails = allUsers.map(user => {
