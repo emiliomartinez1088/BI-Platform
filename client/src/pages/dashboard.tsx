@@ -7211,7 +7211,7 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
 
         <Card className="border-0 shadow-sm" data-testid="card-monthly-chart">
           <CardContent className="p-6">
-            <h3 className="text-sm font-semibold text-[#00244f] mb-4">Altas y Bajas por Mes — 2026</h3>
+            <h3 className="text-sm font-semibold text-[#00244f] mb-4">Altas y Bajas por Mes</h3>
             {monthlyLoading ? (
               <Skeleton className="h-[200px] w-full" />
             ) : monthlyData && monthlyData.length > 0 ? (
