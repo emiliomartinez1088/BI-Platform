@@ -3809,15 +3809,10 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                     return (
                       <div className="pr-5" data-testid="kpi-bt-facturas">
                         <p className="text-xl font-bold text-[#00244f]/60 mb-2">Facturas Pagadas</p>
-                        <div className="flex items-baseline gap-3">
-                          <p className="text-3xl font-bold text-[#00244f]" data-testid="text-bt-total-facturas">{totalFacturas.toLocaleString("es-MX")}</p>
-                          <span className="inline-flex items-center gap-1 rounded-full bg-[#00244f]/8 px-2.5 py-0.5 text-xs font-semibold text-[#00244f]/70" data-testid="badge-bt-gt55-count">
-                            &gt;{DC_TARGET}d: {gt55Count}
-                          </span>
-                          <span className="inline-flex items-center gap-1 rounded-full bg-[#00244f]/8 px-2.5 py-0.5 text-xs font-semibold text-[#00244f]/70" data-testid="badge-bt-gt55-pct">
-                            {gt55Pct.toFixed(1)}%
-                          </span>
-                        </div>
+                        <p className="text-3xl font-bold text-[#00244f]" data-testid="text-bt-total-facturas">{totalFacturas.toLocaleString("es-MX")}</p>
+                        <p className="text-xs text-[#00244f]/50 mt-1.5" data-testid="text-bt-gt55-info">
+                          {gt55Count} facturas ({gt55Pct.toFixed(1)}%) pagadas en más de {DC_TARGET} días
+                        </p>
                       </div>
                     );
                   })()}
