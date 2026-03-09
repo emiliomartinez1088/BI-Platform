@@ -3133,6 +3133,90 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/altas-bajas/bajas-detail", isAuthenticated, async (req: any, res) => {
+    try {
+      const startDate = req.query.startDate as string | undefined;
+      const endDate = req.query.endDate as string | undefined;
+      const marca = req.query.marca as string | undefined;
+      const departamento = req.query.departamento as string | undefined;
+      const bajasRows = await fetchBajasData();
+
+      const results: {
+        noEmpleado: string;
+        nombre: string;
+        puesto: string;
+        departamento: string;
+        marcaNumaris: string;
+        fechaBaja: string;
+        motivoBaja: string;
+        antiguedadMeses: number;
+      }[] = [];
+
+      for (const row of bajasRows) {
+        const fecha = row.fecha_baja;
+        if (!fecha) continue;
+        if (startDate && fecha < startDate) continue;
+        if (endDate && fecha > endDate) continue;
+        if (marca && (row.marca_numaris || "").trim() !== marca) continue;
+        if (departamento && (row.departamento || "").trim() !== departamento) continue;
+        results.push({
+          noEmpleado: (row.no_empleado || "").trim(),
+          nombre: (row.nombre || "").trim(),
+          puesto: (row.puesto || "").trim(),
+          departamento: (row.departamento || "Sin asignar").trim(),
+          marcaNumaris: (row.marca_numaris || "Sin asignar").trim(),
+          fechaBaja: fecha,
+          motivoBaja: (row.motivo_baja || "Sin especificar").trim(),
+          antiguedadMeses: parseInt(row.antiguedad_meses || "0", 10) || 0,
+        });
+      }
+
+      results.sort((a, b) => b.fechaBaja.localeCompare(a.fechaBaja));
+      res.json(results);
+    } catch (error) {
+      console.error("Error fetching bajas detail:", error);
+      res.status(500).json({ message: "Failed to fetch bajas detail" });
+    }
+  });
+
+  app.get("/api/altas-bajas/by-motivo", isAuthenticated, async (req: any, res) => {
+    try {
+      const startDate = req.query.startDate as string | undefined;
+      const endDate = req.query.endDate as string | undefined;
+      const marca = req.query.marca as string | undefined;
+      const departamento = req.query.departamento as string | undefined;
+      const bajasRows = await fetchBajasData();
+
+      const motivoMap: Record<string, number> = {};
+      let total = 0;
+
+      for (const row of bajasRows) {
+        const fecha = row.fecha_baja;
+        if (!fecha) continue;
+        if (startDate && fecha < startDate) continue;
+        if (endDate && fecha > endDate) continue;
+        if (marca && (row.marca_numaris || "").trim() !== marca) continue;
+        if (departamento && (row.departamento || "").trim() !== departamento) continue;
+        const motivo = (row.motivo_baja || "Sin especificar").trim();
+        motivoMap[motivo] = (motivoMap[motivo] || 0) + 1;
+        total++;
+      }
+
+      const results = Object.entries(motivoMap)
+        .map(([motivo, count]) => ({
+          motivo,
+          count,
+          percentage: total > 0 ? Math.round((count / total) * 100) : 0,
+        }))
+        .sort((a, b) => b.count - a.count);
+
+      res.json(results);
+    } catch (error) {
+      console.error("Error fetching by-motivo:", error);
+      res.status(500).json({ message: "Failed to fetch by-motivo" });
+    }
+  });
+
   app.get("/api/altas-bajas/breakdown", isAuthenticated, async (req: any, res) => {
     try {
       const startDate = req.query.startDate as string | undefined;
