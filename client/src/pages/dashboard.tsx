@@ -7110,21 +7110,21 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
               {breakdownLoading ? (
                 <div className="space-y-2">{[1,2,3].map(i => <Skeleton key={i} className="h-8 w-full" />)}</div>
               ) : (
-                <div className="overflow-auto thin-scrollbar" style={{ height: 350 }}>
+                <div className="overflow-auto thin-scrollbar" style={{ height: 300 }}>
                   <table className="w-full text-sm" data-testid="table-by-marca">
                     <thead>
                       <tr className="border-b text-left">
                         <th className="py-2 pr-2 font-medium text-muted-foreground cursor-pointer select-none" onClick={() => toggleSort(marcaSort, 'marca', setMarcaSort)}>
                           <span className="inline-flex items-center">Marca Numaris<SortIcon sortState={marcaSort} col="marca" /></span>
                         </th>
-                        <th className="py-2 px-2 font-medium text-muted-foreground cursor-pointer select-none text-right" onClick={() => toggleSort(marcaSort, 'altas', setMarcaSort)}>
-                          <span className="inline-flex items-center justify-end">Altas<SortIcon sortState={marcaSort} col="altas" /></span>
+                        <th className="py-2 px-2 font-medium text-muted-foreground cursor-pointer select-none text-center" onClick={() => toggleSort(marcaSort, 'altas', setMarcaSort)}>
+                          <span className="inline-flex items-center justify-center">Altas<SortIcon sortState={marcaSort} col="altas" /></span>
                         </th>
-                        <th className="py-2 px-2 font-medium text-muted-foreground cursor-pointer select-none text-right" onClick={() => toggleSort(marcaSort, 'bajas', setMarcaSort)}>
-                          <span className="inline-flex items-center justify-end">Bajas<SortIcon sortState={marcaSort} col="bajas" /></span>
+                        <th className="py-2 px-2 font-medium text-muted-foreground cursor-pointer select-none text-center" onClick={() => toggleSort(marcaSort, 'bajas', setMarcaSort)}>
+                          <span className="inline-flex items-center justify-center">Bajas<SortIcon sortState={marcaSort} col="bajas" /></span>
                         </th>
-                        <th className="py-2 pl-2 font-medium text-muted-foreground cursor-pointer select-none text-right" onClick={() => toggleSort(marcaSort, 'neto', setMarcaSort)}>
-                          <span className="inline-flex items-center justify-end">Variación<SortIcon sortState={marcaSort} col="neto" /></span>
+                        <th className="py-2 pl-2 font-medium text-muted-foreground cursor-pointer select-none text-center" onClick={() => toggleSort(marcaSort, 'neto', setMarcaSort)}>
+                          <span className="inline-flex items-center justify-center">Variación<SortIcon sortState={marcaSort} col="neto" /></span>
                         </th>
                       </tr>
                     </thead>
@@ -7142,9 +7142,9 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
                               {row.marca}
                             </span>
                           </td>
-                          <td className="py-2 px-2 text-right" style={{ color: '#245fa5' }}>{row.altas}</td>
-                          <td className="py-2 px-2 text-right" style={{ color: '#c0392b' }}>{row.bajas}</td>
-                          <td className="py-2 pl-2 text-right font-semibold" style={{ color: row.neto > 0 ? '#27ae60' : row.neto < 0 ? '#c0392b' : '#64748b' }}>
+                          <td className="py-2 px-2 text-center" style={{ color: '#245fa5' }}>{row.altas}</td>
+                          <td className="py-2 px-2 text-center" style={{ color: '#c0392b' }}>{row.bajas}</td>
+                          <td className="py-2 pl-2 text-center font-semibold" style={{ color: row.neto > 0 ? '#27ae60' : row.neto < 0 ? '#c0392b' : '#64748b' }}>
                             {row.neto > 0 ? `+${row.neto}` : row.neto}
                           </td>
                         </tr>
@@ -7164,21 +7164,21 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
               {breakdownLoading ? (
                 <div className="space-y-2">{[1,2,3].map(i => <Skeleton key={i} className="h-8 w-full" />)}</div>
               ) : (
-                <div className="overflow-auto thin-scrollbar" style={{ height: 350 }}>
+                <div className="overflow-auto thin-scrollbar" style={{ height: 300 }}>
                   <table className="w-full text-sm" data-testid="table-by-departamento">
                     <thead>
                       <tr className="border-b text-left">
                         <th className="py-2 pr-2 font-medium text-muted-foreground cursor-pointer select-none" onClick={() => toggleSort(deptoSort, 'departamento', setDeptoSort)}>
                           <span className="inline-flex items-center">Departamento<SortIcon sortState={deptoSort} col="departamento" /></span>
                         </th>
-                        <th className="py-2 px-2 font-medium text-muted-foreground cursor-pointer select-none text-right" onClick={() => toggleSort(deptoSort, 'altas', setDeptoSort)}>
-                          <span className="inline-flex items-center justify-end">Altas<SortIcon sortState={deptoSort} col="altas" /></span>
+                        <th className="py-2 px-2 font-medium text-muted-foreground cursor-pointer select-none text-center" onClick={() => toggleSort(deptoSort, 'altas', setDeptoSort)}>
+                          <span className="inline-flex items-center justify-center">Altas<SortIcon sortState={deptoSort} col="altas" /></span>
                         </th>
-                        <th className="py-2 px-2 font-medium text-muted-foreground cursor-pointer select-none text-right" onClick={() => toggleSort(deptoSort, 'bajas', setDeptoSort)}>
-                          <span className="inline-flex items-center justify-end">Bajas<SortIcon sortState={deptoSort} col="bajas" /></span>
+                        <th className="py-2 px-2 font-medium text-muted-foreground cursor-pointer select-none text-center" onClick={() => toggleSort(deptoSort, 'bajas', setDeptoSort)}>
+                          <span className="inline-flex items-center justify-center">Bajas<SortIcon sortState={deptoSort} col="bajas" /></span>
                         </th>
-                        <th className="py-2 pl-2 font-medium text-muted-foreground cursor-pointer select-none text-right" onClick={() => toggleSort(deptoSort, 'neto', setDeptoSort)}>
-                          <span className="inline-flex items-center justify-end">Variación<SortIcon sortState={deptoSort} col="neto" /></span>
+                        <th className="py-2 pl-2 font-medium text-muted-foreground cursor-pointer select-none text-center" onClick={() => toggleSort(deptoSort, 'neto', setDeptoSort)}>
+                          <span className="inline-flex items-center justify-center">Variación<SortIcon sortState={deptoSort} col="neto" /></span>
                         </th>
                       </tr>
                     </thead>
@@ -7191,9 +7191,9 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
                           data-testid={`row-depto-${row.departamento}`}
                         >
                           <td className="py-2 pr-2 font-medium">{row.departamento}</td>
-                          <td className="py-2 px-2 text-right" style={{ color: '#245fa5' }}>{row.altas}</td>
-                          <td className="py-2 px-2 text-right" style={{ color: '#c0392b' }}>{row.bajas}</td>
-                          <td className="py-2 pl-2 text-right font-semibold" style={{ color: row.neto > 0 ? '#27ae60' : row.neto < 0 ? '#c0392b' : '#64748b' }}>
+                          <td className="py-2 px-2 text-center" style={{ color: '#245fa5' }}>{row.altas}</td>
+                          <td className="py-2 px-2 text-center" style={{ color: '#c0392b' }}>{row.bajas}</td>
+                          <td className="py-2 pl-2 text-center font-semibold" style={{ color: row.neto > 0 ? '#27ae60' : row.neto < 0 ? '#c0392b' : '#64748b' }}>
                             {row.neto > 0 ? `+${row.neto}` : row.neto}
                           </td>
                         </tr>
