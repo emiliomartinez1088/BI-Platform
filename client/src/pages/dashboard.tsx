@@ -3811,7 +3811,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                         <p className="text-xl font-bold text-[#00244f]/60 mb-2">Facturas Pagadas</p>
                         <p className="text-3xl font-bold text-[#00244f]" data-testid="text-bt-total-facturas">{totalFacturas.toLocaleString("es-MX")}</p>
                         <p className="text-xs text-[#00244f]/50 mt-1.5" data-testid="text-bt-gt55-info">
-                          {gt55Count} facturas ({gt55Pct.toFixed(1)}%) pagadas en más de {DC_TARGET} días
+                          {gt55Count} facturas ({Math.round(gt55Pct)}%) pagadas en más de {DC_TARGET} días
                         </p>
                       </div>
                     );
