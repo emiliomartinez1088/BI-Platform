@@ -4179,68 +4179,6 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
             </CardContent>
           </Card>
 
-          <div className="grid grid-cols-2 gap-6">
-            <Card data-testid="chart-bt-scatter-vendor">
-              <CardContent className="p-4">
-                <p className="text-xl font-bold text-[#00244f] mb-2">Total Pagado y Días Promedio - Proveedor</p>
-                {isLoadingBillsTotal ? (
-                  <Skeleton className="h-[300px] w-full" />
-                ) : (() => {
-                  const scatterData = vendorRows.map(v => ({
-                    vendor: v.vendor,
-                    diasPromedio: v.dias,
-                    totalPagado: v.total,
-                  }));
-                  if (scatterData.length === 0) {
-                    return <div className="h-[300px] flex items-center justify-center text-muted-foreground">Sin datos</div>;
-                  }
-                  return (
-                    <ResponsiveContainer width="100%" height={300}>
-                      <ScatterChart margin={{ top: 10, right: 10, left: 0, bottom: 5 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#e5edf9" />
-                        <XAxis
-                          type="number"
-                          dataKey="diasPromedio"
-                          name="Días Promedio"
-                          tick={{ fontSize: 11, fill: '#6b7280', fontFamily: 'Inter' }}
-                          axisLine={{ stroke: '#e5edf9' }}
-                          tickLine={false}
-                          label={{ value: 'Días Promedio', position: 'insideBottom', offset: -2, fontSize: 11, fill: '#6b7280', fontFamily: 'Inter' }}
-                        />
-                        <YAxis
-                          type="number"
-                          dataKey="totalPagado"
-                          name="Total Pagado"
-                          tick={{ fontSize: 11, fill: '#6b7280', fontFamily: 'Inter' }}
-                          axisLine={{ stroke: '#e5edf9' }}
-                          tickLine={false}
-                          tickFormatter={(v: number) => v >= 1000000 ? `$${(v / 1000000).toFixed(1)}M` : v >= 1000 ? `$${(v / 1000).toFixed(0)}k` : `$${v}`}
-                        />
-                        <ZAxis range={[60, 60]} />
-                        <Tooltip
-                          content={({ active, payload }) => {
-                            if (!active || !payload || payload.length === 0) return null;
-                            const d = payload[0].payload;
-                            return (
-                              <div className="rounded-lg border border-[#e5edf9] bg-white px-3 py-2 shadow-md" style={{ fontFamily: 'Inter', fontSize: 12 }}>
-                                <p className="font-semibold text-[#00244f] mb-1">{d.vendor}</p>
-                                <p className="text-[#6b7280]">Días Promedio: <span className="font-medium text-[#00244f]">{d.diasPromedio.toFixed(1)}</span></p>
-                                <p className="text-[#6b7280]">Total Pagado: <span className="font-medium text-[#00244f]">{formatCurrency(d.totalPagado)}</span></p>
-                              </div>
-                            );
-                          }}
-                          cursor={{ strokeDasharray: '3 3' }}
-                        />
-                        <Scatter data={scatterData} fill="#00244f" fillOpacity={0.7} />
-                      </ScatterChart>
-                    </ResponsiveContainer>
-                  );
-                })()}
-              </CardContent>
-            </Card>
-            <div />
-          </div>
-
           <Card data-testid="table-bt-factura">
             <CardContent className="p-4">
               <p className="text-xl font-bold text-[#00244f] mb-2">Facturas Pagadas</p>
@@ -4333,6 +4271,69 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
               })()}
             </CardContent>
           </Card>
+
+          <div className="grid grid-cols-2 gap-6">
+            <Card data-testid="chart-bt-scatter-vendor">
+              <CardContent className="p-4">
+                <p className="text-xl font-bold text-[#00244f] mb-2">Total Pagado y Días Promedio - Proveedor</p>
+                {isLoadingBillsTotal ? (
+                  <Skeleton className="h-[300px] w-full" />
+                ) : (() => {
+                  const scatterData = vendorRows.map(v => ({
+                    vendor: v.vendor,
+                    diasPromedio: v.dias,
+                    totalPagado: v.total,
+                  }));
+                  if (scatterData.length === 0) {
+                    return <div className="h-[300px] flex items-center justify-center text-muted-foreground">Sin datos</div>;
+                  }
+                  return (
+                    <ResponsiveContainer width="100%" height={300}>
+                      <ScatterChart margin={{ top: 10, right: 10, left: 0, bottom: 5 }}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#e5edf9" />
+                        <XAxis
+                          type="number"
+                          dataKey="diasPromedio"
+                          name="Días Promedio"
+                          domain={[0, 'auto']}
+                          tick={{ fontSize: 11, fill: '#6b7280', fontFamily: 'Inter' }}
+                          axisLine={{ stroke: '#e5edf9' }}
+                          tickLine={false}
+                          label={{ value: 'Días Promedio', position: 'insideBottom', offset: -2, fontSize: 11, fill: '#6b7280', fontFamily: 'Inter' }}
+                        />
+                        <YAxis
+                          type="number"
+                          dataKey="totalPagado"
+                          name="Total Pagado"
+                          tick={{ fontSize: 11, fill: '#6b7280', fontFamily: 'Inter' }}
+                          axisLine={{ stroke: '#e5edf9' }}
+                          tickLine={false}
+                          tickFormatter={(v: number) => v >= 1000000 ? `$${(v / 1000000).toFixed(1)}M` : v >= 1000 ? `$${(v / 1000).toFixed(0)}k` : `$${v}`}
+                        />
+                        <ZAxis range={[60, 60]} />
+                        <Tooltip
+                          content={({ active, payload }) => {
+                            if (!active || !payload || payload.length === 0) return null;
+                            const d = payload[0].payload;
+                            return (
+                              <div className="rounded-lg border border-[#e5edf9] bg-white px-3 py-2 shadow-md" style={{ fontFamily: 'Inter', fontSize: 12 }}>
+                                <p className="font-semibold text-[#00244f] mb-1">{d.vendor}</p>
+                                <p className="text-[#6b7280]">Días Promedio: <span className="font-medium text-[#00244f]">{d.diasPromedio.toFixed(1)}</span></p>
+                                <p className="text-[#6b7280]">Total Pagado: <span className="font-medium text-[#00244f]">{formatCurrency(d.totalPagado)}</span></p>
+                              </div>
+                            );
+                          }}
+                          cursor={{ strokeDasharray: '3 3' }}
+                        />
+                        <Scatter data={scatterData} fill="#00244f" fillOpacity={0.7} />
+                      </ScatterChart>
+                    </ResponsiveContainer>
+                  );
+                })()}
+              </CardContent>
+            </Card>
+            <div />
+          </div>
         </div>
       );
     }
