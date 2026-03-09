@@ -7057,7 +7057,7 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
                           <span className="inline-flex items-center justify-end">Bajas<SortIcon sortState={marcaSort} col="bajas" /></span>
                         </th>
                         <th className="py-2 pl-2 font-medium text-muted-foreground cursor-pointer select-none text-right" onClick={() => toggleSort(marcaSort, 'neto', setMarcaSort)}>
-                          <span className="inline-flex items-center justify-end">Neto<SortIcon sortState={marcaSort} col="neto" /></span>
+                          <span className="inline-flex items-center justify-end">Variación<SortIcon sortState={marcaSort} col="neto" /></span>
                         </th>
                       </tr>
                     </thead>
@@ -7102,7 +7102,7 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
                           <span className="inline-flex items-center justify-end">Bajas<SortIcon sortState={deptoSort} col="bajas" /></span>
                         </th>
                         <th className="py-2 pl-2 font-medium text-muted-foreground cursor-pointer select-none text-right" onClick={() => toggleSort(deptoSort, 'neto', setDeptoSort)}>
-                          <span className="inline-flex items-center justify-end">Neto<SortIcon sortState={deptoSort} col="neto" /></span>
+                          <span className="inline-flex items-center justify-end">Variación<SortIcon sortState={deptoSort} col="neto" /></span>
                         </th>
                       </tr>
                     </thead>
