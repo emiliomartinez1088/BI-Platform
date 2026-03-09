@@ -3815,7 +3815,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                     const btBarBg = avgDias >= DC_TARGET ? "bg-green-100" : avgDias >= 40 ? "bg-yellow-100" : "bg-red-100";
                     return (
                       <div className="pl-5" data-testid="kpi-bt-dias">
-                        <p className="text-xl font-bold text-[#00244f]/60 mb-2">Días de Crédito</p>
+                        <p className="text-xl font-bold text-[#00244f]/60 mb-2">Días Promedio</p>
                         <p className={`text-3xl font-bold ${btTextColor}`} data-testid="text-bt-avg-dias">
                           {avgDias.toFixed(1)} <span className="text-lg font-semibold text-[#00244f]/60">días</span>
                         </p>
