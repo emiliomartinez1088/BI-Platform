@@ -7231,8 +7231,8 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
                       <th className="py-1.5 px-2 font-medium text-muted-foreground whitespace-nowrap text-left">No.</th>
                       <th className="py-1.5 px-2 font-medium text-muted-foreground text-left">Nombre</th>
                       <th className="py-1.5 px-2 font-medium text-muted-foreground text-left">Puesto</th>
-                      <th className="py-1.5 px-2 font-medium text-muted-foreground text-left">Depto.</th>
-                      <th className="py-1.5 px-2 font-medium text-muted-foreground whitespace-nowrap text-left">Marca</th>
+                      <th className="py-1.5 px-2 font-medium text-muted-foreground text-left">Departamento</th>
+                      <th className="py-1.5 px-2 font-medium text-muted-foreground whitespace-nowrap text-left">Marca Numaris</th>
                       <th className="py-1.5 pl-2 font-medium text-muted-foreground text-left">Ubicación</th>
                     </tr>
                   </thead>
