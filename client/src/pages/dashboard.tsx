@@ -4356,10 +4356,10 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                   const qAvgDias = qData.length > 0 ? qData.reduce((s, d) => s + d.dias, 0) / qData.length : 0;
                   const qAvgTotal = qData.length > 0 ? qData.reduce((s, d) => s + d.total, 0) / qData.length : 0;
                   const quadrants = [
-                    { id: 1, label: "Alto pago, pago lento", desc: `≥ ${qAvgDias.toFixed(0)}d, ≥ ${formatCurrency(qAvgTotal)}`, vendors: qData.filter(d => d.dias >= qAvgDias && d.total >= qAvgTotal) },
-                    { id: 2, label: "Alto pago, pago rápido", desc: `< ${qAvgDias.toFixed(0)}d, ≥ ${formatCurrency(qAvgTotal)}`, vendors: qData.filter(d => d.dias < qAvgDias && d.total >= qAvgTotal) },
-                    { id: 3, label: "Bajo pago, pago rápido", desc: `< ${qAvgDias.toFixed(0)}d, < ${formatCurrency(qAvgTotal)}`, vendors: qData.filter(d => d.dias < qAvgDias && d.total < qAvgTotal) },
-                    { id: 4, label: "Bajo pago, pago lento", desc: `≥ ${qAvgDias.toFixed(0)}d, < ${formatCurrency(qAvgTotal)}`, vendors: qData.filter(d => d.dias >= qAvgDias && d.total < qAvgTotal) },
+                    { id: 1, label: "Monto alto, pago lento", desc: `≥ ${qAvgDias.toFixed(0)}d, ≥ ${formatCurrency(qAvgTotal)}`, vendors: qData.filter(d => d.dias >= qAvgDias && d.total >= qAvgTotal) },
+                    { id: 2, label: "Monto alto, pago rápido", desc: `< ${qAvgDias.toFixed(0)}d, ≥ ${formatCurrency(qAvgTotal)}`, vendors: qData.filter(d => d.dias < qAvgDias && d.total >= qAvgTotal) },
+                    { id: 3, label: "Monto bajo, pago rápido", desc: `< ${qAvgDias.toFixed(0)}d, < ${formatCurrency(qAvgTotal)}`, vendors: qData.filter(d => d.dias < qAvgDias && d.total < qAvgTotal) },
+                    { id: 4, label: "Monto bajo, pago lento", desc: `≥ ${qAvgDias.toFixed(0)}d, < ${formatCurrency(qAvgTotal)}`, vendors: qData.filter(d => d.dias >= qAvgDias && d.total < qAvgTotal) },
                   ];
                   return (
                     <div>
@@ -4394,15 +4394,28 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                               </tr>
                               {expandedQuadrant === q.id && q.vendors.length > 0 && (
                                 <tr>
-                                  <td colSpan={2} className="py-1 px-6 bg-[#f3f6fc]">
-                                    <div className="flex flex-wrap gap-x-4 gap-y-1 py-1">
-                                      {q.vendors
-                                        .sort((a, b) => b.total - a.total)
-                                        .map(v => (
-                                          <span key={v.vendor} className="text-[11px] text-[#00244f]/70" data-testid={`text-quadrant-vendor-${q.id}-${v.vendor}`}>
-                                            {v.vendor} <span className="text-[#00244f]/40">({v.dias.toFixed(0)}d · {formatCurrency(v.total)})</span>
-                                          </span>
-                                        ))}
+                                  <td colSpan={2} className="py-1 bg-[#f3f6fc]">
+                                    <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '180px' }}>
+                                      <table className="w-full text-[11px]">
+                                        <thead>
+                                          <tr>
+                                            <th className="text-left py-1 px-3 font-semibold text-[#00244f]/50">Proveedor</th>
+                                            <th className="text-center py-1 px-1.5 font-semibold text-[#00244f]/50">Días</th>
+                                            <th className="text-right py-1 px-3 font-semibold text-[#00244f]/50">Total</th>
+                                          </tr>
+                                        </thead>
+                                        <tbody>
+                                          {q.vendors
+                                            .sort((a, b) => b.total - a.total)
+                                            .map(v => (
+                                              <tr key={v.vendor} className="border-t border-[#e5edf9]" data-testid={`row-quadrant-vendor-${q.id}-${v.vendor}`}>
+                                                <td className="py-1 px-3 text-[#00244f]/70 truncate max-w-[160px]">{v.vendor}</td>
+                                                <td className="py-1 px-1.5 text-center tabular-nums text-[#00244f]/70">{v.dias.toFixed(0)}</td>
+                                                <td className="py-1 px-3 text-right tabular-nums text-[#00244f]/70">{formatCurrency(v.total)}</td>
+                                              </tr>
+                                            ))}
+                                        </tbody>
+                                      </table>
                                     </div>
                                   </td>
                                 </tr>
