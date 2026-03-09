@@ -6911,6 +6911,7 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
   const [deptoSort, setDeptoSort] = useState<{ key: string; dir: 'asc' | 'desc' }>({ key: 'altas', dir: 'desc' });
   const [selectedMarca, setSelectedMarca] = useState<string | null>(null);
   const [selectedDepto, setSelectedDepto] = useState<string | null>(null);
+  const [selectedMotivo, setSelectedMotivo] = useState<string | null>(null);
 
   const customRange = getMonthDateRange(customStartMonth, customStartYear, customEndMonth, customEndYear);
   const dateRange = period === "custom"
@@ -7288,7 +7289,12 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
           ) : motivoData && motivoData.length > 0 ? (
             <>
               {motivoData.map((row, i) => (
-                <div key={row.motivo} className="flex items-center gap-1.5" data-testid={`stat-motivo-${row.motivo}`}>
+                <div
+                  key={row.motivo}
+                  className={`flex items-center gap-1.5 cursor-pointer rounded-md px-2 py-1 transition-colors ${selectedMotivo === row.motivo ? 'bg-[#c0392b]/10' : 'hover:bg-[#c0392b]/5'}`}
+                  onClick={() => setSelectedMotivo(selectedMotivo === row.motivo ? null : row.motivo)}
+                  data-testid={`stat-motivo-${row.motivo}`}
+                >
                   {i > 0 && <div className="w-px h-5 bg-gray-200 mr-1.5" />}
                   <span className="text-xs text-muted-foreground">{row.motivo}</span>
                   <span className="text-sm font-bold" style={{ color: '#c0392b' }}>{row.count}</span>
@@ -7305,7 +7311,14 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
           <CardContent className="px-5 py-4">
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-sm font-semibold text-[#00244f]">Detalle de Bajas</h3>
-              {bajasDetail && <span className="text-xs text-muted-foreground">{bajasDetail.length} registro{bajasDetail.length !== 1 ? 's' : ''}</span>}
+              {bajasDetail && (
+                <span className="text-xs text-muted-foreground">
+                  {selectedMotivo
+                    ? `${bajasDetail.filter(r => r.motivoBaja === selectedMotivo).length} de ${bajasDetail.length} registros`
+                    : `${bajasDetail.length} registro${bajasDetail.length !== 1 ? 's' : ''}`
+                  }
+                </span>
+              )}
             </div>
             {bajasDetailLoading ? (
               <div className="space-y-1.5">{[1,2,3,4,5].map(i => <Skeleton key={i} className="h-6 w-full" />)}</div>
@@ -7314,18 +7327,18 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
                 <table className="w-full text-xs" data-testid="table-bajas-detail">
                   <thead className="sticky top-0 bg-white z-10">
                     <tr className="border-b">
-                      <th className="py-1.5 pr-2 font-medium text-muted-foreground whitespace-nowrap text-left">Fecha Baja</th>
+                      <th className="py-1.5 pr-2 font-medium text-muted-foreground whitespace-nowrap text-left">Fecha</th>
                       <th className="py-1.5 px-2 font-medium text-muted-foreground whitespace-nowrap text-left">No.</th>
                       <th className="py-1.5 px-2 font-medium text-muted-foreground text-left">Nombre</th>
                       <th className="py-1.5 px-2 font-medium text-muted-foreground text-left">Puesto</th>
                       <th className="py-1.5 px-2 font-medium text-muted-foreground text-left">Departamento</th>
                       <th className="py-1.5 px-2 font-medium text-muted-foreground whitespace-nowrap text-left">Marca Numaris</th>
                       <th className="py-1.5 px-2 font-medium text-muted-foreground text-left">Motivo</th>
-                      <th className="py-1.5 pl-2 font-medium text-muted-foreground whitespace-nowrap text-right">Antig. (meses)</th>
+                      <th className="py-1.5 pl-2 font-medium text-muted-foreground whitespace-nowrap text-left">Antig. (meses)</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {bajasDetail.map((row, i) => (
+                    {(selectedMotivo ? bajasDetail.filter(r => r.motivoBaja === selectedMotivo) : bajasDetail).map((row, i) => (
                       <tr key={`${row.noEmpleado}-${i}`} className={i % 2 === 0 ? "bg-white/50" : ""} data-testid={`row-baja-${row.noEmpleado}`}>
                         <td className="py-1 pr-2 whitespace-nowrap">{row.fechaBaja}</td>
                         <td className="py-1 px-2 font-mono">{row.noEmpleado}</td>
@@ -7334,7 +7347,7 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
                         <td className="py-1 px-2">{row.departamento}</td>
                         <td className="py-1 px-2 whitespace-nowrap">{row.marcaNumaris}</td>
                         <td className="py-1 px-2">{row.motivoBaja}</td>
-                        <td className="py-1 pl-2 text-right">{row.antiguedadMeses}</td>
+                        <td className="py-1 pl-2">{row.antiguedadMeses}</td>
                       </tr>
                     ))}
                   </tbody>
