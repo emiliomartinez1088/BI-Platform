@@ -6937,11 +6937,13 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
   const breakdownParams = new URLSearchParams(baseParams);
   if (selectedMarca) breakdownParams.set("marca", selectedMarca);
 
-  const monthlyParams = new URLSearchParams(baseParams);
+  const monthlyParams = new URLSearchParams();
+  monthlyParams.set("startDate", "2025-01-01");
+  monthlyParams.set("endDate", "2025-12-31");
   if (selectedMarca) monthlyParams.set("marca", selectedMarca);
 
   const { data: monthlyData, isLoading: monthlyLoading } = useQuery<{ month: string; label: string; altas: number; bajas: number }[]>({
-    queryKey: ["/api/altas-bajas/monthly", dateRange.startDate, dateRange.endDate, selectedMarca],
+    queryKey: ["/api/altas-bajas/monthly", "2025-01-01", "2025-12-31", selectedMarca],
     queryFn: async () => {
       const res = await fetch(`/api/altas-bajas/monthly?${monthlyParams.toString()}`, { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch");
@@ -7066,32 +7068,6 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
           </Card>
         </div>
 
-        <Card className="border-0 shadow-sm" data-testid="card-monthly-chart">
-          <CardContent className="p-6">
-            <h3 className="text-sm font-semibold text-[#00244f] mb-4">Altas y Bajas por Mes</h3>
-            {monthlyLoading ? (
-              <Skeleton className="h-[280px] w-full" />
-            ) : monthlyData && monthlyData.length > 0 ? (
-              <ResponsiveContainer width="100%" height={280}>
-                <BarChart data={monthlyData} margin={{ top: 5, right: 20, left: 0, bottom: 5 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" vertical={false} />
-                  <XAxis dataKey="label" tick={{ fontSize: 12, fill: '#64748b' }} axisLine={{ stroke: '#e5e7eb' }} tickLine={false} />
-                  <YAxis tick={{ fontSize: 12, fill: '#64748b' }} axisLine={false} tickLine={false} allowDecimals={false} />
-                  <Tooltip
-                    contentStyle={{ borderRadius: 8, border: '1px solid #e5e7eb', boxShadow: '0 2px 8px rgba(0,0,0,0.08)' }}
-                    formatter={(value: number, name: string) => [value, name === 'altas' ? 'Altas' : 'Bajas']}
-                    labelStyle={{ fontWeight: 600, color: '#00244f' }}
-                  />
-                  <Bar dataKey="altas" name="altas" fill="#245fa5" radius={[4, 4, 0, 0]} barSize={28} />
-                  <Bar dataKey="bajas" name="bajas" fill="#c0392b" radius={[4, 4, 0, 0]} barSize={28} />
-                </BarChart>
-              </ResponsiveContainer>
-            ) : (
-              <div className="h-[280px] flex items-center justify-center text-sm text-muted-foreground">Sin datos para el periodo seleccionado</div>
-            )}
-          </CardContent>
-        </Card>
-
         <div className="grid grid-cols-2 gap-6">
           <Card className="border-0 shadow-sm" data-testid="card-by-marca">
             <CardContent className="p-4">
@@ -7191,6 +7167,32 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
             </CardContent>
           </Card>
         </div>
+
+        <Card className="border-0 shadow-sm" data-testid="card-monthly-chart">
+          <CardContent className="p-6">
+            <h3 className="text-sm font-semibold text-[#00244f] mb-4">Altas y Bajas por Mes — 2025</h3>
+            {monthlyLoading ? (
+              <Skeleton className="h-[280px] w-full" />
+            ) : monthlyData && monthlyData.length > 0 ? (
+              <ResponsiveContainer width="100%" height={280}>
+                <BarChart data={monthlyData} margin={{ top: 5, right: 20, left: 0, bottom: 5 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" vertical={false} />
+                  <XAxis dataKey="label" tick={{ fontSize: 12, fill: '#64748b' }} axisLine={{ stroke: '#e5e7eb' }} tickLine={false} />
+                  <YAxis tick={{ fontSize: 12, fill: '#64748b' }} axisLine={false} tickLine={false} allowDecimals={false} />
+                  <Tooltip
+                    contentStyle={{ borderRadius: 8, border: '1px solid #e5e7eb', boxShadow: '0 2px 8px rgba(0,0,0,0.08)' }}
+                    formatter={(value: number, name: string) => [value, name === 'altas' ? 'Altas' : 'Bajas']}
+                    labelStyle={{ fontWeight: 600, color: '#00244f' }}
+                  />
+                  <Bar dataKey="altas" name="altas" fill="#245fa5" radius={[4, 4, 0, 0]} barSize={28} />
+                  <Bar dataKey="bajas" name="bajas" fill="#c0392b" radius={[4, 4, 0, 0]} barSize={28} />
+                </BarChart>
+              </ResponsiveContainer>
+            ) : (
+              <div className="h-[280px] flex items-center justify-center text-sm text-muted-foreground">Sin datos</div>
+            )}
+          </CardContent>
+        </Card>
       </div>
     </div>
   );
