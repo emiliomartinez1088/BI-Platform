@@ -51,6 +51,15 @@ const SEED_DASHBOARDS = [
     embedUrl: "https://lookerstudio.google.com/embed/u/0/reporting/9e8ea638-c4b3-47f2-8c36-13e8b5efa2a8/page/p_ox3sv9xw0d",
   },
   {
+    id: "altas-bajas",
+    moduleId: "capital-humano",
+    name: "Altas y Bajas",
+    description: "Registro de altas y bajas de personal",
+    icon: "UserPlus",
+    order: 2,
+    embedUrl: null,
+  },
+  {
     id: "monitoreo-reactivo",
     moduleId: "cmi",
     name: "Monitoreo Reactivo",

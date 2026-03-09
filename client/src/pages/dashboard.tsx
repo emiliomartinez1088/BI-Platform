@@ -6888,6 +6888,65 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   );
 }
 
+function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
+  const now = new Date();
+  const [period, setPeriod] = useState<ComprasGastosPeriod>("this_month");
+  const [customStartMonth, setCustomStartMonth] = useState<number>(0);
+  const [customStartYear, setCustomStartYear] = useState<number>(now.getFullYear());
+  const [customEndMonth, setCustomEndMonth] = useState<number>(0);
+  const [customEndYear, setCustomEndYear] = useState<number>(now.getFullYear());
+  const [popoverOpen, setPopoverOpen] = useState(false);
+
+  return (
+    <div className="flex-1 p-6 overflow-auto min-w-0" style={{ background: 'linear-gradient(90deg, #e5edf9, #dae6f6, #cfdef4, #c3d7f1, #b7cfee, #acc8ec, #9fc1e9, #93bae6)' }}>
+      <div className="space-y-6">
+        <div className="flex items-center justify-between">
+          <h1
+            className="text-3xl lg:text-4xl tracking-tight text-[#245fa5]"
+            style={{ fontFamily: "'Inter', sans-serif" }}
+            data-testid="text-ab-title"
+          >
+            Altas y Bajas <span className="font-bold">Numaris</span>
+          </h1>
+
+          <div className="flex items-center gap-2">
+            {getComprasGastosPeriodOptions().map((opt) => (
+              <Button
+                key={opt.id}
+                variant="ghost"
+                size="sm"
+                onClick={() => setPeriod(opt.id)}
+                className={period === opt.id ? "bg-[#245fa5] text-white !border-[#245fa5] hover:bg-[#245fa5]/90 hover:text-white" : "text-[#245fa5] !border-[#245fa5]/30 hover:bg-[#245fa5]/10 hover:text-[#245fa5]"}
+                data-testid={`period-ab-${opt.id}`}
+              >
+                {opt.label}
+              </Button>
+            ))}
+
+            <MonthGridSelector
+              popoverOpen={popoverOpen}
+              setPopoverOpen={setPopoverOpen}
+              customStartMonth={customStartMonth}
+              customStartYear={customStartYear}
+              customEndMonth={customEndMonth}
+              customEndYear={customEndYear}
+              setCustomStartMonth={setCustomStartMonth}
+              setCustomStartYear={setCustomStartYear}
+              setCustomEndMonth={setCustomEndMonth}
+              setCustomEndYear={setCustomEndYear}
+              period={period}
+              setPeriod={setPeriod}
+              activeClassName="bg-[#245fa5] text-white !border-[#245fa5] hover:bg-[#245fa5]/90 hover:text-white"
+              inactiveClassName="text-[#245fa5] !border-[#245fa5]/30 hover:bg-[#245fa5]/10 hover:text-[#245fa5]"
+              testIdPrefix="ab-"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function DashboardPage() {
   const [, params] = useRoute("/:moduleId/:dashboardId");
   const moduleId = params?.moduleId || "";
@@ -6970,6 +7029,7 @@ export default function DashboardPage() {
 
   const isRevenueSetup = dashboardId === "ventas-setup";
   const isComprasGastos = dashboardId === "compras-gastos";
+  const isAltasBajas = dashboardId === "altas-bajas";
 
   if (isRevenueSetup) {
     return (
@@ -7003,6 +7063,26 @@ export default function DashboardPage() {
         <footer className="shrink-0 border-t bg-white dark:bg-card">
           <div className="px-6 lg:px-8 py-3">
             <p className="text-xs text-muted-foreground text-center" data-testid="text-footer">
+              © 2026 Numaris. Todos los derechos reservados.
+            </p>
+          </div>
+        </footer>
+      </div>
+    );
+  }
+
+  if (isAltasBajas) {
+    return (
+      <div className="h-screen flex flex-col overflow-hidden" style={{ background: 'linear-gradient(90deg, #e5edf9, #dae6f6, #cfdef4, #c3d7f1, #b7cfee, #acc8ec, #9fc1e9, #93bae6)' }}>
+        <AppHeader showBackButton backHref={`/${moduleId}`} />
+
+        <main className="flex-1 flex min-h-0 overflow-hidden">
+          <AltasBajasDashboard dashboardName={dashboard.name} />
+        </main>
+
+        <footer className="shrink-0 border-t bg-white/50">
+          <div className="px-6 lg:px-8 py-3">
+            <p className="text-xs text-[#245fa5]/50 text-center" data-testid="text-footer">
               © 2026 Numaris. Todos los derechos reservados.
             </p>
           </div>

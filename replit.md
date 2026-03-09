@@ -86,6 +86,12 @@ This is a Business Intelligence (BI) dashboard application designed for corporat
   - Removed backend: 4 API routes (`dias-credito/totals`, `by-categoria`, `by-vendor`, `filter-options`), `bills-open` route, `fetchCreditoData`/`fetchBillsOpenData` cache functions, `applyDiasCreditoFilters` helper
   - Removed frontend: DcFilters/DcFilterModes interfaces, all dc-prefixed state/queries, BillOpenRow interface, billsOpen query, export functions (CSV/Excel for bills-open), render block (~500 lines)
   - Kept: `dias-credito-total` tab ("Días de Crédito"), `DC_TARGET` constant, bills-total routes and data
+- **Altas y Bajas dashboard** (March 2026):
+  - New dashboard in Capital Humano module (`id: "altas-bajas"`)
+  - Gradient background: `linear-gradient(90deg, #e5edf9 → #93bae6)`
+  - Title color: `#245fa5`
+  - Reuses period filter system from Compras y Gastos (`ComprasGastosPeriod`, `MonthGridSelector`)
+  - Component: `AltasBajasDashboard` in `client/src/pages/dashboard.tsx`
 - **Supabase pagination fix** (February 2026):
   - Removed `.order('fecha_emision')` from aggregation-only Supabase queries (totals, by-responsable, by-sector, by-sub-sector, by-categoria, clients, unassigned-clients)
   - Root cause: Supabase unstable sort on non-unique `fecha_emision` caused rows to be skipped/duplicated across paginated pages (1000-row pages), resulting in incorrect totals
