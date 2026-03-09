@@ -2930,7 +2930,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   type BtCategoriaSortKey = 'categoria' | 'dias' | 'total' | 'count' | '_order';
   const [btCategoriaSort, setBtCategoriaSort] = useState<{ key: BtCategoriaSortKey; dir: 'asc' | 'desc' }>({ key: '_order', dir: 'asc' });
 
-  type BtFacturaSortKey = 'folioBill' | 'vendorName' | 'categoria' | 'fechaPago' | 'dias' | 'total';
+  type BtFacturaSortKey = 'folioBill' | 'vendorName' | 'categoria' | 'dashboard' | 'fechaPago' | 'dias' | 'total';
   const [btFacturaSort, setBtFacturaSort] = useState<{ key: BtFacturaSortKey; dir: 'asc' | 'desc' }>({ key: 'fechaPago', dir: 'desc' });
 
   const lastMonthLabel = (() => {
@@ -4203,6 +4203,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                             { key: 'folioBill' as BtFacturaSortKey, label: 'Folio', align: 'text-left pr-3' },
                             { key: 'vendorName' as BtFacturaSortKey, label: 'Proveedor', align: 'text-left pr-3' },
                             { key: 'categoria' as BtFacturaSortKey, label: 'Categoría', align: 'text-left pr-3' },
+                            { key: 'dashboard' as BtFacturaSortKey, label: 'Tipo', align: 'text-left pr-3' },
                             { key: 'fechaPago' as BtFacturaSortKey, label: 'Fecha Pago', align: 'text-center px-1.5' },
                             { key: 'dias' as BtFacturaSortKey, label: 'Días', align: 'text-center px-1.5' },
                             { key: 'total' as BtFacturaSortKey, label: 'Total', align: 'text-right pl-1.5' },
@@ -4233,6 +4234,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                               <td className="py-1.5 pr-3 font-medium">{row.folioBill}</td>
                               <td className="py-1.5 pr-3 truncate max-w-[200px]">{row.vendorName}</td>
                               <td className="py-1.5 pr-3 truncate max-w-[160px]">{row.categoria}</td>
+                              <td className="py-1.5 pr-3 truncate max-w-[100px]">{row.dashboard}</td>
                               <td className="py-1.5 px-1.5 text-center tabular-nums">{row.fechaPago ? new Date(row.fechaPago + "T00:00:00").toLocaleDateString("es-MX", { day: "2-digit", month: "short", year: "numeric" }) : "—"}</td>
                               <td className={`py-1.5 px-1.5 text-center tabular-nums font-bold ${diasColor}`}>{row.dias.toFixed(1)}</td>
                               <td className="py-1.5 pl-1.5 text-right tabular-nums">{formatCurrency(row.total)}</td>
@@ -4240,12 +4242,13 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                           );
                         })}
                         {sortedFacturas.length === 0 && (
-                          <tr><td colSpan={6} className="py-4 text-center text-muted-foreground">Sin datos</td></tr>
+                          <tr><td colSpan={7} className="py-4 text-center text-muted-foreground">Sin datos</td></tr>
                         )}
                       </tbody>
                       <tfoot className="sticky bottom-0 bg-card border-t-2">
                         <tr className="font-bold">
                           <td className="py-2 pr-3 text-[#00244f]">Total</td>
+                          <td className="py-2 pr-3"></td>
                           <td className="py-2 pr-3"></td>
                           <td className="py-2 pr-3"></td>
                           <td className="py-2 px-1.5 text-center tabular-nums">{facturaRows.length}</td>
