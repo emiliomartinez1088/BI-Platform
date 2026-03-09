@@ -4273,9 +4273,9 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
             </CardContent>
           </Card>
 
-          <div className="grid grid-cols-2 gap-6">
-            <Card data-testid="chart-bt-scatter-vendor">
-              <CardContent className="p-4">
+          <div className="grid grid-cols-2 gap-6 items-stretch">
+            <Card data-testid="chart-bt-scatter-vendor" className="flex flex-col">
+              <CardContent className="p-4 flex flex-col flex-1">
                 <p className="text-xl font-bold text-[#00244f] mb-2">Total Pagado y Días Promedio - Proveedor</p>
                 {isLoadingBillsTotal ? (
                   <Skeleton className="h-[300px] w-full" />
@@ -4337,8 +4337,8 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                 })()}
               </CardContent>
             </Card>
-            <Card data-testid="table-bt-quadrants">
-              <CardContent className="p-4">
+            <Card data-testid="table-bt-quadrants" className="flex flex-col">
+              <CardContent className="p-4 flex flex-col flex-1">
                 <p className="text-xl font-bold text-[#00244f] mb-2">Cuadrantes</p>
                 {isLoadingBillsTotal ? (
                   <div className="space-y-2">
@@ -4366,7 +4366,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                     : qData;
                   const sortedFilteredVendors = [...filteredVendors].sort((a, b) => b.total - a.total);
                   return (
-                    <div>
+                    <div className="flex flex-col flex-1">
                       <p className="text-xs font-medium text-[#00244f]/40 mb-3" data-testid="text-quadrant-avg">
                         Corte: {qAvgDias.toFixed(1)} días / {formatCurrency(qAvgTotal)}
                       </p>
@@ -4388,7 +4388,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                           );
                         })}
                       </div>
-                      <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '200px' }}>
+                      <div className="overflow-y-auto thin-scrollbar flex-1">
                         <table className="w-full text-[11px]">
                           <thead className="sticky top-0 bg-card z-10">
                             <tr className="border-b">
