@@ -7060,7 +7060,7 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
               {breakdownLoading ? (
                 <div className="space-y-2">{[1,2,3].map(i => <Skeleton key={i} className="h-8 w-full" />)}</div>
               ) : (
-                <div className="overflow-auto" style={{ maxHeight: 320 }}>
+                <div className="overflow-auto" style={{ minHeight: 400 }}>
                   <table className="w-full text-sm" data-testid="table-by-marca">
                     <thead>
                       <tr className="border-b text-left">
@@ -7114,7 +7114,7 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
               {breakdownLoading ? (
                 <div className="space-y-2">{[1,2,3].map(i => <Skeleton key={i} className="h-8 w-full" />)}</div>
               ) : (
-                <div className="overflow-auto" style={{ maxHeight: 320 }}>
+                <div className="overflow-auto" style={{ minHeight: 400 }}>
                   <table className="w-full text-sm" data-testid="table-by-departamento">
                     <thead>
                       <tr className="border-b text-left">
