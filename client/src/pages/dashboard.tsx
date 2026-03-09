@@ -7281,84 +7281,70 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
           </CardContent>
         </Card>
 
-        <div className="grid grid-cols-3 gap-6">
-          <Card className="border-0 shadow-sm col-span-2" data-testid="card-bajas-detail">
-            <CardContent className="px-5 py-4">
-              <div className="flex items-center justify-between mb-3">
-                <h3 className="text-sm font-semibold text-[#00244f]">Detalle de Bajas</h3>
-                {bajasDetail && <span className="text-xs text-muted-foreground">{bajasDetail.length} registro{bajasDetail.length !== 1 ? 's' : ''}</span>}
-              </div>
-              {bajasDetailLoading ? (
-                <div className="space-y-1.5">{[1,2,3,4,5].map(i => <Skeleton key={i} className="h-6 w-full" />)}</div>
-              ) : bajasDetail && bajasDetail.length > 0 ? (
-                <div className="overflow-auto thin-scrollbar" style={{ maxHeight: 350 }}>
-                  <table className="w-full text-xs" data-testid="table-bajas-detail">
-                    <thead className="sticky top-0 bg-white z-10">
-                      <tr className="border-b">
-                        <th className="py-1.5 pr-2 font-medium text-muted-foreground whitespace-nowrap text-left">Fecha Baja</th>
-                        <th className="py-1.5 px-2 font-medium text-muted-foreground whitespace-nowrap text-left">No.</th>
-                        <th className="py-1.5 px-2 font-medium text-muted-foreground text-left">Nombre</th>
-                        <th className="py-1.5 px-2 font-medium text-muted-foreground text-left">Puesto</th>
-                        <th className="py-1.5 px-2 font-medium text-muted-foreground text-left">Departamento</th>
-                        <th className="py-1.5 px-2 font-medium text-muted-foreground whitespace-nowrap text-left">Marca Numaris</th>
-                        <th className="py-1.5 px-2 font-medium text-muted-foreground text-left">Motivo</th>
-                        <th className="py-1.5 pl-2 font-medium text-muted-foreground whitespace-nowrap text-right">Antig. (meses)</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {bajasDetail.map((row, i) => (
-                        <tr key={`${row.noEmpleado}-${i}`} className={i % 2 === 0 ? "bg-white/50" : ""} data-testid={`row-baja-${row.noEmpleado}`}>
-                          <td className="py-1 pr-2 whitespace-nowrap">{row.fechaBaja}</td>
-                          <td className="py-1 px-2 font-mono">{row.noEmpleado}</td>
-                          <td className="py-1 px-2 font-medium">{row.nombre}</td>
-                          <td className="py-1 px-2 text-muted-foreground">{row.puesto}</td>
-                          <td className="py-1 px-2">{row.departamento}</td>
-                          <td className="py-1 px-2 whitespace-nowrap">{row.marcaNumaris}</td>
-                          <td className="py-1 px-2">{row.motivoBaja}</td>
-                          <td className="py-1 pl-2 text-right">{row.antiguedadMeses}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+        <div className="flex items-center gap-6 bg-white/80 rounded-xl px-6 py-3 shadow-sm flex-wrap" data-testid="stat-bar-motivo">
+          <span className="text-xs font-semibold text-[#00244f] mr-1">Motivo de Baja</span>
+          {motivoLoading ? (
+            <Skeleton className="h-5 w-48" />
+          ) : motivoData && motivoData.length > 0 ? (
+            <>
+              {motivoData.map((row, i) => (
+                <div key={row.motivo} className="flex items-center gap-1.5" data-testid={`stat-motivo-${row.motivo}`}>
+                  {i > 0 && <div className="w-px h-5 bg-gray-200 mr-1.5" />}
+                  <span className="text-xs text-muted-foreground">{row.motivo}</span>
+                  <span className="text-sm font-bold" style={{ color: '#c0392b' }}>{row.count}</span>
+                  <span className="text-[10px] text-muted-foreground">({row.percentage}%)</span>
                 </div>
-              ) : (
-                <div className="py-6 text-center text-xs text-muted-foreground">Sin bajas para el periodo seleccionado</div>
-              )}
-            </CardContent>
-          </Card>
-
-          <Card className="border-0 shadow-sm" data-testid="card-by-motivo">
-            <CardContent className="px-5 py-4">
-              <h3 className="text-sm font-semibold text-[#00244f] mb-3">Por Motivo de Baja</h3>
-              {motivoLoading ? (
-                <div className="space-y-1.5">{[1,2,3].map(i => <Skeleton key={i} className="h-6 w-full" />)}</div>
-              ) : motivoData && motivoData.length > 0 ? (
-                <div className="overflow-auto thin-scrollbar" style={{ maxHeight: 350 }}>
-                  <table className="w-full text-xs" data-testid="table-by-motivo">
-                    <thead className="sticky top-0 bg-white z-10">
-                      <tr className="border-b">
-                        <th className="py-1.5 pr-2 font-medium text-muted-foreground text-left">Motivo</th>
-                        <th className="py-1.5 px-2 font-medium text-muted-foreground text-right">Cantidad</th>
-                        <th className="py-1.5 pl-2 font-medium text-muted-foreground text-right">%</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {motivoData.map((row, i) => (
-                        <tr key={row.motivo} className={i % 2 === 0 ? "bg-white/50" : ""} data-testid={`row-motivo-${row.motivo}`}>
-                          <td className="py-1 pr-2 font-medium">{row.motivo}</td>
-                          <td className="py-1 px-2 text-right" style={{ color: '#c0392b' }}>{row.count}</td>
-                          <td className="py-1 pl-2 text-right text-muted-foreground">{row.percentage}%</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              ) : (
-                <div className="py-6 text-center text-xs text-muted-foreground">Sin datos</div>
-              )}
-            </CardContent>
-          </Card>
+              ))}
+            </>
+          ) : (
+            <span className="text-xs text-muted-foreground">Sin datos</span>
+          )}
         </div>
+
+        <Card className="border-0 shadow-sm" data-testid="card-bajas-detail">
+          <CardContent className="px-5 py-4">
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="text-sm font-semibold text-[#00244f]">Detalle de Bajas</h3>
+              {bajasDetail && <span className="text-xs text-muted-foreground">{bajasDetail.length} registro{bajasDetail.length !== 1 ? 's' : ''}</span>}
+            </div>
+            {bajasDetailLoading ? (
+              <div className="space-y-1.5">{[1,2,3,4,5].map(i => <Skeleton key={i} className="h-6 w-full" />)}</div>
+            ) : bajasDetail && bajasDetail.length > 0 ? (
+              <div className="overflow-auto thin-scrollbar" style={{ maxHeight: 350 }}>
+                <table className="w-full text-xs" data-testid="table-bajas-detail">
+                  <thead className="sticky top-0 bg-white z-10">
+                    <tr className="border-b">
+                      <th className="py-1.5 pr-2 font-medium text-muted-foreground whitespace-nowrap text-left">Fecha Baja</th>
+                      <th className="py-1.5 px-2 font-medium text-muted-foreground whitespace-nowrap text-left">No.</th>
+                      <th className="py-1.5 px-2 font-medium text-muted-foreground text-left">Nombre</th>
+                      <th className="py-1.5 px-2 font-medium text-muted-foreground text-left">Puesto</th>
+                      <th className="py-1.5 px-2 font-medium text-muted-foreground text-left">Departamento</th>
+                      <th className="py-1.5 px-2 font-medium text-muted-foreground whitespace-nowrap text-left">Marca Numaris</th>
+                      <th className="py-1.5 px-2 font-medium text-muted-foreground text-left">Motivo</th>
+                      <th className="py-1.5 pl-2 font-medium text-muted-foreground whitespace-nowrap text-right">Antig. (meses)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {bajasDetail.map((row, i) => (
+                      <tr key={`${row.noEmpleado}-${i}`} className={i % 2 === 0 ? "bg-white/50" : ""} data-testid={`row-baja-${row.noEmpleado}`}>
+                        <td className="py-1 pr-2 whitespace-nowrap">{row.fechaBaja}</td>
+                        <td className="py-1 px-2 font-mono">{row.noEmpleado}</td>
+                        <td className="py-1 px-2 font-medium">{row.nombre}</td>
+                        <td className="py-1 px-2 text-muted-foreground">{row.puesto}</td>
+                        <td className="py-1 px-2">{row.departamento}</td>
+                        <td className="py-1 px-2 whitespace-nowrap">{row.marcaNumaris}</td>
+                        <td className="py-1 px-2">{row.motivoBaja}</td>
+                        <td className="py-1 pl-2 text-right">{row.antiguedadMeses}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <div className="py-6 text-center text-xs text-muted-foreground">Sin bajas para el periodo seleccionado</div>
+            )}
+          </CardContent>
+        </Card>
       </div>
     </div>
   );
