@@ -6898,7 +6898,7 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
   const [popoverOpen, setPopoverOpen] = useState(false);
 
   return (
-    <div className="flex-1 p-6 overflow-auto min-w-0" style={{ background: 'linear-gradient(90deg, #e5edf9, #dae6f6, #cfdef4, #c3d7f1, #b7cfee, #acc8ec, #9fc1e9, #93bae6)' }}>
+    <div className="flex-1 p-6 overflow-auto min-w-0" style={{ background: 'linear-gradient(90deg, #e5edf9, #e1eaf8, #dce7f7, #d8e4f6, #d4e1f4, #cfdff3, #cbdcf2, #c6d9f1)' }}>
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <h1
@@ -7073,7 +7073,7 @@ export default function DashboardPage() {
 
   if (isAltasBajas) {
     return (
-      <div className="h-screen flex flex-col overflow-hidden" style={{ background: 'linear-gradient(90deg, #e5edf9, #dae6f6, #cfdef4, #c3d7f1, #b7cfee, #acc8ec, #9fc1e9, #93bae6)' }}>
+      <div className="h-screen flex flex-col overflow-hidden" style={{ background: 'linear-gradient(90deg, #e5edf9, #e1eaf8, #dce7f7, #d8e4f6, #d4e1f4, #cfdff3, #cbdcf2, #c6d9f1)' }}>
         <AppHeader showBackButton backHref={`/${moduleId}`} />
 
         <main className="flex-1 flex min-h-0 overflow-hidden">

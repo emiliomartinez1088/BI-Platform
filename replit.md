@@ -88,7 +88,7 @@ This is a Business Intelligence (BI) dashboard application designed for corporat
   - Kept: `dias-credito-total` tab ("Días de Crédito"), `DC_TARGET` constant, bills-total routes and data
 - **Altas y Bajas dashboard** (March 2026):
   - New dashboard in Capital Humano module (`id: "altas-bajas"`)
-  - Gradient background: `linear-gradient(90deg, #e5edf9 → #93bae6)`
+  - Gradient background: `linear-gradient(90deg, #e5edf9 → #c6d9f1)`
   - Title color: `#245fa5`
   - Reuses period filter system from Compras y Gastos (`ComprasGastosPeriod`, `MonthGridSelector`)
   - Component: `AltasBajasDashboard` in `client/src/pages/dashboard.tsx`
