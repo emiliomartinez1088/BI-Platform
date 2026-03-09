@@ -6955,6 +6955,20 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
     },
   });
 
+  const detailParams = new URLSearchParams(baseParams);
+  if (selectedMarca) detailParams.set("marca", selectedMarca);
+  if (selectedDepto) detailParams.set("departamento", selectedDepto);
+
+  type AltaDetail = { noEmpleado: string; nombre: string; puesto: string; departamento: string; marcaNumaris: string; ubicacion: string; fechaIngreso: string };
+  const { data: altasDetail, isLoading: detailLoading } = useQuery<AltaDetail[]>({
+    queryKey: ["/api/altas-bajas/detail", dateRange.startDate, dateRange.endDate, selectedMarca, selectedDepto],
+    queryFn: async () => {
+      const res = await fetch(`/api/altas-bajas/detail?${detailParams.toString()}`, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch");
+      return res.json();
+    },
+  });
+
   const { data: breakdown, isLoading: breakdownLoading } = useQuery<{
     byMarca: { marca: string; altas: number; bajas: number; neto: number }[];
     byDepartamento: { departamento: string; altas: number; bajas: number; neto: number }[];
@@ -7196,6 +7210,49 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
               </ResponsiveContainer>
             ) : (
               <div className="h-[200px] flex items-center justify-center text-sm text-muted-foreground">Sin datos</div>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card className="border-0 shadow-sm" data-testid="card-altas-detail">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-sm font-semibold text-[#00244f]">Detalle de Altas</h3>
+              {altasDetail && <span className="text-xs text-muted-foreground">{altasDetail.length} registro{altasDetail.length !== 1 ? 's' : ''}</span>}
+            </div>
+            {detailLoading ? (
+              <div className="space-y-2">{[1,2,3,4,5].map(i => <Skeleton key={i} className="h-8 w-full" />)}</div>
+            ) : altasDetail && altasDetail.length > 0 ? (
+              <div className="overflow-auto thin-scrollbar" style={{ maxHeight: 400 }}>
+                <table className="w-full text-sm" data-testid="table-altas-detail">
+                  <thead className="sticky top-0 bg-white z-10">
+                    <tr className="border-b text-left">
+                      <th className="py-2 pr-3 font-medium text-muted-foreground whitespace-nowrap">Fecha Ingreso</th>
+                      <th className="py-2 px-3 font-medium text-muted-foreground whitespace-nowrap">No. Empleado</th>
+                      <th className="py-2 px-3 font-medium text-muted-foreground">Nombre</th>
+                      <th className="py-2 px-3 font-medium text-muted-foreground">Puesto</th>
+                      <th className="py-2 px-3 font-medium text-muted-foreground">Departamento</th>
+                      <th className="py-2 px-3 font-medium text-muted-foreground whitespace-nowrap">Marca Numaris</th>
+                      <th className="py-2 pl-3 font-medium text-muted-foreground">Ubicación</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {altasDetail.map((row, i) => (
+                      <tr key={`${row.noEmpleado}-${i}`} className={i % 2 === 0 ? "bg-white/50" : ""} data-testid={`row-alta-${row.noEmpleado}`}>
+                        <td className="py-2 pr-3 whitespace-nowrap">{row.fechaIngreso}</td>
+                        <td className="py-2 px-3 font-mono text-xs">{row.noEmpleado}</td>
+                        <td className="py-2 px-3 font-medium">{row.nombre}</td>
+                        <td className="py-2 px-3 text-muted-foreground">{row.puesto}</td>
+                        <td className="py-2 px-3">{row.departamento}</td>
+                        <td className="py-2 px-3 whitespace-nowrap">{row.marcaNumaris}</td>
+                        <td className="py-2 pl-3">{row.ubicacion}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <div className="py-8 text-center text-sm text-muted-foreground">Sin altas para el periodo seleccionado</div>
             )}
           </CardContent>
         </Card>

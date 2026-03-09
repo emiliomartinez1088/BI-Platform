@@ -3089,6 +3089,50 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/altas-bajas/detail", isAuthenticated, async (req: any, res) => {
+    try {
+      const startDate = req.query.startDate as string | undefined;
+      const endDate = req.query.endDate as string | undefined;
+      const marca = req.query.marca as string | undefined;
+      const departamento = req.query.departamento as string | undefined;
+      const altasRows = await fetchAltasData();
+
+      const results: {
+        noEmpleado: string;
+        nombre: string;
+        puesto: string;
+        departamento: string;
+        marcaNumaris: string;
+        ubicacion: string;
+        fechaIngreso: string;
+      }[] = [];
+
+      for (const row of altasRows) {
+        const fecha = row.fecha_ingreso;
+        if (!fecha) continue;
+        if (startDate && fecha < startDate) continue;
+        if (endDate && fecha > endDate) continue;
+        if (marca && (row.marca_numaris || "").trim() !== marca) continue;
+        if (departamento && (row.departamento || "").trim() !== departamento) continue;
+        results.push({
+          noEmpleado: (row.no_empleado || "").trim(),
+          nombre: (row.nombre || "").trim(),
+          puesto: (row.puesto || "").trim(),
+          departamento: (row.departamento || "Sin asignar").trim(),
+          marcaNumaris: (row.marca_numaris || "Sin asignar").trim(),
+          ubicacion: (row.ubicacion || "").trim(),
+          fechaIngreso: fecha,
+        });
+      }
+
+      results.sort((a, b) => b.fechaIngreso.localeCompare(a.fechaIngreso));
+      res.json(results);
+    } catch (error) {
+      console.error("Error fetching altas detail:", error);
+      res.status(500).json({ message: "Failed to fetch altas detail" });
+    }
+  });
+
   app.get("/api/altas-bajas/breakdown", isAuthenticated, async (req: any, res) => {
     try {
       const startDate = req.query.startDate as string | undefined;
