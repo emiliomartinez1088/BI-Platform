@@ -4081,6 +4081,19 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                 const monthMap = new Map<string, { totalPagado: number; sumDias: number; count: number; label: string }>();
                 const r = billsTotalChart || [];
                 const monthNames = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+                const now = new Date();
+
+                const generateMonthSlots = (startDate: Date, count: number) => {
+                  const slots: { sortKey: string; label: string }[] = [];
+                  for (let i = 0; i < count; i++) {
+                    const d = new Date(startDate.getFullYear(), startDate.getMonth() + i, 1);
+                    const sortKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+                    const label = `${monthNames[d.getMonth()]} ${String(d.getFullYear()).slice(2)}`;
+                    slots.push({ sortKey, label });
+                  }
+                  return slots;
+                };
+
                 r.forEach(row => {
                   if (!row.fechaPago) return;
                   const d = new Date(row.fechaPago + "T00:00:00");
@@ -4092,25 +4105,25 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                   entry.count++;
                   monthMap.set(sortKey, entry);
                 });
-                const now = new Date();
-                const allChartData = Array.from(monthMap.entries())
-                  .sort((a, b) => a[0].localeCompare(b[0]))
-                  .map(([key, v]) => ({
-                    sortKey: key,
-                    month: v.label,
-                    totalPagado: v.totalPagado,
-                    diasPromedio: v.count > 0 ? parseFloat((v.sumDias / v.count).toFixed(1)) : 0,
-                  }));
-                let chartData = allChartData;
+
+                let slots: { sortKey: string; label: string }[];
                 if (btChartPeriod === "13m") {
-                  const cutoff = new Date(now.getFullYear(), now.getMonth() - 12, 1);
-                  const cutoffKey = `${cutoff.getFullYear()}-${String(cutoff.getMonth() + 1).padStart(2, "0")}`;
-                  const currentKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-                  chartData = allChartData.filter(d => d.sortKey >= cutoffKey && d.sortKey <= currentKey);
+                  const start = new Date(now.getFullYear(), now.getMonth() - 12, 1);
+                  slots = generateMonthSlots(start, 13);
                 } else {
-                  const yearPrefix = `${now.getFullYear()}-`;
-                  chartData = allChartData.filter(d => d.sortKey.startsWith(yearPrefix));
+                  const start = new Date(now.getFullYear(), 0, 1);
+                  slots = generateMonthSlots(start, now.getMonth() + 1);
                 }
+
+                const chartData = slots.map(s => {
+                  const v = monthMap.get(s.sortKey);
+                  return {
+                    sortKey: s.sortKey,
+                    month: s.label,
+                    totalPagado: v ? v.totalPagado : 0,
+                    diasPromedio: v && v.count > 0 ? parseFloat((v.sumDias / v.count).toFixed(1)) : 0,
+                  };
+                });
 
                 if (chartData.length === 0) {
                   return <div className="h-[280px] flex items-center justify-center text-muted-foreground">Sin datos</div>;
@@ -4132,7 +4145,6 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                         cursor={{ fill: 'rgba(50,116,186,0.06)' }}
                       />
                       <Legend verticalAlign="bottom" align="center" iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12, fontFamily: 'Inter', paddingTop: 8, color: '#374151' }} />
-                      <ReferenceLine yAxisId="right" y={DC_TARGET} stroke="#22c55e" strokeDasharray="6 4" strokeWidth={1.5} label={{ value: `Objetivo: ${DC_TARGET}d`, position: 'right', fontSize: 11, fill: '#22c55e', fontFamily: 'Inter', fontWeight: 600 }} />
                       <Bar yAxisId="left" dataKey="totalPagado" name="Total Pagado" fill="#00244f" radius={[4, 4, 0, 0]} animationDuration={800}>
                         <LabelList dataKey="totalPagado" position="top" formatter={(v: number) => `$${v >= 1000000 ? `${(v / 1000000).toFixed(1)}M` : v >= 1000 ? `${(v / 1000).toFixed(0)}k` : v}`} style={{ fontSize: 11, fill: '#00244f', fontFamily: 'Inter', fontWeight: 600 }} />
                       </Bar>
@@ -4160,7 +4172,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
 
           <Card data-testid="table-bt-factura">
             <CardContent className="p-4">
-              <p className="text-xl font-bold text-[#00244f] mb-2">Detalle por Factura</p>
+              <p className="text-xl font-bold text-[#00244f] mb-2">Facturas Pagadas</p>
               {isLoadingBillsTotal ? (
                 <div className="space-y-2">
                   <Skeleton className="h-6 w-full" />
