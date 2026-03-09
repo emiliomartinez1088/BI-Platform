@@ -3731,7 +3731,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
               allOptions={FIXED_BT_DASHBOARD}
               selected={btDashboardFilter}
               onChange={setBtDashboardFilter}
-              placeholder="Dashboard"
+              placeholder="Tipo"
               searchPlaceholder="Buscar..."
               filterMode={btFilterModes.dashboard}
               onFilterModeChange={(mode) => handleBtFilterModeChange("dashboard", mode)}
