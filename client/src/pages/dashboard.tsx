@@ -2930,7 +2930,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   type BtCategoriaSortKey = 'categoria' | 'dias' | 'total' | 'count' | '_order';
   const [btCategoriaSort, setBtCategoriaSort] = useState<{ key: BtCategoriaSortKey; dir: 'asc' | 'desc' }>({ key: '_order', dir: 'asc' });
 
-  type BtFacturaSortKey = 'folioBill' | 'vendorName' | 'categoria' | 'dashboard' | 'fechaPago' | 'dias' | 'total';
+  type BtFacturaSortKey = 'folioBill' | 'vendorName' | 'categoria' | 'dashboard' | 'fechaEmision' | 'fechaPago' | 'dias' | 'total';
   const [btFacturaSort, setBtFacturaSort] = useState<{ key: BtFacturaSortKey; dir: 'asc' | 'desc' }>({ key: 'fechaPago', dir: 'desc' });
   const [selectedQuadrant, setSelectedQuadrant] = useState<number | null>(null);
 
@@ -4205,7 +4205,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                 const ftTotalMonto = facturaRows.reduce((s, r) => s + r.total, 0);
 
                 return (
-                  <div className="overflow-y-auto thin-scrollbar" style={{ maxHeight: '340px' }}>
+                  <div className="overflow-y-auto thin-scrollbar" style={{ height: '340px' }}>
                     <table className="w-full text-xs">
                       <thead className="sticky top-0 bg-card z-10">
                         <tr className="border-b">
@@ -4214,6 +4214,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                             { key: 'vendorName' as BtFacturaSortKey, label: 'Proveedor', align: 'text-left pr-3' },
                             { key: 'categoria' as BtFacturaSortKey, label: 'Categoría', align: 'text-left pr-3' },
                             { key: 'dashboard' as BtFacturaSortKey, label: 'Tipo', align: 'text-left pr-3' },
+                            { key: 'fechaEmision' as BtFacturaSortKey, label: 'Fecha Emisión', align: 'text-center px-1.5' },
                             { key: 'fechaPago' as BtFacturaSortKey, label: 'Fecha Pago', align: 'text-center px-1.5' },
                             { key: 'dias' as BtFacturaSortKey, label: 'Días', align: 'text-center px-1.5' },
                             { key: 'total' as BtFacturaSortKey, label: 'Total', align: 'text-right pl-1.5' },
@@ -4245,6 +4246,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                               <td className="py-1.5 pr-3 truncate max-w-[200px]">{row.vendorName}</td>
                               <td className="py-1.5 pr-3 truncate max-w-[160px]">{row.categoria}</td>
                               <td className="py-1.5 pr-3 truncate max-w-[100px]">{row.dashboard}</td>
+                              <td className="py-1.5 px-1.5 text-center tabular-nums">{row.fechaEmision ? new Date(row.fechaEmision + "T00:00:00").toLocaleDateString("es-MX", { day: "2-digit", month: "short", year: "numeric" }) : "—"}</td>
                               <td className="py-1.5 px-1.5 text-center tabular-nums">{row.fechaPago ? new Date(row.fechaPago + "T00:00:00").toLocaleDateString("es-MX", { day: "2-digit", month: "short", year: "numeric" }) : "—"}</td>
                               <td className={`py-1.5 px-1.5 text-center tabular-nums font-bold ${diasColor}`}>{row.dias.toFixed(1)}</td>
                               <td className="py-1.5 pl-1.5 text-right tabular-nums">{formatCurrency(row.total)}</td>
@@ -4252,7 +4254,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                           );
                         })}
                         {sortedFacturas.length === 0 && (
-                          <tr><td colSpan={7} className="py-4 text-center text-muted-foreground">Sin datos</td></tr>
+                          <tr><td colSpan={8} className="py-4 text-center text-muted-foreground">Sin datos</td></tr>
                         )}
                       </tbody>
                       <tfoot className="sticky bottom-0 bg-card border-t-2">
@@ -4261,6 +4263,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                           <td className="py-2 pr-3"></td>
                           <td className="py-2 pr-3"></td>
                           <td className="py-2 pr-3"></td>
+                          <td className="py-2 px-1.5"></td>
                           <td className="py-2 px-1.5 text-center tabular-nums">{facturaRows.length}</td>
                           <td className={`py-2 px-1.5 text-center tabular-nums ${ftAvgDias >= DC_TARGET ? "text-green-600" : ftAvgDias >= 40 ? "text-yellow-600" : "text-red-500"}`}>{ftAvgDias.toFixed(1)}</td>
                           <td className="py-2 pl-1.5 text-right tabular-nums">{formatCurrency(ftTotalMonto)}</td>
