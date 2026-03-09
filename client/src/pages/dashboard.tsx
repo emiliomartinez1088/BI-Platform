@@ -4342,7 +4342,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
             </Card>
             <Card data-testid="table-bt-quadrants">
               <CardContent className="p-4">
-                <p className="text-xl font-bold text-[#00244f] mb-2">Cuadrantes</p>
+                <p className="text-xl font-bold text-[#00244f] mb-2">Cuadrantes - Proveedor</p>
                 {isLoadingBillsTotal ? (
                   <div className="space-y-2">
                     <Skeleton className="h-6 w-full" />
