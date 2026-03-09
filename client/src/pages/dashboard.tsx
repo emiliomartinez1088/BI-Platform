@@ -7215,44 +7215,44 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
         </Card>
 
         <Card className="border-0 shadow-sm" data-testid="card-altas-detail">
-          <CardContent className="px-4 py-3">
-            <div className="flex items-center justify-between mb-2">
-              <h3 className="text-xs font-semibold text-[#00244f]">Detalle de Altas</h3>
-              {altasDetail && <span className="text-[10px] text-muted-foreground">{altasDetail.length} registro{altasDetail.length !== 1 ? 's' : ''}</span>}
+          <CardContent className="px-5 py-4">
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="text-sm font-semibold text-[#00244f]">Detalle de Altas</h3>
+              {altasDetail && <span className="text-xs text-muted-foreground">{altasDetail.length} registro{altasDetail.length !== 1 ? 's' : ''}</span>}
             </div>
             {detailLoading ? (
-              <div className="space-y-1">{[1,2,3,4,5].map(i => <Skeleton key={i} className="h-5 w-full" />)}</div>
+              <div className="space-y-1.5">{[1,2,3,4,5].map(i => <Skeleton key={i} className="h-6 w-full" />)}</div>
             ) : altasDetail && altasDetail.length > 0 ? (
-              <div className="overflow-auto thin-scrollbar" style={{ maxHeight: 320 }}>
-                <table className="w-full text-[11px] leading-tight" data-testid="table-altas-detail">
+              <div className="overflow-auto thin-scrollbar" style={{ maxHeight: 350 }}>
+                <table className="w-full text-xs" data-testid="table-altas-detail">
                   <thead className="sticky top-0 bg-white z-10">
                     <tr className="border-b">
-                      <th className="py-1 pr-2 font-medium text-muted-foreground whitespace-nowrap text-left">Fecha</th>
-                      <th className="py-1 px-2 font-medium text-muted-foreground whitespace-nowrap text-left">No.</th>
-                      <th className="py-1 px-2 font-medium text-muted-foreground text-left">Nombre</th>
-                      <th className="py-1 px-2 font-medium text-muted-foreground text-left">Puesto</th>
-                      <th className="py-1 px-2 font-medium text-muted-foreground text-left">Depto.</th>
-                      <th className="py-1 px-2 font-medium text-muted-foreground whitespace-nowrap text-left">Marca</th>
-                      <th className="py-1 pl-2 font-medium text-muted-foreground text-left">Ubicación</th>
+                      <th className="py-1.5 pr-2 font-medium text-muted-foreground whitespace-nowrap text-left">Fecha</th>
+                      <th className="py-1.5 px-2 font-medium text-muted-foreground whitespace-nowrap text-left">No.</th>
+                      <th className="py-1.5 px-2 font-medium text-muted-foreground text-left">Nombre</th>
+                      <th className="py-1.5 px-2 font-medium text-muted-foreground text-left">Puesto</th>
+                      <th className="py-1.5 px-2 font-medium text-muted-foreground text-left">Depto.</th>
+                      <th className="py-1.5 px-2 font-medium text-muted-foreground whitespace-nowrap text-left">Marca</th>
+                      <th className="py-1.5 pl-2 font-medium text-muted-foreground text-left">Ubicación</th>
                     </tr>
                   </thead>
                   <tbody>
                     {altasDetail.map((row, i) => (
                       <tr key={`${row.noEmpleado}-${i}`} className={i % 2 === 0 ? "bg-white/50" : ""} data-testid={`row-alta-${row.noEmpleado}`}>
-                        <td className="py-0.5 pr-2 whitespace-nowrap">{row.fechaIngreso}</td>
-                        <td className="py-0.5 px-2 font-mono">{row.noEmpleado}</td>
-                        <td className="py-0.5 px-2 font-medium">{row.nombre}</td>
-                        <td className="py-0.5 px-2 text-muted-foreground">{row.puesto}</td>
-                        <td className="py-0.5 px-2">{row.departamento}</td>
-                        <td className="py-0.5 px-2 whitespace-nowrap">{row.marcaNumaris}</td>
-                        <td className="py-0.5 pl-2">{row.ubicacion}</td>
+                        <td className="py-1 pr-2 whitespace-nowrap">{row.fechaIngreso}</td>
+                        <td className="py-1 px-2 font-mono">{row.noEmpleado}</td>
+                        <td className="py-1 px-2 font-medium">{row.nombre}</td>
+                        <td className="py-1 px-2 text-muted-foreground">{row.puesto}</td>
+                        <td className="py-1 px-2">{row.departamento}</td>
+                        <td className="py-1 px-2 whitespace-nowrap">{row.marcaNumaris}</td>
+                        <td className="py-1 pl-2">{row.ubicacion}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
             ) : (
-              <div className="py-4 text-center text-xs text-muted-foreground">Sin altas para el periodo seleccionado</div>
+              <div className="py-6 text-center text-xs text-muted-foreground">Sin altas para el periodo seleccionado</div>
             )}
           </CardContent>
         </Card>
