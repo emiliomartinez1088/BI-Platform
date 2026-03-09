@@ -4356,10 +4356,10 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                   const qAvgDias = qData.length > 0 ? qData.reduce((s, d) => s + d.dias, 0) / qData.length : 0;
                   const qAvgTotal = qData.length > 0 ? qData.reduce((s, d) => s + d.total, 0) / qData.length : 0;
                   const quadrants = [
-                    { id: 1, label: "Monto alto, pago lento", vendors: qData.filter(d => d.dias >= qAvgDias && d.total >= qAvgTotal) },
-                    { id: 2, label: "Monto alto, pago rápido", vendors: qData.filter(d => d.dias < qAvgDias && d.total >= qAvgTotal) },
-                    { id: 3, label: "Monto bajo, pago rápido", vendors: qData.filter(d => d.dias < qAvgDias && d.total < qAvgTotal) },
-                    { id: 4, label: "Monto bajo, pago lento", vendors: qData.filter(d => d.dias >= qAvgDias && d.total < qAvgTotal) },
+                    { id: 1, label: "Monto alto, pago rápido", vendors: qData.filter(d => d.dias < qAvgDias && d.total >= qAvgTotal) },
+                    { id: 2, label: "Monto alto, pago lento", vendors: qData.filter(d => d.dias >= qAvgDias && d.total >= qAvgTotal) },
+                    { id: 3, label: "Monto bajo, pago lento", vendors: qData.filter(d => d.dias >= qAvgDias && d.total < qAvgTotal) },
+                    { id: 4, label: "Monto bajo, pago rápido", vendors: qData.filter(d => d.dias < qAvgDias && d.total < qAvgTotal) },
                   ];
                   const filteredVendors = selectedQuadrant != null
                     ? (quadrants.find(q => q.id === selectedQuadrant)?.vendors || [])
