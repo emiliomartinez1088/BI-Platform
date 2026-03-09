@@ -3019,5 +3019,62 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/altas-bajas/breakdown", isAuthenticated, async (req: any, res) => {
+    try {
+      const startDate = req.query.startDate as string | undefined;
+      const endDate = req.query.endDate as string | undefined;
+
+      const [altasRows, bajasRows] = await Promise.all([fetchAltasData(), fetchBajasData()]);
+
+      const marcaAltas: Record<string, number> = {};
+      const marcaBajas: Record<string, number> = {};
+      const deptoAltas: Record<string, number> = {};
+      const deptoBajas: Record<string, number> = {};
+
+      for (const row of altasRows) {
+        const fecha = row.fecha_ingreso;
+        if (!fecha) continue;
+        if (startDate && fecha < startDate) continue;
+        if (endDate && fecha > endDate) continue;
+        const marca = (row.marca_numaris || "Sin asignar").trim();
+        const depto = (row.departamento || "Sin asignar").trim();
+        marcaAltas[marca] = (marcaAltas[marca] || 0) + 1;
+        deptoAltas[depto] = (deptoAltas[depto] || 0) + 1;
+      }
+
+      for (const row of bajasRows) {
+        const fecha = row.fecha_baja;
+        if (!fecha) continue;
+        if (startDate && fecha < startDate) continue;
+        if (endDate && fecha > endDate) continue;
+        const marca = (row.marca_numaris || "Sin asignar").trim();
+        const depto = (row.departamento || "Sin asignar").trim();
+        marcaBajas[marca] = (marcaBajas[marca] || 0) + 1;
+        deptoBajas[depto] = (deptoBajas[depto] || 0) + 1;
+      }
+
+      const allMarcas = new Set([...Object.keys(marcaAltas), ...Object.keys(marcaBajas)]);
+      const byMarca = [...allMarcas].map(marca => ({
+        marca,
+        altas: marcaAltas[marca] || 0,
+        bajas: marcaBajas[marca] || 0,
+        neto: (marcaAltas[marca] || 0) - (marcaBajas[marca] || 0),
+      }));
+
+      const allDeptos = new Set([...Object.keys(deptoAltas), ...Object.keys(deptoBajas)]);
+      const byDepartamento = [...allDeptos].map(departamento => ({
+        departamento,
+        altas: deptoAltas[departamento] || 0,
+        bajas: deptoBajas[departamento] || 0,
+        neto: (deptoAltas[departamento] || 0) - (deptoBajas[departamento] || 0),
+      }));
+
+      res.json({ byMarca, byDepartamento });
+    } catch (error) {
+      console.error("Error fetching altas-bajas breakdown:", error);
+      res.status(500).json({ message: "Failed to fetch altas-bajas breakdown" });
+    }
+  });
+
   return httpServer;
 }

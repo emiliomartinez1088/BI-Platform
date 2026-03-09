@@ -96,6 +96,8 @@ This is a Business Intelligence (BI) dashboard application designed for corporat
   - Backend: 5-min cache, `GET /api/altas-bajas/totals?startDate=&endDate=` returns `{ altas, bajas }` counts
   - Altas filtered by `fecha_ingreso`, bajas by `fecha_baja`
   - KPI cards: Altas (blue `#245fa5`), Bajas (red `#c0392b`)
+  - Breakdown tables: `GET /api/altas-bajas/breakdown` returns `{ byMarca, byDepartamento }` with altas/bajas/neto per group
+  - Frontend: two sortable tables side-by-side (Por Marca Numaris, Por Departamento), clickable headers, neto colored green/red
 - **Supabase pagination fix** (February 2026):
   - Removed `.order('fecha_emision')` from aggregation-only Supabase queries (totals, by-responsable, by-sector, by-sub-sector, by-categoria, clients, unassigned-clients)
   - Root cause: Supabase unstable sort on non-unique `fecha_emision` caused rows to be skipped/duplicated across paginated pages (1000-row pages), resulting in incorrect totals

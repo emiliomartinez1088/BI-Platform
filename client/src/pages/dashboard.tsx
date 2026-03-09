@@ -6896,6 +6896,8 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
   const [customEndMonth, setCustomEndMonth] = useState<number>(0);
   const [customEndYear, setCustomEndYear] = useState<number>(now.getFullYear());
   const [popoverOpen, setPopoverOpen] = useState(false);
+  const [marcaSort, setMarcaSort] = useState<{ key: string; dir: 'asc' | 'desc' }>({ key: 'altas', dir: 'desc' });
+  const [deptoSort, setDeptoSort] = useState<{ key: string; dir: 'asc' | 'desc' }>({ key: 'altas', dir: 'desc' });
 
   const customRange = getMonthDateRange(customStartMonth, customStartYear, customEndMonth, customEndYear);
   const dateRange = period === "custom"
@@ -6916,6 +6918,39 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
       return res.json();
     },
   });
+
+  const { data: breakdown, isLoading: breakdownLoading } = useQuery<{
+    byMarca: { marca: string; altas: number; bajas: number; neto: number }[];
+    byDepartamento: { departamento: string; altas: number; bajas: number; neto: number }[];
+  }>({
+    queryKey: ["/api/altas-bajas/breakdown", dateRange.startDate, dateRange.endDate],
+    queryFn: async () => {
+      const res = await fetch(`/api/altas-bajas/breakdown?${queryParams.toString()}`, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch");
+      return res.json();
+    },
+  });
+
+  const toggleSort = (current: { key: string; dir: 'asc' | 'desc' }, col: string, setter: (v: { key: string; dir: 'asc' | 'desc' }) => void) => {
+    if (current.key === col) setter({ key: col, dir: current.dir === 'asc' ? 'desc' : 'asc' });
+    else setter({ key: col, dir: col === 'altas' || col === 'bajas' || col === 'neto' ? 'desc' : 'asc' });
+  };
+
+  const sortRows = <T extends Record<string, any>>(rows: T[], sort: { key: string; dir: 'asc' | 'desc' }): T[] => {
+    return [...rows].sort((a, b) => {
+      const av = a[sort.key]; const bv = b[sort.key];
+      if (typeof av === 'number' && typeof bv === 'number') return sort.dir === 'asc' ? av - bv : bv - av;
+      return sort.dir === 'asc' ? String(av).localeCompare(String(bv)) : String(bv).localeCompare(String(av));
+    });
+  };
+
+  const sortedMarca = breakdown ? sortRows(breakdown.byMarca, marcaSort) : [];
+  const sortedDepto = breakdown ? sortRows(breakdown.byDepartamento, deptoSort) : [];
+
+  const SortIcon = ({ sortState, col }: { sortState: { key: string; dir: 'asc' | 'desc' }; col: string }) => {
+    if (sortState.key !== col) return <ChevronsUpDown className="h-3 w-3 ml-1 opacity-40" />;
+    return sortState.dir === 'asc' ? <ChevronDown className="h-3 w-3 ml-1 rotate-180" /> : <ChevronDown className="h-3 w-3 ml-1" />;
+  };
 
   return (
     <div className="flex-1 p-6 overflow-auto min-w-0" style={{ background: 'linear-gradient(90deg, #e5edf9, #e1eaf8, #dce7f7, #d8e4f6, #d4e1f4, #cfdff3, #cbdcf2, #c6d9f1)' }}>
@@ -6996,6 +7031,98 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
                 <p className="text-4xl font-bold mt-2" style={{ color: '#c0392b' }} data-testid="text-bajas-value">
                   {totals?.bajas ?? 0}
                 </p>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className="grid grid-cols-2 gap-6">
+          <Card className="border-0 shadow-sm" data-testid="card-by-marca">
+            <CardContent className="p-4">
+              <h3 className="text-sm font-semibold text-[#245fa5] mb-3">Por Marca Numaris</h3>
+              {breakdownLoading ? (
+                <div className="space-y-2">{[1,2,3].map(i => <Skeleton key={i} className="h-8 w-full" />)}</div>
+              ) : (
+                <div className="overflow-auto" style={{ maxHeight: 320 }}>
+                  <table className="w-full text-sm" data-testid="table-by-marca">
+                    <thead>
+                      <tr className="border-b text-left">
+                        <th className="py-2 pr-2 font-medium text-muted-foreground cursor-pointer select-none" onClick={() => toggleSort(marcaSort, 'marca', setMarcaSort)}>
+                          <span className="inline-flex items-center">Marca Numaris<SortIcon sortState={marcaSort} col="marca" /></span>
+                        </th>
+                        <th className="py-2 px-2 font-medium text-muted-foreground cursor-pointer select-none text-right" onClick={() => toggleSort(marcaSort, 'altas', setMarcaSort)}>
+                          <span className="inline-flex items-center justify-end">Altas<SortIcon sortState={marcaSort} col="altas" /></span>
+                        </th>
+                        <th className="py-2 px-2 font-medium text-muted-foreground cursor-pointer select-none text-right" onClick={() => toggleSort(marcaSort, 'bajas', setMarcaSort)}>
+                          <span className="inline-flex items-center justify-end">Bajas<SortIcon sortState={marcaSort} col="bajas" /></span>
+                        </th>
+                        <th className="py-2 pl-2 font-medium text-muted-foreground cursor-pointer select-none text-right" onClick={() => toggleSort(marcaSort, 'neto', setMarcaSort)}>
+                          <span className="inline-flex items-center justify-end">Neto<SortIcon sortState={marcaSort} col="neto" /></span>
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {sortedMarca.map((row, i) => (
+                        <tr key={row.marca} className={i % 2 === 0 ? "bg-white/50" : ""}>
+                          <td className="py-2 pr-2 font-medium">{row.marca}</td>
+                          <td className="py-2 px-2 text-right" style={{ color: '#245fa5' }}>{row.altas}</td>
+                          <td className="py-2 px-2 text-right" style={{ color: '#c0392b' }}>{row.bajas}</td>
+                          <td className="py-2 pl-2 text-right font-semibold" style={{ color: row.neto > 0 ? '#27ae60' : row.neto < 0 ? '#c0392b' : '#64748b' }}>
+                            {row.neto > 0 ? `+${row.neto}` : row.neto}
+                          </td>
+                        </tr>
+                      ))}
+                      {sortedMarca.length === 0 && (
+                        <tr><td colSpan={4} className="py-4 text-center text-muted-foreground">Sin datos</td></tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card className="border-0 shadow-sm" data-testid="card-by-departamento">
+            <CardContent className="p-4">
+              <h3 className="text-sm font-semibold text-[#245fa5] mb-3">Por Departamento</h3>
+              {breakdownLoading ? (
+                <div className="space-y-2">{[1,2,3].map(i => <Skeleton key={i} className="h-8 w-full" />)}</div>
+              ) : (
+                <div className="overflow-auto" style={{ maxHeight: 320 }}>
+                  <table className="w-full text-sm" data-testid="table-by-departamento">
+                    <thead>
+                      <tr className="border-b text-left">
+                        <th className="py-2 pr-2 font-medium text-muted-foreground cursor-pointer select-none" onClick={() => toggleSort(deptoSort, 'departamento', setDeptoSort)}>
+                          <span className="inline-flex items-center">Departamento<SortIcon sortState={deptoSort} col="departamento" /></span>
+                        </th>
+                        <th className="py-2 px-2 font-medium text-muted-foreground cursor-pointer select-none text-right" onClick={() => toggleSort(deptoSort, 'altas', setDeptoSort)}>
+                          <span className="inline-flex items-center justify-end">Altas<SortIcon sortState={deptoSort} col="altas" /></span>
+                        </th>
+                        <th className="py-2 px-2 font-medium text-muted-foreground cursor-pointer select-none text-right" onClick={() => toggleSort(deptoSort, 'bajas', setDeptoSort)}>
+                          <span className="inline-flex items-center justify-end">Bajas<SortIcon sortState={deptoSort} col="bajas" /></span>
+                        </th>
+                        <th className="py-2 pl-2 font-medium text-muted-foreground cursor-pointer select-none text-right" onClick={() => toggleSort(deptoSort, 'neto', setDeptoSort)}>
+                          <span className="inline-flex items-center justify-end">Neto<SortIcon sortState={deptoSort} col="neto" /></span>
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {sortedDepto.map((row, i) => (
+                        <tr key={row.departamento} className={i % 2 === 0 ? "bg-white/50" : ""}>
+                          <td className="py-2 pr-2 font-medium">{row.departamento}</td>
+                          <td className="py-2 px-2 text-right" style={{ color: '#245fa5' }}>{row.altas}</td>
+                          <td className="py-2 px-2 text-right" style={{ color: '#c0392b' }}>{row.bajas}</td>
+                          <td className="py-2 pl-2 text-right font-semibold" style={{ color: row.neto > 0 ? '#27ae60' : row.neto < 0 ? '#c0392b' : '#64748b' }}>
+                            {row.neto > 0 ? `+${row.neto}` : row.neto}
+                          </td>
+                        </tr>
+                      ))}
+                      {sortedDepto.length === 0 && (
+                        <tr><td colSpan={4} className="py-4 text-center text-muted-foreground">Sin datos</td></tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
               )}
             </CardContent>
           </Card>
