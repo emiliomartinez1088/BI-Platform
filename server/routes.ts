@@ -88,6 +88,18 @@ export async function registerRoutes(
       const allDashboards = await db.select().from(dashboards);
       const dashboardMap = Object.fromEntries(allDashboards.map(d => [d.id, d]));
 
+      const lastDashViewRows = await db
+        .select({
+          userId: activityLog.userId,
+          lastVisit: sql<string>`MAX(${activityLog.createdAt})`,
+        })
+        .from(activityLog)
+        .where(eq(activityLog.action, "dashboard_view"))
+        .groupBy(activityLog.userId);
+      const lastDashVisitMap = Object.fromEntries(
+        lastDashViewRows.map(r => [r.userId, r.lastVisit])
+      );
+
       const usersWithDetails = allUsers.map(user => {
         const role = allRoles.find(r => r.userId === user.id);
         const perms = allPermissions.filter(p => p.userId === user.id);
@@ -104,6 +116,7 @@ export async function registerRoutes(
           lastLoginAt: user.lastLoginAt,
           lastDashboardId: user.lastDashboardId,
           lastDashboardName: lastDash?.name || null,
+          lastDashboardVisitAt: lastDashVisitMap[user.id] || null,
         };
       });
 

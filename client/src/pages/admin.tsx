@@ -85,6 +85,7 @@ interface UserWithPermissions {
   lastLoginAt: string | null;
   lastDashboardId: string | null;
   lastDashboardName: string | null;
+  lastDashboardVisitAt: string | null;
 }
 
 
@@ -1097,8 +1098,8 @@ export default function Admin() {
                   : u.email || "Usuario";
                 const initials = ((u.firstName?.[0] || "") + (u.lastName?.[0] || "")).toUpperCase() || u.email?.[0]?.toUpperCase() || "U";
 
-                const lastLogin = u.lastLoginAt ? new Date(u.lastLoginAt) : null;
-                const isRecentlyActive = lastLogin ? (Date.now() - lastLogin.getTime()) < 86400000 : false;
+                const lastActivity = u.lastDashboardVisitAt ? new Date(u.lastDashboardVisitAt) : u.lastLoginAt ? new Date(u.lastLoginAt) : null;
+                const isRecentlyActive = lastActivity ? (Date.now() - lastActivity.getTime()) < 86400000 : false;
                 const formatRelativeTime = (date: Date) => {
                   const diffMs = Date.now() - date.getTime();
                   const diffMins = Math.floor(diffMs / 60000);
@@ -1133,14 +1134,14 @@ export default function Admin() {
                             {u.email}
                           </p>
                           <div className="flex items-center gap-2 mt-1 flex-wrap">
-                            {lastLogin ? (
+                            {lastActivity ? (
                               <>
                                 <span className={`inline-flex items-center gap-1 text-xs ${isRecentlyActive ? "text-green-600" : "text-muted-foreground"}`} data-testid={`text-user-status-${u.id}`}>
                                   <span className={`h-1.5 w-1.5 rounded-full ${isRecentlyActive ? "bg-green-500" : "bg-gray-400"}`} />
                                   {isRecentlyActive ? "Activo" : "Inactivo"}
                                 </span>
                                 <span className="text-xs text-muted-foreground" data-testid={`text-user-last-login-${u.id}`}>
-                                  · {formatRelativeTime(lastLogin)}
+                                  · {formatRelativeTime(lastActivity)}
                                 </span>
                                 {u.lastDashboardName && (
                                   <span className="text-xs text-muted-foreground" data-testid={`text-user-last-dashboard-${u.id}`}>
