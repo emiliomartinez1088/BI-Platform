@@ -7052,7 +7052,7 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
               </div>
               <div className="w-px h-8 bg-gray-200" />
               <div className="flex items-center gap-2.5">
-                <span className="text-sm text-muted-foreground">Variación Neta</span>
+                <span className="text-sm text-muted-foreground">Variación</span>
                 <span className="text-2xl font-bold" style={{ color: (totals?.altas ?? 0) - (totals?.bajas ?? 0) >= 0 ? '#27ae60' : '#c0392b' }} data-testid="text-neto-value">
                   {((totals?.altas ?? 0) - (totals?.bajas ?? 0)) > 0 ? '+' : ''}{(totals?.altas ?? 0) - (totals?.bajas ?? 0)}
                 </span>
