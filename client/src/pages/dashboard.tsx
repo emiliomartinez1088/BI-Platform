@@ -6898,6 +6898,7 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
   const [popoverOpen, setPopoverOpen] = useState(false);
   const [marcaSort, setMarcaSort] = useState<{ key: string; dir: 'asc' | 'desc' }>({ key: 'altas', dir: 'desc' });
   const [deptoSort, setDeptoSort] = useState<{ key: string; dir: 'asc' | 'desc' }>({ key: 'altas', dir: 'desc' });
+  const [selectedMarca, setSelectedMarca] = useState<string | null>(null);
 
   const customRange = getMonthDateRange(customStartMonth, customStartYear, customEndMonth, customEndYear);
   const dateRange = period === "custom"
@@ -6909,9 +6910,10 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
   const queryParams = new URLSearchParams();
   if (dateRange.startDate) queryParams.set("startDate", dateRange.startDate);
   if (dateRange.endDate) queryParams.set("endDate", dateRange.endDate);
+  if (selectedMarca) queryParams.set("marca", selectedMarca);
 
   const { data: totals, isLoading } = useQuery<{ altas: number; bajas: number }>({
-    queryKey: ["/api/altas-bajas/totals", dateRange.startDate, dateRange.endDate],
+    queryKey: ["/api/altas-bajas/totals", dateRange.startDate, dateRange.endDate, selectedMarca],
     queryFn: async () => {
       const res = await fetch(`/api/altas-bajas/totals?${queryParams.toString()}`, { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch");
@@ -6923,7 +6925,7 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
     byMarca: { marca: string; altas: number; bajas: number; neto: number }[];
     byDepartamento: { departamento: string; altas: number; bajas: number; neto: number }[];
   }>({
-    queryKey: ["/api/altas-bajas/breakdown", dateRange.startDate, dateRange.endDate],
+    queryKey: ["/api/altas-bajas/breakdown", dateRange.startDate, dateRange.endDate, selectedMarca],
     queryFn: async () => {
       const res = await fetch(`/api/altas-bajas/breakdown?${queryParams.toString()}`, { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch");
@@ -7039,7 +7041,14 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
         <div className="grid grid-cols-2 gap-6">
           <Card className="border-0 shadow-sm" data-testid="card-by-marca">
             <CardContent className="p-4">
-              <h3 className="text-sm font-semibold text-[#245fa5] mb-3">Marca Numaris</h3>
+              {selectedMarca && (
+                <div className="flex items-center gap-2 mb-3">
+                  <span className="text-xs font-medium text-[#245fa5] bg-[#245fa5]/10 px-2 py-1 rounded">{selectedMarca}</span>
+                  <button onClick={() => setSelectedMarca(null)} className="text-muted-foreground hover:text-foreground" data-testid="btn-clear-marca">
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              )}
               {breakdownLoading ? (
                 <div className="space-y-2">{[1,2,3].map(i => <Skeleton key={i} className="h-8 w-full" />)}</div>
               ) : (
@@ -7063,7 +7072,12 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
                     </thead>
                     <tbody>
                       {sortedMarca.map((row, i) => (
-                        <tr key={row.marca} className={i % 2 === 0 ? "bg-white/50" : ""}>
+                        <tr
+                          key={row.marca}
+                          className={`cursor-pointer transition-colors ${selectedMarca === row.marca ? "bg-[#245fa5]/10" : i % 2 === 0 ? "bg-white/50 hover:bg-[#245fa5]/5" : "hover:bg-[#245fa5]/5"}`}
+                          onClick={() => setSelectedMarca(selectedMarca === row.marca ? null : row.marca)}
+                          data-testid={`row-marca-${row.marca}`}
+                        >
                           <td className="py-2 pr-2 font-medium">{row.marca}</td>
                           <td className="py-2 px-2 text-right" style={{ color: '#245fa5' }}>{row.altas}</td>
                           <td className="py-2 px-2 text-right" style={{ color: '#c0392b' }}>{row.bajas}</td>
@@ -7084,7 +7098,6 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
 
           <Card className="border-0 shadow-sm" data-testid="card-by-departamento">
             <CardContent className="p-4">
-              <h3 className="text-sm font-semibold text-[#245fa5] mb-3">Departamento</h3>
               {breakdownLoading ? (
                 <div className="space-y-2">{[1,2,3].map(i => <Skeleton key={i} className="h-8 w-full" />)}</div>
               ) : (

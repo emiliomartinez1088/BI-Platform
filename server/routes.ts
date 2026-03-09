@@ -2992,6 +2992,7 @@ export async function registerRoutes(
       const startDate = req.query.startDate as string | undefined;
       const endDate = req.query.endDate as string | undefined;
 
+      const marca = req.query.marca as string | undefined;
       const [altasRows, bajasRows] = await Promise.all([fetchAltasData(), fetchBajasData()]);
 
       let altasCount = 0;
@@ -3000,6 +3001,7 @@ export async function registerRoutes(
         if (!fecha) continue;
         if (startDate && fecha < startDate) continue;
         if (endDate && fecha > endDate) continue;
+        if (marca && (row.marca_numaris || "").trim() !== marca) continue;
         altasCount++;
       }
 
@@ -3009,6 +3011,7 @@ export async function registerRoutes(
         if (!fecha) continue;
         if (startDate && fecha < startDate) continue;
         if (endDate && fecha > endDate) continue;
+        if (marca && (row.marca_numaris || "").trim() !== marca) continue;
         bajasCount++;
       }
 
@@ -3024,6 +3027,7 @@ export async function registerRoutes(
       const startDate = req.query.startDate as string | undefined;
       const endDate = req.query.endDate as string | undefined;
 
+      const marcaFilter = req.query.marca as string | undefined;
       const [altasRows, bajasRows] = await Promise.all([fetchAltasData(), fetchBajasData()]);
 
       const marcaAltas: Record<string, number> = {};
@@ -3037,6 +3041,7 @@ export async function registerRoutes(
         if (startDate && fecha < startDate) continue;
         if (endDate && fecha > endDate) continue;
         const marca = (row.marca_numaris || "Sin asignar").trim();
+        if (marcaFilter && marca !== marcaFilter) continue;
         const depto = (row.departamento || "Sin asignar").trim();
         marcaAltas[marca] = (marcaAltas[marca] || 0) + 1;
         deptoAltas[depto] = (deptoAltas[depto] || 0) + 1;
@@ -3048,6 +3053,7 @@ export async function registerRoutes(
         if (startDate && fecha < startDate) continue;
         if (endDate && fecha > endDate) continue;
         const marca = (row.marca_numaris || "Sin asignar").trim();
+        if (marcaFilter && marca !== marcaFilter) continue;
         const depto = (row.departamento || "Sin asignar").trim();
         marcaBajas[marca] = (marcaBajas[marca] || 0) + 1;
         deptoBajas[depto] = (deptoBajas[depto] || 0) + 1;
