@@ -4368,7 +4368,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                   return (
                     <div>
                       <p className="text-xs font-medium text-[#00244f]/40 mb-3" data-testid="text-quadrant-avg">
-                        Promedio: {qAvgDias.toFixed(1)} días / {formatCurrency(qAvgTotal)}
+                        Corte: {qAvgDias.toFixed(1)} días / {formatCurrency(qAvgTotal)}
                       </p>
                       <div className="grid grid-cols-2 gap-2 mb-3">
                         {quadrants.map(q => {
