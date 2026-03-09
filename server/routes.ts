@@ -3022,6 +3022,67 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/altas-bajas/monthly", isAuthenticated, async (req: any, res) => {
+    try {
+      const startDate = req.query.startDate as string | undefined;
+      const endDate = req.query.endDate as string | undefined;
+      const marca = req.query.marca as string | undefined;
+      const [altasRows, bajasRows] = await Promise.all([fetchAltasData(), fetchBajasData()]);
+
+      const altasMap: Record<string, number> = {};
+      const bajasMap: Record<string, number> = {};
+
+      for (const row of altasRows) {
+        const fecha = row.fecha_ingreso;
+        if (!fecha) continue;
+        if (startDate && fecha < startDate) continue;
+        if (endDate && fecha > endDate) continue;
+        if (marca && (row.marca_numaris || "").trim() !== marca) continue;
+        const monthKey = fecha.substring(0, 7);
+        altasMap[monthKey] = (altasMap[monthKey] || 0) + 1;
+      }
+
+      for (const row of bajasRows) {
+        const fecha = row.fecha_baja;
+        if (!fecha) continue;
+        if (startDate && fecha < startDate) continue;
+        if (endDate && fecha > endDate) continue;
+        if (marca && (row.marca_numaris || "").trim() !== marca) continue;
+        const monthKey = fecha.substring(0, 7);
+        bajasMap[monthKey] = (bajasMap[monthKey] || 0) + 1;
+      }
+
+      const monthLabels = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+
+      const monthly: { month: string; label: string; altas: number; bajas: number }[] = [];
+      if (startDate && endDate) {
+        const sYear = parseInt(startDate.substring(0, 4), 10);
+        const sMonth = parseInt(startDate.substring(5, 7), 10) - 1;
+        const eYear = parseInt(endDate.substring(0, 4), 10);
+        const eMonth = parseInt(endDate.substring(5, 7), 10) - 1;
+        let y = sYear, m = sMonth;
+        while (y < eYear || (y === eYear && m <= eMonth)) {
+          const key = `${y}-${String(m + 1).padStart(2, "0")}`;
+          monthly.push({ month: key, label: `${monthLabels[m]} ${y}`, altas: altasMap[key] || 0, bajas: bajasMap[key] || 0 });
+          m++;
+          if (m > 11) { m = 0; y++; }
+        }
+      } else {
+        const allMonths = [...new Set([...Object.keys(altasMap), ...Object.keys(bajasMap)])].sort();
+        for (const month of allMonths) {
+          const [y, mStr] = month.split("-");
+          const mIdx = parseInt(mStr, 10) - 1;
+          monthly.push({ month, label: `${monthLabels[mIdx]} ${y}`, altas: altasMap[month] || 0, bajas: bajasMap[month] || 0 });
+        }
+      }
+
+      res.json(monthly);
+    } catch (error) {
+      console.error("Error fetching altas-bajas monthly:", error);
+      res.status(500).json({ message: "Failed to fetch altas-bajas monthly" });
+    }
+  });
+
   app.get("/api/altas-bajas/breakdown", isAuthenticated, async (req: any, res) => {
     try {
       const startDate = req.query.startDate as string | undefined;

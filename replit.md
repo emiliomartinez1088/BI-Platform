@@ -97,6 +97,8 @@ This is a Business Intelligence (BI) dashboard application designed for corporat
   - Altas filtered by `fecha_ingreso`, bajas by `fecha_baja`
   - KPI cards: Altas (blue `#245fa5`), Bajas (red `#c0392b`)
   - Breakdown tables: `GET /api/altas-bajas/breakdown` returns `{ byMarca, byDepartamento }` with altas/bajas/neto per group
+  - Monthly bar chart: `GET /api/altas-bajas/monthly?startDate=&endDate=&marca=` returns `[{ month, label, altas, bajas }]` with zero-filled months
+  - Recharts BarChart between KPI cards and breakdown tables: blue (#245fa5) for Altas, red (#c0392b) for Bajas
   - Frontend: two sortable tables side-by-side (Por Marca Numaris, Por Departamento), clickable headers, neto colored green/red
 - **Supabase pagination fix** (February 2026):
   - Removed `.order('fecha_emision')` from aggregation-only Supabase queries (totals, by-responsable, by-sector, by-sub-sector, by-categoria, clients, unassigned-clients)
