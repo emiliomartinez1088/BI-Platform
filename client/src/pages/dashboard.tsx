@@ -4459,11 +4459,11 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                       </tbody>
                       <tfoot className="sticky bottom-0 bg-card border-t-2">
                         <tr className="font-bold">
-                          <td className="py-2 pr-3 text-[#00244f]">Total</td>
+                          <td className="py-2 pr-3 text-[#00244f]">Total ({facturaRows.length})</td>
                           <td className="py-2 pr-3"></td>
                           <td className="py-2 pr-3"></td>
                           <td className="py-2 pr-3"></td>
-                          <td className="py-2 px-1.5 text-center tabular-nums">{facturaRows.length}</td>
+                          <td className="py-2 px-1.5"></td>
                           <td className="py-2 px-1.5"></td>
                           <td className={`py-2 px-1.5 text-center tabular-nums ${ftAvgDias >= DC_TARGET ? "text-green-600" : ftAvgDias >= 40 ? "text-yellow-600" : "text-red-500"}`}>{ftAvgDias.toFixed(1)}</td>
                           <td className="py-2 pl-1.5 text-right tabular-nums">{formatCurrency(ftTotalMonto)}</td>
@@ -4579,7 +4579,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                       </tbody>
                       <tfoot className="sticky bottom-0 bg-card border-t-2">
                         <tr className="font-bold">
-                          <td className="py-2 pr-3 text-[#00244f]">Total</td>
+                          <td className="py-2 pr-3 text-[#00244f]">Total ({openRows.length})</td>
                           <td className="py-2 pr-3"></td>
                           <td className="py-2 pr-3"></td>
                           <td className="py-2 pr-3"></td>
