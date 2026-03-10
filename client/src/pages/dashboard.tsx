@@ -7028,7 +7028,25 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
     },
   });
 
+  type CostoMensualRow = { month: string; label: string; costo: number };
+  const costoMensualParams = new URLSearchParams();
+  if (selectedMarca) costoMensualParams.set("marca", selectedMarca);
+  if (selectedDepto) costoMensualParams.set("departamento", selectedDepto);
+  const { data: costoMensualData, isLoading: costoMensualLoading } = useQuery<CostoMensualRow[]>({
+    queryKey: ["/api/altas-bajas/costo-mensual", selectedMarca, selectedDepto],
+    queryFn: async () => {
+      const res = await fetch(`/api/altas-bajas/costo-mensual?${costoMensualParams.toString()}`, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch");
+      return res.json();
+    },
+  });
+
   const formatMXN = (value: number) => new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(value);
+  const formatMXNShort = (value: number) => {
+    if (value >= 1000000) return `$${(value / 1000000).toFixed(1)}M`;
+    if (value >= 1000) return `$${(value / 1000).toFixed(0)}k`;
+    return `$${value.toFixed(0)}`;
+  };
 
   const { data: breakdown, isLoading: breakdownLoading } = useQuery<{
     byMarca: { marca: string; altas: number; bajas: number; neto: number }[];
@@ -7415,6 +7433,29 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
               </div>
             ) : (
               <div className="py-6 text-center text-xs text-muted-foreground">Sin datos de costo</div>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card className="border-0 shadow-sm" data-testid="card-costo-mensual">
+          <CardContent className="p-6">
+            <h3 className="text-sm font-semibold text-[#00244f] mb-4">Costo de Bajas por Mes</h3>
+            {costoMensualLoading ? (
+              <Skeleton className="h-[200px] w-full" />
+            ) : costoMensualData && costoMensualData.length > 0 ? (
+              <ResponsiveContainer width="100%" height={200}>
+                <BarChart data={costoMensualData} margin={{ left: 10, right: 10, top: 20, bottom: 5 }}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                  <XAxis dataKey="label" tick={{ fontSize: 11 }} tickFormatter={(v: string) => v.split(' ')[0]} />
+                  <YAxis tick={{ fontSize: 10 }} tickFormatter={(v: number) => formatMXNShort(v)} width={50} />
+                  <Tooltip formatter={(value: number) => [formatMXN(value), "Costo"]} />
+                  <Bar dataKey="costo" fill="#c0392b" radius={[4, 4, 0, 0]} barSize={28}>
+                    <LabelList dataKey="costo" position="top" style={{ fontSize: 10, fontWeight: 600, fill: '#c0392b' }} formatter={(v: number) => v > 0 ? formatMXNShort(v) : ''} />
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            ) : (
+              <div className="py-6 text-center text-xs text-muted-foreground">Sin datos de costo mensual</div>
             )}
           </CardContent>
         </Card>

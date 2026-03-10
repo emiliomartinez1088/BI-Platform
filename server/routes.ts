@@ -3270,6 +3270,48 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/altas-bajas/costo-mensual", isAuthenticated, async (req: any, res) => {
+    try {
+      const marca = req.query.marca as string | undefined;
+      const departamento = req.query.departamento as string | undefined;
+      const bajasRows = await fetchBajasData();
+
+      const monthlyMap: Record<string, number> = {};
+      for (let m = 0; m < 12; m++) {
+        const key = `2026-${String(m + 1).padStart(2, "0")}`;
+        monthlyMap[key] = 0;
+      }
+
+      for (const row of bajasRows) {
+        const fecha = row.fecha_baja;
+        if (!fecha) continue;
+        if (!fecha.startsWith("2026")) continue;
+        if (marca && (row.marca_numaris || "").trim() !== marca) continue;
+        if (departamento && (row.departamento || "").trim() !== departamento) continue;
+
+        const monthKey = fecha.substring(0, 7);
+        const monto = parseFloat((row.monto_pagado || "0").replace(/[$,]/g, "")) || 0;
+        if (monthlyMap.hasOwnProperty(monthKey)) {
+          monthlyMap[monthKey] += monto;
+        }
+      }
+
+      const monthLabels = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+      const results = Object.entries(monthlyMap)
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([month, costo], i) => ({
+          month,
+          label: `${monthLabels[i]} 2026`,
+          costo: Math.round(costo * 100) / 100,
+        }));
+
+      res.json(results);
+    } catch (error) {
+      console.error("Error fetching costo-mensual:", error);
+      res.status(500).json({ message: "Failed to fetch costo-mensual" });
+    }
+  });
+
   app.get("/api/altas-bajas/by-antiguedad", isAuthenticated, async (req: any, res) => {
     try {
       const startDate = req.query.startDate as string | undefined;
