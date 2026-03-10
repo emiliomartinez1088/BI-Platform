@@ -2969,6 +2969,7 @@ export async function registerRoutes(
         total: typeof r.total === "number" ? r.total : parseFloat(String(r.total || "0").replace(/[^\d.\-]/g, "")) || 0,
         balance: typeof r.balance === "number" ? r.balance : parseFloat(String(r.balance || "0").replace(/[^\d.\-]/g, "")) || 0,
         dias: typeof r.dias === "number" ? r.dias : parseFloat(String(r.dias || "0").replace(/[^\d.\-]/g, "")) || 0,
+        billStatus: (r.bill_status || "").trim(),
         dashboard: (r.dashboard || "").trim(),
         categoria: (r.categoria || "").trim(),
         catFactura: (r.cat_factura || "").trim(),
