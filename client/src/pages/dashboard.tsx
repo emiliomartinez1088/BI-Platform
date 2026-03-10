@@ -7316,8 +7316,8 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
                       <XAxis type="number" tick={{ fontSize: 11 }} allowDecimals={false} />
                       <YAxis type="category" dataKey="category" tick={{ fontSize: 11 }} width={90} />
                       <Tooltip formatter={(value: number) => [value, "Bajas"]} />
-                      <Bar dataKey="count" fill="#245fa5" radius={[0, 4, 4, 0]} barSize={24}>
-                        <LabelList dataKey="count" position="right" style={{ fontSize: 11, fontWeight: 600, fill: '#245fa5' }} />
+                      <Bar dataKey="count" fill="#64748b" radius={[0, 4, 4, 0]} barSize={24}>
+                        <LabelList dataKey="count" position="right" style={{ fontSize: 11, fontWeight: 600, fill: '#64748b' }} />
                       </Bar>
                     </BarChart>
                   </ResponsiveContainer>
@@ -7331,7 +7331,7 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
                   <div className="w-px h-16 bg-gray-200" />
                   <div className="flex flex-col items-center gap-2">
                     <span className="text-xs text-muted-foreground">Antigüedad Promedio</span>
-                    <span className="text-3xl font-bold text-[#245fa5]">{antiguedadData.avgMonths}</span>
+                    <span className="text-3xl font-bold text-[#64748b]">{antiguedadData.avgMonths}</span>
                     <span className="text-xs text-muted-foreground">meses</span>
                   </div>
                 </div>
