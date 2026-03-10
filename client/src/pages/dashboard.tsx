@@ -7325,7 +7325,7 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
             {antiguedadLoading ? (
               <div className="space-y-2">{[1,2,3].map(i => <Skeleton key={i} className="h-8 w-full" />)}</div>
             ) : antiguedadData && antiguedadData.categories.length > 0 ? (
-              <div className="flex items-center">
+              <div className="flex items-start">
                 <div style={{ width: '65%' }}>
                   <ResponsiveContainer width="100%" height={200}>
                     <BarChart data={antiguedadData.categories} layout="vertical" margin={{ left: 10, right: 30, top: 5, bottom: 5 }}>
@@ -7339,7 +7339,7 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
-                <div className="flex items-center justify-center gap-8 flex-1">
+                <div className="flex items-start justify-center gap-8 flex-1 pt-1">
                   <div className="flex flex-col items-center gap-2">
                     <span className="text-xs text-muted-foreground">Total Bajas</span>
                     <span className="text-3xl font-bold" style={{ color: '#c0392b' }}>{antiguedadData.totalBajas}</span>
@@ -7399,7 +7399,7 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
                     </tbody>
                   </table>
                 </div>
-                <div className="flex items-center justify-center gap-8 flex-1">
+                <div className="flex items-start justify-center gap-8 flex-1 pt-1">
                   <div className="flex flex-col items-center gap-2">
                     <span className="text-xs text-muted-foreground">Costo Total</span>
                     <span className="text-2xl font-bold" style={{ color: '#c0392b' }}>{formatMXN(costoData.grandTotal)}</span>
