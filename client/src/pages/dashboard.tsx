@@ -4584,8 +4584,8 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                           <td className="py-2 pr-3"></td>
                           <td className="py-2 pr-3"></td>
                           <td className="py-2 px-1.5"></td>
-                          <td className="py-2 px-1.5 text-center tabular-nums">{openRows.length}</td>
-                          {(() => { const boAvgDias = openRows.length > 0 ? openRows.reduce((s, r) => s + r.dias, 0) / openRows.length : 0; return <td className={`py-2 px-1.5 text-center tabular-nums ${boAvgDias >= DC_TARGET ? "text-green-600" : boAvgDias >= 40 ? "text-yellow-600" : "text-red-500"}`}>{boAvgDias.toFixed(1)}</td>; })()}
+                          <td className="py-2 px-1.5"></td>
+                          <td className="py-2 px-1.5"></td>
                           <td className="py-2 pl-1.5 text-right tabular-nums">{formatCurrency(openRows.reduce((s, r) => s + r.balance, 0))}</td>
                         </tr>
                       </tfoot>
