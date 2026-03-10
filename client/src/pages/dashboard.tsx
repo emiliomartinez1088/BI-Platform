@@ -2977,6 +2977,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
 
   type BoFacturaSortKey = 'folioBill' | 'vendorName' | 'categoria' | 'dashboard' | 'fechaEmision' | 'dias' | 'billStatus' | 'balance';
   const [boFacturaSort, setBoFacturaSort] = useState<{ key: BoFacturaSortKey; dir: 'asc' | 'desc' }>({ key: 'fechaEmision', dir: 'desc' });
+  const [selectedAgingBucket, setSelectedAgingBucket] = useState<number | null>(null);
 
   type BtVendorSortKey = 'vendor' | 'dias' | 'total' | 'count';
   const [btVendorSort, setBtVendorSort] = useState<{ key: BtVendorSortKey; dir: 'asc' | 'desc' }>({ key: 'total', dir: 'desc' });
@@ -4514,10 +4515,10 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
               ) : (() => {
                 const openRows = billsOpen || [];
                 const buckets = [
-                  { label: "0 – 15 días", min: 0, max: 15, color: "text-emerald-600" },
-                  { label: "16 – 30 días", min: 16, max: 30, color: "text-yellow-600" },
-                  { label: "31 – 60 días", min: 31, max: 59, color: "text-orange-500" },
-                  { label: "60+ días", min: 60, max: Infinity, color: "text-red-500" },
+                  { label: "0 – 15 días", min: 0, max: 15 },
+                  { label: "16 – 30 días", min: 16, max: 30 },
+                  { label: "31 – 59 días", min: 31, max: 59 },
+                  { label: "60+ días", min: 60, max: Infinity },
                 ];
                 const bucketData = buckets.map(b => {
                   const rows = openRows.filter(r => r.dias >= b.min && r.dias <= b.max);
@@ -4528,8 +4529,13 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                     <p className="text-xl font-bold text-[#00244f] mb-3">Antigüedad de Pendientes</p>
                     <div className="grid grid-cols-4 divide-x divide-[#e5edf9]">
                       {bucketData.map((b, i) => (
-                        <div key={b.label} className={`${i === 0 ? "pr-4" : i === bucketData.length - 1 ? "pl-4" : "px-4"}`} data-testid={`aging-bucket-${i}`}>
-                          <p className={`text-xs font-semibold mb-1 ${b.color}`}>{b.label}</p>
+                        <div
+                          key={b.label}
+                          className={`cursor-pointer rounded-md transition-colors ${i === 0 ? "pr-4" : i === bucketData.length - 1 ? "pl-4" : "px-4"} ${selectedAgingBucket === i ? "bg-[#3274BA]/10" : "hover:bg-[#f3f6fc]"}`}
+                          onClick={() => setSelectedAgingBucket(prev => prev === i ? null : i)}
+                          data-testid={`aging-bucket-${i}`}
+                        >
+                          <p className="text-xs font-semibold mb-1 text-[#00244f]/60">{b.label}</p>
                           <p className="text-lg font-bold text-[#00244f]">{formatCurrency(b.total)}</p>
                           <p className="text-xs text-muted-foreground">{b.count} {b.count === 1 ? "factura" : "facturas"}</p>
                         </div>
@@ -4551,7 +4557,11 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                   <Skeleton className="h-5 w-full" />
                 </div>
               ) : (() => {
-                const openRows = billsOpen || [];
+                const allOpenRows = billsOpen || [];
+                const agingRanges = [{ min: 0, max: 15 }, { min: 16, max: 30 }, { min: 31, max: 59 }, { min: 60, max: Infinity }];
+                const openRows = selectedAgingBucket !== null
+                  ? allOpenRows.filter(r => r.dias >= agingRanges[selectedAgingBucket].min && r.dias <= agingRanges[selectedAgingBucket].max)
+                  : allOpenRows;
                 const sortedOpen = [...openRows].sort((a, b) => {
                   const key = boFacturaSort.key;
                   const av = a[key as keyof BillOpenRow];
