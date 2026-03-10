@@ -7427,17 +7427,26 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
                   </table>
                 </div>
                 <div className="flex items-start justify-center gap-8 flex-1 pt-1">
-                  <div className="flex flex-col items-center gap-2">
-                    <span className="text-xs text-muted-foreground">Costo Total</span>
-                    <span className="text-2xl font-bold" style={{ color: '#c0392b' }}>{formatMXN(costoData.grandTotal)}</span>
-                    <span className="text-xs text-muted-foreground">en el periodo</span>
-                  </div>
-                  <div className="w-px h-16 bg-gray-200" />
-                  <div className="flex flex-col items-center gap-2">
-                    <span className="text-xs text-muted-foreground">Costo Promedio</span>
-                    <span className="text-2xl font-bold text-[#727272]">{formatMXN(costoData.grandAvg)}</span>
-                    <span className="text-xs text-muted-foreground">por baja</span>
-                  </div>
+                  {(() => {
+                    const sectorMatch = selectedMarca ? costoData.bySector.find(s => s.sector === selectedMarca) : null;
+                    const displayTotal = sectorMatch ? sectorMatch.costoTotal : costoData.grandTotal;
+                    const displayAvg = sectorMatch ? sectorMatch.costoPromedio : costoData.grandAvg;
+                    return (
+                      <>
+                        <div className="flex flex-col items-center gap-2">
+                          <span className="text-xs text-muted-foreground">Costo Total</span>
+                          <span className="text-2xl font-bold" style={{ color: '#c0392b' }}>{formatMXN(displayTotal)}</span>
+                          <span className="text-xs text-muted-foreground">en el periodo</span>
+                        </div>
+                        <div className="w-px h-16 bg-gray-200" />
+                        <div className="flex flex-col items-center gap-2">
+                          <span className="text-xs text-muted-foreground">Costo Promedio</span>
+                          <span className="text-2xl font-bold text-[#727272]">{formatMXN(displayAvg)}</span>
+                          <span className="text-xs text-muted-foreground">por baja</span>
+                        </div>
+                      </>
+                    );
+                  })()}
                 </div>
               </div>
             ) : (
