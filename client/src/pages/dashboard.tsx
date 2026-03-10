@@ -7319,7 +7319,7 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
           </CardContent>
         </Card>
 
-        <Card className="border-0 shadow-sm" style={{ height: 280 }} data-testid="card-antiguedad">
+        <Card className="border-0 shadow-sm" style={{ height: 310 }} data-testid="card-antiguedad">
           <CardContent className="p-6 h-full">
             <h3 className="text-sm font-semibold text-[#00244f] mb-4">Análisis por Antigüedad de Bajas</h3>
             {antiguedadLoading ? (
@@ -7359,7 +7359,7 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
           </CardContent>
         </Card>
 
-        <Card className="border-0 shadow-sm" style={{ height: 280 }} data-testid="card-costo-sector">
+        <Card className="border-0 shadow-sm" style={{ height: 310 }} data-testid="card-costo-sector">
           <CardContent className="p-6 h-full">
             <h3 className="text-sm font-semibold text-[#00244f] mb-4">Costo de Bajas por Sector Numaris</h3>
             {costoLoading ? (
