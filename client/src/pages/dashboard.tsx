@@ -7196,10 +7196,10 @@ function VacantesDashboard({ dashboardName }: { dashboardName: string }) {
   };
 
   return (
-    <div className="flex-1 p-6 overflow-auto min-w-0" style={{ background: 'linear-gradient(90deg, #f3f6fc, #f0f4fb, #ecf1fb, #e9effa, #e5edf9)' }}>
+    <div className="flex-1 p-6 overflow-auto min-w-0" style={{ background: '#17678d' }}>
       <div className="space-y-6 max-w-[1600px] mx-auto">
         <h1
-          className="text-3xl lg:text-4xl tracking-tight text-[#245fa5]"
+          className="text-3xl lg:text-4xl tracking-tight text-white"
           style={{ fontFamily: "'Inter', sans-serif" }}
           data-testid="text-vacantes-title"
         >
@@ -8131,16 +8131,16 @@ export default function DashboardPage() {
 
   if (isVacantes) {
     return (
-      <div className="h-screen flex flex-col overflow-hidden" style={{ background: 'linear-gradient(90deg, #f3f6fc, #f0f4fb, #ecf1fb, #e9effa, #e5edf9)' }}>
+      <div className="h-screen flex flex-col overflow-hidden" style={{ background: '#17678d' }}>
         <AppHeader showBackButton backHref={`/${moduleId}`} />
 
         <main className="flex-1 flex min-h-0 overflow-hidden">
           <VacantesDashboard dashboardName={dashboard.name} />
         </main>
 
-        <footer className="shrink-0 border-t bg-white/50">
+        <footer className="shrink-0 border-t border-white/20 bg-[#17678d]">
           <div className="px-6 lg:px-8 py-3">
-            <p className="text-xs text-[#245fa5]/50 text-center" data-testid="text-footer">
+            <p className="text-xs text-white/50 text-center" data-testid="text-footer">
               © 2026 Numaris. Todos los derechos reservados.
             </p>
           </div>
