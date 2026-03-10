@@ -2813,6 +2813,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
     sucursalNumaris: string;
     subtotal: number;
     total: number;
+    balance: number;
     dashboard: string;
     categoria: string;
     catFactura: string;
@@ -2965,8 +2966,8 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
     enabled: activeTab === "dias-credito",
   });
 
-  type BoFacturaSortKey = 'folioBill' | 'vendorName' | 'categoria' | 'dashboard' | 'fechaEmision' | 'total';
-  const [boFacturaSort, setBoFacturaSort] = useState<{ key: BoFacturaSortKey; dir: 'asc' | 'desc' }>({ key: 'total', dir: 'desc' });
+  type BoFacturaSortKey = 'folioBill' | 'vendorName' | 'categoria' | 'dashboard' | 'fechaEmision' | 'total' | 'balance';
+  const [boFacturaSort, setBoFacturaSort] = useState<{ key: BoFacturaSortKey; dir: 'asc' | 'desc' }>({ key: 'balance', dir: 'desc' });
 
   type BtVendorSortKey = 'vendor' | 'dias' | 'total' | 'count';
   const [btVendorSort, setBtVendorSort] = useState<{ key: BtVendorSortKey; dir: 'asc' | 'desc' }>({ key: 'total', dir: 'desc' });
@@ -4475,7 +4476,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                 </div>
               ) : (() => {
                 const openRows = billsOpen || [];
-                const openTotal = openRows.reduce((s, r) => s + r.total, 0);
+                const openBalance = openRows.reduce((s, r) => s + r.balance, 0);
                 return (
                   <div className="grid grid-cols-2 divide-x divide-[#e5edf9]">
                     <div className="pr-5" data-testid="kpi-bo-facturas">
@@ -4483,8 +4484,8 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                       <p className="text-3xl font-bold text-[#00244f]" data-testid="text-bo-total-facturas">{openRows.length.toLocaleString("es-MX")}</p>
                     </div>
                     <div className="pl-5" data-testid="kpi-bo-total">
-                      <p className="text-xl font-bold text-[#00244f]/60 mb-2">Total Pendiente</p>
-                      <p className="text-3xl font-bold text-[#00244f]" data-testid="text-bo-total-monto">{formatCurrency(openTotal)}</p>
+                      <p className="text-xl font-bold text-[#00244f]/60 mb-2">Importe Pendiente</p>
+                      <p className="text-3xl font-bold text-[#00244f]" data-testid="text-bo-total-monto">{formatCurrency(openBalance)}</p>
                     </div>
                   </div>
                 );
@@ -4526,7 +4527,8 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                             { key: 'categoria' as BoFacturaSortKey, label: 'Categoría', align: 'text-left pr-3' },
                             { key: 'dashboard' as BoFacturaSortKey, label: 'Tipo', align: 'text-left pr-3' },
                             { key: 'fechaEmision' as BoFacturaSortKey, label: 'Fecha Emisión', align: 'text-center px-1.5' },
-                            { key: 'total' as BoFacturaSortKey, label: 'Total', align: 'text-right pl-1.5' },
+                            { key: 'total' as BoFacturaSortKey, label: 'Total', align: 'text-right px-1.5' },
+                            { key: 'balance' as BoFacturaSortKey, label: 'Pendiente', align: 'text-right pl-1.5' },
                           ]).map(col => (
                             <th
                               key={col.key}
@@ -4554,11 +4556,12 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                             <td className="py-1.5 pr-3 truncate max-w-[160px]">{row.categoria}</td>
                             <td className="py-1.5 pr-3 truncate max-w-[100px]">{row.dashboard}</td>
                             <td className="py-1.5 px-1.5 text-center tabular-nums">{row.fechaEmision ? new Date(row.fechaEmision + "T00:00:00").toLocaleDateString("es-MX", { day: "2-digit", month: "short", year: "numeric" }) : "—"}</td>
-                            <td className="py-1.5 pl-1.5 text-right tabular-nums">{formatCurrency(row.total)}</td>
+                            <td className="py-1.5 px-1.5 text-right tabular-nums">{formatCurrency(row.total)}</td>
+                            <td className="py-1.5 pl-1.5 text-right tabular-nums font-medium">{formatCurrency(row.balance)}</td>
                           </tr>
                         ))}
                         {sortedOpen.length === 0 && (
-                          <tr><td colSpan={6} className="py-4 text-center text-muted-foreground">Sin datos</td></tr>
+                          <tr><td colSpan={7} className="py-4 text-center text-muted-foreground">Sin datos</td></tr>
                         )}
                       </tbody>
                       <tfoot className="sticky bottom-0 bg-card border-t-2">
@@ -4568,7 +4571,8 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                           <td className="py-2 pr-3"></td>
                           <td className="py-2 pr-3"></td>
                           <td className="py-2 px-1.5 text-center tabular-nums">{openRows.length}</td>
-                          <td className="py-2 pl-1.5 text-right tabular-nums">{formatCurrency(openTotalMonto)}</td>
+                          <td className="py-2 px-1.5 text-right tabular-nums">{formatCurrency(openTotalMonto)}</td>
+                          <td className="py-2 pl-1.5 text-right tabular-nums">{formatCurrency(openRows.reduce((s, r) => s + r.balance, 0))}</td>
                         </tr>
                       </tfoot>
                     </table>
