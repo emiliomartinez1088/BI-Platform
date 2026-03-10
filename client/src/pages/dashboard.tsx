@@ -7356,9 +7356,9 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
                   data-testid={`stat-motivo-${row.motivo}`}
                 >
                   {i > 0 && <div className="w-px h-5 bg-gray-200 mr-1.5" />}
-                  <span className="text-xs text-muted-foreground">{row.motivo}</span>
+                  <span className="text-sm text-muted-foreground">{row.motivo}</span>
                   <span className="text-sm font-bold" style={{ color: '#c0392b' }}>{row.count}</span>
-                  <span className="text-[10px] text-muted-foreground">({row.percentage}%)</span>
+                  <span className="text-xs text-muted-foreground">({row.percentage}%)</span>
                 </div>
               ))}
             </>
