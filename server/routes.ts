@@ -3105,6 +3105,7 @@ export async function registerRoutes(
         marcaNumaris: string;
         ubicacion: string;
         fechaIngreso: string;
+        responsableTalento: string;
       }[] = [];
 
       for (const row of altasRows) {
@@ -3122,6 +3123,7 @@ export async function registerRoutes(
           marcaNumaris: (row.marca_numaris || "Sin asignar").trim(),
           ubicacion: (row.ubicacion || "").trim(),
           fechaIngreso: fecha,
+          responsableTalento: (row.responsable_talento || "").trim(),
         });
       }
 

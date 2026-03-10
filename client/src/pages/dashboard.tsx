@@ -6969,7 +6969,7 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
   if (selectedMarca) detailParams.set("marca", selectedMarca);
   if (selectedDepto) detailParams.set("departamento", selectedDepto);
 
-  type AltaDetail = { noEmpleado: string; nombre: string; puesto: string; departamento: string; marcaNumaris: string; ubicacion: string; fechaIngreso: string };
+  type AltaDetail = { noEmpleado: string; nombre: string; puesto: string; departamento: string; marcaNumaris: string; ubicacion: string; fechaIngreso: string; responsableTalento: string };
   const { data: altasDetail, isLoading: detailLoading } = useQuery<AltaDetail[]>({
     queryKey: ["/api/altas-bajas/detail", dateRange.startDate, dateRange.endDate, selectedMarca, selectedDepto],
     queryFn: async () => {
@@ -7267,7 +7267,8 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
                       <th className="py-1.5 px-2 font-medium text-muted-foreground text-left">Puesto</th>
                       <th className="py-1.5 px-2 font-medium text-muted-foreground text-left">Departamento</th>
                       <th className="py-1.5 px-2 font-medium text-muted-foreground whitespace-nowrap text-left">Marca Numaris</th>
-                      <th className="py-1.5 pl-2 font-medium text-muted-foreground text-left">Ubicación</th>
+                      <th className="py-1.5 px-2 font-medium text-muted-foreground text-left">Ubicación</th>
+                      <th className="py-1.5 pl-2 font-medium text-muted-foreground whitespace-nowrap text-left">Responsable Talento</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -7278,7 +7279,8 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
                         <td className="py-1 px-2 text-muted-foreground">{row.puesto}</td>
                         <td className="py-1 px-2">{row.departamento}</td>
                         <td className="py-1 px-2 whitespace-nowrap">{row.marcaNumaris}</td>
-                        <td className="py-1 pl-2">{row.ubicacion}</td>
+                        <td className="py-1 px-2">{row.ubicacion}</td>
+                        <td className="py-1 pl-2">{row.responsableTalento}</td>
                       </tr>
                     ))}
                   </tbody>
