@@ -1222,6 +1222,7 @@ function RevenueSetupDashboard({ dashboardName }: RevenueSetupDashboardProps) {
                   inactiveClassName=""
                   triggerVariant="outline"
                   testIdPrefix="rev-"
+                  accentColor="#013668"
                 />
               </div>
             </div>
@@ -3739,6 +3740,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                 activeClassName="bg-[#00244f] text-white !border-[#00244f] hover:bg-[#00244f]/90 hover:text-white"
                 inactiveClassName="text-[#00244f] !border-[#00244f]/30 hover:bg-[#00244f]/10 hover:text-[#00244f]"
                 testIdPrefix="bt-"
+                accentColor="#00244f"
               />
             </div>
           </div>
@@ -4482,6 +4484,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
             activeClassName="bg-[#00244f] text-white !border-[#00244f] hover:bg-[#00244f]/90 hover:text-white"
             inactiveClassName="text-[#00244f] !border-[#00244f]/30 hover:bg-[#00244f]/10 hover:text-[#00244f]"
             testIdPrefix="cg-"
+            accentColor="#00244f"
           />
         </div>
       </div>
