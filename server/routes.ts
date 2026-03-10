@@ -3219,6 +3219,63 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/altas-bajas/by-antiguedad", isAuthenticated, async (req: any, res) => {
+    try {
+      const startDate = req.query.startDate as string | undefined;
+      const endDate = req.query.endDate as string | undefined;
+      const marca = req.query.marca as string | undefined;
+      const departamento = req.query.departamento as string | undefined;
+      const bajasRows = await fetchBajasData();
+
+      const categoryOrder = ["0-3 meses", "3-6 meses", "6-12 meses", "12-24 meses", "24+ meses"];
+      const categoryMap: Record<string, number> = {};
+      categoryOrder.forEach(c => { categoryMap[c] = 0; });
+      let totalMonths = 0;
+      let countForAvg = 0;
+
+      for (const row of bajasRows) {
+        const fecha = row.fecha_baja;
+        if (!fecha) continue;
+        if (startDate && fecha < startDate) continue;
+        if (endDate && fecha > endDate) continue;
+        if (marca && (row.marca_numaris || "").trim() !== marca) continue;
+        if (departamento && (row.departamento || "").trim() !== departamento) continue;
+
+        const cat = (row.cat_antiguedad || "").trim();
+        const meses = parseFloat(row.antiguedad_meses || "0") || 0;
+
+        if (cat && categoryMap.hasOwnProperty(cat)) {
+          categoryMap[cat]++;
+        } else if (cat) {
+          categoryMap[cat] = (categoryMap[cat] || 0) + 1;
+        }
+
+        if (meses > 0) {
+          totalMonths += meses;
+          countForAvg++;
+        }
+      }
+
+      const categories = categoryOrder
+        .filter(c => categoryMap[c] > 0)
+        .map(c => ({ category: c, count: categoryMap[c] }));
+
+      const extraCategories = Object.entries(categoryMap)
+        .filter(([c]) => !categoryOrder.includes(c))
+        .filter(([, count]) => count > 0)
+        .map(([category, count]) => ({ category, count }));
+
+      res.json({
+        categories: [...categories, ...extraCategories],
+        avgMonths: countForAvg > 0 ? Math.round((totalMonths / countForAvg) * 10) / 10 : 0,
+        totalBajas: categories.reduce((s, c) => s + c.count, 0) + extraCategories.reduce((s, c) => s + c.count, 0),
+      });
+    } catch (error) {
+      console.error("Error fetching by-antiguedad:", error);
+      res.status(500).json({ message: "Failed to fetch by-antiguedad" });
+    }
+  });
+
   app.get("/api/altas-bajas/breakdown", isAuthenticated, async (req: any, res) => {
     try {
       const startDate = req.query.startDate as string | undefined;

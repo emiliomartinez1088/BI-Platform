@@ -7003,6 +7003,16 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
     },
   });
 
+  type AntiguedadData = { categories: { category: string; count: number }[]; avgMonths: number; totalBajas: number };
+  const { data: antiguedadData, isLoading: antiguedadLoading } = useQuery<AntiguedadData>({
+    queryKey: ["/api/altas-bajas/by-antiguedad", dateRange.startDate, dateRange.endDate, selectedMarca, selectedDepto],
+    queryFn: async () => {
+      const res = await fetch(`/api/altas-bajas/by-antiguedad?${bajasDetailParams.toString()}`, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch");
+      return res.json();
+    },
+  });
+
   const { data: breakdown, isLoading: breakdownLoading } = useQuery<{
     byMarca: { marca: string; altas: number; bajas: number; neto: number }[];
     byDepartamento: { departamento: string; altas: number; bajas: number; neto: number }[];
@@ -7288,6 +7298,38 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
               </div>
             ) : (
               <div className="py-6 text-center text-xs text-muted-foreground">Sin altas para el periodo seleccionado</div>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card className="border-0 shadow-sm" data-testid="card-antiguedad">
+          <CardContent className="p-6">
+            <h3 className="text-sm font-semibold text-[#00244f] mb-4">Análisis por Antigüedad de Bajas</h3>
+            {antiguedadLoading ? (
+              <div className="space-y-2">{[1,2,3].map(i => <Skeleton key={i} className="h-8 w-full" />)}</div>
+            ) : antiguedadData && antiguedadData.categories.length > 0 ? (
+              <div className="flex gap-8">
+                <div className="flex-1">
+                  <ResponsiveContainer width="100%" height={200}>
+                    <BarChart data={antiguedadData.categories} layout="vertical" margin={{ left: 10, right: 30, top: 5, bottom: 5 }}>
+                      <CartesianGrid strokeDasharray="3 3" horizontal={false} />
+                      <XAxis type="number" tick={{ fontSize: 11 }} allowDecimals={false} />
+                      <YAxis type="category" dataKey="category" tick={{ fontSize: 11 }} width={90} />
+                      <Tooltip formatter={(value: number) => [value, "Bajas"]} />
+                      <Bar dataKey="count" fill="#245fa5" radius={[0, 4, 4, 0]} barSize={24}>
+                        <LabelList dataKey="count" position="right" style={{ fontSize: 11, fontWeight: 600, fill: '#245fa5' }} />
+                      </Bar>
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+                <div className="flex flex-col items-center justify-center min-w-[140px] gap-2">
+                  <span className="text-xs text-muted-foreground">Antigüedad Promedio</span>
+                  <span className="text-3xl font-bold text-[#245fa5]">{antiguedadData.avgMonths}</span>
+                  <span className="text-xs text-muted-foreground">meses</span>
+                </div>
+              </div>
+            ) : (
+              <div className="py-6 text-center text-xs text-muted-foreground">Sin datos de antigüedad</div>
             )}
           </CardContent>
         </Card>
