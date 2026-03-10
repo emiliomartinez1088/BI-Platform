@@ -7019,10 +7019,14 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
     grandAvg: number;
     grandCount: number;
   };
+  const costoSectorParams = new URLSearchParams();
+  if (dateRange.startDate) costoSectorParams.set("startDate", dateRange.startDate);
+  if (dateRange.endDate) costoSectorParams.set("endDate", dateRange.endDate);
+  if (selectedDepto) costoSectorParams.set("departamento", selectedDepto);
   const { data: costoData, isLoading: costoLoading } = useQuery<CostoSectorData>({
-    queryKey: ["/api/altas-bajas/costo-por-sector", dateRange.startDate, dateRange.endDate, selectedMarca, selectedDepto],
+    queryKey: ["/api/altas-bajas/costo-por-sector", dateRange.startDate, dateRange.endDate, selectedDepto],
     queryFn: async () => {
-      const res = await fetch(`/api/altas-bajas/costo-por-sector?${bajasDetailParams.toString()}`, { credentials: "include" });
+      const res = await fetch(`/api/altas-bajas/costo-por-sector?${costoSectorParams.toString()}`, { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch");
       return res.json();
     },
