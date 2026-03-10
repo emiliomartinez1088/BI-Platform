@@ -7325,9 +7325,9 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
             {antiguedadLoading ? (
               <div className="space-y-2">{[1,2,3].map(i => <Skeleton key={i} className="h-8 w-full" />)}</div>
             ) : antiguedadData && antiguedadData.categories.length > 0 ? (
-              <div className="flex items-start">
-                <div style={{ width: '65%' }}>
-                  <ResponsiveContainer width="100%" height={200}>
+              <div className="flex items-start" style={{ height: 'calc(310px - 76px)' }}>
+                <div style={{ width: '65%', height: '100%' }}>
+                  <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={antiguedadData.categories} layout="vertical" margin={{ left: 10, right: 30, top: 5, bottom: 5 }}>
                       <CartesianGrid strokeDasharray="3 3" horizontal={false} />
                       <XAxis type="number" tick={{ fontSize: 11 }} allowDecimals={false} />
