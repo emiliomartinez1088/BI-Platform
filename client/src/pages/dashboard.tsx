@@ -7343,7 +7343,7 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
         </Card>
 
         <div className="flex items-center gap-6 bg-white/80 rounded-xl px-6 py-3 shadow-sm flex-wrap" data-testid="stat-bar-motivo">
-          <span className="text-xs font-semibold text-[#00244f] mr-1">Motivo de Baja</span>
+          <span className="text-sm font-semibold text-[#00244f] mr-1">Motivo de Baja</span>
           {motivoLoading ? (
             <Skeleton className="h-5 w-48" />
           ) : motivoData && motivoData.length > 0 ? (
