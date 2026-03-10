@@ -973,16 +973,16 @@ export default function Admin() {
     return true;
   });
 
-  const sortByName = (a: any, b: any) => {
-    const nameA = `${a.firstName || ""} ${a.lastName || ""}`.trim().toLowerCase() || (a.email || "").toLowerCase();
-    const nameB = `${b.firstName || ""} ${b.lastName || ""}`.trim().toLowerCase() || (b.email || "").toLowerCase();
-    return nameA.localeCompare(nameB);
+  const sortByLastActivity = (a: any, b: any) => {
+    const actA = a.lastDashboardVisitAt ? new Date(a.lastDashboardVisitAt).getTime() : a.lastLoginAt ? new Date(a.lastLoginAt).getTime() : 0;
+    const actB = b.lastDashboardVisitAt ? new Date(b.lastDashboardVisitAt).getTime() : b.lastLoginAt ? new Date(b.lastLoginAt).getTime() : 0;
+    return actB - actA;
   };
 
   const roleGroups = [
-    { key: "colaborador", label: "Colaboradores", color: "#767676", users: (filteredUsers || []).filter(u => u.role === "colaborador").sort(sortByName) },
-    { key: "direccion", label: "Dirección", color: "#013668", users: (filteredUsers || []).filter(u => u.role === "direccion").sort(sortByName) },
-    { key: "admin", label: "Administradores", color: "#3274BA", users: (filteredUsers || []).filter(u => u.role === "admin").sort(sortByName) },
+    { key: "colaborador", label: "Colaboradores", color: "#767676", users: (filteredUsers || []).filter(u => u.role === "colaborador").sort(sortByLastActivity) },
+    { key: "direccion", label: "Dirección", color: "#013668", users: (filteredUsers || []).filter(u => u.role === "direccion").sort(sortByLastActivity) },
+    { key: "admin", label: "Administradores", color: "#3274BA", users: (filteredUsers || []).filter(u => u.role === "admin").sort(sortByLastActivity) },
   ];
 
   if (!permissions?.isAdmin) {
