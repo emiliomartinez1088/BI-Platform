@@ -4199,102 +4199,6 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
             </CardContent>
           </Card>
 
-          <Card data-testid="table-bt-factura">
-            <CardContent className="p-4">
-              <p className="text-xl font-bold text-[#00244f] mb-2">Facturas Pagadas</p>
-              {isLoadingBillsTotal ? (
-                <div className="space-y-2">
-                  <Skeleton className="h-6 w-full" />
-                  <Skeleton className="h-5 w-full" />
-                  <Skeleton className="h-5 w-full" />
-                </div>
-              ) : (() => {
-                const facturaRows = rows;
-                const sortedFacturas = [...facturaRows].sort((a, b) => {
-                  const key = btFacturaSort.key;
-                  const av = a[key as keyof BillTotalRow];
-                  const bv = b[key as keyof BillTotalRow];
-                  if (av == null && bv == null) return 0;
-                  if (av == null) return 1;
-                  if (bv == null) return -1;
-                  if (typeof av === "number" && typeof bv === "number") return btFacturaSort.dir === "asc" ? av - bv : bv - av;
-                  return btFacturaSort.dir === "asc" ? String(av).localeCompare(String(bv)) : String(bv).localeCompare(String(av));
-                });
-                const ftAvgDias = facturaRows.length > 0 ? parseFloat((facturaRows.reduce((s, r) => s + r.dias, 0) / facturaRows.length).toFixed(1)) : 0;
-                const ftTotalMonto = facturaRows.reduce((s, r) => s + r.total, 0);
-
-                return (
-                  <div className="overflow-y-auto thin-scrollbar" style={{ height: '340px' }}>
-                    <table className="w-full text-xs">
-                      <thead className="sticky top-0 bg-card z-10">
-                        <tr className="border-b">
-                          {([
-                            { key: 'folioBill' as BtFacturaSortKey, label: 'Folio', align: 'text-left pr-3' },
-                            { key: 'vendorName' as BtFacturaSortKey, label: 'Proveedor', align: 'text-left pr-3' },
-                            { key: 'categoria' as BtFacturaSortKey, label: 'Categoría', align: 'text-left pr-3' },
-                            { key: 'dashboard' as BtFacturaSortKey, label: 'Tipo', align: 'text-left pr-3' },
-                            { key: 'fechaEmision' as BtFacturaSortKey, label: 'Fecha Emisión', align: 'text-center px-1.5' },
-                            { key: 'fechaPago' as BtFacturaSortKey, label: 'Fecha Pago', align: 'text-center px-1.5' },
-                            { key: 'dias' as BtFacturaSortKey, label: 'Días', align: 'text-center px-1.5' },
-                            { key: 'total' as BtFacturaSortKey, label: 'Total', align: 'text-right pl-1.5' },
-                          ]).map(col => (
-                            <th
-                              key={col.key}
-                              className={`${col.align} py-1.5 font-semibold text-muted-foreground cursor-pointer select-none hover:text-foreground transition-colors`}
-                              onClick={() => setBtFacturaSort(prev => ({ key: col.key, dir: prev.key === col.key && prev.dir === 'desc' ? 'asc' : 'desc' }))}
-                              data-testid={`th-bt-factura-${col.key}`}
-                            >
-                              <span className="inline-flex items-center gap-1">
-                                {col.label}
-                                {btFacturaSort.key === col.key && (btFacturaSort.dir === 'desc' ? <ArrowDown className="h-3 w-3" /> : <ArrowUp className="h-3 w-3" />)}
-                              </span>
-                            </th>
-                          ))}
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {sortedFacturas.map((row, idx) => {
-                          const diasColor = row.dias >= DC_TARGET ? "text-green-600" : row.dias >= 40 ? "text-yellow-600" : "text-red-500";
-                          return (
-                            <tr
-                              key={`${row.folioBill}-${idx}`}
-                              className="border-b last:border-0 hover:bg-[#f3f6fc] transition-colors"
-                              data-testid={`row-bt-factura-${idx}`}
-                            >
-                              <td className="py-1.5 pr-3 font-medium">{row.folioBill}</td>
-                              <td className="py-1.5 pr-3 truncate max-w-[200px]">{row.vendorName}</td>
-                              <td className="py-1.5 pr-3 truncate max-w-[160px]">{row.categoria}</td>
-                              <td className="py-1.5 pr-3 truncate max-w-[100px]">{row.dashboard}</td>
-                              <td className="py-1.5 px-1.5 text-center tabular-nums">{row.fechaEmision ? new Date(row.fechaEmision + "T00:00:00").toLocaleDateString("es-MX", { day: "2-digit", month: "short", year: "numeric" }) : "—"}</td>
-                              <td className="py-1.5 px-1.5 text-center tabular-nums">{row.fechaPago ? new Date(row.fechaPago + "T00:00:00").toLocaleDateString("es-MX", { day: "2-digit", month: "short", year: "numeric" }) : "—"}</td>
-                              <td className={`py-1.5 px-1.5 text-center tabular-nums font-bold ${diasColor}`}>{row.dias.toFixed(1)}</td>
-                              <td className="py-1.5 pl-1.5 text-right tabular-nums">{formatCurrency(row.total)}</td>
-                            </tr>
-                          );
-                        })}
-                        {sortedFacturas.length === 0 && (
-                          <tr><td colSpan={8} className="py-4 text-center text-muted-foreground">Sin datos</td></tr>
-                        )}
-                      </tbody>
-                      <tfoot className="sticky bottom-0 bg-card border-t-2">
-                        <tr className="font-bold">
-                          <td className="py-2 pr-3 text-[#00244f]">Total</td>
-                          <td className="py-2 pr-3"></td>
-                          <td className="py-2 pr-3"></td>
-                          <td className="py-2 pr-3"></td>
-                          <td className="py-2 px-1.5"></td>
-                          <td className="py-2 px-1.5 text-center tabular-nums">{facturaRows.length}</td>
-                          <td className={`py-2 px-1.5 text-center tabular-nums ${ftAvgDias >= DC_TARGET ? "text-green-600" : ftAvgDias >= 40 ? "text-yellow-600" : "text-red-500"}`}>{ftAvgDias.toFixed(1)}</td>
-                          <td className="py-2 pl-1.5 text-right tabular-nums">{formatCurrency(ftTotalMonto)}</td>
-                        </tr>
-                      </tfoot>
-                    </table>
-                  </div>
-                );
-              })()}
-            </CardContent>
-          </Card>
-
           <div className="grid grid-cols-2 gap-6">
             <Card data-testid="chart-bt-scatter-vendor">
               <CardContent className="p-4">
@@ -4439,6 +4343,102 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
               </CardContent>
             </Card>
           </div>
+
+          <Card data-testid="table-bt-factura">
+            <CardContent className="p-4">
+              <p className="text-xl font-bold text-[#00244f] mb-2">Facturas Pagadas</p>
+              {isLoadingBillsTotal ? (
+                <div className="space-y-2">
+                  <Skeleton className="h-6 w-full" />
+                  <Skeleton className="h-5 w-full" />
+                  <Skeleton className="h-5 w-full" />
+                </div>
+              ) : (() => {
+                const facturaRows = rows;
+                const sortedFacturas = [...facturaRows].sort((a, b) => {
+                  const key = btFacturaSort.key;
+                  const av = a[key as keyof BillTotalRow];
+                  const bv = b[key as keyof BillTotalRow];
+                  if (av == null && bv == null) return 0;
+                  if (av == null) return 1;
+                  if (bv == null) return -1;
+                  if (typeof av === "number" && typeof bv === "number") return btFacturaSort.dir === "asc" ? av - bv : bv - av;
+                  return btFacturaSort.dir === "asc" ? String(av).localeCompare(String(bv)) : String(bv).localeCompare(String(av));
+                });
+                const ftAvgDias = facturaRows.length > 0 ? parseFloat((facturaRows.reduce((s, r) => s + r.dias, 0) / facturaRows.length).toFixed(1)) : 0;
+                const ftTotalMonto = facturaRows.reduce((s, r) => s + r.total, 0);
+
+                return (
+                  <div className="overflow-y-auto thin-scrollbar" style={{ height: '340px' }}>
+                    <table className="w-full text-xs">
+                      <thead className="sticky top-0 bg-card z-10">
+                        <tr className="border-b">
+                          {([
+                            { key: 'folioBill' as BtFacturaSortKey, label: 'Folio', align: 'text-left pr-3' },
+                            { key: 'vendorName' as BtFacturaSortKey, label: 'Proveedor', align: 'text-left pr-3' },
+                            { key: 'categoria' as BtFacturaSortKey, label: 'Categoría', align: 'text-left pr-3' },
+                            { key: 'dashboard' as BtFacturaSortKey, label: 'Tipo', align: 'text-left pr-3' },
+                            { key: 'fechaEmision' as BtFacturaSortKey, label: 'Fecha Emisión', align: 'text-center px-1.5' },
+                            { key: 'fechaPago' as BtFacturaSortKey, label: 'Fecha Pago', align: 'text-center px-1.5' },
+                            { key: 'dias' as BtFacturaSortKey, label: 'Días', align: 'text-center px-1.5' },
+                            { key: 'total' as BtFacturaSortKey, label: 'Total', align: 'text-right pl-1.5' },
+                          ]).map(col => (
+                            <th
+                              key={col.key}
+                              className={`${col.align} py-1.5 font-semibold text-muted-foreground cursor-pointer select-none hover:text-foreground transition-colors`}
+                              onClick={() => setBtFacturaSort(prev => ({ key: col.key, dir: prev.key === col.key && prev.dir === 'desc' ? 'asc' : 'desc' }))}
+                              data-testid={`th-bt-factura-${col.key}`}
+                            >
+                              <span className="inline-flex items-center gap-1">
+                                {col.label}
+                                {btFacturaSort.key === col.key && (btFacturaSort.dir === 'desc' ? <ArrowDown className="h-3 w-3" /> : <ArrowUp className="h-3 w-3" />)}
+                              </span>
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {sortedFacturas.map((row, idx) => {
+                          const diasColor = row.dias >= DC_TARGET ? "text-green-600" : row.dias >= 40 ? "text-yellow-600" : "text-red-500";
+                          return (
+                            <tr
+                              key={`${row.folioBill}-${idx}`}
+                              className="border-b last:border-0 hover:bg-[#f3f6fc] transition-colors"
+                              data-testid={`row-bt-factura-${idx}`}
+                            >
+                              <td className="py-1.5 pr-3 font-medium">{row.folioBill}</td>
+                              <td className="py-1.5 pr-3 truncate max-w-[200px]">{row.vendorName}</td>
+                              <td className="py-1.5 pr-3 truncate max-w-[160px]">{row.categoria}</td>
+                              <td className="py-1.5 pr-3 truncate max-w-[100px]">{row.dashboard}</td>
+                              <td className="py-1.5 px-1.5 text-center tabular-nums">{row.fechaEmision ? new Date(row.fechaEmision + "T00:00:00").toLocaleDateString("es-MX", { day: "2-digit", month: "short", year: "numeric" }) : "—"}</td>
+                              <td className="py-1.5 px-1.5 text-center tabular-nums">{row.fechaPago ? new Date(row.fechaPago + "T00:00:00").toLocaleDateString("es-MX", { day: "2-digit", month: "short", year: "numeric" }) : "—"}</td>
+                              <td className={`py-1.5 px-1.5 text-center tabular-nums font-bold ${diasColor}`}>{row.dias.toFixed(1)}</td>
+                              <td className="py-1.5 pl-1.5 text-right tabular-nums">{formatCurrency(row.total)}</td>
+                            </tr>
+                          );
+                        })}
+                        {sortedFacturas.length === 0 && (
+                          <tr><td colSpan={8} className="py-4 text-center text-muted-foreground">Sin datos</td></tr>
+                        )}
+                      </tbody>
+                      <tfoot className="sticky bottom-0 bg-card border-t-2">
+                        <tr className="font-bold">
+                          <td className="py-2 pr-3 text-[#00244f]">Total</td>
+                          <td className="py-2 pr-3"></td>
+                          <td className="py-2 pr-3"></td>
+                          <td className="py-2 pr-3"></td>
+                          <td className="py-2 px-1.5"></td>
+                          <td className="py-2 px-1.5 text-center tabular-nums">{facturaRows.length}</td>
+                          <td className={`py-2 px-1.5 text-center tabular-nums ${ftAvgDias >= DC_TARGET ? "text-green-600" : ftAvgDias >= 40 ? "text-yellow-600" : "text-red-500"}`}>{ftAvgDias.toFixed(1)}</td>
+                          <td className="py-2 pl-1.5 text-right tabular-nums">{formatCurrency(ftTotalMonto)}</td>
+                        </tr>
+                      </tfoot>
+                    </table>
+                  </div>
+                );
+              })()}
+            </CardContent>
+          </Card>
         </div>
       );
     }
