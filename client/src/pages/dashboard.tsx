@@ -2894,6 +2894,12 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
     p.delete("vendor_name_mode");
     return p.toString();
   })();
+  const btQsNoDates = (() => {
+    const p = new URLSearchParams(btQueryParams);
+    p.delete("startDate");
+    p.delete("endDate");
+    return p.toString();
+  })();
 
   const { data: btFilterOptions } = useQuery<{ vendor_name: string[]; cat_factura: string[] }>({
     queryKey: ["/api/compras-gastos/bills-total/filter-options", btQs],
@@ -2958,9 +2964,9 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   });
 
   const { data: billsOpen, isLoading: isLoadingBillsOpen } = useQuery<BillOpenRow[]>({
-    queryKey: ["/api/compras-gastos/bills-open", btQs],
+    queryKey: ["/api/compras-gastos/bills-open", btQsNoDates],
     queryFn: async () => {
-      const url = `/api/compras-gastos/bills-open${btQs ? "?" + btQs : ""}`;
+      const url = `/api/compras-gastos/bills-open${btQsNoDates ? "?" + btQsNoDates : ""}`;
       const res = await fetch(url, { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch bills-open");
       return res.json();
