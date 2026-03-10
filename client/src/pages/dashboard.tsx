@@ -7125,7 +7125,7 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
                     <thead>
                       <tr className="border-b text-left">
                         <th className="py-2 pr-2 font-medium text-muted-foreground cursor-pointer select-none" onClick={() => toggleSort(marcaSort, 'marca', setMarcaSort)}>
-                          <span className="inline-flex items-center">Marca Numaris<SortIcon sortState={marcaSort} col="marca" /></span>
+                          <span className="inline-flex items-center">Sector Numaris<SortIcon sortState={marcaSort} col="marca" /></span>
                         </th>
                         <th className="py-2 px-2 font-medium text-muted-foreground cursor-pointer select-none text-center" onClick={() => toggleSort(marcaSort, 'altas', setMarcaSort)}>
                           <span className="inline-flex items-center justify-center">Altas<SortIcon sortState={marcaSort} col="altas" /></span>
