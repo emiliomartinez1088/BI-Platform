@@ -2958,9 +2958,10 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   });
 
   const { data: billsOpen, isLoading: isLoadingBillsOpen } = useQuery<BillOpenRow[]>({
-    queryKey: ["/api/compras-gastos/bills-open"],
+    queryKey: ["/api/compras-gastos/bills-open", btQs],
     queryFn: async () => {
-      const res = await fetch("/api/compras-gastos/bills-open", { credentials: "include" });
+      const url = `/api/compras-gastos/bills-open${btQs ? "?" + btQs : ""}`;
+      const res = await fetch(url, { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch bills-open");
       return res.json();
     },

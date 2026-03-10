@@ -2925,15 +2925,37 @@ export async function registerRoutes(
       const startDate = req.query.startDate as string | undefined;
       const endDate = req.query.endDate as string | undefined;
       const vendorFilter = req.query.vendor_name ? (req.query.vendor_name as string).split("|") : [];
+      const vendorMode = req.query.vendor_name_mode === "exclude" ? "exclude" : "include";
       const categoriaFilter = req.query.categoria ? (req.query.categoria as string).split(",") : [];
+      const categoriaMode = req.query.categoria_mode === "exclude" ? "exclude" : "include";
       const dashboardFilter = req.query.dashboard ? (req.query.dashboard as string).split(",") : [];
+      const dashboardMode = req.query.dashboard_mode === "exclude" ? "exclude" : "include";
+      const catFacturaFilter = req.query.cat_factura ? (req.query.cat_factura as string).split(",") : [];
+      const catFacturaMode = req.query.cat_factura_mode === "exclude" ? "exclude" : "include";
 
       const filtered = data.filter((r: any) => {
         if (startDate && r.fecha_emision && r.fecha_emision < startDate) return false;
         if (endDate && r.fecha_emision && r.fecha_emision > endDate) return false;
-        if (vendorFilter.length > 0 && !vendorFilter.includes((r.vendor_name || "").trim())) return false;
-        if (categoriaFilter.length > 0 && !categoriaFilter.includes((r.categoria || "").trim())) return false;
-        if (dashboardFilter.length > 0 && !dashboardFilter.includes((r.dashboard || "").trim())) return false;
+        if (vendorFilter.length > 0) {
+          const match = vendorFilter.includes((r.vendor_name || "").trim());
+          if (vendorMode === "include" && !match) return false;
+          if (vendorMode === "exclude" && match) return false;
+        }
+        if (categoriaFilter.length > 0) {
+          const match = categoriaFilter.includes((r.categoria || "").trim());
+          if (categoriaMode === "include" && !match) return false;
+          if (categoriaMode === "exclude" && match) return false;
+        }
+        if (dashboardFilter.length > 0) {
+          const match = dashboardFilter.includes((r.dashboard || "").trim());
+          if (dashboardMode === "include" && !match) return false;
+          if (dashboardMode === "exclude" && match) return false;
+        }
+        if (catFacturaFilter.length > 0) {
+          const match = catFacturaFilter.includes((r.cat_factura || "").trim());
+          if (catFacturaMode === "include" && !match) return false;
+          if (catFacturaMode === "exclude" && match) return false;
+        }
         return true;
       });
 
