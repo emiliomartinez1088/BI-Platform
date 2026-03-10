@@ -2814,6 +2814,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
     subtotal: number;
     total: number;
     balance: number;
+    dias: number;
     dashboard: string;
     categoria: string;
     catFactura: string;
@@ -2966,8 +2967,8 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
     enabled: activeTab === "dias-credito",
   });
 
-  type BoFacturaSortKey = 'folioBill' | 'vendorName' | 'categoria' | 'dashboard' | 'fechaEmision' | 'total' | 'balance';
-  const [boFacturaSort, setBoFacturaSort] = useState<{ key: BoFacturaSortKey; dir: 'asc' | 'desc' }>({ key: 'balance', dir: 'desc' });
+  type BoFacturaSortKey = 'folioBill' | 'vendorName' | 'categoria' | 'dashboard' | 'fechaEmision' | 'dias' | 'balance';
+  const [boFacturaSort, setBoFacturaSort] = useState<{ key: BoFacturaSortKey; dir: 'asc' | 'desc' }>({ key: 'fechaEmision', dir: 'desc' });
 
   type BtVendorSortKey = 'vendor' | 'dias' | 'total' | 'count';
   const [btVendorSort, setBtVendorSort] = useState<{ key: BtVendorSortKey; dir: 'asc' | 'desc' }>({ key: 'total', dir: 'desc' });
@@ -4527,7 +4528,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                             { key: 'categoria' as BoFacturaSortKey, label: 'Categoría', align: 'text-left pr-3' },
                             { key: 'dashboard' as BoFacturaSortKey, label: 'Tipo', align: 'text-left pr-3' },
                             { key: 'fechaEmision' as BoFacturaSortKey, label: 'Fecha Emisión', align: 'text-center px-1.5' },
-                            { key: 'total' as BoFacturaSortKey, label: 'Total', align: 'text-right px-1.5' },
+                            { key: 'dias' as BoFacturaSortKey, label: 'Días', align: 'text-center px-1.5' },
                             { key: 'balance' as BoFacturaSortKey, label: 'Pendiente', align: 'text-right pl-1.5' },
                           ]).map(col => (
                             <th
@@ -4556,8 +4557,8 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                             <td className="py-1.5 pr-3 truncate max-w-[160px]">{row.categoria}</td>
                             <td className="py-1.5 pr-3 truncate max-w-[100px]">{row.dashboard}</td>
                             <td className="py-1.5 px-1.5 text-center tabular-nums">{row.fechaEmision ? new Date(row.fechaEmision + "T00:00:00").toLocaleDateString("es-MX", { day: "2-digit", month: "short", year: "numeric" }) : "—"}</td>
-                            <td className="py-1.5 px-1.5 text-right tabular-nums">{formatCurrency(row.total)}</td>
-                            <td className="py-1.5 pl-1.5 text-right tabular-nums font-medium">{formatCurrency(row.balance)}</td>
+                            <td className={`py-1.5 px-1.5 text-center tabular-nums font-bold ${row.dias >= DC_TARGET ? "text-green-600" : row.dias >= 40 ? "text-yellow-600" : "text-red-500"}`}>{row.dias.toFixed(1)}</td>
+                            <td className="py-1.5 pl-1.5 text-right tabular-nums">{formatCurrency(row.balance)}</td>
                           </tr>
                         ))}
                         {sortedOpen.length === 0 && (
@@ -4571,7 +4572,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                           <td className="py-2 pr-3"></td>
                           <td className="py-2 pr-3"></td>
                           <td className="py-2 px-1.5 text-center tabular-nums">{openRows.length}</td>
-                          <td className="py-2 px-1.5 text-right tabular-nums">{formatCurrency(openTotalMonto)}</td>
+                          {(() => { const boAvgDias = openRows.length > 0 ? openRows.reduce((s, r) => s + r.dias, 0) / openRows.length : 0; return <td className={`py-2 px-1.5 text-center tabular-nums ${boAvgDias >= DC_TARGET ? "text-green-600" : boAvgDias >= 40 ? "text-yellow-600" : "text-red-500"}`}>{boAvgDias.toFixed(1)}</td>; })()}
                           <td className="py-2 pl-1.5 text-right tabular-nums">{formatCurrency(openRows.reduce((s, r) => s + r.balance, 0))}</td>
                         </tr>
                       </tfoot>
