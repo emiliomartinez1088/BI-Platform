@@ -7263,7 +7263,6 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
                   <thead className="sticky top-0 bg-white z-10">
                     <tr className="border-b">
                       <th className="py-1.5 pr-2 font-medium text-muted-foreground whitespace-nowrap text-left">Fecha</th>
-                      <th className="py-1.5 px-2 font-medium text-muted-foreground whitespace-nowrap text-left">No.</th>
                       <th className="py-1.5 px-2 font-medium text-muted-foreground text-left">Nombre</th>
                       <th className="py-1.5 px-2 font-medium text-muted-foreground text-left">Puesto</th>
                       <th className="py-1.5 px-2 font-medium text-muted-foreground text-left">Departamento</th>
@@ -7273,9 +7272,8 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
                   </thead>
                   <tbody>
                     {altasDetail.map((row, i) => (
-                      <tr key={`${row.noEmpleado}-${i}`} className={i % 2 === 0 ? "bg-white/50" : ""} data-testid={`row-alta-${row.noEmpleado}`}>
+                      <tr key={`${row.nombre}-${i}`} className={i % 2 === 0 ? "bg-white/50" : ""} data-testid={`row-alta-${i}`}>
                         <td className="py-1 pr-2 whitespace-nowrap">{row.fechaIngreso}</td>
-                        <td className="py-1 px-2 font-mono">{row.noEmpleado}</td>
                         <td className="py-1 px-2 font-medium">{row.nombre}</td>
                         <td className="py-1 px-2 text-muted-foreground">{row.puesto}</td>
                         <td className="py-1 px-2">{row.departamento}</td>
@@ -7338,7 +7336,6 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
                   <thead className="sticky top-0 bg-white z-10">
                     <tr className="border-b">
                       <th className="py-1.5 pr-2 font-medium text-muted-foreground whitespace-nowrap text-left">Fecha</th>
-                      <th className="py-1.5 px-2 font-medium text-muted-foreground whitespace-nowrap text-left">No.</th>
                       <th className="py-1.5 px-2 font-medium text-muted-foreground text-left">Nombre</th>
                       <th className="py-1.5 px-2 font-medium text-muted-foreground text-left">Puesto</th>
                       <th className="py-1.5 px-2 font-medium text-muted-foreground text-left">Departamento</th>
@@ -7349,9 +7346,8 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
                   </thead>
                   <tbody>
                     {(selectedMotivo ? bajasDetail.filter(r => r.motivoBaja === selectedMotivo) : bajasDetail).map((row, i) => (
-                      <tr key={`${row.noEmpleado}-${i}`} className={i % 2 === 0 ? "bg-white/50" : ""} data-testid={`row-baja-${row.noEmpleado}`}>
+                      <tr key={`${row.nombre}-${i}`} className={i % 2 === 0 ? "bg-white/50" : ""} data-testid={`row-baja-${i}`}>
                         <td className="py-1 pr-2 whitespace-nowrap">{row.fechaBaja}</td>
-                        <td className="py-1 px-2 font-mono">{row.noEmpleado}</td>
                         <td className="py-1 px-2 font-medium">{row.nombre}</td>
                         <td className="py-1 px-2 text-muted-foreground">{row.puesto}</td>
                         <td className="py-1 px-2">{row.departamento}</td>
