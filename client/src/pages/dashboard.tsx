@@ -4463,8 +4463,8 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                           <td className="py-2 pr-3"></td>
                           <td className="py-2 pr-3"></td>
                           <td className="py-2 pr-3"></td>
-                          <td className="py-2 px-1.5"></td>
                           <td className="py-2 px-1.5 text-center tabular-nums">{facturaRows.length}</td>
+                          <td className="py-2 px-1.5"></td>
                           <td className={`py-2 px-1.5 text-center tabular-nums ${ftAvgDias >= DC_TARGET ? "text-green-600" : ftAvgDias >= 40 ? "text-yellow-600" : "text-red-500"}`}>{ftAvgDias.toFixed(1)}</td>
                           <td className="py-2 pl-1.5 text-right tabular-nums">{formatCurrency(ftTotalMonto)}</td>
                         </tr>
@@ -4504,7 +4504,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
 
           <Card data-testid="table-bo-factura">
             <CardContent className="p-4">
-              <p className="text-xl font-bold text-[#00244f] mb-2">Detalle Facturas Pendientes</p>
+              <p className="text-xl font-bold text-[#00244f] mb-2">Facturas Pendientes</p>
               {isLoadingBillsOpen ? (
                 <div className="space-y-2">
                   <Skeleton className="h-6 w-full" />
