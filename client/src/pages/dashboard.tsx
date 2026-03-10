@@ -4502,6 +4502,45 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
             </CardContent>
           </Card>
 
+          <Card data-testid="aging-bo-container">
+            <CardContent className="p-5">
+              {isLoadingBillsOpen ? (
+                <div className="grid grid-cols-4 gap-4">
+                  <Skeleton className="h-16 w-full" />
+                  <Skeleton className="h-16 w-full" />
+                  <Skeleton className="h-16 w-full" />
+                  <Skeleton className="h-16 w-full" />
+                </div>
+              ) : (() => {
+                const openRows = billsOpen || [];
+                const buckets = [
+                  { label: "0 – 15 días", min: 0, max: 15, color: "text-emerald-600" },
+                  { label: "16 – 30 días", min: 16, max: 30, color: "text-yellow-600" },
+                  { label: "31 – 60 días", min: 31, max: 59, color: "text-orange-500" },
+                  { label: "60+ días", min: 60, max: Infinity, color: "text-red-500" },
+                ];
+                const bucketData = buckets.map(b => {
+                  const rows = openRows.filter(r => r.dias >= b.min && r.dias <= b.max);
+                  return { ...b, count: rows.length, total: rows.reduce((s, r) => s + r.balance, 0) };
+                });
+                return (
+                  <div>
+                    <p className="text-xl font-bold text-[#00244f] mb-3">Antigüedad de Pendientes</p>
+                    <div className="grid grid-cols-4 divide-x divide-[#e5edf9]">
+                      {bucketData.map((b, i) => (
+                        <div key={b.label} className={`${i === 0 ? "pr-4" : i === bucketData.length - 1 ? "pl-4" : "px-4"}`} data-testid={`aging-bucket-${i}`}>
+                          <p className={`text-xs font-semibold mb-1 ${b.color}`}>{b.label}</p>
+                          <p className="text-lg font-bold text-[#00244f]">{formatCurrency(b.total)}</p>
+                          <p className="text-xs text-muted-foreground">{b.count} {b.count === 1 ? "factura" : "facturas"}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })()}
+            </CardContent>
+          </Card>
+
           <Card data-testid="table-bo-factura">
             <CardContent className="p-4">
               <p className="text-xl font-bold text-[#00244f] mb-2">Facturas Pendientes</p>
