@@ -7199,7 +7199,7 @@ function VacantesDashboard({ dashboardName }: { dashboardName: string }) {
     <div className="flex-1 p-6 overflow-auto min-w-0" style={{ background: '#93bae6' }}>
       <div className="space-y-6 max-w-[1600px] mx-auto">
         <h1
-          className="text-3xl lg:text-4xl tracking-tight text-white"
+          className="text-3xl lg:text-4xl tracking-tight text-[#13243e]"
           style={{ fontFamily: "'Inter', sans-serif" }}
           data-testid="text-vacantes-title"
         >
