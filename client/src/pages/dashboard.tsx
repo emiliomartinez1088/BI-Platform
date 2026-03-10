@@ -7164,7 +7164,7 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
                           </td>
                           <td className="py-2 px-2 text-center" style={{ color: '#245fa5' }}>{row.altas}</td>
                           <td className="py-2 px-2 text-center" style={{ color: '#c0392b' }}>{row.bajas}</td>
-                          <td className="py-2 pl-2 text-center font-semibold" style={{ color: row.neto > 0 ? '#27ae60' : row.neto < 0 ? '#c0392b' : '#64748b' }}>
+                          <td className="py-2 pl-2 text-center font-semibold" style={{ color: row.neto > 0 ? '#27ae60' : row.neto < 0 ? '#c0392b' : '#767676' }}>
                             {row.neto > 0 ? `+${row.neto}` : row.neto}
                           </td>
                         </tr>
@@ -7213,7 +7213,7 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
                           <td className="py-2 pr-2 font-medium">{row.departamento}</td>
                           <td className="py-2 px-2 text-center" style={{ color: '#245fa5' }}>{row.altas}</td>
                           <td className="py-2 px-2 text-center" style={{ color: '#c0392b' }}>{row.bajas}</td>
-                          <td className="py-2 pl-2 text-center font-semibold" style={{ color: row.neto > 0 ? '#27ae60' : row.neto < 0 ? '#c0392b' : '#64748b' }}>
+                          <td className="py-2 pl-2 text-center font-semibold" style={{ color: row.neto > 0 ? '#27ae60' : row.neto < 0 ? '#c0392b' : '#767676' }}>
                             {row.neto > 0 ? `+${row.neto}` : row.neto}
                           </td>
                         </tr>
@@ -7238,8 +7238,8 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
               <ResponsiveContainer width="100%" height={200}>
                 <BarChart data={monthlyData} margin={{ top: 20, right: 20, left: 0, bottom: 5 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" vertical={false} />
-                  <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#64748b' }} axisLine={{ stroke: '#e5e7eb' }} tickLine={false} />
-                  <YAxis tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} allowDecimals={false} />
+                  <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#767676' }} axisLine={{ stroke: '#e5e7eb' }} tickLine={false} />
+                  <YAxis tick={{ fontSize: 11, fill: '#767676' }} axisLine={false} tickLine={false} allowDecimals={false} />
                   <Tooltip
                     contentStyle={{ borderRadius: 8, border: '1px solid #e5e7eb', boxShadow: '0 2px 8px rgba(0,0,0,0.08)' }}
                     formatter={(value: number, name: string) => [value, name === 'altas' ? 'Altas' : 'Bajas']}
@@ -7316,8 +7316,8 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
                       <XAxis type="number" tick={{ fontSize: 11 }} allowDecimals={false} />
                       <YAxis type="category" dataKey="category" tick={{ fontSize: 11 }} width={90} />
                       <Tooltip formatter={(value: number) => [value, "Bajas"]} />
-                      <Bar dataKey="count" fill="#64748b" radius={[0, 4, 4, 0]} barSize={24}>
-                        <LabelList dataKey="count" position="right" style={{ fontSize: 11, fontWeight: 600, fill: '#64748b' }} />
+                      <Bar dataKey="count" fill="#767676" radius={[0, 4, 4, 0]} barSize={24}>
+                        <LabelList dataKey="count" position="right" style={{ fontSize: 11, fontWeight: 600, fill: '#767676' }} />
                       </Bar>
                     </BarChart>
                   </ResponsiveContainer>
@@ -7331,7 +7331,7 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
                   <div className="w-px h-16 bg-gray-200" />
                   <div className="flex flex-col items-center gap-2">
                     <span className="text-xs text-muted-foreground">Antigüedad Promedio</span>
-                    <span className="text-3xl font-bold text-[#64748b]">{antiguedadData.avgMonths}</span>
+                    <span className="text-3xl font-bold text-[#767676]">{antiguedadData.avgMonths}</span>
                     <span className="text-xs text-muted-foreground">meses</span>
                   </div>
                 </div>
