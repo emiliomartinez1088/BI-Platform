@@ -3219,6 +3219,57 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/altas-bajas/costo-por-sector", isAuthenticated, async (req: any, res) => {
+    try {
+      const startDate = req.query.startDate as string | undefined;
+      const endDate = req.query.endDate as string | undefined;
+      const marca = req.query.marca as string | undefined;
+      const departamento = req.query.departamento as string | undefined;
+      const bajasRows = await fetchBajasData();
+
+      const sectorMap: Record<string, { count: number; total: number }> = {};
+      let grandTotal = 0;
+      let grandCount = 0;
+
+      for (const row of bajasRows) {
+        const fecha = row.fecha_baja;
+        if (!fecha) continue;
+        if (startDate && fecha < startDate) continue;
+        if (endDate && fecha > endDate) continue;
+        if (marca && (row.marca_numaris || "").trim() !== marca) continue;
+        if (departamento && (row.departamento || "").trim() !== departamento) continue;
+
+        const sector = (row.marca_numaris || "Sin asignar").trim();
+        const monto = parseFloat((row.monto_pagado || "0").replace(/[$,]/g, "")) || 0;
+
+        if (!sectorMap[sector]) sectorMap[sector] = { count: 0, total: 0 };
+        sectorMap[sector].count++;
+        sectorMap[sector].total += monto;
+        grandTotal += monto;
+        grandCount++;
+      }
+
+      const bySector = Object.entries(sectorMap)
+        .map(([sector, data]) => ({
+          sector,
+          count: data.count,
+          costoTotal: Math.round(data.total * 100) / 100,
+          costoPromedio: data.count > 0 ? Math.round((data.total / data.count) * 100) / 100 : 0,
+        }))
+        .sort((a, b) => b.costoTotal - a.costoTotal);
+
+      res.json({
+        bySector,
+        grandTotal: Math.round(grandTotal * 100) / 100,
+        grandAvg: grandCount > 0 ? Math.round((grandTotal / grandCount) * 100) / 100 : 0,
+        grandCount,
+      });
+    } catch (error) {
+      console.error("Error fetching costo-por-sector:", error);
+      res.status(500).json({ message: "Failed to fetch costo-por-sector" });
+    }
+  });
+
   app.get("/api/altas-bajas/by-antiguedad", isAuthenticated, async (req: any, res) => {
     try {
       const startDate = req.query.startDate as string | undefined;

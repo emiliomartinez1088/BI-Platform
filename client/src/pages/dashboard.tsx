@@ -7013,6 +7013,23 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
     },
   });
 
+  type CostoSectorData = {
+    bySector: { sector: string; count: number; costoTotal: number; costoPromedio: number }[];
+    grandTotal: number;
+    grandAvg: number;
+    grandCount: number;
+  };
+  const { data: costoData, isLoading: costoLoading } = useQuery<CostoSectorData>({
+    queryKey: ["/api/altas-bajas/costo-por-sector", dateRange.startDate, dateRange.endDate, selectedMarca, selectedDepto],
+    queryFn: async () => {
+      const res = await fetch(`/api/altas-bajas/costo-por-sector?${bajasDetailParams.toString()}`, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch");
+      return res.json();
+    },
+  });
+
+  const formatMXN = (value: number) => new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(value);
+
   const { data: breakdown, isLoading: breakdownLoading } = useQuery<{
     byMarca: { marca: string; altas: number; bajas: number; neto: number }[];
     byDepartamento: { departamento: string; altas: number; bajas: number; neto: number }[];
@@ -7338,6 +7355,66 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
               </div>
             ) : (
               <div className="py-6 text-center text-xs text-muted-foreground">Sin datos de antigüedad</div>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card className="border-0 shadow-sm" data-testid="card-costo-sector">
+          <CardContent className="p-6">
+            <h3 className="text-sm font-semibold text-[#00244f] mb-4">Costo de Bajas por Sector Numaris</h3>
+            {costoLoading ? (
+              <div className="space-y-2">{[1,2,3].map(i => <Skeleton key={i} className="h-8 w-full" />)}</div>
+            ) : costoData && costoData.bySector.length > 0 ? (
+              <div className="flex items-start">
+                <div style={{ width: '65%' }}>
+                  <table className="w-full text-sm" data-testid="table-costo-sector">
+                    <thead>
+                      <tr className="border-b text-left">
+                        <th className="py-2 pr-2 font-medium text-muted-foreground">Sector Numaris</th>
+                        <th className="py-2 px-2 font-medium text-muted-foreground text-center">Bajas</th>
+                        <th className="py-2 px-2 font-medium text-muted-foreground text-right">Costo Total</th>
+                        <th className="py-2 pl-2 font-medium text-muted-foreground text-right">Costo Promedio</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {costoData.bySector.map((row, i) => (
+                        <tr key={row.sector} className={i % 2 === 0 ? "bg-white/50" : ""} data-testid={`row-costo-${row.sector}`}>
+                          <td className="py-2 pr-2 font-medium">
+                            <span className="inline-flex items-center gap-2">
+                              {MARCA_ICONS[row.sector] && <img src={MARCA_ICONS[row.sector]} alt="" className="h-5 w-5 object-contain" />}
+                              {row.sector}
+                            </span>
+                          </td>
+                          <td className="py-2 px-2 text-center" style={{ color: '#c0392b' }}>{row.count}</td>
+                          <td className="py-2 px-2 text-right font-medium">{formatMXN(row.costoTotal)}</td>
+                          <td className="py-2 pl-2 text-right text-muted-foreground">{formatMXN(row.costoPromedio)}</td>
+                        </tr>
+                      ))}
+                      <tr className="border-t font-semibold">
+                        <td className="py-2 pr-2">Total</td>
+                        <td className="py-2 px-2 text-center" style={{ color: '#c0392b' }}>{costoData.grandCount}</td>
+                        <td className="py-2 px-2 text-right">{formatMXN(costoData.grandTotal)}</td>
+                        <td className="py-2 pl-2 text-right text-muted-foreground">{formatMXN(costoData.grandAvg)}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div className="flex items-center justify-center gap-8 flex-1">
+                  <div className="flex flex-col items-center gap-2">
+                    <span className="text-xs text-muted-foreground">Costo Total</span>
+                    <span className="text-2xl font-bold" style={{ color: '#c0392b' }}>{formatMXN(costoData.grandTotal)}</span>
+                    <span className="text-xs text-muted-foreground">en el periodo</span>
+                  </div>
+                  <div className="w-px h-16 bg-gray-200" />
+                  <div className="flex flex-col items-center gap-2">
+                    <span className="text-xs text-muted-foreground">Costo Promedio</span>
+                    <span className="text-2xl font-bold text-[#727272]">{formatMXN(costoData.grandAvg)}</span>
+                    <span className="text-xs text-muted-foreground">por baja</span>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="py-6 text-center text-xs text-muted-foreground">Sin datos de costo</div>
             )}
           </CardContent>
         </Card>
