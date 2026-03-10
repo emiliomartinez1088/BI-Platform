@@ -4150,7 +4150,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                     sortKey: s.sortKey,
                     month: s.label,
                     totalPagado: v ? v.totalPagado : 0,
-                    diasPromedio: v && v.count > 0 ? parseFloat((v.sumDias / v.count).toFixed(1)) : 0,
+                    diasPromedio: v && v.count > 0 ? Math.max(0, parseFloat((v.sumDias / v.count).toFixed(1))) : 0,
                   };
                 });
 
