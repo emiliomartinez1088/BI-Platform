@@ -4526,7 +4526,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                 });
                 return (
                   <div>
-                    <p className="text-xl font-bold text-[#00244f] mb-3">Antigüedad de Pendientes</p>
+                    <p className="text-xl font-bold text-[#00244f] mb-3">Antigüedad de Facturas</p>
                     <div className="grid grid-cols-4 divide-x divide-[#e5edf9]">
                       {bucketData.map((b, i) => (
                         <div
@@ -4618,7 +4618,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                               <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold leading-tight ${row.billStatus === "Overdue" ? "bg-red-100 text-red-700" : "bg-yellow-100 text-yellow-700"}`}>{row.billStatus || "—"}</span>
                             </td>
                             <td className="py-1.5 px-1.5 text-center tabular-nums">{row.fechaEmision ? new Date(row.fechaEmision + "T00:00:00").toLocaleDateString("es-MX", { day: "2-digit", month: "short", year: "numeric" }) : "—"}</td>
-                            <td className={`py-1.5 px-1.5 text-center tabular-nums font-bold ${row.dias >= DC_TARGET ? "text-green-600" : row.dias >= 40 ? "text-yellow-600" : "text-red-500"}`}>{row.dias.toFixed(1)}</td>
+                            <td className="py-1.5 px-1.5 text-center tabular-nums font-bold text-[#00244f]">{row.dias.toFixed(1)}</td>
                             <td className="py-1.5 pl-1.5 text-right tabular-nums">{formatCurrency(row.balance)}</td>
                           </tr>
                         ))}
