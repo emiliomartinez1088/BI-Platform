@@ -7196,7 +7196,7 @@ function VacantesDashboard({ dashboardName }: { dashboardName: string }) {
   };
 
   return (
-    <div className="flex-1 p-6 overflow-auto min-w-0" style={{ background: '#3274ba' }}>
+    <div className="flex-1 p-6 overflow-auto min-w-0" style={{ background: '#93bae6' }}>
       <div className="space-y-6 max-w-[1600px] mx-auto">
         <h1
           className="text-3xl lg:text-4xl tracking-tight text-white"
@@ -8131,14 +8131,14 @@ export default function DashboardPage() {
 
   if (isVacantes) {
     return (
-      <div className="h-screen flex flex-col overflow-hidden" style={{ background: '#3274ba' }}>
+      <div className="h-screen flex flex-col overflow-hidden" style={{ background: '#93bae6' }}>
         <AppHeader showBackButton backHref={`/${moduleId}`} />
 
         <main className="flex-1 flex min-h-0 overflow-hidden">
           <VacantesDashboard dashboardName={dashboard.name} />
         </main>
 
-        <footer className="shrink-0 border-t border-white/20 bg-[#3274ba]">
+        <footer className="shrink-0 border-t border-[#245fa5]/20 bg-[#93bae6]">
           <div className="px-6 lg:px-8 py-3">
             <p className="text-xs text-white/50 text-center" data-testid="text-footer">
               © 2026 Numaris. Todos los derechos reservados.
