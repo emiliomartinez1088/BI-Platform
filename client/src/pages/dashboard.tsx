@@ -554,6 +554,7 @@ function MonthGridSelector({
   inactiveClassName,
   triggerVariant = "ghost",
   testIdPrefix = "",
+  accentColor = "#00244f",
 }: {
   popoverOpen: boolean;
   setPopoverOpen: (open: boolean) => void;
@@ -571,6 +572,7 @@ function MonthGridSelector({
   inactiveClassName: string;
   triggerVariant?: "ghost" | "outline";
   testIdPrefix?: string;
+  accentColor?: string;
 }) {
   const [gridYear, setGridYear] = useState(customStartYear);
   const [selectionState, setSelectionState] = useState<"idle" | "start_selected">("idle");
@@ -661,17 +663,19 @@ function MonthGridSelector({
             <Button
               variant="ghost"
               size="icon"
-              className="h-7 w-7 text-[#00244f]"
+              className="h-7 w-7"
+              style={{ color: accentColor }}
               onClick={() => setGridYear(gridYear - 1)}
               data-testid={`${testIdPrefix}month-grid-prev-year`}
             >
               <ChevronLeft className="h-4 w-4" />
             </Button>
-            <span className="text-sm font-semibold text-[#00244f]" data-testid={`${testIdPrefix}month-grid-year`}>{gridYear}</span>
+            <span className="text-sm font-semibold" style={{ color: accentColor }} data-testid={`${testIdPrefix}month-grid-year`}>{gridYear}</span>
             <Button
               variant="ghost"
               size="icon"
-              className="h-7 w-7 text-[#00244f]"
+              className="h-7 w-7"
+              style={{ color: accentColor }}
               onClick={() => setGridYear(gridYear + 1)}
               data-testid={`${testIdPrefix}month-grid-next-year`}
             >
@@ -680,26 +684,28 @@ function MonthGridSelector({
           </div>
 
           <div className="mb-2 px-1">
-            <span className="text-xs text-[#00244f]/60">Selecciona un mes o un rango de meses</span>
+            <span className="text-xs" style={{ color: `${accentColor}99` }}>Selecciona un mes o un rango de meses</span>
           </div>
 
           <div className="grid grid-cols-3 gap-1">
             {monthShortLabels.map((label, idx) => {
               const state = getMonthState(idx);
-              let cellClass = "h-8 text-xs font-medium rounded-md transition-colors cursor-pointer ";
-
-              if (state === "single" || state === "start" || state === "end") {
-                cellClass += "bg-[#00244f] text-white";
-              } else if (state === "in_range") {
-                cellClass += "bg-[#00244f]/10 text-[#00244f]";
-              } else {
-                cellClass += "text-[#00244f]/80 hover:bg-[#00244f]/8";
-              }
+              const isSelected = state === "single" || state === "start" || state === "end";
+              const isInRange = state === "in_range";
 
               return (
                 <button
                   key={idx}
-                  className={cellClass}
+                  className={`h-8 text-xs font-medium rounded-md transition-colors cursor-pointer ${isSelected ? "text-white" : ""}`}
+                  style={
+                    isSelected
+                      ? { backgroundColor: accentColor, color: "white" }
+                      : isInRange
+                      ? { backgroundColor: `${accentColor}1A`, color: accentColor }
+                      : { color: `${accentColor}CC` }
+                  }
+                  onMouseEnter={(e) => { if (!isSelected && !isInRange) e.currentTarget.style.backgroundColor = `${accentColor}14`; }}
+                  onMouseLeave={(e) => { if (!isSelected && !isInRange) e.currentTarget.style.backgroundColor = ""; }}
                   onClick={() => handleMonthClick(idx)}
                   data-testid={`${testIdPrefix}month-grid-${idx}`}
                 >
@@ -710,8 +716,8 @@ function MonthGridSelector({
           </div>
 
           {period === "custom" && selectionState === "idle" && (
-            <div className="mt-2 pt-2 border-t border-[#00244f]/10 px-1">
-              <span className="text-xs text-[#00244f]/60">
+            <div className="mt-2 pt-2 px-1" style={{ borderTop: `1px solid ${accentColor}1A` }}>
+              <span className="text-xs" style={{ color: `${accentColor}99` }}>
                 {formatMonthRange(customStartMonth, customStartYear, customEndMonth, customEndYear)}
               </span>
             </div>
@@ -7069,6 +7075,7 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
               activeClassName="bg-[#245fa5] text-white !border-[#245fa5] hover:bg-[#245fa5]/90 hover:text-white"
               inactiveClassName="text-[#245fa5] !border-[#245fa5]/30 hover:bg-[#245fa5]/10 hover:text-[#245fa5]"
               testIdPrefix="ab-"
+              accentColor="#245fa5"
             />
           </div>
         </div>
