@@ -7196,10 +7196,10 @@ function VacantesDashboard({ dashboardName }: { dashboardName: string }) {
   };
 
   return (
-    <div className="flex-1 p-6 overflow-auto min-w-0" style={{ background: '#93bae6' }}>
+    <div className="flex-1 p-6 overflow-auto min-w-0" style={{ background: '#c6d9f1' }}>
       <div className="space-y-6 max-w-[1600px] mx-auto">
         <h1
-          className="text-3xl lg:text-4xl tracking-tight text-[#13243e]"
+          className="text-3xl lg:text-4xl tracking-tight text-[#1f4c85]"
           style={{ fontFamily: "'Inter', sans-serif" }}
           data-testid="text-vacantes-title"
         >
@@ -7218,29 +7218,29 @@ function VacantesDashboard({ dashboardName }: { dashboardName: string }) {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <Card data-testid="kpi-vacantes-abiertas">
                 <CardContent className="p-5">
-                  <p className="text-sm font-semibold text-[#245fa5]/60 mb-1">Vacantes Abiertas</p>
-                  <p className="text-3xl font-bold text-[#245fa5]" data-testid="text-vacantes-abiertas">{abiertas.reduce((s, r) => s + r.numeroPosiciones, 0)}</p>
+                  <p className="text-sm font-semibold text-[#1f4c85]/60 mb-1">Vacantes Abiertas</p>
+                  <p className="text-3xl font-bold text-[#1f4c85]" data-testid="text-vacantes-abiertas">{abiertas.reduce((s, r) => s + r.numeroPosiciones, 0)}</p>
                   <p className="text-xs text-muted-foreground mt-1">{abiertas.length} {abiertas.length === 1 ? "posición" : "posiciones"} activas</p>
                 </CardContent>
               </Card>
               <Card data-testid="kpi-vacantes-cubiertas">
                 <CardContent className="p-5">
-                  <p className="text-sm font-semibold text-[#245fa5]/60 mb-1">Cubiertas</p>
+                  <p className="text-sm font-semibold text-[#1f4c85]/60 mb-1">Cubiertas</p>
                   <p className="text-3xl font-bold text-emerald-600" data-testid="text-vacantes-cubiertas">{cubiertas.length}</p>
                   <p className="text-xs text-muted-foreground mt-1">posiciones cubiertas</p>
                 </CardContent>
               </Card>
               <Card data-testid="kpi-vacantes-canceladas">
                 <CardContent className="p-5">
-                  <p className="text-sm font-semibold text-[#245fa5]/60 mb-1">Canceladas</p>
+                  <p className="text-sm font-semibold text-[#1f4c85]/60 mb-1">Canceladas</p>
                   <p className="text-3xl font-bold text-red-500" data-testid="text-vacantes-canceladas">{canceladas.length}</p>
                   <p className="text-xs text-muted-foreground mt-1">posiciones canceladas</p>
                 </CardContent>
               </Card>
               <Card data-testid="kpi-vacantes-antiguedad">
                 <CardContent className="p-5">
-                  <p className="text-sm font-semibold text-[#245fa5]/60 mb-1">Antigüedad Promedio</p>
-                  <p className="text-3xl font-bold text-[#245fa5]" data-testid="text-vacantes-antiguedad">{promedioAntiguedad}</p>
+                  <p className="text-sm font-semibold text-[#1f4c85]/60 mb-1">Antigüedad Promedio</p>
+                  <p className="text-3xl font-bold text-[#1f4c85]" data-testid="text-vacantes-antiguedad">{promedioAntiguedad}</p>
                   <p className="text-xs text-muted-foreground mt-1">días (vacantes abiertas)</p>
                 </CardContent>
               </Card>
@@ -7249,12 +7249,12 @@ function VacantesDashboard({ dashboardName }: { dashboardName: string }) {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <Card data-testid="card-vacantes-etapa">
                 <CardContent className="p-5">
-                  <p className="text-lg font-bold text-[#245fa5] mb-3">Por Etapa</p>
+                  <p className="text-lg font-bold text-[#1f4c85] mb-3">Por Etapa</p>
                   <div className="space-y-2">
                     {etapas.map(([etapa, count]) => (
                       <div key={etapa} className="flex items-center justify-between">
-                        <span className="text-sm text-[#00244f]/80 truncate mr-2">{etapa}</span>
-                        <span className="text-sm font-bold text-[#245fa5] tabular-nums">{count}</span>
+                        <span className="text-sm text-[#1f4c85]/80 truncate mr-2">{etapa}</span>
+                        <span className="text-sm font-bold text-[#1f4c85] tabular-nums">{count}</span>
                       </div>
                     ))}
                     {etapas.length === 0 && <p className="text-sm text-muted-foreground">Sin datos</p>}
@@ -7263,12 +7263,12 @@ function VacantesDashboard({ dashboardName }: { dashboardName: string }) {
               </Card>
               <Card data-testid="card-vacantes-origen">
                 <CardContent className="p-5">
-                  <p className="text-lg font-bold text-[#245fa5] mb-3">Abiertas por Origen</p>
+                  <p className="text-lg font-bold text-[#1f4c85] mb-3">Abiertas por Origen</p>
                   <div className="space-y-2">
                     {Object.entries(origenCounts).sort((a, b) => b[1] - a[1]).map(([origen, count]) => (
                       <div key={origen} className="flex items-center justify-between">
-                        <span className="text-sm text-[#00244f]/80 truncate mr-2">{origen}</span>
-                        <span className="text-sm font-bold text-[#245fa5] tabular-nums">{count}</span>
+                        <span className="text-sm text-[#1f4c85]/80 truncate mr-2">{origen}</span>
+                        <span className="text-sm font-bold text-[#1f4c85] tabular-nums">{count}</span>
                       </div>
                     ))}
                     {Object.keys(origenCounts).length === 0 && <p className="text-sm text-muted-foreground">Sin datos</p>}
@@ -7281,9 +7281,9 @@ function VacantesDashboard({ dashboardName }: { dashboardName: string }) {
               <CardContent className="p-4">
                 <div className="flex flex-wrap gap-3">
                   <div className="flex flex-col gap-1">
-                    <label className="text-xs font-semibold text-[#245fa5]/60">Status</label>
+                    <label className="text-xs font-semibold text-[#1f4c85]/60">Status</label>
                     <select
-                      className="text-xs border rounded-md px-2 py-1.5 bg-white text-[#00244f]"
+                      className="text-xs border rounded-md px-2 py-1.5 bg-white text-[#1f4c85]"
                       value={filterStatus}
                       onChange={e => setFilterStatus(e.target.value)}
                       data-testid="select-vacantes-status"
@@ -7293,9 +7293,9 @@ function VacantesDashboard({ dashboardName }: { dashboardName: string }) {
                     </select>
                   </div>
                   <div className="flex flex-col gap-1">
-                    <label className="text-xs font-semibold text-[#245fa5]/60">Departamento</label>
+                    <label className="text-xs font-semibold text-[#1f4c85]/60">Departamento</label>
                     <select
-                      className="text-xs border rounded-md px-2 py-1.5 bg-white text-[#00244f]"
+                      className="text-xs border rounded-md px-2 py-1.5 bg-white text-[#1f4c85]"
                       value={filterDepto}
                       onChange={e => setFilterDepto(e.target.value)}
                       data-testid="select-vacantes-depto"
@@ -7305,9 +7305,9 @@ function VacantesDashboard({ dashboardName }: { dashboardName: string }) {
                     </select>
                   </div>
                   <div className="flex flex-col gap-1">
-                    <label className="text-xs font-semibold text-[#245fa5]/60">Marca</label>
+                    <label className="text-xs font-semibold text-[#1f4c85]/60">Marca</label>
                     <select
-                      className="text-xs border rounded-md px-2 py-1.5 bg-white text-[#00244f]"
+                      className="text-xs border rounded-md px-2 py-1.5 bg-white text-[#1f4c85]"
                       value={filterMarca}
                       onChange={e => setFilterMarca(e.target.value)}
                       data-testid="select-vacantes-marca"
@@ -7322,7 +7322,7 @@ function VacantesDashboard({ dashboardName }: { dashboardName: string }) {
 
             <Card data-testid="table-vacantes-detail">
               <CardContent className="p-4">
-                <p className="text-lg font-bold text-[#245fa5] mb-2">Detalle de Vacantes</p>
+                <p className="text-lg font-bold text-[#1f4c85] mb-2">Detalle de Vacantes</p>
                 <div className="overflow-y-auto thin-scrollbar" style={{ height: '380px' }}>
                   <table className="w-full text-xs">
                     <thead className="sticky top-0 bg-card z-10">
@@ -7356,7 +7356,7 @@ function VacantesDashboard({ dashboardName }: { dashboardName: string }) {
                       {sorted.map((row, idx) => (
                         <tr
                           key={`${row.nombreVacante}-${idx}`}
-                          className="border-b last:border-0 hover:bg-[#f3f6fc] transition-colors"
+                          className="border-b last:border-0 hover:bg-[#c6d9f1]/30 transition-colors"
                           data-testid={`row-vacante-${idx}`}
                         >
                           <td className="py-1.5 pr-3 font-medium max-w-[220px] truncate">{row.nombreVacante}</td>
@@ -7368,7 +7368,7 @@ function VacantesDashboard({ dashboardName }: { dashboardName: string }) {
                           <td className="py-1.5 px-1.5 text-center">
                             <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold leading-tight ${statusColor(row.status)}`}>{row.status}</span>
                           </td>
-                          <td className="py-1.5 px-1.5 text-center tabular-nums font-bold text-[#245fa5]">{row.antiguedad} días</td>
+                          <td className="py-1.5 px-1.5 text-center tabular-nums font-bold text-[#1f4c85]">{row.antiguedad} días</td>
                           <td className="py-1.5 pr-3 text-xs truncate max-w-[140px]">{row.etapa}</td>
                         </tr>
                       ))}
@@ -7378,7 +7378,7 @@ function VacantesDashboard({ dashboardName }: { dashboardName: string }) {
                     </tbody>
                     <tfoot className="sticky bottom-0 bg-card border-t-2">
                       <tr className="font-bold">
-                        <td className="py-2 pr-3 text-[#245fa5]">Total ({sorted.length})</td>
+                        <td className="py-2 pr-3 text-[#1f4c85]">Total ({sorted.length})</td>
                         <td className="py-2 pr-3" colSpan={2}></td>
                         <td className="py-2 px-1.5 text-center tabular-nums">{sorted.reduce((s, r) => s + r.numeroPosiciones, 0)}</td>
                         <td className="py-2 pr-3" colSpan={5}></td>
@@ -8131,16 +8131,16 @@ export default function DashboardPage() {
 
   if (isVacantes) {
     return (
-      <div className="h-screen flex flex-col overflow-hidden" style={{ background: '#93bae6' }}>
+      <div className="h-screen flex flex-col overflow-hidden" style={{ background: '#c6d9f1' }}>
         <AppHeader showBackButton backHref={`/${moduleId}`} />
 
         <main className="flex-1 flex min-h-0 overflow-hidden">
           <VacantesDashboard dashboardName={dashboard.name} />
         </main>
 
-        <footer className="shrink-0 border-t border-[#245fa5]/20 bg-[#93bae6]">
+        <footer className="shrink-0 border-t border-[#1f4c85]/20 bg-[#c6d9f1]">
           <div className="px-6 lg:px-8 py-3">
-            <p className="text-xs text-white/50 text-center" data-testid="text-footer">
+            <p className="text-xs text-[#1f4c85]/50 text-center" data-testid="text-footer">
               © 2026 Numaris. Todos los derechos reservados.
             </p>
           </div>
