@@ -2131,6 +2131,19 @@ export async function registerRoutes(
     return cachedBillsTotalData;
   }
 
+  let cachedBillsOpenData: any[] | null = null;
+  let billsOpenCacheTimestamp = 0;
+
+  async function fetchBillsOpenData(): Promise<any[]> {
+    const now = Date.now();
+    if (cachedBillsOpenData && (now - billsOpenCacheTimestamp) < CACHE_TTL) {
+      return cachedBillsOpenData;
+    }
+    cachedBillsOpenData = await fetchAllRows("compras_billsopen");
+    billsOpenCacheTimestamp = now;
+    return cachedBillsOpenData;
+  }
+
   function parseBudgetAmount(value: any): number {
     if (value == null) return 0;
     if (typeof value === "number") return value;
@@ -2903,6 +2916,44 @@ export async function registerRoutes(
     } catch (error) {
       console.error("Error fetching bills-total filter options:", error);
       res.status(500).json({ message: "Failed to fetch filter options" });
+    }
+  });
+
+  app.get("/api/compras-gastos/bills-open", isAuthenticated, async (req: any, res) => {
+    try {
+      const data = await fetchBillsOpenData();
+      const startDate = req.query.startDate as string | undefined;
+      const endDate = req.query.endDate as string | undefined;
+      const vendorFilter = req.query.vendor_name ? (req.query.vendor_name as string).split("|") : [];
+      const categoriaFilter = req.query.categoria ? (req.query.categoria as string).split(",") : [];
+      const dashboardFilter = req.query.dashboard ? (req.query.dashboard as string).split(",") : [];
+
+      const filtered = data.filter((r: any) => {
+        if (startDate && r.fecha_emision && r.fecha_emision < startDate) return false;
+        if (endDate && r.fecha_emision && r.fecha_emision > endDate) return false;
+        if (vendorFilter.length > 0 && !vendorFilter.includes((r.vendor_name || "").trim())) return false;
+        if (categoriaFilter.length > 0 && !categoriaFilter.includes((r.categoria || "").trim())) return false;
+        if (dashboardFilter.length > 0 && !dashboardFilter.includes((r.dashboard || "").trim())) return false;
+        return true;
+      });
+
+      const rows = filtered.map((r: any) => ({
+        id: r.id,
+        fechaEmision: r.fecha_emision || null,
+        folioBill: r.folio_bill || "",
+        vendorName: (r.vendor_name || "").trim(),
+        sucursalNumaris: r.sucursal_numaris || "",
+        subtotal: typeof r.subtotal === "number" ? r.subtotal : parseFloat(String(r.subtotal || "0").replace(/[^\d.\-]/g, "")) || 0,
+        total: typeof r.total === "number" ? r.total : parseFloat(String(r.total || "0").replace(/[^\d.\-]/g, "")) || 0,
+        dashboard: (r.dashboard || "").trim(),
+        categoria: (r.categoria || "").trim(),
+        catFactura: (r.cat_factura || "").trim(),
+      }));
+
+      res.json(rows);
+    } catch (error) {
+      console.error("Error fetching bills-open:", error);
+      res.status(500).json({ message: "Failed to fetch bills-open data" });
     }
   });
 

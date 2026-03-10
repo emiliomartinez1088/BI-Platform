@@ -2805,6 +2805,19 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
     catFactura: string;
   }
 
+  interface BillOpenRow {
+    id: number;
+    fechaEmision: string | null;
+    folioBill: string;
+    vendorName: string;
+    sucursalNumaris: string;
+    subtotal: number;
+    total: number;
+    dashboard: string;
+    categoria: string;
+    catFactura: string;
+  }
+
   const FIXED_BT_DASHBOARD = ["Compras", "Gastos", "Otros"];
   const BT_COMPRAS_CATEGORIAS = ["Equipos GPS", "Material Instalación", "Material", "Paqueteria", "Costo Recurrente"];
   const BT_GASTOS_CATEGORIAS = ["Equipo de Computo y Mobiliario de Oficina", "Gastos de Recursos Humanos", "Gastos de Logistica", "Gastos de Sistemas", "Gastos de Oficina"];
@@ -2941,6 +2954,19 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
     },
     enabled: activeTab === "dias-credito" && btVendorFilter.length > 0,
   });
+
+  const { data: billsOpen, isLoading: isLoadingBillsOpen } = useQuery<BillOpenRow[]>({
+    queryKey: ["/api/compras-gastos/bills-open"],
+    queryFn: async () => {
+      const res = await fetch("/api/compras-gastos/bills-open", { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch bills-open");
+      return res.json();
+    },
+    enabled: activeTab === "dias-credito",
+  });
+
+  type BoFacturaSortKey = 'folioBill' | 'vendorName' | 'categoria' | 'dashboard' | 'fechaEmision' | 'total';
+  const [boFacturaSort, setBoFacturaSort] = useState<{ key: BoFacturaSortKey; dir: 'asc' | 'desc' }>({ key: 'total', dir: 'desc' });
 
   type BtVendorSortKey = 'vendor' | 'dias' | 'total' | 'count';
   const [btVendorSort, setBtVendorSort] = useState<{ key: BtVendorSortKey; dir: 'asc' | 'desc' }>({ key: 'total', dir: 'desc' });
@@ -4431,6 +4457,118 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                           <td className="py-2 px-1.5 text-center tabular-nums">{facturaRows.length}</td>
                           <td className={`py-2 px-1.5 text-center tabular-nums ${ftAvgDias >= DC_TARGET ? "text-green-600" : ftAvgDias >= 40 ? "text-yellow-600" : "text-red-500"}`}>{ftAvgDias.toFixed(1)}</td>
                           <td className="py-2 pl-1.5 text-right tabular-nums">{formatCurrency(ftTotalMonto)}</td>
+                        </tr>
+                      </tfoot>
+                    </table>
+                  </div>
+                );
+              })()}
+            </CardContent>
+          </Card>
+
+          <Card data-testid="kpi-bo-container">
+            <CardContent className="p-5">
+              {isLoadingBillsOpen ? (
+                <div className="grid grid-cols-2 gap-4">
+                  <Skeleton className="h-16 w-full" />
+                  <Skeleton className="h-16 w-full" />
+                </div>
+              ) : (() => {
+                const openRows = billsOpen || [];
+                const openTotal = openRows.reduce((s, r) => s + r.total, 0);
+                return (
+                  <div className="grid grid-cols-2 divide-x divide-[#e5edf9]">
+                    <div className="pr-5" data-testid="kpi-bo-facturas">
+                      <p className="text-xl font-bold text-[#00244f]/60 mb-2">Facturas Pendientes</p>
+                      <p className="text-3xl font-bold text-[#00244f]" data-testid="text-bo-total-facturas">{openRows.length.toLocaleString("es-MX")}</p>
+                    </div>
+                    <div className="pl-5" data-testid="kpi-bo-total">
+                      <p className="text-xl font-bold text-[#00244f]/60 mb-2">Total Pendiente</p>
+                      <p className="text-3xl font-bold text-[#00244f]" data-testid="text-bo-total-monto">{formatCurrency(openTotal)}</p>
+                    </div>
+                  </div>
+                );
+              })()}
+            </CardContent>
+          </Card>
+
+          <Card data-testid="table-bo-factura">
+            <CardContent className="p-4">
+              <p className="text-xl font-bold text-[#00244f] mb-2">Detalle Facturas Pendientes</p>
+              {isLoadingBillsOpen ? (
+                <div className="space-y-2">
+                  <Skeleton className="h-6 w-full" />
+                  <Skeleton className="h-5 w-full" />
+                  <Skeleton className="h-5 w-full" />
+                </div>
+              ) : (() => {
+                const openRows = billsOpen || [];
+                const sortedOpen = [...openRows].sort((a, b) => {
+                  const key = boFacturaSort.key;
+                  const av = a[key as keyof BillOpenRow];
+                  const bv = b[key as keyof BillOpenRow];
+                  if (av == null && bv == null) return 0;
+                  if (av == null) return 1;
+                  if (bv == null) return -1;
+                  if (typeof av === "number" && typeof bv === "number") return boFacturaSort.dir === "asc" ? av - bv : bv - av;
+                  return boFacturaSort.dir === "asc" ? String(av).localeCompare(String(bv)) : String(bv).localeCompare(String(av));
+                });
+                const openTotalMonto = openRows.reduce((s, r) => s + r.total, 0);
+
+                return (
+                  <div className="overflow-y-auto thin-scrollbar" style={{ height: '340px' }}>
+                    <table className="w-full text-xs">
+                      <thead className="sticky top-0 bg-card z-10">
+                        <tr className="border-b">
+                          {([
+                            { key: 'folioBill' as BoFacturaSortKey, label: 'Folio', align: 'text-left pr-3' },
+                            { key: 'vendorName' as BoFacturaSortKey, label: 'Proveedor', align: 'text-left pr-3' },
+                            { key: 'categoria' as BoFacturaSortKey, label: 'Categoría', align: 'text-left pr-3' },
+                            { key: 'dashboard' as BoFacturaSortKey, label: 'Tipo', align: 'text-left pr-3' },
+                            { key: 'fechaEmision' as BoFacturaSortKey, label: 'Fecha Emisión', align: 'text-center px-1.5' },
+                            { key: 'total' as BoFacturaSortKey, label: 'Total', align: 'text-right pl-1.5' },
+                          ]).map(col => (
+                            <th
+                              key={col.key}
+                              className={`${col.align} py-1.5 font-semibold text-muted-foreground cursor-pointer select-none hover:text-foreground transition-colors`}
+                              onClick={() => setBoFacturaSort(prev => ({ key: col.key, dir: prev.key === col.key && prev.dir === 'desc' ? 'asc' : 'desc' }))}
+                              data-testid={`th-bo-factura-${col.key}`}
+                            >
+                              <span className="inline-flex items-center gap-1">
+                                {col.label}
+                                {boFacturaSort.key === col.key && (boFacturaSort.dir === 'desc' ? <ArrowDown className="h-3 w-3" /> : <ArrowUp className="h-3 w-3" />)}
+                              </span>
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {sortedOpen.map((row, idx) => (
+                          <tr
+                            key={`${row.folioBill}-${idx}`}
+                            className="border-b last:border-0 hover:bg-[#f3f6fc] transition-colors"
+                            data-testid={`row-bo-factura-${idx}`}
+                          >
+                            <td className="py-1.5 pr-3 font-medium">{row.folioBill}</td>
+                            <td className="py-1.5 pr-3 truncate max-w-[200px]">{row.vendorName}</td>
+                            <td className="py-1.5 pr-3 truncate max-w-[160px]">{row.categoria}</td>
+                            <td className="py-1.5 pr-3 truncate max-w-[100px]">{row.dashboard}</td>
+                            <td className="py-1.5 px-1.5 text-center tabular-nums">{row.fechaEmision ? new Date(row.fechaEmision + "T00:00:00").toLocaleDateString("es-MX", { day: "2-digit", month: "short", year: "numeric" }) : "—"}</td>
+                            <td className="py-1.5 pl-1.5 text-right tabular-nums">{formatCurrency(row.total)}</td>
+                          </tr>
+                        ))}
+                        {sortedOpen.length === 0 && (
+                          <tr><td colSpan={6} className="py-4 text-center text-muted-foreground">Sin datos</td></tr>
+                        )}
+                      </tbody>
+                      <tfoot className="sticky bottom-0 bg-card border-t-2">
+                        <tr className="font-bold">
+                          <td className="py-2 pr-3 text-[#00244f]">Total</td>
+                          <td className="py-2 pr-3"></td>
+                          <td className="py-2 pr-3"></td>
+                          <td className="py-2 pr-3"></td>
+                          <td className="py-2 px-1.5 text-center tabular-nums">{openRows.length}</td>
+                          <td className="py-2 pl-1.5 text-right tabular-nums">{formatCurrency(openTotalMonto)}</td>
                         </tr>
                       </tfoot>
                     </table>
