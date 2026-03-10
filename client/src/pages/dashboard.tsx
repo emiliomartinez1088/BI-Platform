@@ -4535,9 +4535,9 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                             { key: 'vendorName' as BoFacturaSortKey, label: 'Proveedor', align: 'text-left pr-3' },
                             { key: 'categoria' as BoFacturaSortKey, label: 'Categoría', align: 'text-left pr-3' },
                             { key: 'dashboard' as BoFacturaSortKey, label: 'Tipo', align: 'text-left pr-3' },
+                            { key: 'billStatus' as BoFacturaSortKey, label: 'Status', align: 'text-center px-1.5' },
                             { key: 'fechaEmision' as BoFacturaSortKey, label: 'Fecha Emisión', align: 'text-center px-1.5' },
                             { key: 'dias' as BoFacturaSortKey, label: 'Días', align: 'text-center px-1.5' },
-                            { key: 'billStatus' as BoFacturaSortKey, label: 'Status', align: 'text-center px-1.5' },
                             { key: 'balance' as BoFacturaSortKey, label: 'Pendiente', align: 'text-right pl-1.5' },
                           ]).map(col => (
                             <th
@@ -4565,9 +4565,11 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                             <td className="py-1.5 pr-3 truncate max-w-[200px]">{row.vendorName}</td>
                             <td className="py-1.5 pr-3 truncate max-w-[160px]">{row.categoria}</td>
                             <td className="py-1.5 pr-3 truncate max-w-[100px]">{row.dashboard}</td>
+                            <td className="py-1.5 px-1.5 text-center">
+                              <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold leading-tight ${row.billStatus === "Overdue" ? "bg-red-100 text-red-700" : "bg-yellow-100 text-yellow-700"}`}>{row.billStatus || "—"}</span>
+                            </td>
                             <td className="py-1.5 px-1.5 text-center tabular-nums">{row.fechaEmision ? new Date(row.fechaEmision + "T00:00:00").toLocaleDateString("es-MX", { day: "2-digit", month: "short", year: "numeric" }) : "—"}</td>
                             <td className={`py-1.5 px-1.5 text-center tabular-nums font-bold ${row.dias >= DC_TARGET ? "text-green-600" : row.dias >= 40 ? "text-yellow-600" : "text-red-500"}`}>{row.dias.toFixed(1)}</td>
-                            <td className="py-1.5 px-1.5 text-center truncate max-w-[100px]">{row.billStatus}</td>
                             <td className="py-1.5 pl-1.5 text-right tabular-nums">{formatCurrency(row.balance)}</td>
                           </tr>
                         ))}
@@ -4581,9 +4583,9 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                           <td className="py-2 pr-3"></td>
                           <td className="py-2 pr-3"></td>
                           <td className="py-2 pr-3"></td>
+                          <td className="py-2 px-1.5"></td>
                           <td className="py-2 px-1.5 text-center tabular-nums">{openRows.length}</td>
                           {(() => { const boAvgDias = openRows.length > 0 ? openRows.reduce((s, r) => s + r.dias, 0) / openRows.length : 0; return <td className={`py-2 px-1.5 text-center tabular-nums ${boAvgDias >= DC_TARGET ? "text-green-600" : boAvgDias >= 40 ? "text-yellow-600" : "text-red-500"}`}>{boAvgDias.toFixed(1)}</td>; })()}
-                          <td className="py-2 px-1.5"></td>
                           <td className="py-2 pl-1.5 text-right tabular-nums">{formatCurrency(openRows.reduce((s, r) => s + r.balance, 0))}</td>
                         </tr>
                       </tfoot>
