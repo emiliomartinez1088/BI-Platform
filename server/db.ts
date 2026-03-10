@@ -60,6 +60,15 @@ const SEED_DASHBOARDS = [
     embedUrl: null,
   },
   {
+    id: "vacantes",
+    moduleId: "capital-humano",
+    name: "Vacantes",
+    description: "Seguimiento de vacantes activas y proceso de reclutamiento",
+    icon: "UserRound",
+    order: 3,
+    embedUrl: null,
+  },
+  {
     id: "monitoreo-reactivo",
     moduleId: "cmi",
     name: "Monitoreo Reactivo",

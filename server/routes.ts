@@ -3514,5 +3514,67 @@ export async function registerRoutes(
     }
   });
 
+  // --- Vacantes (Capital Humano) ---
+  const VACANTES_SHEET_ID = "1TGrEBT9wHfSy_z3nNKAMRbIDE-kREbKIiVN0uYFvAtE";
+  let cachedVacantesData: any[] | null = null;
+  let vacantesCacheTimestamp = 0;
+
+  async function fetchVacantesSheetCSV(sheetName: string): Promise<any[]> {
+    const url = `https://docs.google.com/spreadsheets/d/${VACANTES_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheetName)}`;
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`Failed to fetch sheet ${sheetName}: ${response.statusText}`);
+    const text = await response.text();
+    const lines = text.split("\n");
+    if (lines.length < 2) return [];
+    const headers = parseCSVLine(lines[0]);
+    const rows: any[] = [];
+    for (let i = 1; i < lines.length; i++) {
+      const line = lines[i].trim();
+      if (!line) continue;
+      const values = parseCSVLine(line);
+      const row: any = {};
+      headers.forEach((h: string, idx: number) => {
+        row[h] = values[idx] || "";
+      });
+      rows.push(row);
+    }
+    return rows;
+  }
+
+  async function fetchVacantesData(): Promise<any[]> {
+    const now = Date.now();
+    if (cachedVacantesData && (now - vacantesCacheTimestamp) < CACHE_TTL) {
+      return cachedVacantesData;
+    }
+    const raw = await fetchVacantesSheetCSV("bi_vacantes");
+    cachedVacantesData = raw.map((r: any) => ({
+      nombreVacante: r.nombre_vacante || "",
+      departamento: r.departamento || "",
+      reclutador: r.reclutador || "",
+      numeroPosiciones: parseInt(r.numero_posiciones, 10) || 0,
+      origen: r.origen || "",
+      sede: r.sede || "",
+      fechaSolicitud: r.fecha_solicitud || "",
+      antiguedad: parseInt(r.antiguedad, 10) || 0,
+      status: r.status || "",
+      fuenteReclutamiento: r.fuente_reclutamiento || "",
+      comentarios: r.comentarios || "",
+      marcaNumaris: r.marca_numaris || "",
+      etapa: r.etapa || "",
+    }));
+    vacantesCacheTimestamp = now;
+    return cachedVacantesData;
+  }
+
+  app.get("/api/vacantes/data", isAuthenticated, async (_req: any, res) => {
+    try {
+      const data = await fetchVacantesData();
+      res.json(data);
+    } catch (error) {
+      console.error("Error fetching vacantes data:", error);
+      res.status(500).json({ message: "Failed to fetch vacantes data" });
+    }
+  });
+
   return httpServer;
 }

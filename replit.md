@@ -38,7 +38,7 @@ The backend is structured with clear separation for application entry, route def
 - **Migrations**: Managed via `drizzle-kit push`
 
 ### Core Features
-- **Modular Dashboard**: Supports 11 distinct business modules.
+- **Modular Dashboard**: Supports 11 distinct business modules, including custom-built dashboards for Compras y Gastos, Altas y Bajas, Ventas Setup, and Vacantes.
 - **Role-Based Access Control (RBAC)**: Implements a 3-role system (Colaborador, Dirección, Administrador) with granular permissions for modules and individual dashboards.
 - **User Management**: Admin panel for user creation, role assignment, and permission management, including pre-creating users by email.
 - **Activity Tracking**: Logs user logins and dashboard views, displayed in the admin panel.

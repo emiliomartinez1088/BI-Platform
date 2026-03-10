@@ -25,7 +25,8 @@ import {
   Keyboard,
   TrendingUp,
   Van,
-  FileUser
+  FileUser,
+  UserRound
 } from "lucide-react";
 import ventasEstadisticaPreview from "@assets/image_1770740897884.png";
 import ventasSetupPreview from "@assets/image_1772843900938.png";
@@ -146,6 +147,7 @@ const dashboardIcons: Record<string, ReactNode> = {
   Monitor: <Monitor className="h-5 w-5 text-white" />,
   Van: <Van className="h-5 w-5 text-white" />,
   FileUser: <FileUser className="h-5 w-5 text-white" />,
+  UserRound: <UserRound className="h-5 w-5 text-white" />,
 };
 
 interface DashboardCardProps {

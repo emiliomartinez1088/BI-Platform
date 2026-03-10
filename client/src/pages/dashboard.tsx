@@ -7113,6 +7113,288 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   );
 }
 
+interface VacanteRow {
+  nombreVacante: string;
+  departamento: string;
+  reclutador: string;
+  numeroPosiciones: number;
+  origen: string;
+  sede: string;
+  fechaSolicitud: string;
+  antiguedad: number;
+  status: string;
+  fuenteReclutamiento: string;
+  comentarios: string;
+  marcaNumaris: string;
+  etapa: string;
+}
+
+function VacantesDashboard({ dashboardName }: { dashboardName: string }) {
+  type VacanteSortKey = 'nombreVacante' | 'departamento' | 'reclutador' | 'numeroPosiciones' | 'origen' | 'status' | 'antiguedad' | 'etapa' | 'sede';
+  const [sortConfig, setSortConfig] = useState<{ key: VacanteSortKey; dir: 'asc' | 'desc' }>({ key: 'antiguedad', dir: 'desc' });
+  const [filterStatus, setFilterStatus] = useState<string>("all");
+  const [filterDepto, setFilterDepto] = useState<string>("all");
+  const [filterMarca, setFilterMarca] = useState<string>("all");
+
+  const { data: vacantes, isLoading } = useQuery<VacanteRow[]>({
+    queryKey: ["/api/vacantes/data"],
+  });
+
+  const rows = vacantes || [];
+
+  const statusValues = [...new Set(rows.map(r => r.status))].filter(Boolean).sort();
+  const deptoValues = [...new Set(rows.map(r => r.departamento))].filter(Boolean).sort();
+  const marcaValues = [...new Set(rows.map(r => r.marcaNumaris))].filter(Boolean).sort();
+
+  const filtered = rows.filter(r => {
+    if (filterStatus !== "all" && r.status !== filterStatus) return false;
+    if (filterDepto !== "all" && r.departamento !== filterDepto) return false;
+    if (filterMarca !== "all" && r.marcaNumaris !== filterMarca) return false;
+    return true;
+  });
+
+  const sorted = [...filtered].sort((a, b) => {
+    const av = a[sortConfig.key];
+    const bv = b[sortConfig.key];
+    if (av == null && bv == null) return 0;
+    if (av == null) return 1;
+    if (bv == null) return -1;
+    if (typeof av === "number" && typeof bv === "number") return sortConfig.dir === "asc" ? av - bv : bv - av;
+    return sortConfig.dir === "asc" ? String(av).localeCompare(String(bv)) : String(bv).localeCompare(String(av));
+  });
+
+  const abiertas = rows.filter(r => r.numeroPosiciones > 0 && r.status !== "Cubierto" && r.status !== "Cancelada");
+  const cubiertas = rows.filter(r => r.status === "Cubierto");
+  const canceladas = rows.filter(r => r.status === "Cancelada");
+  const promedioAntiguedad = abiertas.length > 0
+    ? Math.round(abiertas.reduce((s, r) => s + r.antiguedad, 0) / abiertas.length)
+    : 0;
+
+  const etapaCounts: Record<string, number> = {};
+  rows.forEach(r => {
+    if (r.etapa) etapaCounts[r.etapa] = (etapaCounts[r.etapa] || 0) + 1;
+  });
+  const etapas = Object.entries(etapaCounts).sort((a, b) => {
+    const numA = parseInt(a[0]) || 99;
+    const numB = parseInt(b[0]) || 99;
+    return numA - numB;
+  });
+
+  const origenCounts: Record<string, number> = {};
+  abiertas.forEach(r => {
+    if (r.origen) origenCounts[r.origen] = (origenCounts[r.origen] || 0) + 1;
+  });
+
+  const statusColor = (s: string) => {
+    switch (s) {
+      case "Cubierto": return "bg-emerald-100 text-emerald-700";
+      case "Cancelada": return "bg-red-100 text-red-700";
+      case "Publicación": return "bg-blue-100 text-blue-700";
+      case "Filtro de cvs": return "bg-yellow-100 text-yellow-700";
+      default: return "bg-gray-100 text-gray-700";
+    }
+  };
+
+  return (
+    <div className="flex-1 p-6 overflow-auto min-w-0" style={{ background: 'linear-gradient(90deg, #f3f6fc, #f0f4fb, #ecf1fb, #e9effa, #e5edf9)' }}>
+      <div className="space-y-6 max-w-[1600px] mx-auto">
+        <h1
+          className="text-3xl lg:text-4xl tracking-tight text-[#245fa5]"
+          style={{ fontFamily: "'Inter', sans-serif" }}
+          data-testid="text-vacantes-title"
+        >
+          Vacantes <span className="font-bold">Numaris</span>
+        </h1>
+
+        {isLoading ? (
+          <div className="grid grid-cols-4 gap-4">
+            <Skeleton className="h-24 w-full" />
+            <Skeleton className="h-24 w-full" />
+            <Skeleton className="h-24 w-full" />
+            <Skeleton className="h-24 w-full" />
+          </div>
+        ) : (
+          <>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <Card data-testid="kpi-vacantes-abiertas">
+                <CardContent className="p-5">
+                  <p className="text-sm font-semibold text-[#245fa5]/60 mb-1">Vacantes Abiertas</p>
+                  <p className="text-3xl font-bold text-[#245fa5]" data-testid="text-vacantes-abiertas">{abiertas.reduce((s, r) => s + r.numeroPosiciones, 0)}</p>
+                  <p className="text-xs text-muted-foreground mt-1">{abiertas.length} {abiertas.length === 1 ? "posición" : "posiciones"} activas</p>
+                </CardContent>
+              </Card>
+              <Card data-testid="kpi-vacantes-cubiertas">
+                <CardContent className="p-5">
+                  <p className="text-sm font-semibold text-[#245fa5]/60 mb-1">Cubiertas</p>
+                  <p className="text-3xl font-bold text-emerald-600" data-testid="text-vacantes-cubiertas">{cubiertas.length}</p>
+                  <p className="text-xs text-muted-foreground mt-1">posiciones cubiertas</p>
+                </CardContent>
+              </Card>
+              <Card data-testid="kpi-vacantes-canceladas">
+                <CardContent className="p-5">
+                  <p className="text-sm font-semibold text-[#245fa5]/60 mb-1">Canceladas</p>
+                  <p className="text-3xl font-bold text-red-500" data-testid="text-vacantes-canceladas">{canceladas.length}</p>
+                  <p className="text-xs text-muted-foreground mt-1">posiciones canceladas</p>
+                </CardContent>
+              </Card>
+              <Card data-testid="kpi-vacantes-antiguedad">
+                <CardContent className="p-5">
+                  <p className="text-sm font-semibold text-[#245fa5]/60 mb-1">Antigüedad Promedio</p>
+                  <p className="text-3xl font-bold text-[#245fa5]" data-testid="text-vacantes-antiguedad">{promedioAntiguedad}</p>
+                  <p className="text-xs text-muted-foreground mt-1">días (vacantes abiertas)</p>
+                </CardContent>
+              </Card>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <Card data-testid="card-vacantes-etapa">
+                <CardContent className="p-5">
+                  <p className="text-lg font-bold text-[#245fa5] mb-3">Por Etapa</p>
+                  <div className="space-y-2">
+                    {etapas.map(([etapa, count]) => (
+                      <div key={etapa} className="flex items-center justify-between">
+                        <span className="text-sm text-[#00244f]/80 truncate mr-2">{etapa}</span>
+                        <span className="text-sm font-bold text-[#245fa5] tabular-nums">{count}</span>
+                      </div>
+                    ))}
+                    {etapas.length === 0 && <p className="text-sm text-muted-foreground">Sin datos</p>}
+                  </div>
+                </CardContent>
+              </Card>
+              <Card data-testid="card-vacantes-origen">
+                <CardContent className="p-5">
+                  <p className="text-lg font-bold text-[#245fa5] mb-3">Abiertas por Origen</p>
+                  <div className="space-y-2">
+                    {Object.entries(origenCounts).sort((a, b) => b[1] - a[1]).map(([origen, count]) => (
+                      <div key={origen} className="flex items-center justify-between">
+                        <span className="text-sm text-[#00244f]/80 truncate mr-2">{origen}</span>
+                        <span className="text-sm font-bold text-[#245fa5] tabular-nums">{count}</span>
+                      </div>
+                    ))}
+                    {Object.keys(origenCounts).length === 0 && <p className="text-sm text-muted-foreground">Sin datos</p>}
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            <Card data-testid="card-vacantes-filters">
+              <CardContent className="p-4">
+                <div className="flex flex-wrap gap-3">
+                  <div className="flex flex-col gap-1">
+                    <label className="text-xs font-semibold text-[#245fa5]/60">Status</label>
+                    <select
+                      className="text-xs border rounded-md px-2 py-1.5 bg-white text-[#00244f]"
+                      value={filterStatus}
+                      onChange={e => setFilterStatus(e.target.value)}
+                      data-testid="select-vacantes-status"
+                    >
+                      <option value="all">Todos</option>
+                      {statusValues.map(s => <option key={s} value={s}>{s}</option>)}
+                    </select>
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <label className="text-xs font-semibold text-[#245fa5]/60">Departamento</label>
+                    <select
+                      className="text-xs border rounded-md px-2 py-1.5 bg-white text-[#00244f]"
+                      value={filterDepto}
+                      onChange={e => setFilterDepto(e.target.value)}
+                      data-testid="select-vacantes-depto"
+                    >
+                      <option value="all">Todos</option>
+                      {deptoValues.map(s => <option key={s} value={s}>{s}</option>)}
+                    </select>
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <label className="text-xs font-semibold text-[#245fa5]/60">Marca</label>
+                    <select
+                      className="text-xs border rounded-md px-2 py-1.5 bg-white text-[#00244f]"
+                      value={filterMarca}
+                      onChange={e => setFilterMarca(e.target.value)}
+                      data-testid="select-vacantes-marca"
+                    >
+                      <option value="all">Todas</option>
+                      {marcaValues.map(s => <option key={s} value={s}>{s}</option>)}
+                    </select>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card data-testid="table-vacantes-detail">
+              <CardContent className="p-4">
+                <p className="text-lg font-bold text-[#245fa5] mb-2">Detalle de Vacantes</p>
+                <div className="overflow-y-auto thin-scrollbar" style={{ height: '380px' }}>
+                  <table className="w-full text-xs">
+                    <thead className="sticky top-0 bg-card z-10">
+                      <tr className="border-b">
+                        {([
+                          { key: 'nombreVacante' as VacanteSortKey, label: 'Vacante', align: 'text-left pr-3' },
+                          { key: 'departamento' as VacanteSortKey, label: 'Departamento', align: 'text-left pr-3' },
+                          { key: 'reclutador' as VacanteSortKey, label: 'Reclutador', align: 'text-left pr-3' },
+                          { key: 'numeroPosiciones' as VacanteSortKey, label: 'Posiciones', align: 'text-center px-1.5' },
+                          { key: 'origen' as VacanteSortKey, label: 'Origen', align: 'text-left pr-3' },
+                          { key: 'sede' as VacanteSortKey, label: 'Sede', align: 'text-left pr-3' },
+                          { key: 'status' as VacanteSortKey, label: 'Status', align: 'text-center px-1.5' },
+                          { key: 'antiguedad' as VacanteSortKey, label: 'Antigüedad', align: 'text-center px-1.5' },
+                          { key: 'etapa' as VacanteSortKey, label: 'Etapa', align: 'text-left pr-3' },
+                        ]).map(col => (
+                          <th
+                            key={col.key}
+                            className={`${col.align} py-1.5 font-semibold text-muted-foreground cursor-pointer select-none hover:text-foreground transition-colors`}
+                            onClick={() => setSortConfig(prev => ({ key: col.key, dir: prev.key === col.key && prev.dir === 'desc' ? 'asc' : 'desc' }))}
+                            data-testid={`th-vacantes-${col.key}`}
+                          >
+                            <span className="inline-flex items-center gap-1">
+                              {col.label}
+                              {sortConfig.key === col.key && (sortConfig.dir === 'desc' ? <ArrowDown className="h-3 w-3" /> : <ArrowUp className="h-3 w-3" />)}
+                            </span>
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {sorted.map((row, idx) => (
+                        <tr
+                          key={`${row.nombreVacante}-${idx}`}
+                          className="border-b last:border-0 hover:bg-[#f3f6fc] transition-colors"
+                          data-testid={`row-vacante-${idx}`}
+                        >
+                          <td className="py-1.5 pr-3 font-medium max-w-[220px] truncate">{row.nombreVacante}</td>
+                          <td className="py-1.5 pr-3">{row.departamento}</td>
+                          <td className="py-1.5 pr-3">{row.reclutador}</td>
+                          <td className="py-1.5 px-1.5 text-center tabular-nums font-bold">{row.numeroPosiciones}</td>
+                          <td className="py-1.5 pr-3">{row.origen}</td>
+                          <td className="py-1.5 pr-3 truncate max-w-[160px]">{row.sede}</td>
+                          <td className="py-1.5 px-1.5 text-center">
+                            <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold leading-tight ${statusColor(row.status)}`}>{row.status}</span>
+                          </td>
+                          <td className="py-1.5 px-1.5 text-center tabular-nums font-bold text-[#245fa5]">{row.antiguedad} días</td>
+                          <td className="py-1.5 pr-3 text-xs truncate max-w-[140px]">{row.etapa}</td>
+                        </tr>
+                      ))}
+                      {sorted.length === 0 && (
+                        <tr><td colSpan={9} className="py-4 text-center text-muted-foreground">Sin datos</td></tr>
+                      )}
+                    </tbody>
+                    <tfoot className="sticky bottom-0 bg-card border-t-2">
+                      <tr className="font-bold">
+                        <td className="py-2 pr-3 text-[#245fa5]">Total ({sorted.length})</td>
+                        <td className="py-2 pr-3" colSpan={2}></td>
+                        <td className="py-2 px-1.5 text-center tabular-nums">{sorted.reduce((s, r) => s + r.numeroPosiciones, 0)}</td>
+                        <td className="py-2 pr-3" colSpan={5}></td>
+                      </tr>
+                    </tfoot>
+                  </table>
+                </div>
+              </CardContent>
+            </Card>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
   const now = new Date();
   const [period, setPeriod] = useState<ComprasGastosPeriod>("this_month");
@@ -7845,6 +8127,27 @@ export default function DashboardPage() {
   const isRevenueSetup = dashboardId === "ventas-setup";
   const isComprasGastos = dashboardId === "compras-gastos";
   const isAltasBajas = dashboardId === "altas-bajas";
+  const isVacantes = dashboardId === "vacantes";
+
+  if (isVacantes) {
+    return (
+      <div className="h-screen flex flex-col overflow-hidden" style={{ background: 'linear-gradient(90deg, #f3f6fc, #f0f4fb, #ecf1fb, #e9effa, #e5edf9)' }}>
+        <AppHeader showBackButton backHref={`/${moduleId}`} />
+
+        <main className="flex-1 flex min-h-0 overflow-hidden">
+          <VacantesDashboard dashboardName={dashboard.name} />
+        </main>
+
+        <footer className="shrink-0 border-t bg-white/50">
+          <div className="px-6 lg:px-8 py-3">
+            <p className="text-xs text-[#245fa5]/50 text-center" data-testid="text-footer">
+              © 2026 Numaris. Todos los derechos reservados.
+            </p>
+          </div>
+        </footer>
+      </div>
+    );
+  }
 
   if (isRevenueSetup) {
     return (
