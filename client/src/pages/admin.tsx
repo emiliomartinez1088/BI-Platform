@@ -948,7 +948,12 @@ export default function Admin() {
   const [searchQuery, setSearchQuery] = useState("");
   const [moduleFilter, setModuleFilter] = useState("");
   const [dashboardFilter, setDashboardFilter] = useState("");
+  const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({});
   const isLoading = authLoading || usersLoading;
+
+  const toggleSection = (role: string) => {
+    setCollapsedSections(prev => ({ ...prev, [role]: !prev[role] }));
+  };
 
   const filteredUsers = users?.filter((u) => {
     if (searchQuery.trim()) {
@@ -967,6 +972,18 @@ export default function Admin() {
     }
     return true;
   });
+
+  const sortByName = (a: any, b: any) => {
+    const nameA = `${a.firstName || ""} ${a.lastName || ""}`.trim().toLowerCase() || (a.email || "").toLowerCase();
+    const nameB = `${b.firstName || ""} ${b.lastName || ""}`.trim().toLowerCase() || (b.email || "").toLowerCase();
+    return nameA.localeCompare(nameB);
+  };
+
+  const roleGroups = [
+    { key: "admin", label: "Administradores", color: "#3274BA", users: (filteredUsers || []).filter(u => u.role === "admin").sort(sortByName) },
+    { key: "direccion", label: "Dirección", color: "#013668", users: (filteredUsers || []).filter(u => u.role === "direccion").sort(sortByName) },
+    { key: "colaborador", label: "Colaboradores", color: "#767676", users: (filteredUsers || []).filter(u => u.role === "colaborador").sort(sortByName) },
+  ];
 
   if (!permissions?.isAdmin) {
     return (
@@ -1091,98 +1108,118 @@ export default function Admin() {
               ))}
             </div>
           ) : filteredUsers && filteredUsers.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {filteredUsers.map((u) => {
-                const userName = u.firstName || u.lastName 
-                  ? `${u.firstName || ""} ${u.lastName || ""}`.trim()
-                  : u.email || "Usuario";
-                const initials = ((u.firstName?.[0] || "") + (u.lastName?.[0] || "")).toUpperCase() || u.email?.[0]?.toUpperCase() || "U";
+            <div className="space-y-6">
+              {roleGroups.filter(g => g.users.length > 0).map((group) => (
+                <div key={group.key} data-testid={`section-role-${group.key}`}>
+                  <button
+                    className="flex items-center gap-3 w-full text-left mb-3 group"
+                    onClick={() => toggleSection(group.key)}
+                    data-testid={`btn-toggle-${group.key}`}
+                  >
+                    {collapsedSections[group.key] ? (
+                      <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                    ) : (
+                      <ChevronDown className="h-4 w-4 text-muted-foreground" />
+                    )}
+                    <span className="text-sm font-semibold" style={{ color: group.color }}>{group.label}</span>
+                    <span className="text-xs font-medium px-2 py-0.5 rounded-full text-white" style={{ backgroundColor: group.color }}>
+                      {group.users.length}
+                    </span>
+                  </button>
+                  {!collapsedSections[group.key] && (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {group.users.map((u) => {
+                        const userName = u.firstName || u.lastName 
+                          ? `${u.firstName || ""} ${u.lastName || ""}`.trim()
+                          : u.email || "Usuario";
+                        const initials = ((u.firstName?.[0] || "") + (u.lastName?.[0] || "")).toUpperCase() || u.email?.[0]?.toUpperCase() || "U";
 
-                const lastActivity = u.lastDashboardVisitAt ? new Date(u.lastDashboardVisitAt) : u.lastLoginAt ? new Date(u.lastLoginAt) : null;
-                const isRecentlyActive = lastActivity ? (Date.now() - lastActivity.getTime()) < 86400000 : false;
-                const formatRelativeTime = (date: Date) => {
-                  const diffMs = Date.now() - date.getTime();
-                  const diffMins = Math.floor(diffMs / 60000);
-                  const diffHours = Math.floor(diffMs / 3600000);
-                  const diffDays = Math.floor(diffMs / 86400000);
-                  if (diffMins < 1) return "Ahora";
-                  if (diffMins < 60) return `Hace ${diffMins} min`;
-                  if (diffHours < 24) return `Hace ${diffHours}h`;
-                  if (diffDays < 30) return `Hace ${diffDays}d`;
-                  return date.toLocaleDateString("es-MX", { day: "numeric", month: "short" });
-                };
+                        const lastActivity = u.lastDashboardVisitAt ? new Date(u.lastDashboardVisitAt) : u.lastLoginAt ? new Date(u.lastLoginAt) : null;
+                        const isRecentlyActive = lastActivity ? (Date.now() - lastActivity.getTime()) < 86400000 : false;
+                        const formatRelativeTime = (date: Date) => {
+                          const diffMs = Date.now() - date.getTime();
+                          const diffMins = Math.floor(diffMs / 60000);
+                          const diffHours = Math.floor(diffMs / 3600000);
+                          const diffDays = Math.floor(diffMs / 86400000);
+                          if (diffMins < 1) return "Ahora";
+                          if (diffMins < 60) return `Hace ${diffMins} min`;
+                          if (diffHours < 24) return `Hace ${diffHours}h`;
+                          if (diffDays < 30) return `Hace ${diffDays}d`;
+                          return date.toLocaleDateString("es-MX", { day: "numeric", month: "short" });
+                        };
 
-                return (
-                  <Card key={u.id} data-testid={`card-user-${u.id}`}>
-                    <CardContent className="p-4">
-                      <div className="flex items-start gap-3">
-                        <Avatar className="h-10 w-10 shrink-0">
-                          <AvatarImage src={u.profileImageUrl || ""} />
-                          <AvatarFallback className="bg-[#013668] text-white text-sm">
-                            {initials}
-                          </AvatarFallback>
-                        </Avatar>
-                        
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <p className="font-medium text-sm" data-testid={`text-user-name-${u.id}`}>{userName}</p>
-                            <Badge variant={u.role === "admin" ? "default" : u.role === "direccion" ? "default" : "secondary"} className={u.role === "direccion" ? "bg-[#013668]" : u.role === "colaborador" ? "bg-[#767676] text-white" : ""}>
-                              {u.role === "admin" ? "Administrador" : u.role === "direccion" ? "Dirección" : "Colaborador"}
-                            </Badge>
-                          </div>
-                          <p className="text-xs text-muted-foreground truncate" data-testid={`text-user-email-${u.id}`}>
-                            {u.email}
-                          </p>
-                          <div className="flex items-center gap-2 mt-1 flex-wrap">
-                            {lastActivity ? (
-                              <>
-                                <span className={`inline-flex items-center gap-1 text-xs ${isRecentlyActive ? "text-green-600" : "text-muted-foreground"}`} data-testid={`text-user-status-${u.id}`}>
-                                  <span className={`h-1.5 w-1.5 rounded-full ${isRecentlyActive ? "bg-green-500" : "bg-gray-400"}`} />
-                                  {isRecentlyActive ? "Activo" : "Inactivo"}
-                                </span>
-                                <span className="text-xs text-muted-foreground" data-testid={`text-user-last-login-${u.id}`}>
-                                  · {formatRelativeTime(lastActivity)}
-                                </span>
-                                {u.lastDashboardName && (
-                                  <span className="text-xs text-muted-foreground" data-testid={`text-user-last-dashboard-${u.id}`}>
-                                    · {u.lastDashboardName}
-                                  </span>
-                                )}
-                              </>
-                            ) : (
-                              <span className="text-xs text-muted-foreground" data-testid={`text-user-status-${u.id}`}>
-                                Sin actividad
-                              </span>
-                            )}
-                          </div>
-                          {u.role === "colaborador" && u.dashboardIds.length > 0 && (
-                            <div className="flex flex-wrap gap-1 mt-1.5">
-                              {u.dashboardIds.slice(0, 5).map(dashId => {
-                                const dashName = allDashboards.find(d => d.id === dashId)?.name || dashId;
-                                return (
-                                  <Badge key={dashId} variant="outline" data-testid={`badge-dashboard-${dashId}`}>
-                                    {dashName}
-                                  </Badge>
-                                );
-                              })}
-                              {u.dashboardIds.length > 5 && (
-                                <Badge variant="outline">
-                                  +{u.dashboardIds.length - 5}
-                                </Badge>
-                              )}
-                            </div>
-                          )}
-                        </div>
+                        return (
+                          <Card key={u.id} data-testid={`card-user-${u.id}`}>
+                            <CardContent className="p-4">
+                              <div className="flex items-start gap-3">
+                                <Avatar className="h-10 w-10 shrink-0">
+                                  <AvatarImage src={u.profileImageUrl || ""} />
+                                  <AvatarFallback className="bg-[#013668] text-white text-sm">
+                                    {initials}
+                                  </AvatarFallback>
+                                </Avatar>
+                                
+                                <div className="flex-1 min-w-0">
+                                  <div className="flex items-center gap-2 flex-wrap">
+                                    <p className="font-medium text-sm" data-testid={`text-user-name-${u.id}`}>{userName}</p>
+                                  </div>
+                                  <p className="text-xs text-muted-foreground truncate" data-testid={`text-user-email-${u.id}`}>
+                                    {u.email}
+                                  </p>
+                                  <div className="flex items-center gap-2 mt-1 flex-wrap">
+                                    {lastActivity ? (
+                                      <>
+                                        <span className={`inline-flex items-center gap-1 text-xs ${isRecentlyActive ? "text-green-600" : "text-muted-foreground"}`} data-testid={`text-user-status-${u.id}`}>
+                                          <span className={`h-1.5 w-1.5 rounded-full ${isRecentlyActive ? "bg-green-500" : "bg-gray-400"}`} />
+                                          {isRecentlyActive ? "Activo" : "Inactivo"}
+                                        </span>
+                                        <span className="text-xs text-muted-foreground" data-testid={`text-user-last-login-${u.id}`}>
+                                          · {formatRelativeTime(lastActivity)}
+                                        </span>
+                                        {u.lastDashboardName && (
+                                          <span className="text-xs text-muted-foreground" data-testid={`text-user-last-dashboard-${u.id}`}>
+                                            · {u.lastDashboardName}
+                                          </span>
+                                        )}
+                                      </>
+                                    ) : (
+                                      <span className="text-xs text-muted-foreground" data-testid={`text-user-status-${u.id}`}>
+                                        Sin actividad
+                                      </span>
+                                    )}
+                                  </div>
+                                  {u.role === "colaborador" && u.dashboardIds.length > 0 && (
+                                    <div className="flex flex-wrap gap-1 mt-1.5">
+                                      {u.dashboardIds.slice(0, 5).map(dashId => {
+                                        const dashName = allDashboards.find(d => d.id === dashId)?.name || dashId;
+                                        return (
+                                          <Badge key={dashId} variant="outline" data-testid={`badge-dashboard-${dashId}`}>
+                                            {dashName}
+                                          </Badge>
+                                        );
+                                      })}
+                                      {u.dashboardIds.length > 5 && (
+                                        <Badge variant="outline">
+                                          +{u.dashboardIds.length - 5}
+                                        </Badge>
+                                      )}
+                                    </div>
+                                  )}
+                                </div>
 
-                        <div className="flex items-center gap-1 shrink-0">
-                          <UserEditDialog user={u} allDashboards={allDashboards} onSave={() => refetch()} />
-                          <DeleteUserDialog user={u} currentUserId={user?.id || ""} onSuccess={() => refetch()} />
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                );
-              })}
+                                <div className="flex items-center gap-1 shrink-0">
+                                  <UserEditDialog user={u} allDashboards={allDashboards} onSave={() => refetch()} />
+                                  <DeleteUserDialog user={u} currentUserId={user?.id || ""} onSuccess={() => refetch()} />
+                                </div>
+                              </div>
+                            </CardContent>
+                          </Card>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              ))}
             </div>
           ) : (
             <Card>
