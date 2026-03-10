@@ -3274,6 +3274,7 @@ export async function registerRoutes(
     try {
       const marca = req.query.marca as string | undefined;
       const departamento = req.query.departamento as string | undefined;
+      const sector = req.query.sector as string | undefined;
       const bajasRows = await fetchBajasData();
 
       const monthlyMap: Record<string, number> = {};
@@ -3288,6 +3289,7 @@ export async function registerRoutes(
         if (!fecha.startsWith("2026")) continue;
         if (marca && (row.marca_numaris || "").trim() !== marca) continue;
         if (departamento && (row.departamento || "").trim() !== departamento) continue;
+        if (sector && (row.marca_numaris || "").trim() !== sector) continue;
 
         const monthKey = fecha.substring(0, 7);
         const monto = parseFloat((row.monto_pagado || "0").replace(/[$,]/g, "")) || 0;

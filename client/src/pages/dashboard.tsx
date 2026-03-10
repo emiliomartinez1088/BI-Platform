@@ -7028,12 +7028,15 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
     },
   });
 
+  const [selectedCostoSector, setSelectedCostoSector] = useState<string | null>(null);
+
   type CostoMensualRow = { month: string; label: string; costo: number };
   const costoMensualParams = new URLSearchParams();
   if (selectedMarca) costoMensualParams.set("marca", selectedMarca);
   if (selectedDepto) costoMensualParams.set("departamento", selectedDepto);
+  if (selectedCostoSector) costoMensualParams.set("sector", selectedCostoSector);
   const { data: costoMensualData, isLoading: costoMensualLoading } = useQuery<CostoMensualRow[]>({
-    queryKey: ["/api/altas-bajas/costo-mensual", selectedMarca, selectedDepto],
+    queryKey: ["/api/altas-bajas/costo-mensual", selectedMarca, selectedDepto, selectedCostoSector],
     queryFn: async () => {
       const res = await fetch(`/api/altas-bajas/costo-mensual?${costoMensualParams.toString()}`, { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch");
@@ -7396,7 +7399,12 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
                     </thead>
                     <tbody>
                       {costoData.bySector.map((row, i) => (
-                        <tr key={row.sector} className={i % 2 === 0 ? "bg-white/50" : ""} data-testid={`row-costo-${row.sector}`}>
+                        <tr
+                          key={row.sector}
+                          className={`cursor-pointer transition-colors hover:bg-blue-50/80 ${selectedCostoSector === row.sector ? "bg-blue-100/60" : i % 2 === 0 ? "bg-white/50" : ""}`}
+                          onClick={() => setSelectedCostoSector(selectedCostoSector === row.sector ? null : row.sector)}
+                          data-testid={`row-costo-${row.sector}`}
+                        >
                           <td className="py-2 pr-2 font-medium">
                             <span className="inline-flex items-center gap-2">
                               {MARCA_ICONS[row.sector] && <img src={MARCA_ICONS[row.sector]} alt="" className="h-5 w-5 object-contain" />}
@@ -7439,7 +7447,20 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
 
         <Card className="border-0 shadow-sm" data-testid="card-costo-mensual">
           <CardContent className="p-6">
-            <h3 className="text-sm font-semibold text-[#00244f] mb-4">Costo de Bajas por Mes</h3>
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-sm font-semibold text-[#00244f]">
+                Costo de Bajas por Mes{selectedCostoSector ? ` — ${selectedCostoSector}` : ''}
+              </h3>
+              {selectedCostoSector && (
+                <button
+                  className="text-xs text-[#3274BA] hover:underline"
+                  onClick={() => setSelectedCostoSector(null)}
+                  data-testid="btn-clear-sector-filter"
+                >
+                  Ver todos
+                </button>
+              )}
+            </div>
             {costoMensualLoading ? (
               <Skeleton className="h-[200px] w-full" />
             ) : costoMensualData && costoMensualData.length > 0 ? (
@@ -7449,8 +7470,8 @@ function AltasBajasDashboard({ dashboardName }: { dashboardName: string }) {
                   <XAxis dataKey="label" tick={{ fontSize: 11 }} tickFormatter={(v: string) => v.split(' ')[0]} />
                   <YAxis tick={{ fontSize: 10 }} tickFormatter={(v: number) => formatMXNShort(v)} width={50} />
                   <Tooltip formatter={(value: number) => [formatMXN(value), "Costo"]} />
-                  <Bar dataKey="costo" fill="#c0392b" radius={[4, 4, 0, 0]} barSize={28}>
-                    <LabelList dataKey="costo" position="top" style={{ fontSize: 10, fontWeight: 600, fill: '#c0392b' }} formatter={(v: number) => v > 0 ? formatMXNShort(v) : ''} />
+                  <Bar dataKey="costo" fill="#727272" radius={[4, 4, 0, 0]} barSize={28}>
+                    <LabelList dataKey="costo" position="top" style={{ fontSize: 10, fontWeight: 600, fill: '#727272' }} formatter={(v: number) => v > 0 ? formatMXNShort(v) : ''} />
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>
