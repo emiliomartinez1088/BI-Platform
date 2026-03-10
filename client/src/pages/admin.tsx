@@ -980,9 +980,9 @@ export default function Admin() {
   };
 
   const roleGroups = [
-    { key: "admin", label: "Administradores", color: "#3274BA", users: (filteredUsers || []).filter(u => u.role === "admin").sort(sortByName) },
-    { key: "direccion", label: "Dirección", color: "#013668", users: (filteredUsers || []).filter(u => u.role === "direccion").sort(sortByName) },
     { key: "colaborador", label: "Colaboradores", color: "#767676", users: (filteredUsers || []).filter(u => u.role === "colaborador").sort(sortByName) },
+    { key: "direccion", label: "Dirección", color: "#013668", users: (filteredUsers || []).filter(u => u.role === "direccion").sort(sortByName) },
+    { key: "admin", label: "Administradores", color: "#3274BA", users: (filteredUsers || []).filter(u => u.role === "admin").sort(sortByName) },
   ];
 
   if (!permissions?.isAdmin) {
