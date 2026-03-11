@@ -2520,7 +2520,7 @@ interface ComprasGastosCategoria {
 const CATEGORIA_ORDER_COMPRAS: { key: string; label: string; icon: LucideIcon }[] = [
   { key: "Equipos GPS", label: "Equipos GPS", icon: MapPin },
   { key: "Material Instalación", label: "Material Instalación", icon: Wrench },
-  { key: "Material", label: "Material", icon: Box },
+  { key: "Material Consumible", label: "Material Consumible", icon: Box },
   { key: "Paqueteria", label: "Paquetería", icon: Truck },
   { key: "Costo Recurrente", label: "Costo Recurrente", icon: Satellite },
 ];
@@ -2542,7 +2542,7 @@ const comprasGastosPages = [
 
 const DC_COMPRAS_CATEGORIAS = [
   "Equipos GPS",
-  "Material",
+  "Material Consumible",
   "Paqueteria",
   "Costo Recurrente",
 ];
@@ -2581,7 +2581,7 @@ const FIXED_SUCURSALES_GASTOS = ["Cuernavaca", "Guadalajara", "Sfleet", "Servici
 const FIXED_CATEGORIAS_MAP: { key: string; label: string }[] = [
   { key: "Equipos GPS", label: "Equipos GPS" },
   { key: "Material Instalación", label: "Material Instalación" },
-  { key: "Material", label: "Material" },
+  { key: "Material Consumible", label: "Material Consumible" },
   { key: "Paqueteria", label: "Paquetería" },
   { key: "Costo Recurrente", label: "Costo Recurrente" },
 ];
@@ -2822,7 +2822,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   }
 
   const FIXED_BT_DASHBOARD = ["Compras", "Gastos", "Otros"];
-  const BT_COMPRAS_CATEGORIAS = ["Equipos GPS", "Material Instalación", "Material", "Paqueteria", "Costo Recurrente"];
+  const BT_COMPRAS_CATEGORIAS = ["Equipos GPS", "Material Instalación", "Material Consumible", "Paqueteria", "Costo Recurrente"];
   const BT_GASTOS_CATEGORIAS = ["Equipo de Computo y Mobiliario de Oficina", "Gastos de Recursos Humanos", "Gastos de Logistica", "Gastos de Sistemas", "Gastos de Oficina"];
   const BT_OTROS_CATEGORIAS = ["Otros"];
   const ALL_BT_CATEGORIAS = [...BT_COMPRAS_CATEGORIAS, ...BT_GASTOS_CATEGORIAS, ...BT_OTROS_CATEGORIAS];
@@ -3145,7 +3145,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   const [matItemSort, setMatItemSort] = useState<{ key: MatItemSortKey; dir: 'asc' | 'desc' }>({ key: 'real', dir: 'desc' });
 
   const matQueryString = new URLSearchParams();
-  matQueryString.set("cat", "Material");
+  matQueryString.set("cat", "Material Consumible");
   if (dateRange.startDate) matQueryString.set("startDate", dateRange.startDate);
   if (dateRange.endDate) matQueryString.set("endDate", dateRange.endDate);
   if (debouncedCgFilters.sucursal_numaris.length > 0) {
@@ -3158,7 +3158,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   }
 
   const { data: matDetail, isLoading: isLoadingMatDetail } = useQuery<{ byVendor: { vendor: string; real: number; presupuesto: number }[]; byItem: { item: string; quantity: number; real: number }[] }>({
-    queryKey: ["/api/compras-gastos/categoria-detail", "Material", period, debouncedCgFilters, debouncedCgFilterModes, customStartMonth, customStartYear, customEndMonth, customEndYear],
+    queryKey: ["/api/compras-gastos/categoria-detail", "Material Consumible", period, debouncedCgFilters, debouncedCgFilterModes, customStartMonth, customStartYear, customEndMonth, customEndYear],
     queryFn: async () => {
       const res = await fetch(`/api/compras-gastos/categoria-detail?${matQueryString.toString()}`, { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch material detail");
@@ -3170,7 +3170,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   const matFilteredQs = new URLSearchParams(matQueryString.toString());
   if (selectedMatVendors.length > 0) matFilteredQs.set("vendor_name", selectedMatVendors.join("|"));
   const { data: matFiltered, isLoading: isLoadingMatFiltered } = useQuery<{ byVendor: { vendor: string; real: number; presupuesto: number }[]; byItem: { item: string; quantity: number; real: number }[] }>({
-    queryKey: ["/api/compras-gastos/categoria-detail", "Material", period, debouncedCgFilters, debouncedCgFilterModes, customStartMonth, customStartYear, customEndMonth, customEndYear, selectedMatVendors],
+    queryKey: ["/api/compras-gastos/categoria-detail", "Material Consumible", period, debouncedCgFilters, debouncedCgFilterModes, customStartMonth, customStartYear, customEndMonth, customEndYear, selectedMatVendors],
     queryFn: async () => {
       const res = await fetch(`/api/compras-gastos/categoria-detail?${matFilteredQs.toString()}`, { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch material filtered");
@@ -3182,7 +3182,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   const isLoadingMatItems = selectedMatVendors.length > 0 ? isLoadingMatFiltered : isLoadingMatDetail;
 
   const matMonthlyQs = new URLSearchParams();
-  matMonthlyQs.set("cat", "Material");
+  matMonthlyQs.set("cat", "Material Consumible");
   if (debouncedCgFilters.sucursal_numaris.length > 0) {
     matMonthlyQs.set("sucursal_numaris", debouncedCgFilters.sucursal_numaris.join(","));
     if (debouncedCgFilterModes.sucursal_numaris === "exclude") matMonthlyQs.set("sucursal_numaris_mode", "exclude");
@@ -3192,7 +3192,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   matMonthlyQs.set("chartPeriod", matChartPeriod);
 
   const { data: matMonthly, isLoading: isLoadingMatMonthly } = useQuery<{ month: string; real: number; presupuesto: number }[]>({
-    queryKey: ["/api/compras-gastos/categoria-monthly", "Material", debouncedCgFilters, debouncedCgFilterModes, selectedMatVendors, matChartPeriod],
+    queryKey: ["/api/compras-gastos/categoria-monthly", "Material Consumible", debouncedCgFilters, debouncedCgFilterModes, selectedMatVendors, matChartPeriod],
     queryFn: async () => {
       const res = await fetch(`/api/compras-gastos/categoria-monthly?${matMonthlyQs.toString()}`, { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch material monthly");
