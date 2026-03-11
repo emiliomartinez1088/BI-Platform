@@ -2518,11 +2518,11 @@ interface ComprasGastosCategoria {
 }
 
 const CATEGORIA_ORDER_COMPRAS: { key: string; label: string; icon: LucideIcon }[] = [
-  { key: "Equipos GPS", label: "Equipos GPS", icon: MapPin },
-  { key: "Material Instalación", label: "Material Instalación", icon: Wrench },
-  { key: "Material Consumible", label: "Material Consumible", icon: Box },
-  { key: "Paqueteria", label: "Paquetería", icon: Truck },
-  { key: "Costo Recurrente", label: "Costo Recurrente", icon: Satellite },
+  { key: "Equipos GPS", label: "Equipos GPS | Activo", icon: MapPin },
+  { key: "Material Instalación", label: "Material Instalación | Activo", icon: Wrench },
+  { key: "Material Consumible", label: "Material Consumible | Costo", icon: Box },
+  { key: "Paqueteria", label: "Paquetería | Costo", icon: Truck },
+  { key: "Costo Recurrente", label: "Costo Recurrente | Costo", icon: Satellite },
 ];
 
 const CATEGORIA_ORDER_GASTOS: { key: string; label: string; icon: LucideIcon }[] = [
