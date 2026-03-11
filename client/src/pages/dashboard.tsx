@@ -2521,7 +2521,7 @@ const CATEGORIA_ORDER_COMPRAS: { key: string; label: string; tipo: string; icon:
   { key: "Equipos GPS", label: "Equipos GPS", tipo: "Activo", icon: MapPin },
   { key: "Material Instalación", label: "Material Instalación", tipo: "Activo", icon: Wrench },
   { key: "Material Consumible", label: "Material Consumible", tipo: "Costo", icon: Box },
-  { key: "Paquetería Proveedor", label: "Paquetería Proveedor", tipo: "Costo", icon: Truck },
+  { key: "Paqueteria Proveedor", label: "Paqueteria Proveedor", tipo: "Costo", icon: Truck },
   { key: "Costo Recurrente", label: "Costo Recurrente", tipo: "Costo", icon: Satellite },
 ];
 
@@ -2543,7 +2543,7 @@ const comprasGastosPages = [
 const DC_COMPRAS_CATEGORIAS = [
   "Equipos GPS",
   "Material Consumible",
-  "Paquetería Proveedor",
+  "Paqueteria Proveedor",
   "Costo Recurrente",
 ];
 
@@ -2582,7 +2582,7 @@ const FIXED_CATEGORIAS_MAP: { key: string; label: string }[] = [
   { key: "Equipos GPS", label: "Equipos GPS" },
   { key: "Material Instalación", label: "Material Instalación" },
   { key: "Material Consumible", label: "Material Consumible" },
-  { key: "Paquetería Proveedor", label: "Paquetería Proveedor" },
+  { key: "Paqueteria Proveedor", label: "Paqueteria Proveedor" },
   { key: "Costo Recurrente", label: "Costo Recurrente" },
 ];
 const FIXED_CATEGORIAS_KEYS = FIXED_CATEGORIAS_MAP.map(c => c.key);
@@ -2822,7 +2822,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   }
 
   const FIXED_BT_DASHBOARD = ["Compras", "Gastos", "Otros"];
-  const BT_COMPRAS_CATEGORIAS = ["Equipos GPS", "Material Instalación", "Material Consumible", "Paquetería Proveedor", "Costo Recurrente"];
+  const BT_COMPRAS_CATEGORIAS = ["Equipos GPS", "Material Instalación", "Material Consumible", "Paqueteria Proveedor", "Costo Recurrente"];
   const BT_GASTOS_CATEGORIAS = ["Equipo de Computo y Mobiliario de Oficina", "Gastos de Recursos Humanos", "Gastos de Logistica", "Gastos de Sistemas", "Gastos de Oficina"];
   const BT_OTROS_CATEGORIAS = ["Otros"];
   const ALL_BT_CATEGORIAS = [...BT_COMPRAS_CATEGORIAS, ...BT_GASTOS_CATEGORIAS, ...BT_OTROS_CATEGORIAS];
@@ -3619,7 +3619,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   const [paqItemSort, setPaqItemSort] = useState<{ key: PaqItemSortKey; dir: 'asc' | 'desc' }>({ key: 'real', dir: 'desc' });
 
   const paqQueryString = new URLSearchParams();
-  paqQueryString.set("cat", "Paquetería Proveedor");
+  paqQueryString.set("cat", "Paqueteria Proveedor");
   if (dateRange.startDate) paqQueryString.set("startDate", dateRange.startDate);
   if (dateRange.endDate) paqQueryString.set("endDate", dateRange.endDate);
   if (debouncedCgFilters.sucursal_numaris.length > 0) {
@@ -3632,7 +3632,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   }
 
   const { data: paqDetail, isLoading: isLoadingPaqDetail } = useQuery<{ byVendor: { vendor: string; real: number; presupuesto: number }[]; byItem: { item: string; quantity: number; real: number }[] }>({
-    queryKey: ["/api/compras-gastos/categoria-detail", "Paquetería Proveedor", period, debouncedCgFilters, debouncedCgFilterModes, customStartMonth, customStartYear, customEndMonth, customEndYear],
+    queryKey: ["/api/compras-gastos/categoria-detail", "Paqueteria Proveedor", period, debouncedCgFilters, debouncedCgFilterModes, customStartMonth, customStartYear, customEndMonth, customEndYear],
     queryFn: async () => {
       const res = await fetch(`/api/compras-gastos/categoria-detail?${paqQueryString.toString()}`, { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch paqueteria detail");
@@ -3644,7 +3644,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   const paqFilteredQs = new URLSearchParams(paqQueryString.toString());
   if (selectedPaqVendors.length > 0) paqFilteredQs.set("vendor_name", selectedPaqVendors.join("|"));
   const { data: paqFiltered, isLoading: isLoadingPaqFiltered } = useQuery<{ byVendor: { vendor: string; real: number; presupuesto: number }[]; byItem: { item: string; quantity: number; real: number }[] }>({
-    queryKey: ["/api/compras-gastos/categoria-detail", "Paquetería Proveedor", period, debouncedCgFilters, debouncedCgFilterModes, customStartMonth, customStartYear, customEndMonth, customEndYear, selectedPaqVendors],
+    queryKey: ["/api/compras-gastos/categoria-detail", "Paqueteria Proveedor", period, debouncedCgFilters, debouncedCgFilterModes, customStartMonth, customStartYear, customEndMonth, customEndYear, selectedPaqVendors],
     queryFn: async () => {
       const res = await fetch(`/api/compras-gastos/categoria-detail?${paqFilteredQs.toString()}`, { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch paqueteria filtered");
@@ -3656,7 +3656,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   const isLoadingPaqItems = selectedPaqVendors.length > 0 ? isLoadingPaqFiltered : isLoadingPaqDetail;
 
   const paqMonthlyQs = new URLSearchParams();
-  paqMonthlyQs.set("cat", "Paquetería Proveedor");
+  paqMonthlyQs.set("cat", "Paqueteria Proveedor");
   if (debouncedCgFilters.sucursal_numaris.length > 0) {
     paqMonthlyQs.set("sucursal_numaris", debouncedCgFilters.sucursal_numaris.join(","));
     if (debouncedCgFilterModes.sucursal_numaris === "exclude") paqMonthlyQs.set("sucursal_numaris_mode", "exclude");
@@ -3666,7 +3666,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
   paqMonthlyQs.set("chartPeriod", paqChartPeriod);
 
   const { data: paqMonthly, isLoading: isLoadingPaqMonthly } = useQuery<{ month: string; real: number; presupuesto: number }[]>({
-    queryKey: ["/api/compras-gastos/categoria-monthly", "Paquetería Proveedor", debouncedCgFilters, debouncedCgFilterModes, selectedPaqVendors, paqChartPeriod],
+    queryKey: ["/api/compras-gastos/categoria-monthly", "Paqueteria Proveedor", debouncedCgFilters, debouncedCgFilterModes, selectedPaqVendors, paqChartPeriod],
     queryFn: async () => {
       const res = await fetch(`/api/compras-gastos/categoria-monthly?${paqMonthlyQs.toString()}`, { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch paqueteria monthly");
@@ -5730,7 +5730,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
           <div className="grid grid-cols-1 md:grid-cols-[3fr_2fr] gap-6">
             <Card data-testid="table-paq-vendor">
               <CardContent className="p-4">
-                <p className="text-xl font-bold text-[#00244f] mb-2">Compras - Paquetería Proveedor</p>
+                <p className="text-xl font-bold text-[#00244f] mb-2">Compras - Paqueteria Proveedor</p>
                 {isLoadingPaqDetail ? (
                   <div className="space-y-2">
                     <Skeleton className="h-6 w-full" />
@@ -5832,7 +5832,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
             <Card data-testid="table-paq-items">
               <CardContent className="p-4">
                 <div className="flex items-center gap-2 mb-2 flex-wrap">
-                  <p className="text-xl font-bold text-[#00244f]">Items - Paquetería Proveedor</p>
+                  <p className="text-xl font-bold text-[#00244f]">Items - Paqueteria Proveedor</p>
                   {selectedPaqVendors.map(v => (
                     <span key={v} className="inline-flex items-center gap-1 bg-[#e5edf9] text-[#00244f] text-xs font-medium px-2 py-0.5 rounded-md" data-testid={`badge-paq-vendor-filter-${v}`}>
                       {v}
@@ -5918,7 +5918,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
           <Card data-testid="chart-paq-monthly">
             <CardContent className="p-4">
               <div className="flex items-center gap-2 mb-3 flex-wrap">
-                <p className="text-xl font-bold text-[#00244f]">Real vs Presupuesto - Paquetería Proveedor</p>
+                <p className="text-xl font-bold text-[#00244f]">Real vs Presupuesto - Paqueteria Proveedor</p>
                 <div className="inline-flex rounded-md border border-[#e5edf9] overflow-visible ml-auto" data-testid="toggle-paq-chart-period">
                   <button
                     onClick={() => setPaqChartPeriod("13m")}
