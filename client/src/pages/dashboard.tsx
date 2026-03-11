@@ -4857,7 +4857,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                           </div>
                           <span className="text-[#00244f] font-medium text-base inline-flex items-center">
                             <span className="inline-block w-[200px]">{row.label}</span>
-                            {row.tipo && <span className="text-[#00244f]/50">| {row.tipo}</span>}
+                            {row.tipo && <span className="text-[#00244f]/50">{row.tipo}</span>}
                           </span>
                         </div>
                       </td>
