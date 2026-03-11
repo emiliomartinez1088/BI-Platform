@@ -2517,12 +2517,12 @@ interface ComprasGastosCategoria {
   presupuesto: number;
 }
 
-const CATEGORIA_ORDER_COMPRAS: { key: string; label: string; icon: LucideIcon }[] = [
-  { key: "Equipos GPS", label: "Equipos GPS | Activo", icon: MapPin },
-  { key: "Material Instalación", label: "Material Instalación | Activo", icon: Wrench },
-  { key: "Material Consumible", label: "Material Consumible | Costo", icon: Box },
-  { key: "Paqueteria", label: "Paquetería | Costo", icon: Truck },
-  { key: "Costo Recurrente", label: "Costo Recurrente | Costo", icon: Satellite },
+const CATEGORIA_ORDER_COMPRAS: { key: string; label: string; tipo: string; icon: LucideIcon }[] = [
+  { key: "Equipos GPS", label: "Equipos GPS", tipo: "Activo", icon: MapPin },
+  { key: "Material Instalación", label: "Material Instalación", tipo: "Activo", icon: Wrench },
+  { key: "Material Consumible", label: "Material Consumible", tipo: "Costo", icon: Box },
+  { key: "Paqueteria", label: "Paquetería", tipo: "Costo", icon: Truck },
+  { key: "Costo Recurrente", label: "Costo Recurrente", tipo: "Costo", icon: Satellite },
 ];
 
 const CATEGORIA_ORDER_GASTOS: { key: string; label: string; icon: LucideIcon }[] = [
@@ -4815,6 +4815,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
           return {
             key: cat.key,
             label: cat.label,
+            tipo: 'tipo' in cat ? (cat as any).tipo as string : undefined,
             icon: cat.icon,
             real: data.real,
             presupuesto: data.presupuesto > 0 ? data.presupuesto : null as number | null,
@@ -4854,7 +4855,10 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                           <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#00244f]/10">
                             <Icon className="h-3.5 w-3.5 text-[#00244f]/60" />
                           </div>
-                          <span className="text-[#00244f] font-medium text-base">{row.label}</span>
+                          <span className="text-[#00244f] font-medium text-base inline-flex items-center">
+                            <span className="inline-block w-[200px]">{row.label}</span>
+                            {row.tipo && <span className="text-[#00244f]/50">| {row.tipo}</span>}
+                          </span>
                         </div>
                       </td>
                       <td className="px-4 py-2.5 text-center text-[#00244f] text-base font-medium">{formatCurrency(row.real)}</td>
