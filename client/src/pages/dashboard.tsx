@@ -5474,7 +5474,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
           <div className="grid grid-cols-1 md:grid-cols-[3fr_2fr] gap-6">
             <Card data-testid="table-mat-vendor">
               <CardContent className="p-4">
-                <p className="text-xl font-bold text-[#00244f] mb-2">Compras - Material</p>
+                <p className="text-xl font-bold text-[#00244f] mb-2">Compras - Material Consumible</p>
                 {isLoadingMatDetail ? (
                   <div className="space-y-2">
                     <Skeleton className="h-6 w-full" />
@@ -5576,7 +5576,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
             <Card data-testid="table-mat-items">
               <CardContent className="p-4">
                 <div className="flex items-center gap-2 mb-2 flex-wrap">
-                  <p className="text-xl font-bold text-[#00244f]">Items - Material</p>
+                  <p className="text-xl font-bold text-[#00244f]">Items - Material Consumible</p>
                   {selectedMatVendors.map(v => (
                     <span key={v} className="inline-flex items-center gap-1 bg-[#e5edf9] text-[#00244f] text-xs font-medium px-2 py-0.5 rounded-md" data-testid={`badge-mat-vendor-filter-${v}`}>
                       {v}
@@ -5662,7 +5662,7 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
           <Card data-testid="chart-mat-monthly">
             <CardContent className="p-4">
               <div className="flex items-center gap-2 mb-3 flex-wrap">
-                <p className="text-xl font-bold text-[#00244f]">Real vs Presupuesto - Material</p>
+                <p className="text-xl font-bold text-[#00244f]">Real vs Presupuesto - Material Consumible</p>
                 <div className="inline-flex rounded-md border border-[#e5edf9] overflow-visible ml-auto" data-testid="toggle-mat-chart-period">
                   <button
                     onClick={() => setMatChartPeriod("13m")}
