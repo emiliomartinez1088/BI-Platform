@@ -77,6 +77,15 @@ const SEED_DASHBOARDS = [
     order: 1,
     embedUrl: "https://monitoreo-numaris.replit.app/",
   },
+  {
+    id: "pipeline-oportunidades",
+    moduleId: "marketing",
+    name: "Pipeline Oportunidades",
+    description: "Pipeline de oportunidades y seguimiento de deals",
+    icon: "Target",
+    order: 1,
+    embedUrl: "https://numaris-deals.replit.app",
+  },
 ];
 
 async function seedDashboards() {
