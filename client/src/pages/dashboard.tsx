@@ -4855,8 +4855,8 @@ function ComprasGastosDashboard({ dashboardName }: { dashboardName: string }) {
                           <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#00244f]/10">
                             <Icon className="h-3.5 w-3.5 text-[#00244f]/60" />
                           </div>
-                          <span className="text-[#00244f] font-medium text-base inline-flex items-center">
-                            <span className="inline-block w-[200px]">{row.label}</span>
+                          <span className="text-[#00244f] font-medium text-base inline-flex items-center whitespace-nowrap">
+                            <span className={row.tipo ? "inline-block w-[200px]" : ""}>{row.label}</span>
                             {row.tipo && <span className="text-[#00244f]/50">{row.tipo}</span>}
                           </span>
                         </div>
